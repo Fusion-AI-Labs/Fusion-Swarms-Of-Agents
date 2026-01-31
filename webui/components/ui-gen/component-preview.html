@@ -1,0 +1,61 @@
+<div class="ui-gen-panel" x-data>
+  <div style="display:flex;gap:1rem;height:100%;min-height:400px;">
+
+    <!-- Sidebar: Component List -->
+    <div class="ui-gen-sidebar">
+      <div class="ui-gen-panel-header">
+        <span class="material-symbols-outlined">widgets</span>
+        Components
+      </div>
+
+      <!-- Empty state -->
+      <template x-if="!$store.uiGenStore.components.length && !$store.uiGenStore.loading">
+        <div class="ui-gen-empty">
+          <span class="material-symbols-outlined" style="font-size:40px;opacity:0.3;">widgets</span>
+          <p>No components found.</p>
+        </div>
+      </template>
+
+      <!-- Component list -->
+      <div style="display:flex;flex-direction:column;gap:0.25rem;">
+        <template x-for="comp in $store.uiGenStore.components" :key="comp.id || comp.name">
+          <button class="ui-gen-sidebar-item"
+            :class="{'ui-gen-sidebar-item-active': $store.uiGenStore.selectedComponent?.name === comp.name}"
+            @click="$store.uiGenStore.selectComponent(comp)">
+            <span class="material-symbols-outlined" style="font-size:16px;">code</span>
+            <span x-text="comp.name || comp.id"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:0.75rem;">
+      <div class="ui-gen-panel-header">
+        <span class="material-symbols-outlined">visibility</span>
+        Preview
+        <button class="ui-gen-btn ui-gen-btn-primary" style="margin-left:auto;"
+          @click="$store.uiGenStore.generatePreview()"
+          :disabled="!$store.uiGenStore.selectedComponent || $store.uiGenStore.loading">
+          <span class="material-symbols-outlined">auto_awesome</span>
+          Generate
+        </button>
+      </div>
+
+      <!-- Preview area -->
+      <template x-if="$store.uiGenStore.previewHtml">
+        <div class="ui-gen-preview">
+          <div x-html="$store.uiGenStore.previewHtml"></div>
+        </div>
+      </template>
+
+      <template x-if="!$store.uiGenStore.previewHtml">
+        <div class="ui-gen-empty" style="flex:1;">
+          <span class="material-symbols-outlined" style="font-size:48px;opacity:0.3;">preview</span>
+          <p>Select a component and click Generate to preview.</p>
+        </div>
+      </template>
+    </div>
+
+  </div>
+</div>

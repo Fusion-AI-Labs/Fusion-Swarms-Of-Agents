@@ -1,0 +1,100 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('matrix')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/matrix/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Matrix homeserver reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/matrix/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Connection Settings</h4>
+    <div class="config-field">
+      <label>Homeserver URL</label>
+      <input type="url" class="config-input"
+        placeholder="https://matrix.org"
+        x-model="config.homeserver_url" />
+    </div>
+    <div class="config-field">
+      <label>Access Token</label>
+      <input type="password" class="config-input"
+        placeholder="syt_xxxxx..."
+        x-model="config.access_token" />
+    </div>
+    <div class="config-field">
+      <label>User ID</label>
+      <input type="text" class="config-input"
+        placeholder="@bot:matrix.org"
+        x-model="config.user_id" />
+    </div>
+    <div class="config-field">
+      <label>Room IDs (comma-separated)</label>
+      <input type="text" class="config-input"
+        placeholder="!abc123:matrix.org, !def456:matrix.org"
+        x-model="config.room_ids" />
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>End-to-End Encryption</label>
+      <select class="config-input" x-model="config.e2ee">
+        <option value="enabled">Enabled (Pantalaimon / Vodozemac)</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Auto-Join Invited Rooms</label>
+      <select class="config-input" x-model="config.auto_join">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

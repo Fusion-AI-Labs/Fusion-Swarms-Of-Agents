@@ -1,0 +1,70 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">call</span>
+    Realtime Voice
+  </div>
+
+  <!-- Connection status -->
+  <div class="voice-field">
+    <label class="voice-label">Connection</label>
+    <div class="voice-status">
+      <span class="voice-status-dot"
+        :class="$store.voiceStore.realtime.connected ? 'voice-status-ready' : 'voice-status-offline'"></span>
+      <span x-text="$store.voiceStore.realtime.connected ? 'Connected' : 'Disconnected'"></span>
+    </div>
+  </div>
+
+  <!-- Mode -->
+  <div class="voice-field">
+    <label class="voice-label">Mode</label>
+    <select class="voice-select" x-model="$store.voiceStore.realtime.mode">
+      <option value="push_to_talk">Push to Talk</option>
+      <option value="vad_auto">VAD Auto</option>
+    </select>
+  </div>
+
+  <!-- Audio format -->
+  <div class="voice-field">
+    <label class="voice-label">Audio Format</label>
+    <select class="voice-select" x-model="$store.voiceStore.realtime.audio_format">
+      <option value="pcm16">PCM 16-bit</option>
+      <option value="g711_ulaw">G.711 u-law</option>
+      <option value="g711_alaw">G.711 A-law</option>
+      <option value="opus">Opus</option>
+    </select>
+  </div>
+
+  <!-- Noise reduction -->
+  <div class="voice-field">
+    <label class="voice-label">Noise Reduction</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.realtime.noise_reduction">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Interrupt handling -->
+  <div class="voice-field">
+    <label class="voice-label">Interrupt Handling</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.realtime.interrupt_handling">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Latency -->
+  <div class="voice-field">
+    <label class="voice-label">Latency</label>
+    <span class="voice-label-value" x-text="$store.voiceStore.realtime.latency_ms + ' ms'"></span>
+  </div>
+
+  <!-- Connect / Disconnect -->
+  <div class="voice-field">
+    <button class="voice-btn"
+      :class="$store.voiceStore.realtime.connected ? 'voice-btn-danger' : 'voice-btn-primary'"
+      @click="$store.voiceStore._post('/api/voice/realtime', {action: $store.voiceStore.realtime.connected ? 'disconnect' : 'connect'}).then(() => $store.voiceStore.refresh())">
+      <span class="material-symbols-outlined" x-text="$store.voiceStore.realtime.connected ? 'call_end' : 'call'"></span>
+      <span x-text="$store.voiceStore.realtime.connected ? 'Disconnect' : 'Connect'"></span>
+    </button>
+  </div>
+</div>

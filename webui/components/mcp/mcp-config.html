@@ -1,0 +1,76 @@
+<div>
+  <!-- Add Server Form -->
+  <div class="mcp-form" x-data="{ newName: '', newUrl: '', newTransport: 'stdio', newAuth: '' }">
+    <div class="mcp-form-title">Add MCP Server</div>
+
+    <div class="mcp-form-row">
+      <label>Server Name</label>
+      <input type="text" x-model="newName" placeholder="my-mcp-server">
+    </div>
+
+    <div class="mcp-form-row">
+      <label>URL / Command</label>
+      <input type="text" x-model="newUrl" placeholder="http://localhost:3001 or /path/to/binary">
+    </div>
+
+    <div class="mcp-form-row">
+      <label>Transport</label>
+      <select x-model="newTransport">
+        <option value="stdio">stdio</option>
+        <option value="sse">SSE (Server-Sent Events)</option>
+        <option value="http">HTTP</option>
+      </select>
+    </div>
+
+    <div class="mcp-form-row">
+      <label>Auth Token (optional)</label>
+      <input type="password" x-model="newAuth" placeholder="Bearer token or API key">
+    </div>
+
+    <div class="mcp-form-actions">
+      <button class="mcp-btn primary"
+        @click="if (newName.trim() && newUrl.trim()) {
+          $store.mcpStore.addServer({ name: newName.trim(), url: newUrl.trim(), transport: newTransport, auth: newAuth || undefined });
+          newName = ''; newUrl = ''; newTransport = 'stdio'; newAuth = '';
+        }">
+        <span class="material-symbols-outlined">add</span>
+        Add Server
+      </button>
+    </div>
+  </div>
+
+  <!-- Global MCP Settings -->
+  <div class="mcp-form" style="margin-top: 1.5rem;" x-data="{ timeout: 30, retries: 3, parallelCalls: true }">
+    <div class="mcp-form-section-title">Global MCP Settings</div>
+
+    <div class="mcp-form-row">
+      <label>Request Timeout (seconds)</label>
+      <input type="number" x-model.number="timeout" min="5" max="300" style="max-width: 120px;">
+    </div>
+
+    <div class="mcp-form-row">
+      <label>Max Retries</label>
+      <input type="number" x-model.number="retries" min="0" max="10" style="max-width: 120px;">
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0;">
+      <label class="sec-toggle" style="position: relative; display: inline-block; width: 36px; height: 20px;">
+        <input type="checkbox" x-model="parallelCalls"
+          style="opacity: 0; width: 0; height: 0;">
+        <span style="position: absolute; cursor: pointer; inset: 0; background: var(--color-border, #333); border-radius: 20px; transition: background 0.2s ease;"
+          :style="parallelCalls ? 'background: #22c55e;' : ''">
+          <span style="position: absolute; width: 16px; height: 16px; left: 2px; bottom: 2px; background: #fff; border-radius: 50%; transition: transform 0.2s ease;"
+            :style="parallelCalls ? 'transform: translateX(16px);' : ''"></span>
+        </span>
+      </label>
+      <span style="font-size: 0.8rem;">Enable Parallel Tool Calls</span>
+    </div>
+
+    <div class="mcp-form-actions">
+      <button class="mcp-btn primary">
+        <span class="material-symbols-outlined">save</span>
+        Save Settings
+      </button>
+    </div>
+  </div>
+</div>

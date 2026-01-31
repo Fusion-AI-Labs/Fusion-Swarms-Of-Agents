@@ -1,0 +1,93 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/components/providers/providers-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/providers.css">
+</head>
+<body>
+  <div x-data x-init="$store.providersStore.init()" x-destroy="$store.providersStore.destroy()">
+    <template x-if="$store.providersStore">
+      <div class="prov-dashboard">
+
+        <!-- Header -->
+        <div class="prov-header">
+          <h2>Providers & Models</h2>
+          <div class="prov-header-stats">
+            <span class="prov-stat">
+              <span class="material-symbols-outlined">cloud</span>
+              <span x-text="$store.providersStore.connectedProviders + '/' + $store.providersStore.providers.length"></span> Active
+            </span>
+            <span class="prov-stat">
+              <span class="material-symbols-outlined">smart_toy</span>
+              <span x-text="$store.providersStore.models.length"></span> Models
+            </span>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="prov-tabs">
+          <template x-for="tab in [
+            {id: 'providers', icon: 'cloud', label: 'Providers'},
+            {id: 'models', icon: 'smart_toy', label: 'Models'},
+            {id: 'health', icon: 'monitor_heart', label: 'Health'},
+            {id: 'failover', icon: 'sync_alt', label: 'Failover'},
+            {id: 'router', icon: 'alt_route', label: 'Router'},
+          ]" :key="tab.id">
+            <button class="prov-tab" :class="{'prov-tab-active': $store.providersStore.activeTab === tab.id}"
+              @click="$store.providersStore.setTab(tab.id)">
+              <span class="material-symbols-outlined" x-text="tab.icon"></span>
+              <span x-text="tab.label"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- Providers Tab -->
+        <template x-if="$store.providersStore.activeTab === 'providers'">
+          <div class="prov-content">
+            <template x-for="[tier, group] in Object.entries($store.providersStore.tierGroups)" :key="tier">
+              <div class="prov-tier-group">
+                <h3 class="prov-tier-title" x-text="$store.providersStore.getTierLabel(tier)"></h3>
+                <div class="prov-grid">
+                  <template x-for="p in group" :key="p.name">
+                    <x-component path="providers/provider-card.html" x-data="{ provider: p }"></x-component>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <!-- Models Tab -->
+        <template x-if="$store.providersStore.activeTab === 'models'">
+          <div class="prov-content">
+            <x-component path="providers/model-browser.html"></x-component>
+          </div>
+        </template>
+
+        <!-- Health Tab -->
+        <template x-if="$store.providersStore.activeTab === 'health'">
+          <div class="prov-content">
+            <x-component path="providers/health-monitor.html"></x-component>
+          </div>
+        </template>
+
+        <!-- Failover Tab -->
+        <template x-if="$store.providersStore.activeTab === 'failover'">
+          <div class="prov-content">
+            <x-component path="providers/failover-config.html"></x-component>
+          </div>
+        </template>
+
+        <!-- Router Tab -->
+        <template x-if="$store.providersStore.activeTab === 'router'">
+          <div class="prov-content">
+            <x-component path="providers/model-router.html"></x-component>
+          </div>
+        </template>
+
+      </div>
+    </template>
+  </div>
+</body>
+</html>

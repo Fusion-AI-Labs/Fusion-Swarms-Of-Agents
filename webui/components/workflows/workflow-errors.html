@@ -1,0 +1,225 @@
+<div x-data="{
+  errors: [
+    { id: 1, timestamp: '2026-01-31T02:14:33Z', workflow: 'data-pipeline', step: 'extract', severity: 'error', message: 'Connection refused: upstream service unreachable on port 5432', stack: 'Error: Connection refused\n    at TCPConnectWrap.afterConnect [as oncomplete] (net.js:1141:16)\n    at Pipeline.extract (data-pipeline.js:47:12)\n    at WorkflowRunner.runStep (runner.js:89:22)', retrying: false },
+    { id: 2, timestamp: '2026-01-31T01:45:10Z', workflow: 'deploy-prod', step: 'health-check', severity: 'warning', message: 'Health check timeout after 30s -- service responded slowly', stack: 'TimeoutError: Health check exceeded 30000ms\n    at HealthChecker.check (health.js:23:15)\n    at DeployWorkflow.verify (deploy-prod.js:112:8)', retrying: false },
+    { id: 3, timestamp: '2026-01-30T23:58:02Z', workflow: 'data-pipeline', step: 'transform', severity: 'error', message: 'Schema validation failed: missing required field \"user_id\"', stack: 'ValidationError: missing required field \"user_id\"\n    at SchemaValidator.validate (validator.js:67:11)\n    at Transform.process (transform.js:34:19)', retrying: false },
+    { id: 4, timestamp: '2026-01-30T18:22:45Z', workflow: 'nightly-backup', step: 'compress', severity: 'critical', message: 'Disk space exhausted: /var/backups has 0 bytes free', stack: 'SystemError: ENOSPC: no space left on device\n    at WriteStream.write (fs.js:2109:14)\n    at Compressor.flush (compress.js:88:20)\n    at BackupWorkflow.compress (nightly-backup.js:56:14)', retrying: false },
+    { id: 5, timestamp: '2026-01-30T14:10:18Z', workflow: 'model-train', step: 'load-data', severity: 'warning', message: 'Dataset cache miss -- downloading 2.3GB from remote storage', stack: 'CacheMiss: key \"dataset-v4\" not found in local cache\n    at DataCache.get (cache.js:41:13)\n    at TrainWorkflow.loadData (model-train.js:28:9)', retrying: false },
+  ],
+  filter: {
+    workflow: '',
+    severity: '',
+    dateFrom: '',
+    dateTo: '',
+  },
+  expandedId: null,
+
+  get filteredErrors() {
+    return this.errors.filter(e => {
+      if (this.filter.workflow && e.workflow !== this.filter.workflow) return false;
+      if (this.filter.severity && e.severity !== this.filter.severity) return false;
+      if (this.filter.dateFrom) {
+        const from = new Date(this.filter.dateFrom);
+        if (new Date(e.timestamp) < from) return false;
+      }
+      if (this.filter.dateTo) {
+        const to = new Date(this.filter.dateTo);
+        to.setDate(to.getDate() + 1);
+        if (new Date(e.timestamp) >= to) return false;
+      }
+      return true;
+    });
+  },
+
+  get uniqueWorkflows() {
+    return [...new Set(this.errors.map(e => e.workflow))];
+  },
+
+  get totalErrors() { return this.errors.length; },
+  get errorsToday() {
+    const today = new Date().toISOString().slice(0, 10);
+    return this.errors.filter(e => e.timestamp.startsWith(today)).length;
+  },
+  get mostFailing() {
+    const counts = {};
+    this.errors.forEach(e => { counts[e.workflow] = (counts[e.workflow] || 0) + 1; });
+    let max = 0, name = 'N/A';
+    for (const [k, v] of Object.entries(counts)) { if (v > max) { max = v; name = k; } }
+    return name;
+  },
+
+  severityColor(s) {
+    switch(s) {
+      case 'critical': return '#ef4444';
+      case 'error': return '#f97316';
+      case 'warning': return '#f59e0b';
+      default: return '#888';
+    }
+  },
+  severityIcon(s) {
+    switch(s) {
+      case 'critical': return 'dangerous';
+      case 'error': return 'error';
+      case 'warning': return 'warning';
+      default: return 'info';
+    }
+  },
+
+  formatTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleString();
+  },
+  relativeTime(ts) {
+    const diff = Date.now() - new Date(ts).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.floor(hrs / 24) + 'd ago';
+  },
+
+  toggleExpand(id) {
+    this.expandedId = this.expandedId === id ? null : id;
+  },
+
+  async retryStep(err) {
+    err.retrying = true;
+    const API = globalThis.fetchApi || globalThis.fetch;
+    try {
+      await API('/api/workflows/retry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflow: err.workflow, step: err.step })
+      });
+    } catch(e) {}
+    setTimeout(() => { err.retrying = false; }, 1500);
+  }
+}">
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+    <span class="material-symbols-outlined" style="color: #ef4444;">error</span>
+    <span style="font-size: 0.9rem; font-weight: 600;">Workflow Errors</span>
+  </div>
+
+  <!-- Summary Stats -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem;">
+    <div style="padding: 0.6rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); text-align: center;">
+      <div style="font-size: 1.2rem; font-weight: 700; color: #f97316;" x-text="totalErrors"></div>
+      <div style="font-size: 0.62rem; color: var(--color-text-secondary, #888); text-transform: uppercase; letter-spacing: 0.05em;">Total Errors</div>
+    </div>
+    <div style="padding: 0.6rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); text-align: center;">
+      <div style="font-size: 1.2rem; font-weight: 700; color: #ef4444;" x-text="errorsToday"></div>
+      <div style="font-size: 0.62rem; color: var(--color-text-secondary, #888); text-transform: uppercase; letter-spacing: 0.05em;">Today</div>
+    </div>
+    <div style="padding: 0.6rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); text-align: center;">
+      <div style="font-size: 0.78rem; font-weight: 600; color: #f59e0b; font-family: monospace;" x-text="mostFailing"></div>
+      <div style="font-size: 0.62rem; color: var(--color-text-secondary, #888); text-transform: uppercase; letter-spacing: 0.05em;">Most Failing</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem;">
+    <div>
+      <label style="font-size: 0.62rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.15rem;">Workflow</label>
+      <select x-model="filter.workflow"
+        style="width: 100%; padding: 0.3rem 0.4rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem;">
+        <option value="">All</option>
+        <template x-for="wf in uniqueWorkflows" :key="wf">
+          <option :value="wf" x-text="wf"></option>
+        </template>
+      </select>
+    </div>
+    <div>
+      <label style="font-size: 0.62rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.15rem;">Severity</label>
+      <select x-model="filter.severity"
+        style="width: 100%; padding: 0.3rem 0.4rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem;">
+        <option value="">All</option>
+        <option value="critical">Critical</option>
+        <option value="error">Error</option>
+        <option value="warning">Warning</option>
+      </select>
+    </div>
+    <div>
+      <label style="font-size: 0.62rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.15rem;">From</label>
+      <input type="date" x-model="filter.dateFrom"
+        style="width: 100%; padding: 0.3rem 0.4rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem;">
+    </div>
+    <div>
+      <label style="font-size: 0.62rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.15rem;">To</label>
+      <input type="date" x-model="filter.dateTo"
+        style="width: 100%; padding: 0.3rem 0.4rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem;">
+    </div>
+  </div>
+
+  <!-- Error List -->
+  <div style="display: flex; flex-direction: column; gap: 0.4rem; max-height: 400px; overflow-y: auto;">
+    <template x-for="err in filteredErrors" :key="err.id">
+      <div style="border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); overflow: hidden;">
+        <!-- Error Row -->
+        <div @click="toggleExpand(err.id)"
+          style="display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem; cursor: pointer;">
+          <span class="material-symbols-outlined" :style="'color:' + severityColor(err.severity) + '; font-size: 1rem;'" x-text="severityIcon(err.severity)"></span>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="err.message"></div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.15rem;">
+              <span style="font-size: 0.62rem; color: var(--color-text-secondary, #888);" x-text="relativeTime(err.timestamp)"></span>
+              <span style="font-size: 0.62rem; color: #22c55e; font-family: monospace;" x-text="err.workflow"></span>
+              <span style="font-size: 0.62rem; color: var(--color-text-secondary, #666);">step: <span x-text="err.step" style="font-family: monospace;"></span></span>
+            </div>
+          </div>
+          <span style="font-size: 0.58rem; padding: 0.1rem 0.35rem; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;"
+            :style="'background:' + severityColor(err.severity) + '18; color:' + severityColor(err.severity) + ';'"
+            x-text="err.severity"></span>
+          <span class="material-symbols-outlined" style="font-size: 0.85rem; color: var(--color-text-secondary, #666); transition: 0.15s;"
+            :style="expandedId === err.id ? 'transform: rotate(180deg);' : ''">expand_more</span>
+        </div>
+
+        <!-- Expanded Details -->
+        <div x-show="expandedId === err.id" x-collapse
+          style="border-top: 1px solid var(--color-border, #1a1a1a); padding: 0.6rem 0.75rem;">
+          <div style="margin-bottom: 0.4rem;">
+            <span style="font-size: 0.62rem; color: var(--color-text-secondary, #888);">Timestamp:</span>
+            <span style="font-size: 0.68rem; color: var(--color-text, #ccc); margin-left: 0.3rem;" x-text="formatTime(err.timestamp)"></span>
+          </div>
+          <div style="margin-bottom: 0.4rem;">
+            <span style="font-size: 0.62rem; color: var(--color-text-secondary, #888);">Workflow:</span>
+            <span style="font-size: 0.68rem; color: #22c55e; font-family: monospace; margin-left: 0.3rem;" x-text="err.workflow"></span>
+            <span style="font-size: 0.62rem; color: var(--color-text-secondary, #888); margin-left: 0.5rem;">Step:</span>
+            <span style="font-size: 0.68rem; color: #3b82f6; font-family: monospace; margin-left: 0.3rem;" x-text="err.step"></span>
+          </div>
+          <div style="margin-bottom: 0.5rem;">
+            <span style="font-size: 0.62rem; color: var(--color-text-secondary, #888);">Message:</span>
+            <div style="font-size: 0.72rem; color: var(--color-text, #e0e0e0); margin-top: 0.15rem;" x-text="err.message"></div>
+          </div>
+
+          <!-- Stack Trace -->
+          <div style="margin-bottom: 0.5rem;">
+            <div style="font-size: 0.62rem; color: var(--color-text-secondary, #888); margin-bottom: 0.2rem;">Stack Trace:</div>
+            <pre style="font-size: 0.65rem; font-family: monospace; color: #f97316; background: rgba(0,0,0,0.4); padding: 0.5rem; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 0; border: 1px solid var(--color-border, #222);"
+              x-text="err.stack"></pre>
+          </div>
+
+          <!-- Retry Button -->
+          <div style="display: flex; justify-content: flex-end;">
+            <button @click.stop="retryStep(err)" :disabled="err.retrying"
+              style="display: flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.6rem; border-radius: 4px; border: 1px solid #22c55e; background: rgba(34,197,94,0.1); color: #22c55e; cursor: pointer; font-size: 0.68rem;">
+              <span class="material-symbols-outlined" style="font-size: 0.8rem;"
+                :style="err.retrying ? 'animation: spin 1s linear infinite;' : ''">refresh</span>
+              <span x-text="err.retrying ? 'Retrying...' : 'Retry Step'"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template x-if="filteredErrors.length === 0">
+      <div style="text-align: center; padding: 2rem; color: var(--color-text-secondary, #666);">
+        <span class="material-symbols-outlined" style="font-size: 2rem; color: #22c55e; display: block; margin-bottom: 0.5rem;">check_circle</span>
+        <span style="font-size: 0.78rem;">No errors match the current filters.</span>
+      </div>
+    </template>
+  </div>
+
+  <style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</div>

@@ -1,0 +1,101 @@
+<div class="tools-registry-panel" x-data="{
+  search: '',
+  testingTool: null,
+  testParams: {},
+  testResult: null,
+  testRunning: false,
+
+  get filteredTools() {
+    const q = this.search.toLowerCase();
+    if (!q) return $store.toolsStore.tools;
+    return $store.toolsStore.tools.filter(t =>
+      (t.name || '').toLowerCase().includes(q) ||
+      (t.description || '').toLowerCase().includes(q) ||
+      (t.category || '').toLowerCase().includes(q)
+    );
+  },
+
+  openTest(tool) {
+    if (this.testingTool && this.testingTool.name === tool.name) {
+      this.testingTool = null;
+      this.testResult = null;
+      return;
+    }
+    this.testingTool = tool;
+    this.testParams = {};
+    this.testResult = null;
+    if (tool.params) {
+      for (const p of tool.params) {
+        this.testParams[p.name] = p.default || '';
+      }
+    }
+  },
+
+  async runTest() {
+    if (!this.testingTool) return;
+    this.testRunning = true;
+    this.testResult = null;
+    try {
+      this.testResult = await $store.toolsStore.executeTool(this.testingTool.name, this.testParams);
+    } catch (e) {
+      this.testResult = { error: e.message };
+    } finally {
+      this.testRunning = false;
+    }
+  }
+}">
+
+  <!-- Search -->
+  <div class="tools-search-bar">
+    <span class="material-symbols-outlined">search</span>
+    <input type="text" class="tools-search-input" x-model="search" placeholder="Search tools...">
+  </div>
+
+  <!-- Tool List -->
+  <div class="tools-registry-list">
+    <template x-for="tool in filteredTools" :key="tool.name">
+      <div class="tools-registry-card">
+        <div class="tools-registry-card-header">
+          <div class="tools-registry-card-info">
+            <span class="tools-registry-name" x-text="tool.name"></span>
+            <span class="tools-category-badge" x-text="tool.category || 'general'"></span>
+          </div>
+          <button class="tools-test-btn" @click="openTest(tool)">
+            <span class="material-symbols-outlined">play_circle</span> Test
+          </button>
+        </div>
+        <div class="tools-registry-desc" x-text="tool.description || 'No description'"></div>
+
+        <!-- Inline Test Form -->
+        <template x-if="testingTool && testingTool.name === tool.name">
+          <div class="tools-test-form">
+            <template x-for="param in (tool.params || [])" :key="param.name">
+              <div class="tools-test-param">
+                <label class="tools-test-param-label" x-text="param.name + (param.required ? ' *' : '')"></label>
+                <input type="text" class="tools-test-param-input" x-model="testParams[param.name]"
+                  :placeholder="param.description || param.name">
+              </div>
+            </template>
+            <template x-if="!tool.params || tool.params.length === 0">
+              <div class="tools-test-no-params">No parameters required.</div>
+            </template>
+            <button class="tools-test-execute-btn" @click="runTest()" :disabled="testRunning">
+              <span class="material-symbols-outlined">send</span>
+              <span x-text="testRunning ? 'Running...' : 'Execute'"></span>
+            </button>
+            <template x-if="testResult !== null">
+              <pre class="tools-test-result" x-text="JSON.stringify(testResult, null, 2)"></pre>
+            </template>
+          </div>
+        </template>
+      </div>
+    </template>
+
+    <template x-if="filteredTools.length === 0">
+      <div class="tools-empty">
+        <span class="material-symbols-outlined">handyman</span>
+        <p x-text="search ? 'No tools match your search.' : 'No tools registered yet.'"></p>
+      </div>
+    </template>
+  </div>
+</div>

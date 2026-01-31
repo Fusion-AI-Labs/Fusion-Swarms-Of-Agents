@@ -1,0 +1,83 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/components/ui-gen/ui-gen-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/ui-gen.css">
+</head>
+<body>
+  <div x-data x-init="$store.uiGenStore.init()" x-destroy="$store.uiGenStore.destroy()">
+    <template x-if="$store.uiGenStore">
+      <div class="ui-gen-dashboard">
+
+        <!-- Header -->
+        <div class="ui-gen-header">
+          <h2>
+            <span class="material-symbols-outlined">design_services</span>
+            UI Generation
+          </h2>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span style="font-size:0.78rem;color:var(--color-text-secondary);">
+              <span x-text="$store.uiGenStore.componentCount"></span> components
+              &middot;
+              <span x-text="$store.uiGenStore.themeCount"></span> themes
+            </span>
+            <button class="ui-gen-btn" @click="$store.uiGenStore.refresh()">
+              <span class="material-symbols-outlined" :class="$store.uiGenStore.loading ? 'spin' : ''">refresh</span>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="ui-gen-tabs">
+          <template x-for="tab in [
+            {id: 'preview', icon: 'monitor', label: 'Preview'},
+            {id: 'figma', icon: 'download', label: 'Figma Export'},
+            {id: 'themes', icon: 'palette', label: 'Themes'},
+          ]" :key="tab.id">
+            <button class="ui-gen-tab" :class="{'ui-gen-tab-active': $store.uiGenStore.activeTab === tab.id}"
+              @click="$store.uiGenStore.setTab(tab.id)">
+              <span class="material-symbols-outlined" x-text="tab.icon"></span>
+              <span x-text="tab.label"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="ui-gen-content">
+          <template x-if="$store.uiGenStore.activeTab === 'preview'">
+            <x-component path="ui-gen/component-preview.html"></x-component>
+          </template>
+          <template x-if="$store.uiGenStore.activeTab === 'figma'">
+            <x-component path="ui-gen/figma-export.html"></x-component>
+          </template>
+          <template x-if="$store.uiGenStore.activeTab === 'themes'">
+            <x-component path="ui-gen/theme-editor.html"></x-component>
+          </template>
+        </div>
+
+        <!-- Error Display -->
+        <template x-if="$store.uiGenStore.error">
+          <div class="ui-gen-panel" style="border-color:#ef4444;margin-top:1rem;">
+            <div style="display:flex;align-items:center;gap:0.4rem;color:#ef4444;font-size:0.85rem;">
+              <span class="material-symbols-outlined">error</span>
+              <span x-text="$store.uiGenStore.error"></span>
+            </div>
+          </div>
+        </template>
+
+      </div>
+    </template>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+
+</html>

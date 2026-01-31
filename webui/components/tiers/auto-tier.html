@@ -1,0 +1,62 @@
+<div x-data>
+  <div class="tier-card">
+    <div class="tier-card-header">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <span class="material-symbols-outlined" style="font-size: 20px; color: #22c55e;">auto_awesome</span>
+        <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Auto-Tier Selection Rules</h3>
+      </div>
+      <span style="font-size: 0.7rem; color: var(--color-text-secondary, #888);">
+        Tasks are routed to tiers based on complexity
+      </span>
+    </div>
+    <div class="tier-card-body">
+      <table class="auto-tier-table">
+        <thead>
+          <tr>
+            <th>Complexity</th>
+            <th>Description</th>
+            <th>Tier</th>
+            <th>Token Threshold</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="rule in $store.tiersStore.autoTierRules" :key="rule.id">
+            <tr>
+              <td>
+                <span style="font-weight: 600; text-transform: capitalize;" x-text="rule.complexity"></span>
+              </td>
+              <td>
+                <span style="font-size: 0.75rem; color: var(--color-text-secondary, #aaa);"
+                  x-text="rule.description"></span>
+              </td>
+              <td>
+                <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 500;"
+                  :style="rule.tier === 'economy'
+                    ? 'background: rgba(34,197,94,0.15); color: #22c55e;'
+                    : rule.tier === 'standard'
+                      ? 'background: rgba(59,130,246,0.15); color: #3b82f6;'
+                      : 'background: rgba(168,85,247,0.15); color: #a855f7;'"
+                  x-text="rule.tier.charAt(0).toUpperCase() + rule.tier.slice(1)"></span>
+              </td>
+              <td>
+                <input type="number" min="0" step="10"
+                  style="width: 80px; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border, #333); border-radius: 4px; padding: 0.2rem 0.4rem; color: var(--color-text, #ccc); font-size: 0.78rem; text-align: center;"
+                  :value="rule.threshold"
+                  @change="rule.threshold = parseInt($event.target.value) || 0"
+                />
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <template x-if="!$store.tiersStore.autoTierRules || $store.tiersStore.autoTierRules.length === 0">
+    <div class="tiers-empty">
+      <span class="material-symbols-outlined" style="font-size: 32px; color: var(--color-text-secondary);">auto_awesome</span>
+      <p>No auto-tier rules configured.</p>
+    </div>
+  </template>
+</div>

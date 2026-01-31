@@ -1,0 +1,161 @@
+<div class="prov-panel" x-data="{
+  preferences: ['auto', 'local', 'cloud', 'cheapest', 'fastest'],
+  addingRule: false,
+  newRule: { pattern: '', provider: '', priority: 'normal' },
+  prefIcons: { auto: 'auto_fix_high', local: 'computer', cloud: 'cloud', cheapest: 'savings', fastest: 'bolt' },
+  prefDescriptions: {
+    auto: 'Automatically select the best provider based on model quality, speed, and availability.',
+    local: 'Prefer local models (Ollama, llama.cpp) whenever possible.',
+    cloud: 'Prefer cloud providers (OpenAI, Anthropic, etc.) for maximum quality.',
+    cheapest: 'Prefer the lowest cost option that meets minimum quality requirements.',
+    fastest: 'Prefer the fastest responding provider regardless of cost.',
+  },
+  addRule() {
+    if (!this.newRule.pattern || !this.newRule.provider) return;
+    if (!$store.providersStore.routerConfig.rules) $store.providersStore.routerConfig.rules = [];
+    $store.providersStore.routerConfig.rules.push({ ...this.newRule });
+    this.newRule = { pattern: '', provider: '', priority: 'normal' };
+    this.addingRule = false;
+  },
+  removeRule(index) {
+    $store.providersStore.routerConfig.rules.splice(index, 1);
+  }
+}">
+  <div class="prov-panel-header">
+    <h3>
+      <span class="material-symbols-outlined">alt_route</span>
+      Model Router
+    </h3>
+  </div>
+
+  <!-- Preference Selector -->
+  <div style="margin-bottom: var(--spacing-lg, 1rem);">
+    <h4 style="margin: 0 0 var(--spacing-sm, 0.5rem) 0; font-size: 0.95rem;">Routing Preference</h4>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--spacing-sm, 0.5rem);">
+      <template x-for="pref in preferences" :key="pref">
+        <button class="prov-pref-card"
+          :class="{'prov-pref-card-active': $store.providersStore.routerConfig.preference === pref}"
+          @click="$store.providersStore.routerConfig.preference = pref">
+          <span class="material-symbols-outlined" x-text="prefIcons[pref]" style="font-size: 24px;"></span>
+          <span style="font-weight: 500; text-transform: capitalize;" x-text="pref"></span>
+        </button>
+      </template>
+    </div>
+    <div style="margin-top: var(--spacing-sm, 0.5rem); font-size: 0.8rem; color: var(--color-text-muted, #888);"
+      x-text="prefDescriptions[$store.providersStore.routerConfig.preference] || ''"></div>
+  </div>
+
+  <!-- Routing Rules -->
+  <div style="margin-bottom: var(--spacing-md, 0.75rem); display: flex; align-items: center; justify-content: space-between;">
+    <h4 style="margin: 0; font-size: 0.95rem;">Routing Rules</h4>
+    <button class="prov-btn" @click="addingRule = !addingRule">
+      <span class="material-symbols-outlined" style="font-size: 16px;" x-text="addingRule ? 'close' : 'add'"></span>
+      <span x-text="addingRule ? 'Cancel' : 'Add Rule'"></span>
+    </button>
+  </div>
+
+  <!-- Add Rule Form -->
+  <div x-show="addingRule" x-transition
+    style="padding: var(--spacing-md, 0.75rem); margin-bottom: var(--spacing-md, 0.75rem); background: var(--color-input, #1a1a1a); border-radius: 8px; border: 1px solid var(--color-border, #222);">
+    <div style="display: grid; grid-template-columns: 2fr 2fr 1fr; gap: var(--spacing-sm, 0.5rem); margin-bottom: var(--spacing-sm, 0.5rem);">
+      <div class="prov-field">
+        <label class="prov-field-label">Pattern *</label>
+        <input type="text" class="prov-input" x-model="newRule.pattern" placeholder="e.g. gpt-4*, claude-*">
+      </div>
+      <div class="prov-field">
+        <label class="prov-field-label">Provider *</label>
+        <input type="text" class="prov-input" x-model="newRule.provider" placeholder="e.g. openai, anthropic">
+      </div>
+      <div class="prov-field">
+        <label class="prov-field-label">Priority</label>
+        <select class="prov-select" x-model="newRule.priority">
+          <option value="low">Low</option>
+          <option value="normal">Normal</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+    </div>
+    <button class="prov-btn" @click="addRule()" :disabled="!newRule.pattern || !newRule.provider">
+      <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+      Save Rule
+    </button>
+  </div>
+
+  <!-- Rules Table -->
+  <div x-show="$store.providersStore.routerConfig.rules && $store.providersStore.routerConfig.rules.length" style="overflow-x: auto;">
+    <table class="prov-table">
+      <thead>
+        <tr>
+          <th>Pattern</th>
+          <th>Provider</th>
+          <th>Priority</th>
+          <th style="width: 60px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="(rule, idx) in ($store.providersStore.routerConfig.rules || [])" :key="idx">
+          <tr>
+            <td>
+              <span style="font-family: var(--font-family-code, monospace);" x-text="rule.pattern"></span>
+            </td>
+            <td x-text="rule.provider"></td>
+            <td>
+              <span class="prov-badge"
+                :class="{
+                  'prov-badge-high': rule.priority === 'high' || rule.priority === 'critical',
+                  'prov-badge-low': rule.priority === 'low'
+                }"
+                x-text="rule.priority"></span>
+            </td>
+            <td>
+              <button class="prov-btn prov-btn-danger" @click="removeRule(idx)" title="Remove rule">
+                <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+              </button>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Performance Metrics Integration -->
+  <div style="margin-top: var(--spacing-lg, 1rem);">
+    <h4 style="margin: 0 0 var(--spacing-sm, 0.5rem) 0; font-size: 0.95rem;">Performance Overview</h4>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--spacing-sm, 0.5rem);">
+      <div class="prov-health-card">
+        <div class="prov-health-card-icon" style="color: var(--color-primary, #22c55e);">
+          <span class="material-symbols-outlined">speed</span>
+        </div>
+        <div>
+          <div class="prov-health-card-value" x-text="$store.providersStore.models.length ? Math.round($store.providersStore.models.reduce((s, m) => s + (m.avg_latency_ms || 0), 0) / $store.providersStore.models.filter(m => m.avg_latency_ms).length || 1) + 'ms' : '-'"></div>
+          <div class="prov-health-card-label">Avg Latency</div>
+        </div>
+      </div>
+      <div class="prov-health-card">
+        <div class="prov-health-card-icon" style="color: var(--color-primary, #22c55e);">
+          <span class="material-symbols-outlined">trending_up</span>
+        </div>
+        <div>
+          <div class="prov-health-card-value" x-text="$store.providersStore.models.reduce((s, m) => s + (m.requests || 0), 0).toLocaleString()"></div>
+          <div class="prov-health-card-label">Total Requests</div>
+        </div>
+      </div>
+      <div class="prov-health-card">
+        <div class="prov-health-card-icon" style="color: var(--color-primary, #22c55e);">
+          <span class="material-symbols-outlined">cloud</span>
+        </div>
+        <div>
+          <div class="prov-health-card-value" x-text="$store.providersStore.connectedProviders"></div>
+          <div class="prov-health-card-label">Active Providers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State for Rules -->
+  <div class="prov-empty" x-show="!$store.providersStore.routerConfig.rules || $store.providersStore.routerConfig.rules.length === 0">
+    <span class="material-symbols-outlined" style="font-size: 48px;">alt_route</span>
+    <p>No custom routing rules. The router will use the selected preference.</p>
+  </div>
+</div>

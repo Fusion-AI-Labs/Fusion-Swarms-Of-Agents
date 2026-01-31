@@ -1,0 +1,102 @@
+<div class="agents-routing-panel" x-data="{
+  newRule: { pattern: '', target: '', priority: 5, enabled: true },
+  adding: false,
+
+  async addRule() {
+    if (!this.newRule.pattern || !this.newRule.target) return;
+    this.adding = true;
+    await $store.agentsStore.updateRule(this.newRule);
+    this.newRule = { pattern: '', target: '', priority: 5, enabled: true };
+    this.adding = false;
+  },
+
+  async toggleRule(rule) {
+    await $store.agentsStore.updateRule({ ...rule, enabled: !rule.enabled });
+  },
+
+  async removeRule(rule) {
+    if (!confirm('Remove routing rule for pattern: ' + rule.pattern + '?')) return;
+    const fetchFn = globalThis.fetchApi || globalThis.fetch;
+    try {
+      await fetchFn('/api/agents/routing/rules/' + encodeURIComponent(rule.id || rule.pattern), { method: 'DELETE' });
+      $store.agentsStore.refresh();
+    } catch (e) {
+      $store.agentsStore.error = 'Failed to remove rule: ' + e.message;
+    }
+  }
+}">
+
+  <h4 class="agents-section-title">Routing Rules</h4>
+
+  <!-- Rules Table -->
+  <div class="agents-table-wrap">
+    <table class="agents-table">
+      <thead>
+        <tr>
+          <th>Pattern</th>
+          <th>Target Agent</th>
+          <th>Priority</th>
+          <th>Enabled</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="rule in $store.agentsStore.routingRules" :key="rule.id || rule.pattern">
+          <tr>
+            <td>
+              <code class="agents-code" x-text="rule.pattern"></code>
+            </td>
+            <td x-text="rule.target"></td>
+            <td x-text="rule.priority"></td>
+            <td>
+              <button class="agents-toggle-btn" :class="rule.enabled ? 'active' : ''"
+                @click="toggleRule(rule)">
+                <span x-text="rule.enabled ? 'On' : 'Off'"></span>
+              </button>
+            </td>
+            <td>
+              <button class="agents-action-btn agents-action-sm" @click="removeRule(rule)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </td>
+          </tr>
+        </template>
+        <template x-if="$store.agentsStore.routingRules.length === 0">
+          <tr>
+            <td colspan="5" class="agents-empty-inline">No routing rules configured.</td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add New Rule Form -->
+  <div class="agents-add-rule-form">
+    <h5>Add New Rule</h5>
+    <div class="agents-form-row">
+      <div class="agents-form-group">
+        <label class="agents-form-label">Pattern</label>
+        <input type="text" class="agents-form-input" x-model="newRule.pattern" placeholder="e.g. /code/*">
+      </div>
+      <div class="agents-form-group">
+        <label class="agents-form-label">Target Agent</label>
+        <select class="agents-form-select" x-model="newRule.target">
+          <option value="">-- Select --</option>
+          <template x-for="agent in $store.agentsStore.agents" :key="agent.name">
+            <option :value="agent.name" x-text="agent.name"></option>
+          </template>
+        </select>
+      </div>
+      <div class="agents-form-group">
+        <label class="agents-form-label">Priority</label>
+        <input type="number" class="agents-form-input agents-form-input-sm" x-model.number="newRule.priority" min="1" max="100">
+      </div>
+      <div class="agents-form-group" style="align-self: flex-end;">
+        <button class="agents-action-btn agents-action-start" @click="addRule()" :disabled="adding || !newRule.pattern || !newRule.target">
+          <span class="material-symbols-outlined">add</span>
+          <span x-text="adding ? 'Adding...' : 'Add Rule'"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

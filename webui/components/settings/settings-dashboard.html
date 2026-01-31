@@ -1,0 +1,120 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as settingsDashStore } from "/components/settings/settings-dash-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/settings-dash.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.settingsDashStore.init()">
+    <div class="sdash-dashboard">
+
+      <!-- Header -->
+      <div class="sdash-header">
+        <h2>
+          <span class="material-symbols-outlined">settings</span>
+          Settings & Configuration
+        </h2>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <button class="sdash-btn" @click="$store.settingsDashStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.settingsDashStore.loading ? 'spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="sdash-tabs">
+        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'rules' ? 'active' : ''"
+          @click="$store.settingsDashStore.setTab('rules')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">description</span>
+          Rules
+        </button>
+        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'hooks' ? 'active' : ''"
+          @click="$store.settingsDashStore.setTab('hooks')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">webhook</span>
+          Hooks
+        </button>
+        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'skills' ? 'active' : ''"
+          @click="$store.settingsDashStore.setTab('skills')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">psychology</span>
+          Skills
+        </button>
+        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'modes' ? 'active' : ''"
+          @click="$store.settingsDashStore.setTab('modes')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">tune</span>
+          Modes
+        </button>
+        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'verify' ? 'active' : ''"
+          @click="$store.settingsDashStore.setTab('verify')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">verified</span>
+          Verification
+        </button>
+        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'cache' ? 'active' : ''"
+          @click="$store.settingsDashStore.setTab('cache')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">cached</span>
+          Cache
+        </button>
+        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'vector' ? 'active' : ''"
+          @click="$store.settingsDashStore.setTab('vector')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">hub</span>
+          Vector
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="sdash-content">
+        <template x-if="$store.settingsDashStore.activeTab === 'rules'">
+          <x-component path="/components/settings/rules/rules-editor.html"></x-component>
+        </template>
+        <template x-if="$store.settingsDashStore.activeTab === 'hooks'">
+          <x-component path="/components/settings/hooks/hooks-editor.html"></x-component>
+        </template>
+        <template x-if="$store.settingsDashStore.activeTab === 'skills'">
+          <x-component path="/components/settings/skills/skills-editor.html"></x-component>
+        </template>
+        <template x-if="$store.settingsDashStore.activeTab === 'modes'">
+          <x-component path="/components/settings/modes/modes-editor.html"></x-component>
+        </template>
+        <template x-if="$store.settingsDashStore.activeTab === 'verify'">
+          <x-component path="/components/settings/verify/verify-settings.html"></x-component>
+        </template>
+        <template x-if="$store.settingsDashStore.activeTab === 'cache'">
+          <div>
+            <x-component path="/components/settings/cache/cache-settings.html"></x-component>
+            <div style="margin-top: 1rem;">
+              <x-component path="/components/settings/cache/cache-analytics.html"></x-component>
+            </div>
+          </div>
+        </template>
+        <template x-if="$store.settingsDashStore.activeTab === 'vector'">
+          <x-component path="/components/settings/vector/vector-config.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.settingsDashStore.error">
+        <div class="sdash-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+            <span x-text="$store.settingsDashStore.error"></span>
+          </div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+
+</html>

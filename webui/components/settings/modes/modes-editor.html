@@ -1,0 +1,127 @@
+<div x-data="{
+  expandedMode: null,
+  editModel: '',
+  editVerifyLevel: '',
+  editTimeout: 0,
+  editMaxTools: 0,
+
+  expand(mode) {
+    if (this.expandedMode === mode.name) {
+      this.expandedMode = null;
+      return;
+    }
+    this.expandedMode = mode.name;
+    this.editModel = mode.modelOverride || '';
+    this.editVerifyLevel = mode.verificationLevel || 'standard';
+    this.editTimeout = mode.timeout || 300;
+    this.editMaxTools = mode.maxTools || 50;
+  },
+
+  async saveMode() {
+    await $store.settingsDashStore.saveModeConfig(this.expandedMode, {
+      modelOverride: this.editModel,
+      verificationLevel: this.editVerifyLevel,
+      timeout: this.editTimeout,
+      maxTools: this.editMaxTools,
+    });
+  },
+
+  getModeIcon(name) {
+    const icons = {
+      normal: 'play_arrow',
+      fast: 'bolt',
+      careful: 'shield',
+      autonomous: 'smart_toy',
+      code_review: 'code',
+    };
+    return icons[name] || 'tune';
+  },
+
+  getModeColor(name) {
+    const colors = {
+      normal: '#22c55e',
+      fast: '#f59e0b',
+      careful: '#3b82f6',
+      autonomous: '#a855f7',
+      code_review: '#06b6d4',
+    };
+    return colors[name] || '#22c55e';
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">tune</span>
+    Execution Modes
+  </div>
+
+  <template x-if="$store.settingsDashStore.executionModes.length === 0">
+    <div style="text-align: center; padding: 2rem; color: var(--color-text-secondary, #888); font-size: 0.85rem;">
+      <span class="material-symbols-outlined" style="font-size: 48px; display: block; margin-bottom: 0.5rem; opacity: 0.3;">tune</span>
+      No execution modes configured.
+    </div>
+  </template>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.75rem;">
+    <template x-for="mode in $store.settingsDashStore.executionModes" :key="mode.name">
+      <div class="sdash-card sdash-mode-card"
+        :style="mode.active ? 'border-color: ' + getModeColor(mode.name) + ';' : ''">
+        <!-- Mode Header -->
+        <div style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer;" @click="expand(mode)">
+          <span class="material-symbols-outlined" style="font-size: 22px;" :style="'color: ' + getModeColor(mode.name) + ';'"
+            x-text="getModeIcon(mode.name)"></span>
+          <div style="flex: 1;">
+            <div style="font-size: 0.85rem; font-weight: 600; text-transform: capitalize;" x-text="mode.name.replace('_', ' ')"></div>
+            <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);" x-text="mode.description || ''"></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <template x-if="mode.active">
+              <span style="font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 500; background: rgba(34,197,94,0.15); color: #22c55e;">ACTIVE</span>
+            </template>
+            <button class="sdash-btn" style="padding: 0.25rem 0.5rem; font-size: 0.68rem;"
+              :disabled="mode.active"
+              @click.stop="$store.settingsDashStore.setMode(mode.name)">
+              <span x-text="mode.active ? 'Current' : 'Activate'"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expanded Settings -->
+        <template x-if="expandedMode === mode.name">
+          <div style="margin-top: 0.75rem; border-top: 1px solid var(--color-border, #222); padding-top: 0.75rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <div>
+                <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Model Override</label>
+                <input type="text" x-model="editModel" placeholder="Default"
+                  style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.75rem;">
+              </div>
+              <div>
+                <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Verification Level</label>
+                <select x-model="editVerifyLevel"
+                  style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.75rem;">
+                  <option value="none">None</option>
+                  <option value="quick">Quick</option>
+                  <option value="standard">Standard</option>
+                  <option value="thorough">Thorough</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Timeout (seconds)</label>
+                <input type="number" x-model.number="editTimeout" min="30" max="3600"
+                  style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.75rem;">
+              </div>
+              <div>
+                <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Max Tools</label>
+                <input type="number" x-model.number="editMaxTools" min="1" max="200"
+                  style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.75rem;">
+              </div>
+            </div>
+            <button class="sdash-btn sdash-btn-primary" @click="saveMode()">
+              <span class="material-symbols-outlined" style="font-size: 16px;">save</span>
+              Save Settings
+            </button>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+</div>

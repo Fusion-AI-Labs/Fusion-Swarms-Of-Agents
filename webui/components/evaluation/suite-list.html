@@ -1,0 +1,36 @@
+<div>
+  <!-- Suite Cards -->
+  <template x-for="suite in $store.evalStore.suites" :key="suite.id">
+    <div class="eval-card">
+      <div class="eval-card-header">
+        <div class="eval-card-title" x-text="suite.name"></div>
+        <button class="eval-btn primary" @click="$store.evalStore.runSuite(suite.id)">
+          <span class="material-symbols-outlined">play_arrow</span>
+          Run
+        </button>
+      </div>
+      <div class="eval-card-meta">
+        <span x-text="(suite.testCount || 0) + ' tests'"></span>
+        <span x-text="suite.lastRun ? 'Last run: ' + new Date(suite.lastRun).toLocaleString() : 'Never run'"></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div class="eval-pass-bar" style="flex: 1;">
+          <div class="eval-pass-bar-fill" :style="'width: ' + $store.evalStore.suitePassRate(suite) + '%'"></div>
+        </div>
+        <span style="font-size: 0.75rem; font-weight: 600; color: #22c55e; min-width: 36px; text-align: right;"
+          x-text="$store.evalStore.suitePassRate(suite) + '%'"></span>
+      </div>
+      <div style="font-size: 0.72rem; color: var(--color-text-secondary, #888);">
+        <a href="#" @click.prevent="$store.evalStore.selectSuite(suite)" style="color: #22c55e;">View Results</a>
+      </div>
+    </div>
+  </template>
+
+  <!-- Empty State -->
+  <template x-if="!$store.evalStore.loading && $store.evalStore.suites.length === 0">
+    <div class="eval-empty">
+      <span class="material-symbols-outlined">science</span>
+      No evaluation suites configured. Add test suites to evaluate your agents and models.
+    </div>
+  </template>
+</div>

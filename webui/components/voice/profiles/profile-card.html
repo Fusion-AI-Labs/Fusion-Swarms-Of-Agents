@@ -1,0 +1,36 @@
+<div class="voice-card" :class="{'voice-card-active': $store.voiceStore.activeProfile === profile.id}">
+  <!-- Avatar -->
+  <div class="voice-card-avatar">
+    <span class="material-symbols-outlined">account_circle</span>
+  </div>
+
+  <!-- Info -->
+  <div class="voice-card-info">
+    <div class="voice-card-name" x-text="profile.name || 'Unnamed'"></div>
+    <div class="voice-card-meta">
+      <span x-text="profile.voice || 'default'"></span>
+      <span>&middot;</span>
+      <span x-text="profile.language || 'en'"></span>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="voice-card-actions">
+    <button class="voice-btn voice-btn-primary"
+      @click="$store.voiceStore._post('/api/voice/profiles/active', {id: profile.id}).then(() => $store.voiceStore.refresh())"
+      :disabled="$store.voiceStore.activeProfile === profile.id">
+      <span class="material-symbols-outlined">check_circle</span>
+      Set Active
+    </button>
+    <button class="voice-btn"
+      @click="$store.voiceStore._post('/api/voice/profiles/edit', {id: profile.id})">
+      <span class="material-symbols-outlined">edit</span>
+      Edit
+    </button>
+    <button class="voice-btn voice-btn-danger"
+      @click="$store.voiceStore._post('/api/voice/profiles/delete', {id: profile.id}).then(() => $store.voiceStore.refresh())">
+      <span class="material-symbols-outlined">delete</span>
+      Delete
+    </button>
+  </div>
+</div>

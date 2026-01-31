@@ -1,0 +1,106 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as toolsStore } from "/components/tools/tools-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/tools.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.toolsStore.init()">
+    <div class="dashboard-page">
+
+      <!-- Header -->
+      <div class="dashboard-page-header">
+        <h2>
+          <span class="material-symbols-outlined">build</span>
+          Tools &amp; Browser
+          <span class="tools-header-info">
+            <span x-text="$store.toolsStore.toolCount"></span> tools
+            <span class="tools-header-sep">|</span>
+            Browser:
+            <span class="status-dot" :class="$store.toolsStore.browserActive ? 'online' : 'offline'"
+              style="margin-left: 0.25rem;"></span>
+          </span>
+        </h2>
+        <button class="quick-action-btn" @click="$store.toolsStore.refresh()">
+          <span class="material-symbols-outlined" :class="$store.toolsStore.loading ? 'spin' : ''">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tools-tab-bar">
+        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'browser' ? 'active' : ''"
+          @click="$store.toolsStore.setTab('browser')">
+          <span class="material-symbols-outlined">web</span> Browser
+        </button>
+        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'tools' ? 'active' : ''"
+          @click="$store.toolsStore.setTab('tools')">
+          <span class="material-symbols-outlined">handyman</span> Tools
+        </button>
+        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'files' ? 'active' : ''"
+          @click="$store.toolsStore.setTab('files')">
+          <span class="material-symbols-outlined">folder_open</span> Files
+        </button>
+        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'git' ? 'active' : ''"
+          @click="$store.toolsStore.setTab('git')">
+          <span class="material-symbols-outlined">commit</span> Git
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tools-tab-content">
+        <template x-if="$store.toolsStore.activeTab === 'browser'">
+          <div>
+            <x-component path="/components/tools/browser-viewer.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.toolsStore.activeTab === 'tools'">
+          <div>
+            <x-component path="/components/tools/tool-registry.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.toolsStore.activeTab === 'files'">
+          <div>
+            <x-component path="/components/tools/file-watcher.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.toolsStore.activeTab === 'git'">
+          <div>
+            <x-component path="/components/tools/git-viewer.html"></x-component>
+          </div>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.toolsStore.error">
+        <div class="widget-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div class="widget-card-title" style="color: #ef4444;">
+            <span class="material-symbols-outlined">error</span>
+            Error loading tools data
+          </div>
+          <div class="widget-card-subtitle" x-text="$store.toolsStore.error"></div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

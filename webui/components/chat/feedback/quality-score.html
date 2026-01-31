@@ -1,0 +1,17 @@
+<div class="quality-score" x-data="{ scored: false, score: null }">
+  <div class="quality-score-prompt" x-show="!scored">
+    <button class="quality-btn quality-btn-up" @click="score = 1; scored = true; $store.modelPerformance?.submitFeedback?.($el.closest('[data-msg-id]')?.dataset?.msgId, 1)"
+      title="Good response">
+      <span class="material-symbols-outlined">thumb_up</span>
+    </button>
+    <button class="quality-btn quality-btn-down" @click="score = 0; scored = true; $store.modelPerformance?.submitFeedback?.($el.closest('[data-msg-id]')?.dataset?.msgId, 0)"
+      title="Poor response">
+      <span class="material-symbols-outlined">thumb_down</span>
+    </button>
+  </div>
+  <div class="quality-score-thanks" x-show="scored" x-cloak>
+    <span class="material-symbols-outlined" x-text="score === 1 ? 'thumb_up' : 'thumb_down'"
+      :class="score === 1 ? 'quality-positive' : 'quality-negative'"></span>
+    <span class="quality-label">Feedback recorded</span>
+  </div>
+</div>

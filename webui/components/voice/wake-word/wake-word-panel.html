@@ -1,0 +1,58 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">hearing</span>
+    Wake Word Configuration
+  </div>
+
+  <!-- Enable / Disable toggle -->
+  <div class="voice-field">
+    <label class="voice-label">Enabled</label>
+    <label class="voice-toggle">
+      <input type="checkbox"
+        :checked="$store.voiceStore.wakeWord.enabled"
+        @change="$store.voiceStore.toggleWakeWord()">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Phrase -->
+  <div class="voice-field">
+    <label class="voice-label">Wake Phrase</label>
+    <input class="voice-input" type="text"
+      x-model="$store.voiceStore.wakeWord.phrase"
+      placeholder="Hey Fusion">
+  </div>
+
+  <!-- Sensitivity -->
+  <div class="voice-field">
+    <label class="voice-label">
+      Sensitivity
+      <span class="voice-label-value" x-text="$store.voiceStore.wakeWord.sensitivity.toFixed(2)"></span>
+    </label>
+    <input class="voice-slider" type="range" min="0" max="1" step="0.05"
+      x-model.number="$store.voiceStore.wakeWord.sensitivity">
+  </div>
+
+  <!-- Engine -->
+  <div class="voice-field">
+    <label class="voice-label">Engine</label>
+    <select class="voice-select" x-model="$store.voiceStore.wakeWord.engine">
+      <option value="porcupine">Porcupine</option>
+      <option value="snowboy">Snowboy</option>
+    </select>
+  </div>
+
+  <!-- Status -->
+  <div class="voice-field">
+    <label class="voice-label">Status</label>
+    <div class="voice-status">
+      <span class="voice-status-dot"
+        :class="{
+          'voice-status-ready': $store.voiceStore.wakeWord.status === 'listening',
+          'voice-status-offline': $store.voiceStore.wakeWord.status === 'inactive',
+          'voice-status-active': $store.voiceStore.wakeWord.status === 'triggered'
+        }"></span>
+      <span x-text="$store.voiceStore.wakeWord.status"></span>
+    </div>
+  </div>
+</div>

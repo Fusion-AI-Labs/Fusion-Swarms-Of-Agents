@@ -1,0 +1,88 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as trainingStore } from "/components/training/training-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/training.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.trainingStore.init()">
+    <div class="train-dashboard">
+
+      <!-- Header -->
+      <div class="train-header">
+        <h2>
+          <span class="material-symbols-outlined">model_training</span>
+          Training & Fine-tuning
+        </h2>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div class="train-header-stats">
+            Active Runs: <span x-text="$store.trainingStore.activeRunCount"></span>
+            &middot;
+            Datasets: <span x-text="$store.trainingStore.datasets.length"></span>
+          </div>
+          <button class="train-btn" @click="$store.trainingStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.trainingStore.loading ? 'spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="train-tabs">
+        <button class="train-tab" :class="$store.trainingStore.activeTab === 'runs' ? 'active' : ''"
+          @click="$store.trainingStore.setTab('runs')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">play_circle</span>
+          Runs
+        </button>
+        <button class="train-tab" :class="$store.trainingStore.activeTab === 'datasets' ? 'active' : ''"
+          @click="$store.trainingStore.setTab('datasets')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">dataset</span>
+          Datasets
+        </button>
+        <button class="train-tab" :class="$store.trainingStore.activeTab === 'config' ? 'active' : ''"
+          @click="$store.trainingStore.setTab('config')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">tune</span>
+          Config
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="train-content">
+        <template x-if="$store.trainingStore.activeTab === 'runs'">
+          <x-component path="/components/training/run-list.html"></x-component>
+        </template>
+        <template x-if="$store.trainingStore.activeTab === 'datasets'">
+          <x-component path="/components/training/dataset-list.html"></x-component>
+        </template>
+        <template x-if="$store.trainingStore.activeTab === 'config'">
+          <x-component path="/components/training/training-config.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.trainingStore.error">
+        <div class="train-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+            <span x-text="$store.trainingStore.error"></span>
+          </div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+
+</html>

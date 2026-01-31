@@ -1,0 +1,30 @@
+services:
+  fusion-swarms:
+    container_name: fusion-swarms
+    image: agent0ai/fusion-swarms:latest
+    volumes:
+      - ./fusion-swarms:/a0
+    ports:
+      - "50080:80"
+    depends_on:
+      fusion-rust-core:
+        condition: service_healthy
+
+  fusion-rust-core:
+    container_name: fusion-rust-core
+    build:
+      context: ../../
+      dockerfile: docker/rust/Dockerfile
+    ports:
+      - "5679:5679"
+    environment:
+      - RUST_WEBSOCKET_PORT=5679
+      - RUST_HOST=0.0.0.0
+      - RUST_LOG=info
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5679/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped

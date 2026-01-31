@@ -1,0 +1,86 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as mcpStore } from "/components/mcp/mcp-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/mcp.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.mcpStore.init()">
+    <div class="mcp-dashboard">
+
+      <!-- Header -->
+      <div class="mcp-header">
+        <h2>
+          <span class="material-symbols-outlined">hub</span>
+          MCP Servers
+          <span class="mcp-count"
+            x-text="$store.mcpStore.connectedCount + ' / ' + $store.mcpStore.totalCount + ' connected'"></span>
+        </h2>
+        <button class="mcp-btn" @click="$store.mcpStore.refresh()">
+          <span class="material-symbols-outlined" :class="$store.mcpStore.loading ? 'spin' : ''">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="mcp-tabs">
+        <button class="mcp-tab" :class="$store.mcpStore.activeTab === 'servers' ? 'active' : ''"
+          @click="$store.mcpStore.setTab('servers')">
+          <span class="material-symbols-outlined">dns</span>
+          Servers
+        </button>
+        <button class="mcp-tab" :class="$store.mcpStore.activeTab === 'tools' ? 'active' : ''"
+          @click="$store.mcpStore.setTab('tools')">
+          <span class="material-symbols-outlined">build</span>
+          Tools
+        </button>
+        <button class="mcp-tab" :class="$store.mcpStore.activeTab === 'config' ? 'active' : ''"
+          @click="$store.mcpStore.setTab('config')">
+          <span class="material-symbols-outlined">settings</span>
+          Config
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="mcp-content">
+        <template x-if="$store.mcpStore.activeTab === 'servers'">
+          <x-component path="/components/mcp/server-list.html"></x-component>
+        </template>
+        <template x-if="$store.mcpStore.activeTab === 'tools'">
+          <x-component path="/components/mcp/tool-list.html"></x-component>
+        </template>
+        <template x-if="$store.mcpStore.activeTab === 'config'">
+          <x-component path="/components/mcp/mcp-config.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.mcpStore.error">
+        <div class="mcp-form" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+            Error loading MCP data
+          </div>
+          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.mcpStore.error"></div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

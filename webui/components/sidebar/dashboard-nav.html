@@ -1,0 +1,303 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+    import { store as sidebarStore } from "/components/sidebar/sidebar-store.js";
+  </script>
+</head>
+
+<body>
+  <div x-data="{ open: { core: false, ai: false, gen: false, auto: false, infra: false } }" x-init="$store.dashboardNav.init()">
+    <div class="dashboard-nav">
+
+      <!-- ==================== CORE ==================== -->
+      <div class="dnav-group">
+        <button class="dnav-dropdown-btn" @click="open.core = !open.core">
+          <span class="dnav-dropdown-label">Core</span>
+          <span class="material-symbols-outlined dnav-arrow" :class="{ 'dnav-arrow-open': open.core }">chevron_right</span>
+        </button>
+        <div class="dnav-dropdown-items" x-show="open.core" x-collapse>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('chat') }"
+            @click="$store.dashboardNav.navigate('chat'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">chat</span>
+            <span>Chat</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('dashboard') }"
+            @click="$store.dashboardNav.navigate('dashboard'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span>Dashboard</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('messaging') }"
+            @click="$store.dashboardNav.navigate('messaging'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">forum</span>
+            <span>Messaging</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('voice') }"
+            @click="$store.dashboardNav.navigate('voice'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">record_voice_over</span>
+            <span>Voice</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== AI & MODELS ==================== -->
+      <div class="dnav-group">
+        <button class="dnav-dropdown-btn" @click="open.ai = !open.ai">
+          <span class="dnav-dropdown-label">AI & Models</span>
+          <span class="material-symbols-outlined dnav-arrow" :class="{ 'dnav-arrow-open': open.ai }">chevron_right</span>
+        </button>
+        <div class="dnav-dropdown-items" x-show="open.ai" x-collapse>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('providers') }"
+            @click="$store.dashboardNav.navigate('providers'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">cloud</span>
+            <span>Providers</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('tiers') }"
+            @click="$store.dashboardNav.navigate('tiers'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">account_balance</span>
+            <span>Tiers & Budget</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('prompts') }"
+            @click="$store.dashboardNav.navigate('prompts'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">description</span>
+            <span>Prompts</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('evaluation') }"
+            @click="$store.dashboardNav.navigate('evaluation'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">analytics</span>
+            <span>Evaluation</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== GENERATION ==================== -->
+      <div class="dnav-group">
+        <button class="dnav-dropdown-btn" @click="open.gen = !open.gen">
+          <span class="dnav-dropdown-label">Generation</span>
+          <span class="material-symbols-outlined dnav-arrow" :class="{ 'dnav-arrow-open': open.gen }">chevron_right</span>
+        </button>
+        <div class="dnav-dropdown-items" x-show="open.gen" x-collapse>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('imagegen') }"
+            @click="$store.dashboardNav.navigate('imagegen'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">image</span>
+            <span>Image Gen</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('batch') }"
+            @click="$store.dashboardNav.navigate('batch'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">batch_prediction</span>
+            <span>Batch</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('training') }"
+            @click="$store.dashboardNav.navigate('training'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">model_training</span>
+            <span>Training</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== AUTOMATION ==================== -->
+      <div class="dnav-group">
+        <button class="dnav-dropdown-btn" @click="open.auto = !open.auto">
+          <span class="dnav-dropdown-label">Automation</span>
+          <span class="material-symbols-outlined dnav-arrow" :class="{ 'dnav-arrow-open': open.auto }">chevron_right</span>
+        </button>
+        <div class="dnav-dropdown-items" x-show="open.auto" x-collapse>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('workflows') }"
+            @click="$store.dashboardNav.navigate('workflows'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">account_tree</span>
+            <span>Workflows</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('agents') }"
+            @click="$store.dashboardNav.navigate('agents'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">smart_toy</span>
+            <span>Agents</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('tools') }"
+            @click="$store.dashboardNav.navigate('tools'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">build</span>
+            <span>Tools & Browser</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== INFRASTRUCTURE ==================== -->
+      <div class="dnav-group">
+        <button class="dnav-dropdown-btn" @click="open.infra = !open.infra">
+          <span class="dnav-dropdown-label">Infrastructure</span>
+          <span class="material-symbols-outlined dnav-arrow" :class="{ 'dnav-arrow-open': open.infra }">chevron_right</span>
+        </button>
+        <div class="dnav-dropdown-items" x-show="open.infra" x-collapse>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('deployment') }"
+            @click="$store.dashboardNav.navigate('deployment'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">rocket_launch</span>
+            <span>Deployment</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('security') }"
+            @click="$store.dashboardNav.navigate('security'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">shield</span>
+            <span>Security</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('mcp') }"
+            @click="$store.dashboardNav.navigate('mcp'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">hub</span>
+            <span>MCP</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('settings') }"
+            @click="$store.dashboardNav.navigate('settings'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">settings</span>
+            <span>Settings</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  .dashboard-nav {
+    padding: 0.15rem 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dashboard-nav::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .dashboard-nav::-webkit-scrollbar-thumb {
+    background-color: rgba(155, 155, 155, 0.3);
+    border-radius: 4px;
+  }
+
+  /* ---- Dropdown group ---- */
+  .dnav-group {
+    margin-bottom: 2px;
+  }
+
+  .dnav-group:first-child {
+    margin-top: 0.5rem;
+  }
+
+  /* ---- Dropdown button (the group header) ---- */
+  .dnav-dropdown-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.4rem 0.55rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text, #e0e0e0);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    user-select: none;
+  }
+
+  .dnav-dropdown-btn:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .dnav-dropdown-label {
+    pointer-events: none;
+  }
+
+  /* ---- Arrow icon ---- */
+  .dnav-arrow {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.25);
+    transition: transform 0.25s ease, color 0.2s ease;
+  }
+
+  .dnav-dropdown-btn:hover .dnav-arrow {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .dnav-arrow-open {
+    transform: rotate(90deg);
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* ---- Dropdown items container ---- */
+  .dnav-dropdown-items {
+    padding: 2px 0 4px 0;
+  }
+
+  /* ---- Individual nav item ---- */
+  .dnav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.55rem 0.3rem 1.1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--color-text, #ccc);
+    font-size: 0.78rem;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    user-select: none;
+  }
+
+  .dnav-item:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+
+  .dnav-item.active {
+    background-color: var(--color-primary, #3b82f6);
+    color: #fff;
+  }
+
+  .dnav-item .material-symbols-outlined {
+    font-size: 17px;
+    opacity: 0.7;
+  }
+
+  .dnav-item:hover .material-symbols-outlined {
+    opacity: 0.9;
+  }
+
+  .dnav-item.active .material-symbols-outlined {
+    opacity: 1;
+  }
+
+  /* ---- Light mode ---- */
+  .light-mode .dnav-dropdown-btn {
+    color: #333;
+  }
+
+  .light-mode .dnav-arrow {
+    color: rgba(0, 0, 0, 0.2);
+  }
+
+  .light-mode .dnav-dropdown-btn:hover .dnav-arrow {
+    color: rgba(0, 0, 0, 0.4);
+  }
+
+  .light-mode .dnav-arrow-open {
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  .light-mode .dnav-item {
+    color: #444;
+  }
+
+  .light-mode .dnav-item:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: #111;
+  }
+
+  .light-mode .dnav-dropdown-btn:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+</style>
+
+</html>

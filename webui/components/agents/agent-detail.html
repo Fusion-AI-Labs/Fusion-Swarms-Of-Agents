@@ -1,0 +1,98 @@
+<div class="agents-detail-panel">
+  <template x-if="!$store.agentsStore.activeAgent">
+    <div class="agents-empty">
+      <span class="material-symbols-outlined">info</span>
+      <p>Select an agent from the List tab to view details.</p>
+    </div>
+  </template>
+
+  <template x-if="$store.agentsStore.activeAgent">
+    <div class="agents-detail-content">
+      <!-- Header -->
+      <div class="agents-detail-header">
+        <div class="agents-detail-title">
+          <h3 x-text="$store.agentsStore.activeAgent.name"></h3>
+          <span class="agents-type-badge"
+            :class="'agents-type-' + ($store.agentsStore.activeAgent.type || 'custom')"
+            x-text="$store.agentsStore.activeAgent.type || 'custom'"></span>
+          <span class="status-badge"
+            :class="{
+              'online': $store.agentsStore.activeAgent.status === 'running',
+              'offline': $store.agentsStore.activeAgent.status === 'stopped',
+              'error': $store.agentsStore.activeAgent.status === 'error'
+            }"
+            x-text="$store.agentsStore.activeAgent.status || 'unknown'"></span>
+        </div>
+        <div class="agents-detail-actions">
+          <template x-if="$store.agentsStore.activeAgent.status !== 'running'">
+            <button class="agents-action-btn agents-action-start"
+              @click="$store.agentsStore.startAgent($store.agentsStore.activeAgent.name)">
+              <span class="material-symbols-outlined">play_arrow</span> Start
+            </button>
+          </template>
+          <template x-if="$store.agentsStore.activeAgent.status === 'running'">
+            <button class="agents-action-btn agents-action-stop"
+              @click="$store.agentsStore.stopAgent($store.agentsStore.activeAgent.name)">
+              <span class="material-symbols-outlined">stop</span> Stop
+            </button>
+          </template>
+          <button class="agents-action-btn"
+            @click="$store.agentsStore.setTab('list')">
+            <span class="material-symbols-outlined">arrow_back</span> Back
+          </button>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="agents-detail-section">
+        <h4>Description</h4>
+        <p x-text="$store.agentsStore.activeAgent.description || 'No description provided.'"></p>
+      </div>
+
+      <!-- Performance Stats -->
+      <div class="agents-detail-section">
+        <h4>Performance</h4>
+        <div class="agents-stats-row">
+          <div class="agents-stat-card">
+            <div class="agents-stat-value" x-text="$store.agentsStore.activeAgent.stats?.requests || 0"></div>
+            <div class="agents-stat-label">Total Requests</div>
+          </div>
+          <div class="agents-stat-card">
+            <div class="agents-stat-value"
+              x-text="($store.agentsStore.activeAgent.stats?.avg_latency || 0).toFixed(0) + 'ms'"></div>
+            <div class="agents-stat-label">Avg Latency</div>
+          </div>
+          <div class="agents-stat-card">
+            <div class="agents-stat-value"
+              x-text="(($store.agentsStore.activeAgent.stats?.error_rate || 0) * 100).toFixed(1) + '%'"></div>
+            <div class="agents-stat-label">Error Rate</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuration -->
+      <div class="agents-detail-section">
+        <h4>Configuration</h4>
+        <pre class="agents-config-viewer"
+          x-text="JSON.stringify($store.agentsStore.activeAgent.config || {}, null, 2)"></pre>
+      </div>
+
+      <!-- Recent Messages -->
+      <div class="agents-detail-section">
+        <h4>Recent Messages</h4>
+        <div class="agents-messages-list">
+          <template x-for="msg in ($store.agentsStore.activeAgent.recentMessages || []).slice(0, 20)" :key="msg.id || msg.timestamp">
+            <div class="agents-message-item">
+              <span class="agents-message-time" x-text="new Date(msg.timestamp).toLocaleTimeString()"></span>
+              <span class="agents-message-from" x-text="msg.from || 'system'"></span>
+              <span class="agents-message-preview" x-text="msg.content?.substring(0, 120) || msg.preview || ''"></span>
+            </div>
+          </template>
+          <template x-if="!$store.agentsStore.activeAgent.recentMessages || $store.agentsStore.activeAgent.recentMessages.length === 0">
+            <div class="agents-empty-inline">No recent messages.</div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>

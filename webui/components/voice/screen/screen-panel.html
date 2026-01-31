@@ -1,0 +1,52 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">screen_share</span>
+    Screen Capture
+  </div>
+
+  <!-- Recording toggle -->
+  <div class="voice-field">
+    <label class="voice-label">Recording</label>
+    <label class="voice-toggle">
+      <input type="checkbox"
+        :checked="$store.voiceStore.screen.recording"
+        @change="$store.voiceStore._post('/api/voice/screen', {action: $store.voiceStore.screen.recording ? 'stop' : 'start'}).then(() => $store.voiceStore.refresh())">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Format -->
+  <div class="voice-field">
+    <label class="voice-label">Format</label>
+    <select class="voice-select" x-model="$store.voiceStore.screen.format">
+      <option value="webm">WebM</option>
+      <option value="mp4">MP4</option>
+    </select>
+  </div>
+
+  <!-- FPS -->
+  <div class="voice-field">
+    <label class="voice-label">FPS</label>
+    <select class="voice-select" x-model.number="$store.voiceStore.screen.fps">
+      <option value="15">15</option>
+      <option value="30">30</option>
+      <option value="60">60</option>
+    </select>
+  </div>
+
+  <!-- Duration -->
+  <div class="voice-field">
+    <label class="voice-label">Duration</label>
+    <span class="voice-label-value" x-text="$store.voiceStore.screen.duration_s + 's'"></span>
+  </div>
+
+  <!-- Start / Stop -->
+  <div class="voice-field">
+    <button class="voice-btn"
+      :class="$store.voiceStore.screen.recording ? 'voice-btn-danger' : 'voice-btn-primary'"
+      @click="$store.voiceStore._post('/api/voice/screen', {action: $store.voiceStore.screen.recording ? 'stop' : 'start'}).then(() => $store.voiceStore.refresh())">
+      <span class="material-symbols-outlined" x-text="$store.voiceStore.screen.recording ? 'stop' : 'fiber_manual_record'"></span>
+      <span x-text="$store.voiceStore.screen.recording ? 'Stop Recording' : 'Start Recording'"></span>
+    </button>
+  </div>
+</div>

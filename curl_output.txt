@@ -1,0 +1,36 @@
+Note: Unnecessary use of -X or --request, 
+Note: POST is already inferred.
+* Host localhost:5000 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0*   Trying [::1]:5000...
+* connect to ::1 port 5000 from ::1 port 51020 failed: Connection refused
+*   Trying 127.0.0.1:5000...
+* Established connection to localhost (127.0.0.1 port 5000) from 127.0.0.1 port 55960 
+* using HTTP/1.x
+> POST /message HTTP/1.1
+> Host: localhost:5000
+> User-Agent: curl/8.18.0
+> Accept: */*
+> Cookie: csrf_token_c373808b9dd41433=WApIv84WVTcFzQmqkBg-cqBCfGbQrDi48RcW2ugzYZ4
+> Content-Type: application/json
+> X-CSRF-Token: WApIv84WVTcFzQmqkBg-cqBCfGbQrDi48RcW2ugzYZ4
+> Origin: http://localhost:5000
+> Content-Length: 62
+> 
+} [62 bytes data]
+* upload completely sent off: 62 bytes
+< HTTP/1.1 403 FORBIDDEN
+< Server: Werkzeug/3.1.5 Python/3.12.8
+< Date: Fri, 30 Jan 2026 19:39:26 GMT
+< Content-Type: text/html; charset=utf-8
+< Content-Length: 29
+< Vary: Cookie
+< Connection: close
+< 
+{ [29 bytes data]
+100     91 100     29 100     62  15491  33119                              0100     91 100     29 100     62  15319  32752                              0100     91 100     29 100     62  15151  32392                              0
+* shutting down connection #0
+CSRF token missing or invalid

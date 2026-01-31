@@ -1,0 +1,362 @@
+/* ===== Batch Processing Dashboard ===== */
+
+.batch-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background-color: var(--color-chat-background, #0a0a0a);
+  color: var(--color-text, #e0e0e0);
+  scrollbar-width: thin;
+}
+
+.batch-dashboard::-webkit-scrollbar {
+  width: 6px;
+}
+
+.batch-dashboard::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.4);
+  border-radius: 6px;
+}
+
+.batch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-border, #222);
+}
+
+.batch-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.batch-header h2 .material-symbols-outlined {
+  font-size: 24px;
+  color: #22c55e;
+}
+
+.batch-header-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #888);
+}
+
+.batch-header-stats span {
+  color: #22c55e;
+  font-weight: 600;
+}
+
+/* ===== Tabs ===== */
+
+.batch-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border, #222);
+}
+
+.batch-tab {
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #888);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.batch-tab:hover {
+  color: var(--color-text, #e0e0e0);
+}
+
+.batch-tab.active {
+  color: #22c55e;
+  border-bottom-color: #22c55e;
+}
+
+/* ===== Content ===== */
+
+.batch-content {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ===== Job Card ===== */
+
+.batch-job-card {
+  background-color: var(--color-panel, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: border-color 0.2s ease;
+}
+
+.batch-job-card:hover {
+  border-color: #22c55e;
+}
+
+.batch-job-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.batch-job-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text, #e0e0e0);
+}
+
+.batch-job-meta {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary, #888);
+  display: flex;
+  gap: 1rem;
+}
+
+/* ===== Progress ===== */
+
+.batch-progress {
+  width: 100%;
+  height: 8px;
+  background-color: var(--color-border, #222);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.batch-progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  transition: width 0.5s ease;
+}
+
+.batch-progress-bar.failed {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.batch-progress-label {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary, #888);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ===== Badge ===== */
+
+.batch-badge {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.batch-badge.running { background: rgba(34, 197, 94, 0.15); color: #22c55e; animation: batch-pulse 2s ease-in-out infinite; }
+.batch-badge.queued { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+.batch-badge.completed { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.batch-badge.failed { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.batch-badge.cancelled { background: rgba(100, 100, 100, 0.15); color: #888; }
+
+@keyframes batch-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ===== Button ===== */
+
+.batch-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #222);
+  background: var(--color-panel, #111);
+  color: var(--color-text, #ccc);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.batch-btn:hover {
+  background: var(--color-background-hover, #1a1a1a);
+  border-color: #22c55e;
+  color: #fff;
+}
+
+.batch-btn.primary {
+  background: #22c55e;
+  color: #000;
+  border-color: #22c55e;
+  font-weight: 600;
+}
+
+.batch-btn.primary:hover {
+  background: #16a34a;
+}
+
+.batch-btn.danger {
+  color: #ef4444;
+}
+
+.batch-btn.danger:hover {
+  border-color: #ef4444;
+}
+
+.batch-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* ===== Table ===== */
+
+.batch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.batch-table th {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-border, #222);
+  color: var(--color-text-secondary, #888);
+  font-weight: 500;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.batch-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-border, #1a1a1a);
+  color: var(--color-text, #e0e0e0);
+}
+
+.batch-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ===== Empty State ===== */
+
+.batch-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.85rem;
+}
+
+.batch-empty .material-symbols-outlined {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 0.75rem;
+  opacity: 0.3;
+}
+
+/* ===== Config Form ===== */
+
+.batch-config-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.batch-config-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.batch-config-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #888);
+}
+
+.batch-config-input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #222);
+  background: var(--color-input, #0d0d0d);
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.batch-config-input:focus {
+  border-color: #22c55e;
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 768px) {
+  .batch-dashboard {
+    padding: 1rem;
+  }
+
+  .batch-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .batch-config-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Light Mode ===== */
+
+.light-mode .batch-dashboard {
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.light-mode .batch-job-card {
+  background-color: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .batch-btn {
+  background: #fff;
+  border-color: #ccc;
+  color: #333;
+}
+
+.light-mode .batch-btn:hover {
+  background: #f0f0f0;
+}
+
+.light-mode .batch-config-input {
+  background: #fff;
+  border-color: #ccc;
+  color: #333;
+}
+
+.light-mode .batch-table td {
+  color: #333;
+  border-bottom-color: #eee;
+}
+
+.light-mode .batch-table th {
+  border-bottom-color: #ddd;
+  color: #666;
+}

@@ -1,0 +1,85 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as memoryStore } from "/components/memory/memory-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/memory.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.memoryStore.init()">
+    <div class="mem-dashboard">
+
+      <!-- Header -->
+      <div class="mem-header">
+        <h2>
+          <span class="material-symbols-outlined">psychology</span>
+          Memory System
+          <span class="mem-count" x-text="$store.memoryStore.totalMemories + ' memories'"></span>
+        </h2>
+        <button class="mem-btn" @click="$store.memoryStore.refresh()">
+          <span class="material-symbols-outlined" :class="$store.memoryStore.loading ? 'spin' : ''">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="mem-tabs">
+        <button class="mem-tab" :class="$store.memoryStore.activeTab === 'browse' ? 'active' : ''"
+          @click="$store.memoryStore.setTab('browse')">
+          <span class="material-symbols-outlined">folder_open</span>
+          Browse
+        </button>
+        <button class="mem-tab" :class="$store.memoryStore.activeTab === 'search' ? 'active' : ''"
+          @click="$store.memoryStore.setTab('search')">
+          <span class="material-symbols-outlined">search</span>
+          Search
+        </button>
+        <button class="mem-tab" :class="$store.memoryStore.activeTab === 'stats' ? 'active' : ''"
+          @click="$store.memoryStore.setTab('stats')">
+          <span class="material-symbols-outlined">analytics</span>
+          Stats
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="mem-content">
+        <template x-if="$store.memoryStore.activeTab === 'browse'">
+          <x-component path="/components/memory/memory-browse.html"></x-component>
+        </template>
+        <template x-if="$store.memoryStore.activeTab === 'search'">
+          <x-component path="/components/memory/memory-search.html"></x-component>
+        </template>
+        <template x-if="$store.memoryStore.activeTab === 'stats'">
+          <x-component path="/components/memory/memory-stats.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.memoryStore.error">
+        <div class="mem-entry" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+            Error loading memory data
+          </div>
+          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.memoryStore.error"></div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

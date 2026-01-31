@@ -1,0 +1,93 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/components/messaging/messaging-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/messaging.css">
+</head>
+<body>
+  <div x-data x-init="$store.messagingStore.init()" x-destroy="$store.messagingStore.destroy()">
+    <template x-if="$store.messagingStore">
+      <div class="msg-dashboard">
+
+        <!-- Header -->
+        <div class="msg-header">
+          <h2>Messaging Gateway</h2>
+          <div class="msg-header-stats">
+            <span class="msg-stat">
+              <span class="material-symbols-outlined">link</span>
+              <span x-text="$store.messagingStore.connectedCount + '/' + $store.messagingStore.channels.length"></span> Connected
+            </span>
+            <span class="msg-stat">
+              <span class="material-symbols-outlined">chat</span>
+              <span x-text="$store.messagingStore.totalMessages"></span> Messages (24h)
+            </span>
+            <span class="msg-stat">
+              <span class="material-symbols-outlined">person</span>
+              <span x-text="$store.messagingStore.totalSessions"></span> Sessions
+            </span>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="msg-tabs">
+          <button class="msg-tab" :class="{'msg-tab-active': $store.messagingStore.activeTab === 'channels'}"
+            @click="$store.messagingStore.setTab('channels')">
+            <span class="material-symbols-outlined">forum</span> Channels
+          </button>
+          <button class="msg-tab" :class="{'msg-tab-active': $store.messagingStore.activeTab === 'routing'}"
+            @click="$store.messagingStore.setTab('routing')">
+            <span class="material-symbols-outlined">alt_route</span> Routing
+          </button>
+          <button class="msg-tab" :class="{'msg-tab-active': $store.messagingStore.activeTab === 'sessions'}"
+            @click="$store.messagingStore.setTab('sessions')">
+            <span class="material-symbols-outlined">group</span> Sessions
+          </button>
+        </div>
+
+        <!-- Channels Tab -->
+        <template x-if="$store.messagingStore.activeTab === 'channels'">
+          <div class="msg-channels-grid">
+            <template x-for="ch in $store.messagingStore.channels" :key="ch.id">
+              <x-component path="messaging/channel-card.html" x-data="{ channel: ch }"></x-component>
+            </template>
+          </div>
+        </template>
+
+        <!-- Routing Tab -->
+        <template x-if="$store.messagingStore.activeTab === 'routing'">
+          <div class="msg-section">
+            <x-component path="messaging/routing/routing-rules.html"></x-component>
+            <x-component path="messaging/routing/allowlist.html"></x-component>
+          </div>
+        </template>
+
+        <!-- Sessions Tab -->
+        <template x-if="$store.messagingStore.activeTab === 'sessions'">
+          <div class="msg-section">
+            <x-component path="messaging/routing/sessions.html"></x-component>
+          </div>
+        </template>
+
+        <!-- Channel Detail Panel -->
+        <template x-if="$store.messagingStore.selectedChannel">
+          <div class="msg-detail-overlay" @click.self="$store.messagingStore.selectChannel(null)">
+            <div class="msg-detail-panel">
+              <div class="msg-detail-header">
+                <h3 x-text="$store.messagingStore.getChannel($store.messagingStore.selectedChannel)?.name || 'Channel'"></h3>
+                <button @click="$store.messagingStore.selectChannel(null)">
+                  <span class="material-symbols-outlined">close</span>
+                </button>
+              </div>
+              <div class="msg-detail-body">
+                <x-component :path="'messaging/channels/' + $store.messagingStore.selectedChannel + '.html'"></x-component>
+              </div>
+            </div>
+          </div>
+        </template>
+
+      </div>
+    </template>
+  </div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<div>
+  <!-- Search Input -->
+  <div class="mem-search-container">
+    <div class="mem-search-wrapper">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" x-model="$store.memoryStore.searchQuery"
+        placeholder="Search memories by content..."
+        @keydown.enter="$store.memoryStore.search()">
+    </div>
+    <button class="mem-btn primary" @click="$store.memoryStore.search()">
+      <span class="material-symbols-outlined">search</span>
+      Search
+    </button>
+  </div>
+
+  <!-- Results -->
+  <template x-if="$store.memoryStore.searchResults.length === 0 && $store.memoryStore.searchQuery && !$store.memoryStore.loading">
+    <div class="mem-empty">
+      <span class="material-symbols-outlined">search_off</span>
+      <div>No results found</div>
+      <div style="font-size: 0.75rem;">Try a different search query.</div>
+    </div>
+  </template>
+
+  <template x-if="!$store.memoryStore.searchQuery">
+    <div class="mem-empty">
+      <span class="material-symbols-outlined">search</span>
+      <div>Enter a search query</div>
+      <div style="font-size: 0.75rem;">Search across all memory areas by content.</div>
+    </div>
+  </template>
+
+  <div class="mem-entry-list">
+    <template x-for="result in $store.memoryStore.searchResults" :key="result.id">
+      <div class="mem-search-result">
+        <div class="mem-entry-content" x-text="result.content || result.text || ''"></div>
+        <div class="mem-entry-meta">
+          <span class="mem-area-badge" :class="result.area" x-text="result.area || 'unknown'"></span>
+          <template x-if="result.score !== undefined">
+            <span class="mem-search-score" x-text="'Score: ' + (result.score * 100).toFixed(1) + '%'"></span>
+          </template>
+          <span x-text="result.timestamp ? new Date(result.timestamp).toLocaleString() : ''"></span>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>

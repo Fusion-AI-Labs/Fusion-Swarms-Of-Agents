@@ -1,0 +1,54 @@
+<div class="image-gen-panel" x-data>
+  <div class="image-gen-panel-header">
+    <span class="material-symbols-outlined">photo_library</span>
+    Gallery
+    <span style="margin-left:auto;font-size:0.75rem;color:var(--color-text-secondary);"
+      x-text="$store.imageGenStore.imageCount + ' images'"></span>
+  </div>
+
+  <!-- Empty state -->
+  <template x-if="!$store.imageGenStore.images.length && !$store.imageGenStore.loading">
+    <div class="image-gen-empty">
+      <span class="material-symbols-outlined" style="font-size:56px;opacity:0.2;">photo_library</span>
+      <p>No images generated yet.</p>
+      <p style="font-size:0.75rem;opacity:0.5;">Go to the Generate tab to create your first image.</p>
+    </div>
+  </template>
+
+  <!-- Image grid -->
+  <div class="image-gen-grid" x-show="$store.imageGenStore.images.length">
+    <template x-for="image in $store.imageGenStore.images" :key="image.id || image.name">
+      <div class="image-gen-card">
+        <!-- Thumbnail -->
+        <div class="image-gen-card-thumb">
+          <template x-if="image.url || image.thumbnail">
+            <img :src="image.thumbnail || image.url" :alt="image.prompt || 'Generated image'">
+          </template>
+          <template x-if="!image.url && !image.thumbnail">
+            <div class="image-gen-card-placeholder">
+              <span class="material-symbols-outlined">image</span>
+            </div>
+          </template>
+        </div>
+
+        <!-- Info -->
+        <div class="image-gen-card-info">
+          <div class="image-gen-card-prompt" x-text="(image.prompt || 'No prompt').substring(0, 60) + (image.prompt?.length > 60 ? '...' : '')"></div>
+          <div class="image-gen-card-meta">
+            <span x-text="image.model || 'unknown'"></span>
+            <span>&middot;</span>
+            <span x-text="image.created_at ? new Date(image.created_at).toLocaleDateString() : ''"></span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="image-gen-card-actions">
+          <button class="image-gen-btn-icon" title="Delete"
+            @click="$store.imageGenStore.deleteImage(image.id || image.name)">
+            <span class="material-symbols-outlined">delete</span>
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>

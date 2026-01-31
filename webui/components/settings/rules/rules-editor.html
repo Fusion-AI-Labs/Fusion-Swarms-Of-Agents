@@ -1,0 +1,136 @@
+<div x-data="{
+  selectedId: null,
+  editorContent: '',
+  dirty: false,
+  adding: false,
+  newPath: '',
+
+  selectRule(rule) {
+    this.selectedId = rule.id;
+    this.editorContent = rule.content || '';
+    this.dirty = false;
+  },
+
+  markDirty() {
+    this.dirty = true;
+  },
+
+  async save() {
+    const rule = $store.settingsDashStore.rules.find(r => r.id === this.selectedId);
+    if (!rule) return;
+    await $store.settingsDashStore.saveRule({ ...rule, content: this.editorContent });
+    this.dirty = false;
+  },
+
+  revert() {
+    const rule = $store.settingsDashStore.rules.find(r => r.id === this.selectedId);
+    if (rule) this.editorContent = rule.content || '';
+    this.dirty = false;
+  },
+
+  async addRule() {
+    if (!this.newPath.trim()) return;
+    await $store.settingsDashStore.saveRule({ path: this.newPath, content: '' });
+    this.newPath = '';
+    this.adding = false;
+  },
+
+  async deleteSelected() {
+    if (!this.selectedId) return;
+    await $store.settingsDashStore.deleteRule(this.selectedId);
+    this.selectedId = null;
+    this.editorContent = '';
+  }
+}">
+
+  <div style="display: flex; gap: 1rem; min-height: 400px;">
+    <!-- Left: Rule Files List -->
+    <div style="width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 0.25rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span style="font-size: 0.78rem; font-weight: 500; color: var(--color-text-secondary, #888);">Rule Files</span>
+        <button class="sdash-btn" style="padding: 0.2rem 0.4rem;" @click="adding = !adding" title="Add rule file">
+          <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+        </button>
+      </div>
+
+      <!-- Add Rule -->
+      <template x-if="adding">
+        <div style="display: flex; gap: 0.25rem; margin-bottom: 0.5rem;">
+          <input type="text" x-model="newPath" placeholder="path/to/rule.md"
+            style="flex: 1; padding: 0.3rem 0.4rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem;"
+            @keydown.enter="addRule()">
+          <button class="sdash-btn" style="padding: 0.2rem 0.4rem;" @click="addRule()">
+            <span class="material-symbols-outlined" style="font-size: 14px;">check</span>
+          </button>
+        </div>
+      </template>
+
+      <!-- File List -->
+      <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.2rem;">
+        <template x-for="rule in $store.settingsDashStore.rules" :key="rule.id">
+          <div class="sdash-rule-item" :class="selectedId === rule.id ? 'active' : ''"
+            @click="selectRule(rule)">
+            <span class="material-symbols-outlined" style="font-size: 14px; color: #22c55e;">description</span>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                x-text="rule.path || rule.name || 'Untitled'"></div>
+              <div style="font-size: 0.6rem; color: var(--color-text-secondary, #666);"
+                x-text="rule.lastModified ? new Date(rule.lastModified).toLocaleDateString() : ''"></div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <template x-if="$store.settingsDashStore.rules.length === 0">
+        <div style="font-size: 0.72rem; color: var(--color-text-secondary, #888); text-align: center; padding: 1rem;">
+          No rule files.
+        </div>
+      </template>
+    </div>
+
+    <!-- Right: Editor -->
+    <div style="flex: 1; display: flex; flex-direction: column;">
+      <template x-if="selectedId">
+        <div style="flex: 1; display: flex; flex-direction: column;">
+          <!-- Toolbar -->
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <div style="font-size: 0.78rem; color: var(--color-text-secondary, #888); display: flex; align-items: center; gap: 0.4rem;">
+              <span class="material-symbols-outlined" style="font-size: 16px;">edit_document</span>
+              <span x-text="$store.settingsDashStore.rules.find(r => r.id === selectedId)?.path || 'Rule Editor'"></span>
+              <template x-if="dirty">
+                <span style="color: #f59e0b; font-size: 0.65rem;">(unsaved)</span>
+              </template>
+            </div>
+            <div style="display: flex; gap: 0.4rem;">
+              <button class="sdash-btn" :disabled="!dirty" @click="save()">
+                <span class="material-symbols-outlined" style="font-size: 16px;">save</span>
+                Save
+              </button>
+              <button class="sdash-btn" :disabled="!dirty" @click="revert()">
+                <span class="material-symbols-outlined" style="font-size: 16px;">undo</span>
+                Revert
+              </button>
+              <button class="sdash-btn" style="color: #ef4444;" @click="deleteSelected()">
+                <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Textarea Editor -->
+          <textarea x-model="editorContent" @input="markDirty()"
+            class="sdash-code-editor"
+            spellcheck="false"></textarea>
+        </div>
+      </template>
+
+      <template x-if="!selectedId">
+        <div style="flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary, #888); font-size: 0.85rem;">
+          <div style="text-align: center;">
+            <span class="material-symbols-outlined" style="font-size: 48px; display: block; margin-bottom: 0.5rem; opacity: 0.3;">description</span>
+            Select a rule file to edit
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

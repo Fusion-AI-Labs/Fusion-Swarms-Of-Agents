@@ -1,0 +1,85 @@
+<div>
+  <template x-if="!$store.workflowsStore.selectedWorkflow">
+    <div class="wf-empty">
+      <span class="material-symbols-outlined">edit</span>
+      Select a workflow to edit, or create a new one from the Workflows tab.
+    </div>
+  </template>
+
+  <template x-if="$store.workflowsStore.selectedWorkflow">
+    <div>
+      <!-- Workflow Name -->
+      <div class="wf-card">
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <div>
+            <label style="font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Workflow Name</label>
+            <input type="text" class="wf-input"
+              x-model="$store.workflowsStore.selectedWorkflow.name"
+              placeholder="My Workflow">
+          </div>
+          <div>
+            <label style="font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Description</label>
+            <textarea class="wf-input wf-textarea"
+              x-model="$store.workflowsStore.selectedWorkflow.description"
+              placeholder="Describe what this workflow does..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div style="margin-top: 1rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Steps</h3>
+          <button class="wf-btn" @click="$store.workflowsStore.addStep()">
+            <span class="material-symbols-outlined">add</span>
+            Add Step
+          </button>
+        </div>
+
+        <template x-for="(step, index) in $store.workflowsStore.selectedWorkflow.steps" :key="index">
+          <div>
+            <div class="wf-step">
+              <div class="wf-step-number" x-text="index + 1"></div>
+              <div class="wf-step-body">
+                <select class="wf-input wf-select" style="width: auto; min-width: 140px;"
+                  x-model="step.type">
+                  <option value="tool_call">Tool Call</option>
+                  <option value="model_call">Model Call</option>
+                  <option value="condition">Condition</option>
+                  <option value="loop">Loop</option>
+                </select>
+                <input type="text" class="wf-input" style="flex: 1; min-width: 180px;"
+                  x-model="step.name"
+                  placeholder="Step name...">
+              </div>
+              <button class="wf-btn danger" @click="$store.workflowsStore.removeStep(index)">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <template x-if="index < $store.workflowsStore.selectedWorkflow.steps.length - 1">
+              <div class="wf-step-connector"></div>
+            </template>
+          </div>
+        </template>
+
+        <template x-if="$store.workflowsStore.selectedWorkflow.steps.length === 0">
+          <div class="wf-empty" style="padding: 1.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 32px;">add_circle_outline</span>
+            No steps yet. Click "Add Step" to build your workflow.
+          </div>
+        </template>
+      </div>
+
+      <!-- Save -->
+      <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+        <button class="wf-btn primary" @click="$store.workflowsStore.saveWorkflow()">
+          <span class="material-symbols-outlined">save</span>
+          Save Workflow
+        </button>
+        <button class="wf-btn" @click="$store.workflowsStore.setTab('list')">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </template>
+</div>

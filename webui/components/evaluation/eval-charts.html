@@ -1,0 +1,117 @@
+<div x-data="{
+  getBarWidth(val, max) {
+    if (!max || max === 0) return '0%';
+    return Math.min(100, (val / max) * 100) + '%';
+  },
+  getMaxScore() {
+    const runs = $store.evalStore.benchmarkRuns || [];
+    let max = 0;
+    runs.forEach(r => {
+      Object.values(r.results || {}).forEach(v => {
+        if (v.overall > max) max = v.overall;
+      });
+    });
+    return max || 100;
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">bar_chart</span>
+    Evaluation Charts
+  </div>
+
+  <!-- Model Comparison Bar Chart -->
+  <div class="eval-card">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.75rem;">Model Comparison</div>
+
+    <template x-if="($store.evalStore.benchmarkRuns || []).length === 0">
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary, #888); text-align: center; padding: 1rem;">
+        Run benchmarks to see model comparisons.
+      </div>
+    </template>
+
+    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+      <template x-for="run in ($store.evalStore.benchmarkRuns || [])" :key="run.id">
+        <div>
+          <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888); margin-bottom: 0.3rem;" x-text="run.suite || 'Benchmark'"></div>
+          <template x-for="(result, model) in (run.results || {})" :key="model">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+              <span style="font-size: 0.72rem; min-width: 100px; text-align: right; color: var(--color-text, #ccc);" x-text="model"></span>
+              <div style="flex: 1; height: 20px; background: var(--color-border, #222); border-radius: 4px; overflow: hidden; position: relative;">
+                <div style="height: 100%; border-radius: 4px; background: linear-gradient(90deg, #22c55e, #4ade80); transition: width 0.5s ease;"
+                  :style="'width: ' + getBarWidth(result.overall || 0, getMaxScore())"></div>
+              </div>
+              <span style="font-size: 0.72rem; min-width: 40px; font-weight: 600; color: #22c55e;"
+                x-text="result.overall != null ? result.overall : '-'"></span>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Pass Rate Trend -->
+  <div class="eval-card" style="margin-top: 0.75rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.75rem;">Pass Rate Trend</div>
+
+    <template x-if="($store.evalStore.results || []).length === 0">
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary, #888); text-align: center; padding: 1rem;">
+        Run evaluations to see trends.
+      </div>
+    </template>
+
+    <!-- CSS-only trend line using divs -->
+    <div style="display: flex; align-items: flex-end; gap: 2px; height: 100px; padding: 0 0.25rem;">
+      <template x-for="(point, i) in ($store.evalStore.trendData || []).slice(-30)" :key="i">
+        <div style="flex: 1; min-width: 4px; border-radius: 2px 2px 0 0; transition: height 0.3s ease;"
+          :style="'height: ' + (point.value || 0) + '%; background: ' + (point.value >= 80 ? '#22c55e' : (point.value >= 50 ? '#f59e0b' : '#ef4444')) + ';'"
+          :title="(point.label || '') + ': ' + (point.value || 0) + '%'">
+        </div>
+      </template>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--color-text-secondary, #666); margin-top: 0.25rem; padding: 0 0.25rem;">
+      <span>Older</span>
+      <span>Recent</span>
+    </div>
+  </div>
+
+  <!-- Score Distribution Histogram -->
+  <div class="eval-card" style="margin-top: 0.75rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.75rem;">Score Distribution</div>
+
+    <template x-if="($store.evalStore.results || []).length === 0">
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary, #888); text-align: center; padding: 1rem;">
+        No evaluation results to display.
+      </div>
+    </template>
+
+    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+      <template x-for="bucket in [
+        { label: '90-100%', min: 90, max: 100, color: '#22c55e' },
+        { label: '80-89%', min: 80, max: 89, color: '#4ade80' },
+        { label: '70-79%', min: 70, max: 79, color: '#a3e635' },
+        { label: '60-69%', min: 60, max: 69, color: '#f59e0b' },
+        { label: '50-59%', min: 50, max: 59, color: '#fb923c' },
+        { label: '0-49%', min: 0, max: 49, color: '#ef4444' },
+      ]" :key="bucket.label">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 0.68rem; min-width: 50px; text-align: right; color: var(--color-text-secondary, #888);" x-text="bucket.label"></span>
+          <div style="flex: 1; height: 16px; background: var(--color-border, #222); border-radius: 3px; overflow: hidden;">
+            <div style="height: 100%; border-radius: 3px; transition: width 0.5s ease;"
+              :style="'width: ' + (($store.evalStore.results || []).filter(r => {
+                const score = (r.score || 0) * 100;
+                return score >= bucket.min && score <= bucket.max;
+              }).length / Math.max(1, ($store.evalStore.results || []).length) * 100) + '%; background: ' + bucket.color + ';'">
+            </div>
+          </div>
+          <span style="font-size: 0.68rem; min-width: 20px; color: var(--color-text-secondary, #888);"
+            x-text="($store.evalStore.results || []).filter(r => {
+              const score = (r.score || 0) * 100;
+              return score >= bucket.min && score <= bucket.max;
+            }).length">
+          </span>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,81 @@
+<div class="allowlist-section" x-data="{
+  newEntry: '',
+  adding: false,
+
+  async addToAllowlist() {
+    const entry = this.newEntry.trim();
+    if (!entry) return;
+    this.adding = true;
+    try {
+      const api = globalThis.fetchApi || globalThis.fetch;
+      await api('/api/gateway/routing/allowlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sender: entry }),
+      });
+      this.newEntry = '';
+      $store.messagingStore.refresh();
+    } catch (e) {
+      console.error('Failed to add to allowlist:', e);
+    } finally {
+      this.adding = false;
+    }
+  },
+
+  async removeFromAllowlist(sender) {
+    if (!confirm('Remove ' + sender + ' from the allowlist?')) return;
+    try {
+      const api = globalThis.fetchApi || globalThis.fetch;
+      await api('/api/gateway/routing/allowlist/' + encodeURIComponent(sender), {
+        method: 'DELETE',
+      });
+      $store.messagingStore.refresh();
+    } catch (e) {
+      console.error('Failed to remove from allowlist:', e);
+    }
+  },
+}">
+  <div class="section-header">
+    <h3>DM Allowlist</h3>
+    <span class="msg-stat" x-show="$store.messagingStore.allowlist.length">
+      <span x-text="$store.messagingStore.allowlist.length"></span> entries
+    </span>
+  </div>
+
+  <p class="allowlist-description">
+    Only senders on this list can initiate direct message conversations.
+    Leave empty to allow all senders.
+  </p>
+
+  <!-- Allowlist entries -->
+  <div class="allowlist-list">
+    <template x-for="(entry, idx) in $store.messagingStore.allowlist" :key="entry.sender || entry.id || idx">
+      <div class="allowlist-item">
+        <div class="allowlist-item-info">
+          <span class="material-symbols-outlined" style="font-size:16px;opacity:0.5">person</span>
+          <span class="allowlist-item-sender" x-text="entry.sender || entry"></span>
+          <span class="allowlist-item-channel" x-show="entry.channel" x-text="entry.channel"></span>
+        </div>
+        <button class="config-btn" @click="removeFromAllowlist(entry.sender || entry)" title="Remove">
+          <span class="material-symbols-outlined" style="color:#ef4444;font-size:18px">close</span>
+        </button>
+      </div>
+    </template>
+  </div>
+
+  <!-- Empty state -->
+  <div class="routing-empty" x-show="!$store.messagingStore.allowlist.length">
+    <span class="material-symbols-outlined" style="font-size:32px;opacity:0.3">shield</span>
+    <p>Allowlist is empty. All senders are currently permitted.</p>
+  </div>
+
+  <!-- Add new entry -->
+  <div class="allowlist-add">
+    <input class="config-input" type="text" x-model="newEntry"
+      placeholder="Phone number, username, or sender ID"
+      @keydown.enter="addToAllowlist()">
+    <button class="config-btn config-btn-save" @click="addToAllowlist()" :disabled="adding || !newEntry.trim()">
+      <span class="material-symbols-outlined">add</span> Add
+    </button>
+  </div>
+</div>

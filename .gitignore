@@ -1,0 +1,33 @@
+# Systems
+__pycache__/
+*.py[cod]
+*.so
+
+# Environments
+venv/
+.venv/
+.venv_ui/
+env/
+
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Data & Logs
+tmp/
+logs/
+*.log
+*.sqlite
+*.db
+
+# Rust build artifacts
+rust_core/target/
+
+# Browsers / large binaries
+.playwright-browsers/
+Voice_Tests/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,78 @@
+<div x-data="{
+  builtins: [
+    {
+      name: 'Code Review',
+      description: 'Thorough code review with security, performance, and maintainability checks.',
+      content: 'Review the following {{language}} code for {{review_type}}:\n\n```\n{{code}}\n```\n\nFocus on:\n- Security vulnerabilities\n- Performance issues\n- Code maintainability\n- Best practices\n\nProvide specific line-by-line feedback.',
+      variables: ['language', 'review_type', 'code'],
+      icon: 'code'
+    },
+    {
+      name: 'Summarization',
+      description: 'Concise summarization of documents, articles, or text blocks.',
+      content: 'Summarize the following {{content_type}} in {{format}} format:\n\n{{text}}\n\nKeep the summary under {{max_words}} words. Focus on key points and actionable insights.',
+      variables: ['content_type', 'format', 'text', 'max_words'],
+      icon: 'summarize'
+    },
+    {
+      name: 'Translation',
+      description: 'Accurate translation preserving tone and context.',
+      content: 'Translate the following text from {{source_language}} to {{target_language}}.\n\nPreserve the original tone and context. If there are technical terms, keep them accurate.\n\nText:\n{{text}}',
+      variables: ['source_language', 'target_language', 'text'],
+      icon: 'translate'
+    },
+    {
+      name: 'Bug Fix',
+      description: 'Diagnose and fix bugs with clear explanations.',
+      content: 'The following {{language}} code has a bug:\n\n```\n{{code}}\n```\n\nError message:\n{{error}}\n\nDiagnose the root cause and provide a corrected version with an explanation of what was wrong.',
+      variables: ['language', 'code', 'error'],
+      icon: 'bug_report'
+    },
+    {
+      name: 'Documentation',
+      description: 'Generate clear documentation for code, APIs, or systems.',
+      content: 'Generate {{doc_type}} documentation for the following {{language}} code:\n\n```\n{{code}}\n```\n\nInclude:\n- Purpose and overview\n- Parameters/arguments\n- Return values\n- Usage examples\n- Edge cases',
+      variables: ['doc_type', 'language', 'code'],
+      icon: 'article'
+    },
+    {
+      name: 'Refactor',
+      description: 'Refactor code for better structure, readability, and performance.',
+      content: 'Refactor the following {{language}} code to improve {{goal}}:\n\n```\n{{code}}\n```\n\nRequirements:\n- Maintain existing functionality\n- Follow {{language}} best practices\n- Add comments explaining significant changes\n- Keep the public API unchanged unless specified',
+      variables: ['language', 'goal', 'code'],
+      icon: 'construction'
+    }
+  ],
+  useTemplate(tpl) {
+    $store.promptsStore.selectTemplate({
+      name: tpl.name,
+      description: tpl.description,
+      content: tpl.content,
+      variables: tpl.variables,
+      version: 1
+    });
+  }
+}">
+  <div class="template-library-grid">
+    <template x-for="tpl in builtins" :key="tpl.name">
+      <div class="template-card">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <span class="material-symbols-outlined" style="font-size: 22px; color: #22c55e;" x-text="tpl.icon"></span>
+          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;" x-text="tpl.name"></h3>
+        </div>
+        <p style="font-size: 0.75rem; color: var(--color-text-secondary, #888); margin: 0 0 0.6rem; line-height: 1.4;"
+          x-text="tpl.description"></p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.75rem;">
+          <template x-for="v in tpl.variables" :key="v">
+            <span class="template-var-badge" x-text="'{{' + v + '}}'"></span>
+          </template>
+        </div>
+        <button class="prompts-btn" style="width: 100%; justify-content: center; background: #22c55e11; border-color: #22c55e44; color: #22c55e;"
+          @click="useTemplate(tpl)">
+          <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+          Use Template
+        </button>
+      </div>
+    </template>
+  </div>
+</div>

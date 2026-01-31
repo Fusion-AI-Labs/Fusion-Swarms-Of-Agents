@@ -1,0 +1,22 @@
+<div class="provider-card" :class="$store.providersStore.getStatusClass(provider.status)"
+  @click="$store.providersStore.selectProvider(provider.name)">
+  <div class="provider-card-header">
+    <span class="material-symbols-outlined provider-status-icon"
+      x-text="$store.providersStore.getStatusIcon(provider.status)"></span>
+    <span class="provider-name" x-text="provider.name"></span>
+  </div>
+  <div class="provider-card-body">
+    <div class="provider-info">
+      <span class="provider-info-label">Status</span>
+      <span class="provider-info-value" x-text="provider.status || 'unknown'"></span>
+    </div>
+    <div class="provider-info" x-show="provider.models">
+      <span class="provider-info-label">Models</span>
+      <span class="provider-info-value" x-text="provider.models || 0"></span>
+    </div>
+    <div class="provider-info" x-show="provider.latency_ms">
+      <span class="provider-info-label">Latency</span>
+      <span class="provider-info-value" x-text="(provider.latency_ms || 0) + 'ms'"></span>
+    </div>
+  </div>
+</div>

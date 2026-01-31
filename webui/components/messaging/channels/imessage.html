@@ -1,0 +1,93 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('imessage')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/imessage/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'iMessage bridge reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/imessage/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Connection Settings</h4>
+    <div class="config-field">
+      <label>AppleScript Bridge Path</label>
+      <input type="text" class="config-input"
+        placeholder="/usr/local/bin/imessage-bridge"
+        x-model="config.bridge_path" />
+    </div>
+    <div class="config-field">
+      <label>iMessage Account (Apple ID or phone)</label>
+      <input type="text" class="config-input"
+        placeholder="user@icloud.com or +14155551234"
+        x-model="config.imessage_account" />
+    </div>
+    <div class="config-field">
+      <label>Chat Database Path</label>
+      <input type="text" class="config-input"
+        placeholder="~/Library/Messages/chat.db"
+        x-model="config.chat_db_path" />
+    </div>
+    <div class="config-field">
+      <label>Poll Interval (seconds)</label>
+      <input type="number" class="config-input"
+        placeholder="5"
+        x-model.number="config.poll_interval" />
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Send Read Receipts</label>
+      <select class="config-input" x-model="config.read_receipts">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

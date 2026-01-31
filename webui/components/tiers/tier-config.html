@@ -1,0 +1,44 @@
+<div x-data>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+    <template x-for="tier in $store.tiersStore.tiers" :key="tier.id">
+      <div class="tier-card">
+        <div class="tier-card-header" :style="'border-left: 3px solid ' + tier.color">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 20px;"
+              :style="'color: ' + tier.color"
+              x-text="tier.id === 'economy' ? 'savings' : tier.id === 'standard' ? 'speed' : 'diamond'"></span>
+            <div>
+              <h3 style="margin: 0; font-size: 1rem; font-weight: 600;" x-text="tier.name"></h3>
+              <span style="font-size: 0.7rem; color: var(--color-text-secondary, #888);" x-text="tier.description"></span>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <span style="font-size: 1.2rem; font-weight: 700; color: #fff;"
+              x-text="tier.costPer1k === 0 ? 'Free' : '$' + tier.costPer1k.toFixed(3)"></span>
+            <div style="font-size: 0.65rem; color: var(--color-text-secondary, #888);"
+              x-show="tier.costPer1k > 0">/1k tokens</div>
+          </div>
+        </div>
+        <div class="tier-card-body">
+          <div style="font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary, #999); margin-bottom: 0.4rem;">
+            Included Models
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.3rem;">
+            <template x-for="model in tier.models" :key="model">
+              <span style="font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--color-text, #ccc);"
+                x-text="model"></span>
+            </template>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Empty State -->
+  <template x-if="!$store.tiersStore.tiers || $store.tiersStore.tiers.length === 0">
+    <div class="tiers-empty">
+      <span class="material-symbols-outlined" style="font-size: 32px; color: var(--color-text-secondary);">toll</span>
+      <p>No tiers configured yet.</p>
+    </div>
+  </template>
+</div>

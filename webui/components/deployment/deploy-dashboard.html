@@ -1,0 +1,85 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as deployStore } from "/components/deployment/deploy-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/deployment.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.deployStore.init()">
+    <div class="deploy-dashboard">
+
+      <!-- Header -->
+      <div class="deploy-header">
+        <h2>
+          <span class="material-symbols-outlined">rocket_launch</span>
+          Deployments
+          <span class="deploy-count" x-text="$store.deployStore.activeCount + ' active'"></span>
+        </h2>
+        <button class="deploy-btn" @click="$store.deployStore.refresh()">
+          <span class="material-symbols-outlined" :class="$store.deployStore.loading ? 'spin' : ''">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="deploy-tabs">
+        <button class="deploy-tab" :class="$store.deployStore.activeTab === 'overview' ? 'active' : ''"
+          @click="$store.deployStore.setTab('overview')">
+          <span class="material-symbols-outlined">grid_view</span>
+          Overview
+        </button>
+        <button class="deploy-tab" :class="$store.deployStore.activeTab === 'environments' ? 'active' : ''"
+          @click="$store.deployStore.setTab('environments')">
+          <span class="material-symbols-outlined">dns</span>
+          Environments
+        </button>
+        <button class="deploy-tab" :class="$store.deployStore.activeTab === 'logs' ? 'active' : ''"
+          @click="$store.deployStore.setTab('logs')">
+          <span class="material-symbols-outlined">terminal</span>
+          Logs
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="deploy-content">
+        <template x-if="$store.deployStore.activeTab === 'overview'">
+          <x-component path="/components/deployment/deploy-overview.html"></x-component>
+        </template>
+        <template x-if="$store.deployStore.activeTab === 'environments'">
+          <x-component path="/components/deployment/deploy-environments.html"></x-component>
+        </template>
+        <template x-if="$store.deployStore.activeTab === 'logs'">
+          <x-component path="/components/deployment/deploy-logs.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.deployStore.error">
+        <div class="deploy-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div class="deploy-card-name" style="color: #ef4444;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+            Error loading deployment data
+          </div>
+          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.deployStore.error"></div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

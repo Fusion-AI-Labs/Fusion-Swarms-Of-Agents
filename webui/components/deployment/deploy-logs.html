@@ -1,0 +1,43 @@
+<div x-data="{ filterDeploy: '', filterEnv: '', autoScroll: true }">
+  <div class="deploy-log-viewer">
+    <div class="deploy-log-controls">
+      <select x-model="filterDeploy">
+        <option value="">All Deployments</option>
+        <template x-for="dep in $store.deployStore.deployments" :key="dep.id">
+          <option :value="dep.name" x-text="dep.name"></option>
+        </template>
+      </select>
+
+      <select x-model="filterEnv">
+        <option value="">All Environments</option>
+        <template x-for="env in $store.deployStore.environments" :key="env.name">
+          <option :value="env.name" x-text="env.name"></option>
+        </template>
+      </select>
+
+      <label>
+        <input type="checkbox" x-model="autoScroll">
+        Auto-scroll
+      </label>
+    </div>
+
+    <div class="deploy-log-output"
+      x-ref="logOutput"
+      x-effect="if (autoScroll && $refs.logOutput) $refs.logOutput.scrollTop = $refs.logOutput.scrollHeight">
+      <template x-if="$store.deployStore.deployLogs.length === 0">
+        <div style="color: var(--color-text-secondary); font-style: italic;">No deployment logs available.</div>
+      </template>
+      <template x-for="(log, idx) in $store.deployStore.deployLogs.filter(l =>
+        (!filterDeploy || l.deployment === filterDeploy) &&
+        (!filterEnv || l.environment === filterEnv)
+      )" :key="idx">
+        <div>
+          <span style="color: #666;" x-text="log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : ''"></span>
+          <span style="color: #60a5fa;" x-text="'[' + (log.deployment || '') + ']'"></span>
+          <span style="color: #fbbf24;" x-text="'[' + (log.environment || '') + ']'"></span>
+          <span x-text="log.message || log.text || ''"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

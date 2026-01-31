@@ -1,0 +1,47 @@
+<div>
+  <!-- New Workflow Button -->
+  <div style="margin-bottom: 1rem;">
+    <button class="wf-btn primary" @click="$store.workflowsStore.selectWorkflow(null)">
+      <span class="material-symbols-outlined">add</span>
+      New Workflow
+    </button>
+  </div>
+
+  <!-- Workflow Cards -->
+  <template x-for="wf in $store.workflowsStore.workflows" :key="wf.id">
+    <div class="wf-card">
+      <div class="wf-card-header">
+        <div class="wf-card-title" x-text="wf.name"></div>
+        <span class="wf-badge" :class="wf.status" x-text="wf.status"></span>
+      </div>
+      <div style="font-size: 0.78rem; color: var(--color-text-secondary, #888);" x-text="wf.description || 'No description'"></div>
+      <div class="wf-card-meta">
+        <span x-text="(wf.steps || []).length + ' steps'"></span>
+        <span x-text="wf.runCount ? wf.runCount + ' runs' : 'Never run'"></span>
+        <span x-text="wf.lastRun ? 'Last: ' + new Date(wf.lastRun).toLocaleString() : ''"></span>
+      </div>
+      <div class="wf-card-actions">
+        <button class="wf-btn" @click="$store.workflowsStore.runWorkflow(wf.id)">
+          <span class="material-symbols-outlined">play_arrow</span>
+          Run
+        </button>
+        <button class="wf-btn" @click="$store.workflowsStore.selectWorkflow(wf)">
+          <span class="material-symbols-outlined">edit</span>
+          Edit
+        </button>
+        <button class="wf-btn danger" @click="$store.workflowsStore.deleteWorkflow(wf.id)">
+          <span class="material-symbols-outlined">delete</span>
+          Delete
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Empty State -->
+  <template x-if="!$store.workflowsStore.loading && $store.workflowsStore.workflows.length === 0">
+    <div class="wf-empty">
+      <span class="material-symbols-outlined">account_tree</span>
+      No workflows yet. Create your first workflow to automate multi-step tasks.
+    </div>
+  </template>
+</div>

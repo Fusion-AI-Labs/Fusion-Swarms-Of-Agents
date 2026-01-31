@@ -1,0 +1,134 @@
+<div class="agents-config-panel" x-data="{
+  form: {
+    name: '',
+    systemPrompt: '',
+    model: '',
+    tools: [],
+    isolation: false,
+    maxTurns: 10,
+  },
+  availableTools: ['web_search', 'code_execution', 'file_read', 'file_write', 'browser', 'shell', 'memory', 'image_gen'],
+  availableModels: ['gpt-4', 'claude-sonnet', 'claude-opus', 'llama3', 'mistral', 'gemini-pro'],
+  saving: false,
+  message: '',
+
+  loadAgent(agent) {
+    if (!agent) return;
+    this.form.name = agent.name || '';
+    this.form.systemPrompt = agent.config?.systemPrompt || '';
+    this.form.model = agent.config?.model || '';
+    this.form.tools = agent.config?.tools || [];
+    this.form.isolation = agent.config?.isolation || false;
+    this.form.maxTurns = agent.config?.maxTurns || 10;
+  },
+
+  toggleTool(tool) {
+    const idx = this.form.tools.indexOf(tool);
+    if (idx >= 0) this.form.tools.splice(idx, 1);
+    else this.form.tools.push(tool);
+  },
+
+  async save() {
+    this.saving = true;
+    this.message = '';
+    try {
+      const fetchFn = globalThis.fetchApi || globalThis.fetch;
+      const res = await fetchFn('/api/agents/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.form),
+      });
+      if (!res.ok) throw new Error('Save failed');
+      this.message = 'Agent configuration saved.';
+      $store.agentsStore.refresh();
+    } catch (e) {
+      this.message = 'Error: ' + e.message;
+    } finally {
+      this.saving = false;
+    }
+  },
+
+  async deleteAgent() {
+    if (!confirm('Delete agent ' + this.form.name + '?')) return;
+    try {
+      const fetchFn = globalThis.fetchApi || globalThis.fetch;
+      await fetchFn('/api/agents/config/' + encodeURIComponent(this.form.name), { method: 'DELETE' });
+      this.message = 'Agent deleted.';
+      this.form = { name: '', systemPrompt: '', model: '', tools: [], isolation: false, maxTurns: 10 };
+      $store.agentsStore.refresh();
+    } catch (e) {
+      this.message = 'Error: ' + e.message;
+    }
+  }
+}">
+
+  <h4 class="agents-section-title">Agent Configuration Editor</h4>
+
+  <!-- Name -->
+  <div class="agents-form-group">
+    <label class="agents-form-label">Agent Name</label>
+    <input type="text" class="agents-form-input" x-model="form.name" placeholder="my-custom-agent">
+  </div>
+
+  <!-- System Prompt -->
+  <div class="agents-form-group">
+    <label class="agents-form-label">System Prompt</label>
+    <textarea class="agents-form-textarea" x-model="form.systemPrompt" rows="6"
+      placeholder="You are a helpful assistant specialized in..."></textarea>
+  </div>
+
+  <!-- Model Selector -->
+  <div class="agents-form-group">
+    <label class="agents-form-label">Model</label>
+    <select class="agents-form-select" x-model="form.model">
+      <option value="">-- Select Model --</option>
+      <template x-for="m in availableModels" :key="m">
+        <option :value="m" x-text="m"></option>
+      </template>
+    </select>
+  </div>
+
+  <!-- Tools Checkboxes -->
+  <div class="agents-form-group">
+    <label class="agents-form-label">Tools</label>
+    <div class="agents-tools-grid">
+      <template x-for="tool in availableTools" :key="tool">
+        <label class="agents-tool-checkbox">
+          <input type="checkbox" :checked="form.tools.includes(tool)" @change="toggleTool(tool)">
+          <span x-text="tool"></span>
+        </label>
+      </template>
+    </div>
+  </div>
+
+  <!-- Isolation Toggle -->
+  <div class="agents-form-group agents-form-row">
+    <label class="agents-form-label">Isolation Mode</label>
+    <button class="agents-toggle-btn" :class="form.isolation ? 'active' : ''"
+      @click="form.isolation = !form.isolation">
+      <span x-text="form.isolation ? 'Enabled' : 'Disabled'"></span>
+    </button>
+  </div>
+
+  <!-- Max Turns -->
+  <div class="agents-form-group">
+    <label class="agents-form-label">Max Turns</label>
+    <input type="number" class="agents-form-input agents-form-input-sm" x-model.number="form.maxTurns" min="1" max="100">
+  </div>
+
+  <!-- Actions -->
+  <div class="agents-form-actions">
+    <button class="agents-action-btn agents-action-start" @click="save()" :disabled="saving || !form.name">
+      <span class="material-symbols-outlined">save</span>
+      <span x-text="saving ? 'Saving...' : 'Save'"></span>
+    </button>
+    <button class="agents-action-btn agents-action-stop" @click="deleteAgent()" :disabled="!form.name">
+      <span class="material-symbols-outlined">delete</span> Delete
+    </button>
+  </div>
+
+  <!-- Status Message -->
+  <template x-if="message">
+    <div class="agents-form-message" x-text="message"></div>
+  </template>
+</div>

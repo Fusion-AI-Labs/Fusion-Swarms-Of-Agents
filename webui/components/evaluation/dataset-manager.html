@@ -1,0 +1,171 @@
+<div x-data="{
+  showCreate: false,
+  newName: '',
+  newDesc: '',
+  expandedDataset: null,
+  editingEntry: null,
+  entryInput: '',
+  entryExpected: '',
+
+  async createDataset() {
+    if (!this.newName.trim()) return;
+    await $store.evalStore.createDataset({ name: this.newName, description: this.newDesc });
+    this.newName = '';
+    this.newDesc = '';
+    this.showCreate = false;
+  },
+
+  toggleExpand(id) {
+    this.expandedDataset = this.expandedDataset === id ? null : id;
+  },
+
+  startAddEntry(datasetId) {
+    this.editingEntry = { datasetId, id: null };
+    this.entryInput = '';
+    this.entryExpected = '';
+  },
+
+  startEditEntry(datasetId, entry) {
+    this.editingEntry = { datasetId, id: entry.id };
+    this.entryInput = entry.input || '';
+    this.entryExpected = entry.expected_output || '';
+  },
+
+  async saveEntry() {
+    if (!this.editingEntry) return;
+    await $store.evalStore.saveDatasetEntry(this.editingEntry.datasetId, {
+      id: this.editingEntry.id,
+      input: this.entryInput,
+      expected_output: this.entryExpected,
+    });
+    this.editingEntry = null;
+  },
+
+  async deleteEntry(datasetId, entryId) {
+    await $store.evalStore.deleteDatasetEntry(datasetId, entryId);
+  }
+}">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600;">
+      <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">dataset</span>
+      Datasets
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button class="eval-btn" @click="showCreate = !showCreate">
+        <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+        New Dataset
+      </button>
+    </div>
+  </div>
+
+  <!-- Create Form -->
+  <template x-if="showCreate">
+    <div class="eval-card" style="border-color: #22c55e;">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Create New Dataset</div>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <input type="text" x-model="newName" placeholder="Dataset name"
+          style="padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+        <input type="text" x-model="newDesc" placeholder="Description (optional)"
+          style="padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="eval-btn primary" @click="createDataset()">Create</button>
+          <button class="eval-btn" @click="showCreate = false">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Dataset List -->
+  <template x-if="($store.evalStore.datasets || []).length === 0">
+    <div style="text-align: center; padding: 2rem; color: var(--color-text-secondary, #888); font-size: 0.85rem;">
+      <span class="material-symbols-outlined" style="font-size: 48px; display: block; margin-bottom: 0.5rem; opacity: 0.3;">dataset</span>
+      No datasets yet. Create one to get started.
+    </div>
+  </template>
+
+  <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+    <template x-for="ds in ($store.evalStore.datasets || [])" :key="ds.id">
+      <div class="eval-card">
+        <!-- Dataset Header -->
+        <div style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;"
+          @click="toggleExpand(ds.id)">
+          <div>
+            <div style="font-size: 0.85rem; font-weight: 600;" x-text="ds.name"></div>
+            <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">
+              <span x-text="(ds.entryCount || 0) + ' entries'"></span>
+              <template x-if="ds.description">
+                <span x-text="' - ' + ds.description"></span>
+              </template>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <button class="eval-btn" @click.stop="$store.evalStore.uploadDataset(ds.id)"
+              title="Upload JSONL">
+              <span class="material-symbols-outlined" style="font-size: 16px;">upload</span>
+            </button>
+            <span class="material-symbols-outlined" style="font-size: 18px; color: var(--color-text-secondary, #888); transition: transform 0.2s;"
+              :style="expandedDataset === ds.id ? 'transform: rotate(180deg);' : ''">expand_more</span>
+          </div>
+        </div>
+
+        <!-- Expanded Entries -->
+        <template x-if="expandedDataset === ds.id">
+          <div style="margin-top: 0.75rem; border-top: 1px solid var(--color-border, #222); padding-top: 0.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.72rem; color: var(--color-text-secondary, #888);">Entries</span>
+              <button class="eval-btn" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" @click="startAddEntry(ds.id)">
+                <span class="material-symbols-outlined" style="font-size: 14px;">add</span>
+                Add Entry
+              </button>
+            </div>
+
+            <!-- Entry Editor -->
+            <template x-if="editingEntry && editingEntry.datasetId === ds.id">
+              <div style="background: rgba(34, 197, 94, 0.05); border: 1px solid rgba(34, 197, 94, 0.2); border-radius: 6px; padding: 0.6rem; margin-bottom: 0.5rem;">
+                <div style="margin-bottom: 0.4rem;">
+                  <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Input</label>
+                  <textarea x-model="entryInput" rows="2"
+                    style="width: 100%; padding: 0.4rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.75rem; resize: vertical;"></textarea>
+                </div>
+                <div style="margin-bottom: 0.4rem;">
+                  <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Expected Output</label>
+                  <textarea x-model="entryExpected" rows="2"
+                    style="width: 100%; padding: 0.4rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.75rem; resize: vertical;"></textarea>
+                </div>
+                <div style="display: flex; gap: 0.4rem;">
+                  <button class="eval-btn primary" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" @click="saveEntry()">Save</button>
+                  <button class="eval-btn" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" @click="editingEntry = null">Cancel</button>
+                </div>
+              </div>
+            </template>
+
+            <!-- Entries List -->
+            <div style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.3rem;">
+              <template x-for="entry in (ds.entries || [])" :key="entry.id">
+                <div style="display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.4rem 0.5rem; background: rgba(255,255,255,0.02); border-radius: 4px; font-size: 0.72rem;">
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="color: var(--color-text-secondary, #888); font-size: 0.65rem;">Input:</div>
+                    <div style="color: var(--color-text, #ccc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="entry.input"></div>
+                    <div style="color: var(--color-text-secondary, #888); font-size: 0.65rem; margin-top: 0.2rem;">Expected:</div>
+                    <div style="color: #22c55e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="entry.expected_output"></div>
+                  </div>
+                  <div style="display: flex; gap: 0.25rem; flex-shrink: 0;">
+                    <button style="background: none; border: none; color: var(--color-text-secondary, #666); cursor: pointer; padding: 0.15rem;"
+                      @click="startEditEntry(ds.id, entry)" title="Edit">
+                      <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    </button>
+                    <button style="background: none; border: none; color: var(--color-text-secondary, #666); cursor: pointer; padding: 0.15rem;"
+                      @click="deleteEntry(ds.id, entry.id)" title="Delete">
+                      <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    </button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+</div>

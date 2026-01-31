@@ -1,0 +1,108 @@
+<div x-data="{
+  level: $store.settingsDashStore.verificationConfig.level,
+  autoVerify: $store.settingsDashStore.verificationConfig.autoVerify,
+  browserVerification: $store.settingsDashStore.verificationConfig.browserVerification,
+  maxRounds: $store.settingsDashStore.verificationConfig.maxRounds,
+  verificationModel: $store.settingsDashStore.verificationConfig.verificationModel,
+  saving: false,
+
+  async save() {
+    this.saving = true;
+    await $store.settingsDashStore.updateVerification({
+      level: this.level,
+      autoVerify: this.autoVerify,
+      browserVerification: this.browserVerification,
+      maxRounds: this.maxRounds,
+      verificationModel: this.verificationModel,
+    });
+    this.saving = false;
+  }
+}" x-effect="
+  level = $store.settingsDashStore.verificationConfig.level;
+  autoVerify = $store.settingsDashStore.verificationConfig.autoVerify;
+  browserVerification = $store.settingsDashStore.verificationConfig.browserVerification;
+  maxRounds = $store.settingsDashStore.verificationConfig.maxRounds;
+  verificationModel = $store.settingsDashStore.verificationConfig.verificationModel;
+">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">verified</span>
+    Verification Settings
+  </div>
+
+  <div class="sdash-card">
+    <!-- Verification Level -->
+    <div style="margin-bottom: 1rem;">
+      <label style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 0.5rem;">Verification Level</label>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <template x-for="lv in ['none', 'quick', 'standard', 'thorough']" :key="lv">
+          <button class="sdash-btn" :class="level === lv ? 'sdash-btn-primary' : ''"
+            @click="level = lv"
+            style="text-transform: capitalize;" x-text="lv"></button>
+        </template>
+      </div>
+      <div style="font-size: 0.68rem; color: var(--color-text-secondary, #666); margin-top: 0.25rem;">
+        <template x-if="level === 'none'"><span>None: No verification after responses.</span></template>
+        <template x-if="level === 'quick'"><span>Quick: Fast syntax and format checks only.</span></template>
+        <template x-if="level === 'standard'"><span>Standard: Syntax checks plus basic logic verification.</span></template>
+        <template x-if="level === 'thorough'"><span>Thorough: Full verification including execution tests.</span></template>
+      </div>
+    </div>
+
+    <!-- Auto-Verify Toggle -->
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-top: 1px solid var(--color-border, #222);">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 500;">Auto-Verify</div>
+        <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Automatically verify responses before sending</div>
+      </div>
+      <label class="sdash-toggle">
+        <input type="checkbox" x-model="autoVerify">
+        <span class="sdash-toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- Browser Verification Toggle -->
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-top: 1px solid var(--color-border, #222);">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 500;">Browser Verification</div>
+        <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Use headless browser for visual verification of UI changes</div>
+      </div>
+      <label class="sdash-toggle">
+        <input type="checkbox" x-model="browserVerification">
+        <span class="sdash-toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- Max Verification Rounds -->
+    <div style="padding: 0.6rem 0; border-top: 1px solid var(--color-border, #222);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3rem;">
+        <label style="font-size: 0.78rem; font-weight: 500;">Max Verification Rounds</label>
+        <span style="font-size: 0.78rem; color: #22c55e; font-weight: 600;" x-text="maxRounds"></span>
+      </div>
+      <input type="range" min="1" max="10" step="1" x-model.number="maxRounds"
+        style="width: 100%; accent-color: #22c55e;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--color-text-secondary, #666);">
+        <span>1</span>
+        <span>10</span>
+      </div>
+    </div>
+
+    <!-- Verification Model -->
+    <div style="padding: 0.6rem 0; border-top: 1px solid var(--color-border, #222);">
+      <label style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 0.3rem;">Verification Model</label>
+      <input type="text" x-model="verificationModel" placeholder="Default (same as chat model)"
+        style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+      <div style="font-size: 0.68rem; color: var(--color-text-secondary, #666); margin-top: 0.2rem;">
+        Leave empty to use the same model as chat. Specify a model name for dedicated verification.
+      </div>
+    </div>
+
+    <!-- Save -->
+    <div style="padding-top: 0.75rem; border-top: 1px solid var(--color-border, #222);">
+      <button class="sdash-btn sdash-btn-primary" :disabled="saving" @click="save()">
+        <span class="material-symbols-outlined" style="font-size: 16px;" :class="saving ? 'spin' : ''">save</span>
+        <span x-text="saving ? 'Saving...' : 'Save Settings'"></span>
+      </button>
+    </div>
+  </div>
+</div>

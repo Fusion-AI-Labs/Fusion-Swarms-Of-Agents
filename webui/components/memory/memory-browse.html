@@ -1,0 +1,47 @@
+<div>
+  <!-- Area Selector -->
+  <div class="mem-area-selector">
+    <template x-for="area in $store.memoryStore.areas" :key="area">
+      <button class="mem-area-btn" :class="$store.memoryStore.selectedArea === area ? 'active' : ''"
+        @click="$store.memoryStore.setArea(area)" x-text="area"></button>
+    </template>
+  </div>
+
+  <!-- Entries -->
+  <template x-if="$store.memoryStore.memories.length === 0 && !$store.memoryStore.loading">
+    <div class="mem-empty">
+      <span class="material-symbols-outlined">folder_open</span>
+      <div>No memories in this area</div>
+      <div style="font-size: 0.75rem;">Memories will appear as the agent stores information.</div>
+    </div>
+  </template>
+
+  <div class="mem-entry-list">
+    <template x-for="mem in $store.memoryStore.memories" :key="mem.id">
+      <div class="mem-entry">
+        <div class="mem-entry-content" x-text="mem.content || mem.text || mem.snippet || ''"></div>
+        <div class="mem-entry-meta">
+          <span class="mem-area-badge" :class="mem.area || $store.memoryStore.selectedArea"
+            x-text="mem.area || $store.memoryStore.selectedArea"></span>
+          <span x-text="mem.timestamp ? new Date(mem.timestamp).toLocaleString() : ''"></span>
+        </div>
+        <div class="mem-entry-actions">
+          <button class="mem-btn danger" @click="$store.memoryStore.deleteMemory(mem.id)">
+            <span class="material-symbols-outlined">delete</span>
+            Delete
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Load More -->
+  <template x-if="$store.memoryStore.hasMore">
+    <div class="mem-load-more">
+      <button class="mem-btn primary" @click="$store.memoryStore.loadMore()">
+        <span class="material-symbols-outlined">expand_more</span>
+        Load More
+      </button>
+    </div>
+  </template>
+</div>

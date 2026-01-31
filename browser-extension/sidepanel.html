@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fusion Swarms Of Agents</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #121212;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+        #error-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(18, 18, 18, 0.95);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        button {
+            background-color: #ff9800; /* Assuming Fusion Swarms Of Agents orange theme */
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="agent-frame" src="http://localhost:5000/"></iframe>
+    
+    <div id="error-overlay">
+        <h2>Fusion Swarms Of Agents Offline</h2>
+        <p>Could not connect to localhost:5000</p>
+        <p>Make sure the server is running.</p>
+        <button onclick="document.getElementById('agent-frame').src='http://localhost:5000/';">Retry</button>
+    </div>
+
+    <script>
+        // Simple connectivity check
+        const frame = document.getElementById('agent-frame');
+        const errorOverlay = document.getElementById('error-overlay');
+
+        frame.onerror = function() {
+            errorOverlay.style.display = 'flex';
+        };
+        
+        // Listen for messages from the iframe if needed
+        window.addEventListener('message', function(event) {
+            // Future feature: handle communication
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('webchat')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/webchat/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'WebChat endpoint reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/webchat/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Embed Settings</h4>
+    <div class="config-field">
+      <label>Allowed Origins (comma-separated)</label>
+      <input type="text" class="config-input"
+        placeholder="https://example.com, https://app.example.com"
+        x-model="config.allowed_origins" />
+    </div>
+    <div class="config-field">
+      <label>Widget Title</label>
+      <input type="text" class="config-input"
+        placeholder="Chat with us"
+        x-model="config.widget_title" />
+    </div>
+    <div class="config-field">
+      <label>Rate Limit (messages/min per session)</label>
+      <input type="number" class="config-input"
+        placeholder="30"
+        x-model.number="config.rate_limit" />
+    </div>
+  </div>
+
+  <!-- Appearance -->
+  <div class="channel-config-section">
+    <h4>Appearance</h4>
+    <div class="config-field">
+      <label>Primary Color</label>
+      <input type="color" class="config-input"
+        x-model="config.primary_color" />
+    </div>
+    <div class="config-field">
+      <label>Welcome Message</label>
+      <textarea class="config-input" rows="3"
+        placeholder="Hello! How can I help you today?"
+        x-model="config.welcome_message"></textarea>
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Session Timeout (seconds)</label>
+      <input type="number" class="config-input"
+        placeholder="1800"
+        x-model.number="config.session_timeout" />
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

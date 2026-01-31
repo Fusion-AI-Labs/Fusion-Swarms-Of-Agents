@@ -1,0 +1,56 @@
+<div>
+  <!-- Running Jobs -->
+  <template x-for="job in $store.batchStore.activeJobs.filter(j => j.status === 'running')" :key="job.id">
+    <div class="batch-job-card">
+      <div class="batch-job-header">
+        <div class="batch-job-title" x-text="job.name"></div>
+        <span class="batch-badge running">running</span>
+      </div>
+      <div class="batch-job-meta">
+        <span x-text="'Type: ' + (job.type || 'general')"></span>
+        <span x-text="'Started: ' + (job.startedAt ? new Date(job.startedAt).toLocaleTimeString() : '-')"></span>
+      </div>
+      <div class="batch-progress">
+        <div class="batch-progress-bar" :style="'width: ' + $store.batchStore.jobProgress(job) + '%'"></div>
+      </div>
+      <div class="batch-progress-label">
+        <span x-text="$store.batchStore.jobProgress(job) + '% complete'"></span>
+        <span x-text="(job.progress || 0) + ' / ' + (job.total || 0)"></span>
+      </div>
+      <div>
+        <button class="batch-btn danger" @click="$store.batchStore.cancelJob(job.id)">
+          <span class="material-symbols-outlined">cancel</span>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Queued Jobs -->
+  <template x-for="job in $store.batchStore.activeJobs.filter(j => j.status === 'queued')" :key="job.id">
+    <div class="batch-job-card">
+      <div class="batch-job-header">
+        <div class="batch-job-title" x-text="job.name"></div>
+        <span class="batch-badge queued">queued</span>
+      </div>
+      <div class="batch-job-meta">
+        <span x-text="'Type: ' + (job.type || 'general')"></span>
+        <span>Waiting to start...</span>
+      </div>
+      <div>
+        <button class="batch-btn danger" @click="$store.batchStore.cancelJob(job.id)">
+          <span class="material-symbols-outlined">cancel</span>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Empty State -->
+  <template x-if="!$store.batchStore.loading && $store.batchStore.activeJobs.length === 0">
+    <div class="batch-empty">
+      <span class="material-symbols-outlined">inbox</span>
+      No active or queued jobs. Submit a batch job to get started.
+    </div>
+  </template>
+</div>

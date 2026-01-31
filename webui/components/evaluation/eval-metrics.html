@@ -1,0 +1,45 @@
+<div>
+  <!-- Summary Cards -->
+  <div class="eval-metrics-grid">
+    <div class="eval-metric-card">
+      <div class="eval-metric-card-value" x-text="$store.evalStore.totalTests"></div>
+      <div class="eval-metric-card-label">Total Tests</div>
+    </div>
+    <div class="eval-metric-card">
+      <div class="eval-metric-card-value" style="color: #22c55e;" x-text="$store.evalStore.passRate + '%'"></div>
+      <div class="eval-metric-card-label">Pass Rate</div>
+    </div>
+    <div class="eval-metric-card">
+      <div class="eval-metric-card-value" x-text="$store.evalStore.avgDuration + 'ms'"></div>
+      <div class="eval-metric-card-label">Avg Duration</div>
+    </div>
+    <div class="eval-metric-card">
+      <div class="eval-metric-card-value" style="color: #ef4444;" x-text="$store.evalStore.failCount"></div>
+      <div class="eval-metric-card-label">Failures</div>
+    </div>
+  </div>
+
+  <!-- Per-Suite Breakdown -->
+  <div class="eval-card">
+    <div style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem;">Per-Suite Breakdown</div>
+
+    <template x-for="suite in $store.evalStore.suites" :key="suite.id">
+      <div style="margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
+          <span style="font-size: 0.82rem; font-weight: 500;" x-text="suite.name"></span>
+          <span style="font-size: 0.72rem; color: #22c55e; font-weight: 600;"
+            x-text="$store.evalStore.suitePassRate(suite) + '% pass'"></span>
+        </div>
+        <div class="eval-pass-bar">
+          <div class="eval-pass-bar-fill" :style="'width: ' + $store.evalStore.suitePassRate(suite) + '%'"></div>
+        </div>
+      </div>
+    </template>
+
+    <template x-if="$store.evalStore.suites.length === 0">
+      <div style="font-size: 0.78rem; color: var(--color-text-secondary, #888); padding: 0.5rem 0;">
+        No suites available for breakdown.
+      </div>
+    </template>
+  </div>
+</div>

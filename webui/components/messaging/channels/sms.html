@@ -1,0 +1,99 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('sms')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/sms/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Twilio API reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/sms/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Connection Settings</h4>
+    <div class="config-field">
+      <label>Twilio Account SID</label>
+      <input type="text" class="config-input"
+        placeholder="AC1234567890abcdef1234567890abcdef"
+        x-model="config.account_sid" />
+    </div>
+    <div class="config-field">
+      <label>Auth Token</label>
+      <input type="password" class="config-input"
+        placeholder="abcdef0123456789abcdef0123456789"
+        x-model="config.auth_token" />
+    </div>
+    <div class="config-field">
+      <label>Phone Number (Twilio number)</label>
+      <input type="text" class="config-input"
+        placeholder="+14155551234"
+        x-model="config.phone_number" />
+    </div>
+    <div class="config-field">
+      <label>Webhook URL (for incoming SMS)</label>
+      <input type="url" class="config-input"
+        placeholder="https://yourdomain.com/api/gateway/sms/webhook"
+        x-model="config.webhook_url" />
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>MMS Support</label>
+      <select class="config-input" x-model="config.mms_support">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled (SMS only)</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Max Message Length</label>
+      <input type="number" class="config-input"
+        placeholder="1600"
+        x-model.number="config.max_message_length" />
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

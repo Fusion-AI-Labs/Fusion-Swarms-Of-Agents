@@ -1,0 +1,142 @@
+<div x-data="{
+  patterns: [
+    { pattern: '*.github.com', enabled: true },
+    { pattern: '*.stackoverflow.com', enabled: true },
+    { pattern: '*.docs.*', enabled: true },
+    { pattern: '*.npmjs.com', enabled: true },
+    { pattern: '*.pypi.org', enabled: true },
+    { pattern: '*.crates.io', enabled: true },
+  ],
+  newPattern: '',
+  matchMode: 'glob',
+  testUrl: '',
+  testResult: null,
+  saving: false,
+
+  addPattern() {
+    if (!this.newPattern.trim()) return;
+    this.patterns.push({ pattern: this.newPattern.trim(), enabled: true });
+    this.newPattern = '';
+  },
+  removePattern(idx) { this.patterns.splice(idx, 1); },
+  togglePattern(idx) { this.patterns[idx].enabled = !this.patterns[idx].enabled; },
+
+  testAgainstPatterns() {
+    if (!this.testUrl.trim()) { this.testResult = null; return; }
+    const url = this.testUrl.trim().toLowerCase();
+    const enabled = this.patterns.filter(p => p.enabled);
+    for (const p of enabled) {
+      if (this.matchMode === 'glob') {
+        const re = new RegExp('^' + p.pattern.replace(/\./g, '\\\\.').replace(/\*/g, '.*') + '$', 'i');
+        if (re.test(url)) { this.testResult = { match: true, pattern: p.pattern }; return; }
+        try {
+          const host = new URL(url.startsWith('http') ? url : 'https://' + url).hostname;
+          if (re.test(host)) { this.testResult = { match: true, pattern: p.pattern }; return; }
+        } catch(e) {}
+      } else {
+        try {
+          const re = new RegExp(p.pattern, 'i');
+          if (re.test(url)) { this.testResult = { match: true, pattern: p.pattern }; return; }
+        } catch(e) {}
+      }
+    }
+    this.testResult = { match: false, pattern: null };
+  },
+
+  async save() {
+    this.saving = true;
+    const API = globalThis.fetchApi || globalThis.fetch;
+    try {
+      await API('/api/tools/url-allowlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ patterns: this.patterns, matchMode: this.matchMode })
+      });
+    } catch(e) {}
+    this.saving = false;
+  }
+}">
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+    <span class="material-symbols-outlined" style="color: #22c55e;">link</span>
+    <span style="font-size: 0.9rem; font-weight: 600;">URL Allowlist</span>
+  </div>
+
+  <!-- Match Mode Toggle -->
+  <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+    <span style="font-size: 0.72rem; color: var(--color-text-secondary, #888);">Match Mode:</span>
+    <div style="display: flex; border-radius: 6px; border: 1px solid var(--color-border, #333); overflow: hidden;">
+      <button @click="matchMode = 'glob'"
+        :style="matchMode === 'glob' ? 'background: rgba(34,197,94,0.15); color: #22c55e;' : 'background: transparent; color: var(--color-text-secondary, #888);'"
+        style="padding: 0.3rem 0.75rem; border: none; cursor: pointer; font-size: 0.72rem; transition: 0.15s;">
+        Glob
+      </button>
+      <button @click="matchMode = 'regex'"
+        :style="matchMode === 'regex' ? 'background: rgba(34,197,94,0.15); color: #22c55e;' : 'background: transparent; color: var(--color-text-secondary, #888);'"
+        style="padding: 0.3rem 0.75rem; border: none; border-left: 1px solid var(--color-border, #333); cursor: pointer; font-size: 0.72rem; transition: 0.15s;">
+        Regex
+      </button>
+    </div>
+  </div>
+
+  <!-- Pattern List -->
+  <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); margin-bottom: 0.75rem;">
+    <div style="font-size: 0.72rem; font-weight: 500; margin-bottom: 0.5rem;">Allowed URL Patterns</div>
+    <div style="display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.5rem; max-height: 220px; overflow-y: auto;">
+      <template x-for="(item, idx) in patterns" :key="idx">
+        <div style="display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.5rem; border-radius: 6px; border: 1px solid var(--color-border, #222); background: var(--color-input, #0a0a0a);">
+          <label style="position: relative; display: inline-block; width: 30px; height: 16px; flex-shrink: 0;">
+            <input type="checkbox" :checked="item.enabled" @change="togglePattern(idx)" style="opacity:0; width:0; height:0;">
+            <span style="position: absolute; cursor: pointer; inset: 0; background: var(--color-border, #333); border-radius: 16px; transition: 0.2s;"
+              :style="item.enabled ? 'background: #22c55e;' : ''">
+              <span style="position: absolute; width: 12px; height: 12px; background: white; border-radius: 50%; top: 2px; transition: 0.2s;"
+                :style="item.enabled ? 'left: 16px;' : 'left: 2px;'"></span>
+            </span>
+          </label>
+          <span x-text="item.pattern"
+            :style="item.enabled ? 'color: var(--color-text, #e0e0e0);' : 'color: var(--color-text-secondary, #555); text-decoration: line-through;'"
+            style="flex: 1; font-size: 0.72rem; font-family: monospace;"></span>
+          <button @click="removePattern(idx)"
+            style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0 0.2rem; font-size: 0.85rem; line-height: 1;">&times;</button>
+        </div>
+      </template>
+      <template x-if="patterns.length === 0">
+        <div style="font-size: 0.72rem; color: var(--color-text-secondary, #666); text-align: center; padding: 0.75rem;">No patterns configured. All URLs will be blocked.</div>
+      </template>
+    </div>
+    <div style="display: flex; gap: 0.25rem;">
+      <input type="text" x-model="newPattern"
+        :placeholder="matchMode === 'glob' ? '*.example.com' : '^https?://.*\\.example\\.com'"
+        @keydown.enter="addPattern()"
+        style="flex: 1; padding: 0.35rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem; font-family: monospace;">
+      <button @click="addPattern()"
+        style="padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid #22c55e; background: rgba(34,197,94,0.1); color: #22c55e; cursor: pointer; font-size: 0.72rem;">Add</button>
+    </div>
+  </div>
+
+  <!-- Test URL -->
+  <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); margin-bottom: 1rem;">
+    <div style="font-size: 0.72rem; font-weight: 500; margin-bottom: 0.4rem;">Test URL</div>
+    <div style="display: flex; gap: 0.25rem; margin-bottom: 0.4rem;">
+      <input type="text" x-model="testUrl" placeholder="https://github.com/user/repo" @keydown.enter="testAgainstPatterns()"
+        style="flex: 1; padding: 0.35rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem; font-family: monospace;">
+      <button @click="testAgainstPatterns()"
+        style="padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid var(--color-border, #333); background: transparent; color: var(--color-text, #ccc); cursor: pointer; font-size: 0.72rem;">Test</button>
+    </div>
+    <template x-if="testResult !== null">
+      <div :style="testResult.match ? 'color: #22c55e; background: rgba(34,197,94,0.08);' : 'color: #ef4444; background: rgba(239,68,68,0.08);'"
+        style="font-size: 0.72rem; padding: 0.4rem 0.6rem; border-radius: 4px;">
+        <template x-if="testResult.match">
+          <span>Allowed -- matched pattern: <code x-text="testResult.pattern" style="font-family: monospace;"></code></span>
+        </template>
+        <template x-if="!testResult.match">
+          <span>Blocked -- no matching pattern found</span>
+        </template>
+      </div>
+    </template>
+  </div>
+
+  <button @click="save()" :disabled="saving"
+    style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #22c55e; background: rgba(34,197,94,0.1); color: #22c55e; cursor: pointer; font-size: 0.78rem;">
+    <span x-text="saving ? 'Saving...' : 'Save Allowlist'"></span>
+  </button>
+</div>

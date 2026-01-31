@@ -1,0 +1,32 @@
+<div>
+  <!-- Upload Button (placeholder) -->
+  <div style="margin-bottom: 1rem;">
+    <button class="train-btn primary">
+      <span class="material-symbols-outlined">upload_file</span>
+      Upload Dataset
+    </button>
+  </div>
+
+  <!-- Dataset Cards -->
+  <template x-for="ds in $store.trainingStore.datasets" :key="ds.id">
+    <div class="train-card">
+      <div class="train-card-header">
+        <div class="train-card-title" x-text="ds.name"></div>
+      </div>
+      <div class="train-card-meta">
+        <span x-text="(ds.sampleCount || 0) + ' samples'"></span>
+        <span x-text="'Format: ' + (ds.format || 'unknown')"></span>
+        <span x-text="ds.size ? ds.size : '-'"></span>
+        <span x-text="ds.createdAt ? 'Created: ' + new Date(ds.createdAt).toLocaleDateString() : ''"></span>
+      </div>
+    </div>
+  </template>
+
+  <!-- Empty State -->
+  <template x-if="!$store.trainingStore.loading && $store.trainingStore.datasets.length === 0">
+    <div class="train-empty">
+      <span class="material-symbols-outlined">dataset</span>
+      No datasets available. Upload a dataset to use for training and fine-tuning.
+    </div>
+  </template>
+</div>

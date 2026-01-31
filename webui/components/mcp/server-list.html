@@ -1,0 +1,41 @@
+<div>
+  <template x-if="$store.mcpStore.servers.length === 0 && !$store.mcpStore.loading">
+    <div class="mcp-empty">
+      <span class="material-symbols-outlined">dns</span>
+      <div>No MCP servers configured</div>
+      <div style="font-size: 0.75rem;">Add a server in the Config tab to get started.</div>
+    </div>
+  </template>
+
+  <div class="mcp-server-grid">
+    <template x-for="server in $store.mcpStore.servers" :key="server.name">
+      <div class="mcp-server-card" @click="$store.mcpStore.selectServer(server)"
+        :style="$store.mcpStore.selectedServer && $store.mcpStore.selectedServer.name === server.name ? 'border-color: #22c55e;' : ''">
+
+        <div class="mcp-server-name">
+          <span class="mcp-status-dot" :class="server.status"></span>
+          <span x-text="server.name"></span>
+        </div>
+
+        <div class="mcp-server-url" x-text="server.url || 'N/A'"></div>
+
+        <div class="mcp-server-meta">
+          <span class="mcp-badge" :class="server.transport || 'stdio'" x-text="server.transport || 'stdio'"></span>
+          <span x-text="(server.tools ? server.tools.length : 0) + ' tools'"></span>
+          <span x-text="server.lastPing ? 'Ping: ' + new Date(server.lastPing).toLocaleTimeString() : 'Never pinged'"></span>
+        </div>
+
+        <div class="mcp-server-actions">
+          <button class="mcp-btn primary" @click.stop="$store.mcpStore.pingServer(server.name)">
+            <span class="material-symbols-outlined">sensors</span>
+            Ping
+          </button>
+          <button class="mcp-btn danger" @click.stop="$store.mcpStore.removeServer(server.name)">
+            <span class="material-symbols-outlined">delete</span>
+            Remove
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>

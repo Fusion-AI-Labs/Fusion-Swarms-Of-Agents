@@ -1,0 +1,60 @@
+<div>
+  <template x-if="$store.securityStore.permissions.length === 0 && !$store.securityStore.loading">
+    <div class="sec-empty">
+      <span class="material-symbols-outlined">shield</span>
+      <div>No permissions configured</div>
+      <div style="font-size: 0.75rem;">Permissions will appear here when tools and actions are registered.</div>
+    </div>
+  </template>
+
+  <template x-if="$store.securityStore.permissions.length > 0">
+    <div class="sec-panel">
+      <table class="sec-table">
+        <thead>
+          <tr>
+            <th>Tool / Action</th>
+            <th>Category</th>
+            <th>Permission</th>
+            <th>Scope</th>
+            <th>Toggle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="perm in $store.securityStore.permissions" :key="perm.id">
+            <tr>
+              <td style="font-weight: 500;" x-text="perm.name"></td>
+              <td>
+                <span style="font-size: 0.7rem; color: var(--color-text-secondary);" x-text="perm.category || 'general'"></span>
+              </td>
+              <td>
+                <span class="sec-badge" :class="perm.level" x-text="perm.level"></span>
+              </td>
+              <td>
+                <span style="font-size: 0.7rem; color: var(--color-text-secondary);" x-text="perm.scope || 'global'"></span>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.3rem;">
+                  <button class="sec-btn" :class="perm.level === 'allow' ? 'active' : ''"
+                    :style="perm.level === 'allow' ? 'border-color: #22c55e; color: #22c55e;' : ''"
+                    @click="$store.securityStore.updatePermission(perm.id, 'allow')">
+                    Allow
+                  </button>
+                  <button class="sec-btn" :class="perm.level === 'ask' ? 'active' : ''"
+                    :style="perm.level === 'ask' ? 'border-color: #f59e0b; color: #f59e0b;' : ''"
+                    @click="$store.securityStore.updatePermission(perm.id, 'ask')">
+                    Ask
+                  </button>
+                  <button class="sec-btn" :class="perm.level === 'deny' ? 'active' : ''"
+                    :style="perm.level === 'deny' ? 'border-color: #ef4444; color: #ef4444;' : ''"
+                    @click="$store.securityStore.updatePermission(perm.id, 'deny')">
+                    Deny
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </template>
+</div>

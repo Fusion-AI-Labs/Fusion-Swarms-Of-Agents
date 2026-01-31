@@ -1,0 +1,133 @@
+<div x-data="{
+  showAddRule: false,
+  ruleMetric: '',
+  ruleThreshold: 0,
+  ruleDirection: 'below',
+
+  async addRule() {
+    if (!this.ruleMetric) return;
+    await $store.evalStore.addAlert({
+      metric: this.ruleMetric,
+      threshold: this.ruleThreshold,
+      direction: this.ruleDirection,
+    });
+    this.showAddRule = false;
+    this.ruleMetric = '';
+    this.ruleThreshold = 0;
+  },
+
+  async acknowledgeAlert(id) {
+    await $store.evalStore.acknowledgeAlert(id);
+  },
+
+  async deleteRule(id) {
+    await $store.evalStore.deleteAlertRule(id);
+  }
+}">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600;">
+      <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">notifications_active</span>
+      Regression Alerts
+    </div>
+    <button class="eval-btn" @click="showAddRule = !showAddRule">
+      <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+      Add Rule
+    </button>
+  </div>
+
+  <!-- Add Rule Form -->
+  <template x-if="showAddRule">
+    <div class="eval-card" style="border-color: #22c55e;">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">New Alert Rule</div>
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+        <div>
+          <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Metric</label>
+          <input type="text" x-model="ruleMetric" placeholder="e.g. pass_rate, latency"
+            style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem;">
+        </div>
+        <div>
+          <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Threshold</label>
+          <input type="number" x-model.number="ruleThreshold" step="0.01"
+            style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem;">
+        </div>
+        <div>
+          <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Direction</label>
+          <select x-model="ruleDirection"
+            style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem;">
+            <option value="below">Falls below</option>
+            <option value="above">Rises above</option>
+          </select>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.4rem;">
+        <button class="eval-btn primary" @click="addRule()">Add Rule</button>
+        <button class="eval-btn" @click="showAddRule = false">Cancel</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Alert Rules -->
+  <div style="margin-bottom: 1.5rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-secondary, #888);">Active Rules</div>
+    <template x-if="($store.evalStore.alerts?.rules || []).length === 0">
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary, #666); padding: 1rem; text-align: center;">
+        No alert rules configured.
+      </div>
+    </template>
+    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+      <template x-for="rule in ($store.evalStore.alerts?.rules || [])" :key="rule.id">
+        <div style="display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem; border-radius: 6px; background: var(--color-panel, #111); border: 1px solid var(--color-border, #222); font-size: 0.75rem;">
+          <span class="material-symbols-outlined" style="font-size: 16px; color: #f59e0b;">rule</span>
+          <div style="flex: 1;">
+            <span style="font-weight: 500;" x-text="rule.metric"></span>
+            <span style="color: var(--color-text-secondary, #888);"
+              x-text="(rule.direction === 'below' ? ' falls below ' : ' rises above ') + rule.threshold">
+            </span>
+          </div>
+          <button style="background: none; border: none; color: var(--color-text-secondary, #666); cursor: pointer; padding: 0.15rem;"
+            @click="deleteRule(rule.id)" title="Delete rule">
+            <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+          </button>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Triggered Alerts -->
+  <div>
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-secondary, #888);">Triggered Alerts</div>
+    <template x-if="($store.evalStore.alerts?.triggered || []).length === 0">
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary, #666); padding: 1rem; text-align: center;">
+        No triggered alerts. All metrics within bounds.
+      </div>
+    </template>
+    <div style="display: flex; flex-direction: column; gap: 0.35rem; max-height: 300px; overflow-y: auto;">
+      <template x-for="alert in ($store.evalStore.alerts?.triggered || [])" :key="alert.id">
+        <div class="eval-card" :style="alert.acknowledged ? 'opacity: 0.5;' : 'border-color: #ef4444;'">
+          <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;"
+              :style="alert.acknowledged ? 'color: var(--color-text-secondary, #888);' : 'color: #ef4444;'">warning</span>
+            <div style="flex: 1;">
+              <div style="font-size: 0.82rem; font-weight: 500;">
+                <span x-text="alert.metric"></span>
+                <span style="color: #ef4444;" x-text="alert.direction === 'below' ? ' dropped to ' : ' rose to '"></span>
+                <span style="font-weight: 700;" x-text="alert.value"></span>
+              </div>
+              <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);"
+                x-text="alert.details || ''"></div>
+              <div style="font-size: 0.65rem; color: var(--color-text-secondary, #666); margin-top: 0.2rem;"
+                x-text="alert.timestamp ? new Date(alert.timestamp).toLocaleString() : ''"></div>
+            </div>
+            <template x-if="!alert.acknowledged">
+              <button class="eval-btn" style="padding: 0.25rem 0.5rem; font-size: 0.68rem;"
+                @click="acknowledgeAlert(alert.id)">
+                Acknowledge
+              </button>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

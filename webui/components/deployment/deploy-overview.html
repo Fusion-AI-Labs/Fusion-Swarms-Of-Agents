@@ -1,0 +1,44 @@
+<div>
+  <template x-if="$store.deployStore.deployments.length === 0 && !$store.deployStore.loading">
+    <div class="deploy-empty">
+      <span class="material-symbols-outlined">rocket_launch</span>
+      <div>No deployments found</div>
+      <div style="font-size: 0.75rem;">Deploy your first service to get started.</div>
+    </div>
+  </template>
+
+  <div class="deploy-card-grid">
+    <template x-for="dep in $store.deployStore.deployments" :key="dep.id">
+      <div class="deploy-card" @click="$store.deployStore.selectDeployment(dep)">
+        <div class="deploy-card-name" x-text="dep.name"></div>
+
+        <div class="deploy-card-meta">
+          <span class="deploy-badge" :class="dep.environment" x-text="dep.environment"></span>
+          <span class="deploy-badge" :class="dep.status" x-text="dep.status"></span>
+          <span x-text="'v' + dep.version"></span>
+        </div>
+
+        <template x-if="dep.url">
+          <a class="deploy-card-url" :href="dep.url" target="_blank" rel="noopener" x-text="dep.url"
+            @click.stop></a>
+        </template>
+
+        <div class="deploy-card-meta">
+          <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+          <span x-text="dep.deployedAt ? new Date(dep.deployedAt).toLocaleString() : 'N/A'"></span>
+        </div>
+
+        <div class="deploy-card-actions">
+          <button class="deploy-btn primary" @click.stop="$store.deployStore.deploy(dep.name, dep.environment)">
+            <span class="material-symbols-outlined">rocket_launch</span>
+            Deploy
+          </button>
+          <button class="deploy-btn danger" @click.stop="$store.deployStore.rollback(dep.id)">
+            <span class="material-symbols-outlined">undo</span>
+            Rollback
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>

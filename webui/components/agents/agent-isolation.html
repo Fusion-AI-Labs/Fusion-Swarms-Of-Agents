@@ -1,0 +1,157 @@
+<div x-data="{
+  config: {
+    sandboxEnabled: true,
+    dockerEnabled: false,
+    maxMemoryMb: 512,
+    maxCpuPercent: 50,
+    networkAccess: 'restricted',
+    fileSystemAccess: 'read_only',
+    allowedPaths: ['/tmp', './workspace'],
+    deniedCommands: ['rm -rf', 'sudo', 'chmod 777'],
+    timeoutSeconds: 300,
+  },
+  newPath: '',
+  newDeny: '',
+  saving: false,
+
+  addPath() {
+    if (!this.newPath.trim()) return;
+    this.config.allowedPaths.push(this.newPath.trim());
+    this.newPath = '';
+  },
+  removePath(idx) { this.config.allowedPaths.splice(idx, 1); },
+  addDeny() {
+    if (!this.newDeny.trim()) return;
+    this.config.deniedCommands.push(this.newDeny.trim());
+    this.newDeny = '';
+  },
+  removeDeny(idx) { this.config.deniedCommands.splice(idx, 1); },
+  async save() {
+    this.saving = true;
+    const API = globalThis.fetchApi || globalThis.fetch;
+    try {
+      await API('/api/agents/isolation', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(this.config) });
+    } catch(e) {}
+    this.saving = false;
+  }
+}">
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+    <span class="material-symbols-outlined" style="color: #22c55e;">security</span>
+    <span style="font-size: 0.9rem; font-weight: 600;">Agent Isolation</span>
+  </div>
+
+  <!-- Toggles -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+    <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111);">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 0.78rem;">Sandbox Mode</span>
+        <label style="position: relative; display: inline-block; width: 36px; height: 20px;">
+          <input type="checkbox" x-model="config.sandboxEnabled" style="opacity:0; width:0; height:0;">
+          <span style="position: absolute; cursor: pointer; inset: 0; background: var(--color-border, #333); border-radius: 20px; transition: 0.2s;"
+            :style="config.sandboxEnabled ? 'background: #22c55e;' : ''">
+            <span style="position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 2px; transition: 0.2s;"
+              :style="config.sandboxEnabled ? 'left: 18px;' : 'left: 2px;'"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+    <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111);">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 0.78rem;">Docker Isolation</span>
+        <label style="position: relative; display: inline-block; width: 36px; height: 20px;">
+          <input type="checkbox" x-model="config.dockerEnabled" style="opacity:0; width:0; height:0;">
+          <span style="position: absolute; cursor: pointer; inset: 0; background: var(--color-border, #333); border-radius: 20px; transition: 0.2s;"
+            :style="config.dockerEnabled ? 'background: #22c55e;' : ''">
+            <span style="position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 2px; transition: 0.2s;"
+              :style="config.dockerEnabled ? 'left: 18px;' : 'left: 2px;'"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resource Limits -->
+  <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); margin-bottom: 1rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem; color: #22c55e;">Resource Limits</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+      <div>
+        <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block;">Max Memory (MB)</label>
+        <input type="number" x-model.number="config.maxMemoryMb" min="128" max="4096"
+          style="width: 100%; padding: 0.35rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.75rem;">
+      </div>
+      <div>
+        <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block;">Max CPU (%)</label>
+        <input type="number" x-model.number="config.maxCpuPercent" min="10" max="100"
+          style="width: 100%; padding: 0.35rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.75rem;">
+      </div>
+      <div>
+        <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block;">Timeout (sec)</label>
+        <input type="number" x-model.number="config.timeoutSeconds" min="30" max="3600"
+          style="width: 100%; padding: 0.35rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.75rem;">
+      </div>
+    </div>
+  </div>
+
+  <!-- Access Controls -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+    <div>
+      <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Network Access</label>
+      <select x-model="config.networkAccess"
+        style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem;">
+        <option value="none">None</option>
+        <option value="restricted">Restricted</option>
+        <option value="full">Full</option>
+      </select>
+    </div>
+    <div>
+      <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">File System Access</label>
+      <select x-model="config.fileSystemAccess"
+        style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem;">
+        <option value="none">None</option>
+        <option value="read_only">Read Only</option>
+        <option value="read_write">Read/Write</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Allowed Paths -->
+  <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); margin-bottom: 0.75rem;">
+    <div style="font-size: 0.72rem; font-weight: 500; margin-bottom: 0.4rem;">Allowed Paths</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.4rem;">
+      <template x-for="(path, idx) in config.allowedPaths" :key="idx">
+        <span style="font-size: 0.68rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(34,197,94,0.1); color: #22c55e; display: inline-flex; align-items: center; gap: 0.25rem; font-family: monospace;">
+          <span x-text="path"></span>
+          <button @click="removePath(idx)" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+        </span>
+      </template>
+    </div>
+    <div style="display: flex; gap: 0.25rem;">
+      <input type="text" x-model="newPath" placeholder="/path/to/allow" @keydown.enter="addPath()"
+        style="flex: 1; padding: 0.3rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem; font-family: monospace;">
+      <button @click="addPath()" style="padding: 0.3rem 0.5rem; border-radius: 4px; border: 1px solid var(--color-border, #333); background: transparent; color: var(--color-text, #ccc); cursor: pointer; font-size: 0.72rem;">Add</button>
+    </div>
+  </div>
+
+  <!-- Denied Commands -->
+  <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); margin-bottom: 1rem;">
+    <div style="font-size: 0.72rem; font-weight: 500; margin-bottom: 0.4rem;">Denied Commands</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.4rem;">
+      <template x-for="(cmd, idx) in config.deniedCommands" :key="idx">
+        <span style="font-size: 0.68rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(239,68,68,0.1); color: #ef4444; display: inline-flex; align-items: center; gap: 0.25rem; font-family: monospace;">
+          <span x-text="cmd"></span>
+          <button @click="removeDeny(idx)" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+        </span>
+      </template>
+    </div>
+    <div style="display: flex; gap: 0.25rem;">
+      <input type="text" x-model="newDeny" placeholder="command to deny" @keydown.enter="addDeny()"
+        style="flex: 1; padding: 0.3rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem; font-family: monospace;">
+      <button @click="addDeny()" style="padding: 0.3rem 0.5rem; border-radius: 4px; border: 1px solid var(--color-border, #333); background: transparent; color: var(--color-text, #ccc); cursor: pointer; font-size: 0.72rem;">Add</button>
+    </div>
+  </div>
+
+  <button @click="save()" :disabled="saving"
+    style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #22c55e; background: rgba(34,197,94,0.1); color: #22c55e; cursor: pointer; font-size: 0.78rem;">
+    <span x-text="saving ? 'Saving...' : 'Save Isolation Config'"></span>
+  </button>
+</div>

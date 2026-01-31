@@ -1,0 +1,98 @@
+<div>
+  <div class="sec-panel">
+    <!-- Content Filters -->
+    <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem;">Content Filters</div>
+
+    <div class="sec-moderation-row">
+      <div class="sec-moderation-label">
+        <span class="material-symbols-outlined">visibility_off</span>
+        NSFW Detection
+      </div>
+      <label class="sec-toggle">
+        <input type="checkbox" :checked="$store.securityStore.moderationConfig.nsfw"
+          @change="$store.securityStore.moderationConfig.nsfw = $event.target.checked">
+        <span class="sec-toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="sec-moderation-row">
+      <div class="sec-moderation-label">
+        <span class="material-symbols-outlined">person_off</span>
+        PII Detection
+      </div>
+      <label class="sec-toggle">
+        <input type="checkbox" :checked="$store.securityStore.moderationConfig.pii"
+          @change="$store.securityStore.moderationConfig.pii = $event.target.checked">
+        <span class="sec-toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="sec-moderation-row">
+      <div class="sec-moderation-label">
+        <span class="material-symbols-outlined">bug_report</span>
+        Injection Detection
+      </div>
+      <label class="sec-toggle">
+        <input type="checkbox" :checked="$store.securityStore.moderationConfig.injection"
+          @change="$store.securityStore.moderationConfig.injection = $event.target.checked">
+        <span class="sec-toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Sensitivity -->
+  <div class="sec-panel" style="margin-top: 1rem;">
+    <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem;">Sensitivity</div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <span style="font-size: 0.72rem; color: var(--color-text-secondary);">Low</span>
+      <input type="range" class="sec-slider" min="0" max="100"
+        :value="$store.securityStore.moderationConfig.sensitivity"
+        @input="$store.securityStore.moderationConfig.sensitivity = parseInt($event.target.value)">
+      <span style="font-size: 0.72rem; color: var(--color-text-secondary);">High</span>
+      <span style="font-size: 0.75rem; font-weight: 500; color: #22c55e;"
+        x-text="$store.securityStore.moderationConfig.sensitivity + '%'"></span>
+    </div>
+  </div>
+
+  <!-- Blocked Patterns -->
+  <div class="sec-panel" style="margin-top: 1rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+      <div style="font-size: 0.85rem; font-weight: 600;">Blocked Patterns</div>
+      <button class="sec-btn"
+        x-data="{ newPattern: '' }"
+        @click="if (newPattern.trim()) { $store.securityStore.moderationConfig.blockedPatterns.push(newPattern.trim()); newPattern = ''; }">
+        <span class="material-symbols-outlined">add</span>
+        Add
+      </button>
+    </div>
+
+    <template x-if="$store.securityStore.moderationConfig.blockedPatterns.length === 0">
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary); padding: 0.5rem 0;">
+        No blocked patterns. Add patterns to filter content.
+      </div>
+    </template>
+
+    <div class="sec-pattern-list">
+      <template x-for="(pattern, idx) in $store.securityStore.moderationConfig.blockedPatterns" :key="idx">
+        <div class="sec-pattern-item">
+          <span x-text="pattern"></span>
+          <button class="sec-btn danger" style="padding: 0.15rem 0.35rem;"
+            @click="$store.securityStore.moderationConfig.blockedPatterns.splice(idx, 1)">
+            <span class="material-symbols-outlined" style="font-size: 12px;">close</span>
+          </button>
+        </div>
+      </template>
+    </div>
+
+    <!-- Add pattern input -->
+    <div x-data="{ newPattern: '' }" style="display: flex; gap: 0.4rem; margin-top: 0.5rem;">
+      <input type="text" x-model="newPattern" placeholder="Enter pattern (regex supported)"
+        style="flex: 1; background: var(--color-input, #1a1a1a); color: var(--color-text, #e0e0e0); border: 1px solid var(--color-border, #333); border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.75rem;"
+        @keydown.enter="if (newPattern.trim()) { $store.securityStore.moderationConfig.blockedPatterns.push(newPattern.trim()); newPattern = ''; }">
+      <button class="sec-btn"
+        @click="if (newPattern.trim()) { $store.securityStore.moderationConfig.blockedPatterns.push(newPattern.trim()); newPattern = ''; }">
+        <span class="material-symbols-outlined">add</span>
+      </button>
+    </div>
+  </div>
+</div>

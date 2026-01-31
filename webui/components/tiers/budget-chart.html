@@ -1,0 +1,123 @@
+<div x-data>
+  <div class="budget-section">
+
+    <!-- Daily Budget -->
+    <div class="tier-card">
+      <div class="tier-card-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: #3b82f6;">today</span>
+          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Daily Spend</h3>
+        </div>
+      </div>
+      <div class="tier-card-body">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
+          <span class="budget-label">Spent today</span>
+          <span class="budget-value"
+            x-text="'$' + ($store.tiersStore.budget.daily_spent || 0).toFixed(2) + ' / $' + ($store.tiersStore.budget.daily_limit || 0).toFixed(2)">
+          </span>
+        </div>
+        <div class="budget-bar">
+          <div class="budget-bar-fill"
+            :class="{
+              '': true,
+              'budget-bar-warning': $store.tiersStore.dailyBudgetLevel === 'warn',
+              'budget-bar-danger': $store.tiersStore.dailyBudgetLevel === 'danger'
+            }"
+            :style="'width: ' + $store.tiersStore.budgetPercent + '%'">
+          </div>
+        </div>
+        <div style="font-size: 0.7rem; color: var(--color-text-secondary, #888); margin-top: 0.3rem;"
+          x-text="$store.tiersStore.budgetPercent + '% of daily limit'"></div>
+      </div>
+    </div>
+
+    <!-- Monthly Budget -->
+    <div class="tier-card">
+      <div class="tier-card-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: #a855f7;">calendar_month</span>
+          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Monthly Spend</h3>
+        </div>
+      </div>
+      <div class="tier-card-body">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
+          <span class="budget-label">Spent this month</span>
+          <span class="budget-value"
+            x-text="'$' + ($store.tiersStore.budget.monthly_spent || 0).toFixed(2) + ' / $' + ($store.tiersStore.budget.monthly_limit || 0).toFixed(2)">
+          </span>
+        </div>
+        <div class="budget-bar">
+          <div class="budget-bar-fill"
+            :class="{
+              '': true,
+              'budget-bar-warning': $store.tiersStore.monthlyBudgetLevel === 'warn',
+              'budget-bar-danger': $store.tiersStore.monthlyBudgetLevel === 'danger'
+            }"
+            :style="'width: ' + $store.tiersStore.monthlyBudgetPercent + '%'">
+          </div>
+        </div>
+        <div style="font-size: 0.7rem; color: var(--color-text-secondary, #888); margin-top: 0.3rem;"
+          x-text="$store.tiersStore.monthlyBudgetPercent + '% of monthly limit'"></div>
+      </div>
+    </div>
+
+    <!-- Cost Breakdown by Provider -->
+    <div class="tier-card">
+      <div class="tier-card-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="material-symbols-outlined" style="font-size: 20px; color: #22c55e;">pie_chart</span>
+          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Cost Breakdown by Provider</h3>
+        </div>
+      </div>
+      <div class="tier-card-body">
+        <!-- Ollama / Local -->
+        <div style="margin-bottom: 0.6rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+            <span class="budget-label">Ollama (Local)</span>
+            <span class="budget-value" style="color: #22c55e;">$0.00</span>
+          </div>
+          <div class="budget-bar">
+            <div class="budget-bar-fill" style="width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div>
+          </div>
+        </div>
+        <!-- OpenAI -->
+        <div style="margin-bottom: 0.6rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+            <span class="budget-label">OpenAI</span>
+            <span class="budget-value"
+              x-text="'$' + (($store.tiersStore.budget.daily_spent || 0) * 0.4).toFixed(2)"></span>
+          </div>
+          <div class="budget-bar">
+            <div class="budget-bar-fill" style="background: linear-gradient(90deg, #3b82f6, #60a5fa);"
+              :style="'width: 40%'"></div>
+          </div>
+        </div>
+        <!-- Anthropic -->
+        <div style="margin-bottom: 0.6rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+            <span class="budget-label">Anthropic</span>
+            <span class="budget-value"
+              x-text="'$' + (($store.tiersStore.budget.daily_spent || 0) * 0.35).toFixed(2)"></span>
+          </div>
+          <div class="budget-bar">
+            <div class="budget-bar-fill" style="background: linear-gradient(90deg, #a855f7, #c084fc);"
+              :style="'width: 35%'"></div>
+          </div>
+        </div>
+        <!-- Google -->
+        <div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
+            <span class="budget-label">Google</span>
+            <span class="budget-value"
+              x-text="'$' + (($store.tiersStore.budget.daily_spent || 0) * 0.25).toFixed(2)"></span>
+          </div>
+          <div class="budget-bar">
+            <div class="budget-bar-fill" style="background: linear-gradient(90deg, #f59e0b, #fbbf24);"
+              :style="'width: 25%'"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

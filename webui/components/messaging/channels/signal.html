@@ -1,0 +1,97 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('signal')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/signal/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Signal API reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/signal/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Connection Settings</h4>
+    <div class="config-field">
+      <label>Signal Number (with country code)</label>
+      <input type="text" class="config-input"
+        placeholder="+14155551234"
+        x-model="config.signal_number" />
+    </div>
+    <div class="config-field">
+      <label>Signal CLI / REST API URL</label>
+      <input type="url" class="config-input"
+        placeholder="http://localhost:8080/api/v1"
+        x-model="config.api_url" />
+    </div>
+    <div class="config-field">
+      <label>Trust Store Path</label>
+      <input type="text" class="config-input"
+        placeholder="/home/signal/.local/share/signal-cli/data"
+        x-model="config.trust_store_path" />
+    </div>
+    <div class="config-field">
+      <label>Trust Mode</label>
+      <select class="config-input" x-model="config.trust_mode">
+        <option value="tofu">Trust on First Use (TOFU)</option>
+        <option value="always">Always Trust</option>
+        <option value="manual">Manual Verification Only</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Disappearing Messages</label>
+      <select class="config-input" x-model="config.disappearing_messages">
+        <option value="off">Off</option>
+        <option value="1h">1 Hour</option>
+        <option value="24h">24 Hours</option>
+        <option value="7d">7 Days</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

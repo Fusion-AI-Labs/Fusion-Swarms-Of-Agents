@@ -1,0 +1,55 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">notifications</span>
+    Push Notifications
+  </div>
+
+  <!-- Enable / Disable -->
+  <div class="voice-field">
+    <label class="voice-label">Enabled</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.notifications.enabled">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Permission status -->
+  <div class="voice-field">
+    <label class="voice-label">Permission</label>
+    <div class="voice-status">
+      <span class="voice-status-dot"
+        :class="{
+          'voice-status-ready': $store.voiceStore.notifications.permission === 'granted',
+          'voice-status-offline': $store.voiceStore.notifications.permission === 'denied',
+          'voice-status-active': $store.voiceStore.notifications.permission === 'default'
+        }"></span>
+      <span x-text="$store.voiceStore.notifications.permission"></span>
+    </div>
+  </div>
+
+  <!-- Subscription status -->
+  <div class="voice-field">
+    <label class="voice-label">Subscription</label>
+    <div class="voice-status">
+      <span class="voice-status-dot"
+        :class="$store.voiceStore.notifications.subscription ? 'voice-status-ready' : 'voice-status-offline'"></span>
+      <span x-text="$store.voiceStore.notifications.subscription ? 'Subscribed' : 'Not subscribed'"></span>
+    </div>
+  </div>
+
+  <!-- Channels -->
+  <div class="voice-field voice-field-vertical">
+    <label class="voice-label">Channels</label>
+    <div class="voice-channel-list">
+      <template x-for="ch in ($store.voiceStore.notifications.channels || [])" :key="ch.id || ch.name">
+        <label class="voice-channel-item">
+          <input type="checkbox" x-model="ch.enabled">
+          <span x-text="ch.name || ch.id || ch"></span>
+        </label>
+      </template>
+      <template x-if="!$store.voiceStore.notifications.channels || !$store.voiceStore.notifications.channels.length">
+        <span style="font-size:0.75rem;opacity:0.5">No channels configured.</span>
+      </template>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">location_on</span>
+    Location
+  </div>
+
+  <!-- Enable / Disable -->
+  <div class="voice-field">
+    <label class="voice-label">Enabled</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.location.enabled">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Latitude -->
+  <div class="voice-field">
+    <label class="voice-label">Latitude</label>
+    <span class="voice-label-value" x-text="$store.voiceStore.location.latitude ?? '--'"></span>
+  </div>
+
+  <!-- Longitude -->
+  <div class="voice-field">
+    <label class="voice-label">Longitude</label>
+    <span class="voice-label-value" x-text="$store.voiceStore.location.longitude ?? '--'"></span>
+  </div>
+
+  <!-- Accuracy -->
+  <div class="voice-field">
+    <label class="voice-label">Accuracy</label>
+    <span class="voice-label-value" x-text="$store.voiceStore.location.accuracy ? ($store.voiceStore.location.accuracy + ' m') : '--'"></span>
+  </div>
+
+  <!-- Last update -->
+  <div class="voice-field">
+    <label class="voice-label">Last Update</label>
+    <span class="voice-label-value" x-text="$store.voiceStore.location.lastUpdate ? new Date($store.voiceStore.location.lastUpdate).toLocaleString() : 'Never'"></span>
+  </div>
+
+  <!-- Refresh -->
+  <div class="voice-field">
+    <button class="voice-btn voice-btn-primary"
+      @click="$store.voiceStore._post('/api/voice/location/refresh', {}).then(() => $store.voiceStore.refresh())"
+      :disabled="!$store.voiceStore.location.enabled">
+      <span class="material-symbols-outlined">my_location</span>
+      Refresh Location
+    </button>
+  </div>
+</div>

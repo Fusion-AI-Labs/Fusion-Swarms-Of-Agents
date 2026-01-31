@@ -1,0 +1,89 @@
+<div class="sessions-section" x-data="{
+  formatTime(ts) {
+    if (!ts) return '-';
+    const d = new Date(ts);
+    return d.toLocaleString(undefined, {
+      month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  },
+
+  statusClass(status) {
+    if (status === 'active') return 'status-connected';
+    if (status === 'idle') return 'status-disconnected';
+    if (status === 'error') return 'status-error';
+    return '';
+  },
+
+  async endSession(sessionId) {
+    if (!confirm('End this session?')) return;
+    try {
+      const api = globalThis.fetchApi || globalThis.fetch;
+      await api('/api/gateway/sessions/' + sessionId, { method: 'DELETE' });
+      $store.messagingStore.refresh();
+    } catch (e) {
+      console.error('Failed to end session:', e);
+    }
+  },
+}">
+  <div class="section-header">
+    <h3>Active Sessions</h3>
+    <div class="section-header-actions">
+      <span class="msg-stat">
+        <span x-text="$store.messagingStore.sessions.length"></span> sessions
+      </span>
+      <button class="config-btn" @click="$store.messagingStore.refresh()" title="Refresh">
+        <span class="material-symbols-outlined">refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sessions table -->
+  <div class="sessions-table-wrap" x-show="$store.messagingStore.sessions.length">
+    <table class="sessions-table">
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>User</th>
+          <th>Started</th>
+          <th>Messages</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="session in $store.messagingStore.sessions" :key="session.id">
+          <tr>
+            <td>
+              <span class="sessions-channel-badge" x-text="session.channel || '-'"></span>
+            </td>
+            <td>
+              <span class="sessions-user" x-text="session.user || session.sender || '-'"></span>
+            </td>
+            <td>
+              <span class="sessions-time" x-text="formatTime(session.started_at || session.created_at)"></span>
+            </td>
+            <td>
+              <span x-text="session.message_count || session.messages || 0"></span>
+            </td>
+            <td>
+              <span class="channel-status-dot" :class="statusClass(session.status)"></span>
+              <span x-text="session.status || 'active'"></span>
+            </td>
+            <td>
+              <button class="config-btn" @click="endSession(session.id)" title="End session">
+                <span class="material-symbols-outlined" style="font-size:16px">close</span>
+              </button>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty state -->
+  <div class="routing-empty" x-show="!$store.messagingStore.sessions.length">
+    <span class="material-symbols-outlined" style="font-size:32px;opacity:0.3">group</span>
+    <p>No active sessions. Sessions appear when users message through connected channels.</p>
+  </div>
+</div>

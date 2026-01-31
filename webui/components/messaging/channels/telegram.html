@@ -1,0 +1,94 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('telegram')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/telegram/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Telegram Bot API reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/telegram/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Connection Settings</h4>
+    <div class="config-field">
+      <label>Bot Token</label>
+      <input type="password" class="config-input"
+        placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+        x-model="config.bot_token" />
+    </div>
+    <div class="config-field">
+      <label>Webhook URL</label>
+      <input type="url" class="config-input"
+        placeholder="https://yourdomain.com/api/gateway/telegram/webhook"
+        x-model="config.webhook_url" />
+    </div>
+    <div class="config-field">
+      <label>Allowed Updates (comma-separated)</label>
+      <input type="text" class="config-input"
+        placeholder="message, callback_query, inline_query"
+        x-model="config.allowed_updates" />
+    </div>
+    <div class="config-field">
+      <label>Webhook Secret Token (optional)</label>
+      <input type="password" class="config-input"
+        placeholder="optional_secret_for_webhook_verification"
+        x-model="config.webhook_secret" />
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Parse Mode</label>
+      <select class="config-input" x-model="config.parse_mode">
+        <option value="MarkdownV2">MarkdownV2</option>
+        <option value="HTML">HTML</option>
+        <option value="Markdown">Markdown (legacy)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

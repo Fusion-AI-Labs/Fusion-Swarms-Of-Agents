@@ -1,0 +1,32 @@
+<div class="perf-alerts" x-data="{ alerts: [] }"
+  x-init="
+    setInterval(() => {
+      const store = $store.modelPerformance;
+      if (!store) return;
+      const newAlerts = (store.insights?.alerts || []).filter(a =>
+        !alerts.some(existing => existing.id === a.id)
+      );
+      newAlerts.forEach(a => {
+        alerts.push({...a, id: a.id || Date.now(), visible: true, ts: Date.now()});
+        setTimeout(() => {
+          const idx = alerts.findIndex(x => x.id === a.id);
+          if (idx >= 0) alerts[idx].visible = false;
+        }, 10000);
+      });
+      // Remove dismissed alerts older than 15s
+      alerts = alerts.filter(a => a.visible || (Date.now() - a.ts) < 15000);
+    }, 5000)
+  ">
+  <template x-for="alert in alerts.filter(a => a.visible)" :key="alert.id">
+    <div class="perf-alert-toast" :class="'perf-alert-' + (alert.severity || 'warning')">
+      <span class="material-symbols-outlined" x-text="alert.severity === 'critical' ? 'error' : 'warning'"></span>
+      <div class="perf-alert-body">
+        <span class="perf-alert-title" x-text="alert.title || 'Performance Alert'"></span>
+        <span class="perf-alert-message" x-text="alert.message"></span>
+      </div>
+      <button class="perf-alert-dismiss" @click="alert.visible = false">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+  </template>
+</div>

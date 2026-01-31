@@ -1,0 +1,129 @@
+<div class="routing-section" x-data="{
+  newRule: false,
+  draft: { name: '', channel: '*', agent: 'default', priority: 5, enabled: true },
+  editingId: null,
+
+  resetDraft() {
+    this.draft = { name: '', channel: '*', agent: 'default', priority: 5, enabled: true };
+  },
+
+  async addRule() {
+    if (!this.draft.name.trim()) return;
+    try {
+      const api = globalThis.fetchApi || globalThis.fetch;
+      await api('/api/gateway/routing/rules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.draft),
+      });
+      this.resetDraft();
+      this.newRule = false;
+      $store.messagingStore.refresh();
+    } catch (e) {
+      console.error('Failed to add routing rule:', e);
+    }
+  },
+
+  async deleteRule(ruleId) {
+    if (!confirm('Delete this routing rule?')) return;
+    try {
+      const api = globalThis.fetchApi || globalThis.fetch;
+      await api('/api/gateway/routing/rules/' + ruleId, { method: 'DELETE' });
+      $store.messagingStore.refresh();
+    } catch (e) {
+      console.error('Failed to delete rule:', e);
+    }
+  },
+
+  async toggleRule(rule) {
+    try {
+      const api = globalThis.fetchApi || globalThis.fetch;
+      await api('/api/gateway/routing/rules/' + rule.id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: !rule.enabled }),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) {
+      console.error('Failed to toggle rule:', e);
+    }
+  },
+}">
+  <div class="section-header">
+    <h3>Routing Rules</h3>
+    <button class="config-btn" @click="newRule = !newRule; if (newRule) resetDraft()">
+      <span class="material-symbols-outlined">add</span> Add Rule
+    </button>
+  </div>
+
+  <!-- Add new rule form -->
+  <div class="routing-add-form" x-show="newRule" x-transition>
+    <div class="config-field">
+      <label>Rule Name</label>
+      <input class="config-input" type="text" x-model="draft.name" placeholder="e.g. VIP WhatsApp routing">
+    </div>
+    <div class="config-field">
+      <label>Channel Pattern</label>
+      <input class="config-input" type="text" x-model="draft.channel" placeholder="* or whatsapp, telegram">
+    </div>
+    <div class="config-field">
+      <label>Agent Target</label>
+      <input class="config-input" type="text" x-model="draft.agent" placeholder="default, agent0, hacker">
+    </div>
+    <div class="config-field">
+      <label>Priority</label>
+      <input class="config-input" type="number" x-model.number="draft.priority" min="1" max="100" placeholder="1-100">
+    </div>
+    <div class="config-field">
+      <label>
+        <input type="checkbox" x-model="draft.enabled"> Enabled
+      </label>
+    </div>
+    <div class="routing-add-actions">
+      <button class="config-btn config-btn-save" @click="addRule()">Save Rule</button>
+      <button class="config-btn" @click="newRule = false">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Rules list -->
+  <div class="routing-rules-list">
+    <template x-for="rule in $store.messagingStore.routingRules" :key="rule.id || rule.name">
+      <div class="routing-rule-item" :class="{ 'routing-rule-disabled': !rule.enabled }">
+        <div class="routing-rule-info">
+          <div class="routing-rule-name">
+            <span class="routing-rule-priority" x-text="'P' + rule.priority"></span>
+            <strong x-text="rule.name"></strong>
+          </div>
+          <div class="routing-rule-meta">
+            <span class="routing-rule-tag">
+              <span class="material-symbols-outlined" style="font-size:14px">forum</span>
+              <span x-text="rule.channel || '*'"></span>
+            </span>
+            <span class="routing-rule-arrow">-></span>
+            <span class="routing-rule-tag">
+              <span class="material-symbols-outlined" style="font-size:14px">smart_toy</span>
+              <span x-text="rule.agent || 'default'"></span>
+            </span>
+          </div>
+        </div>
+        <div class="routing-rule-actions">
+          <button class="config-btn" @click="toggleRule(rule)"
+            :title="rule.enabled ? 'Disable' : 'Enable'">
+            <span class="material-symbols-outlined"
+              x-text="rule.enabled ? 'toggle_on' : 'toggle_off'"
+              :style="rule.enabled ? 'color:#22c55e' : 'color:#666'"></span>
+          </button>
+          <button class="config-btn" @click="deleteRule(rule.id || rule.name)" title="Delete">
+            <span class="material-symbols-outlined" style="color:#ef4444">delete</span>
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Empty state -->
+  <div class="routing-empty" x-show="!$store.messagingStore.routingRules.length && !newRule">
+    <span class="material-symbols-outlined" style="font-size:32px;opacity:0.3">alt_route</span>
+    <p>No routing rules configured. Messages use default agent routing.</p>
+  </div>
+</div>

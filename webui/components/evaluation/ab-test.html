@@ -1,0 +1,134 @@
+<div x-data="{
+  modelA: '',
+  modelB: '',
+  dataset: '',
+  sampleSize: 50,
+  running: false,
+
+  async startTest() {
+    if (!this.modelA || !this.modelB || !this.dataset) return;
+    this.running = true;
+    await $store.evalStore.startAbTest({
+      modelA: this.modelA,
+      modelB: this.modelB,
+      dataset: this.dataset,
+      sampleSize: this.sampleSize,
+    });
+    this.running = false;
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">compare</span>
+    A/B Testing
+  </div>
+
+  <!-- Setup -->
+  <div class="eval-card">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.75rem;">Test Setup</div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+      <!-- Model A -->
+      <div>
+        <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Model A</label>
+        <select x-model="modelA"
+          style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+          <option value="">Select model...</option>
+          <template x-for="m in ($store.evalStore.availableModels || [])" :key="m">
+            <option :value="m" x-text="m"></option>
+          </template>
+        </select>
+      </div>
+      <!-- Model B -->
+      <div>
+        <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Model B</label>
+        <select x-model="modelB"
+          style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+          <option value="">Select model...</option>
+          <template x-for="m in ($store.evalStore.availableModels || [])" :key="m">
+            <option :value="m" x-text="m"></option>
+          </template>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+      <!-- Dataset -->
+      <div>
+        <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Dataset</label>
+        <select x-model="dataset"
+          style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+          <option value="">Select dataset...</option>
+          <template x-for="d in ($store.evalStore.datasets || [])" :key="d.id">
+            <option :value="d.id" x-text="d.name + ' (' + (d.entryCount || 0) + ' entries)'"></option>
+          </template>
+        </select>
+      </div>
+      <!-- Sample Size -->
+      <div>
+        <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Sample Size</label>
+        <input type="number" x-model.number="sampleSize" min="1" max="1000"
+          style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+      </div>
+    </div>
+
+    <button class="eval-btn primary" :disabled="running || !modelA || !modelB || !dataset" @click="startTest()">
+      <span class="material-symbols-outlined" style="font-size: 16px;" :class="running ? 'spin' : ''">play_arrow</span>
+      <span x-text="running ? 'Running Test...' : 'Start A/B Test'"></span>
+    </button>
+  </div>
+
+  <!-- Results -->
+  <template x-if="$store.evalStore.abTests.length > 0">
+    <div style="margin-top: 1rem;">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Test Results</div>
+      <template x-for="test in $store.evalStore.abTests" :key="test.id">
+        <div class="eval-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.82rem; font-weight: 600;">
+              <span x-text="test.modelA"></span> vs <span x-text="test.modelB"></span>
+            </span>
+            <span class="eval-badge" :class="test.status === 'complete' ? 'pass' : 'running'"
+              x-text="test.status"></span>
+          </div>
+
+          <template x-if="test.results">
+            <table class="eval-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th x-text="test.modelA"></th>
+                  <th x-text="test.modelB"></th>
+                  <th>Winner</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="metric in Object.keys(test.results.metrics || {})" :key="metric">
+                  <tr>
+                    <td x-text="metric" style="font-weight: 500;"></td>
+                    <td x-text="(test.results.metrics[metric].a ?? '-')"></td>
+                    <td x-text="(test.results.metrics[metric].b ?? '-')"></td>
+                    <td>
+                      <span style="font-weight: 600;"
+                        :style="test.results.metrics[metric].winner === 'A' ? 'color: #22c55e;' : (test.results.metrics[metric].winner === 'B' ? 'color: #3b82f6;' : 'color: var(--color-text-secondary, #888);')"
+                        x-text="test.results.metrics[metric].winner === 'A' ? test.modelA : (test.results.metrics[metric].winner === 'B' ? test.modelB : 'Tie')">
+                      </span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </template>
+        </div>
+      </template>
+    </div>
+  </template>
+
+  <!-- Empty State -->
+  <template x-if="$store.evalStore.abTests.length === 0">
+    <div style="text-align: center; padding: 2rem; color: var(--color-text-secondary, #888); font-size: 0.85rem; margin-top: 1rem;">
+      <span class="material-symbols-outlined" style="font-size: 48px; display: block; margin-bottom: 0.5rem; opacity: 0.3;">compare</span>
+      No A/B tests yet. Configure and run one above.
+    </div>
+  </template>
+</div>

@@ -1,0 +1,87 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('google_chat')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/google_chat/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Google Chat API reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/google_chat/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Connection Settings</h4>
+    <div class="config-field">
+      <label>Service Account JSON (paste key contents)</label>
+      <textarea class="config-input" rows="4"
+        placeholder='{"type": "service_account", "project_id": "...", ...}'
+        x-model="config.service_account_json"></textarea>
+    </div>
+    <div class="config-field">
+      <label>Project ID</label>
+      <input type="text" class="config-input"
+        placeholder="my-gcp-project-123"
+        x-model="config.project_id" />
+    </div>
+    <div class="config-field">
+      <label>Space IDs (comma-separated)</label>
+      <input type="text" class="config-input"
+        placeholder="spaces/AAAA1234, spaces/BBBB5678"
+        x-model="config.space_ids" />
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Thread Mode</label>
+      <select class="config-input" x-model="config.thread_mode">
+        <option value="threaded">Threaded Replies</option>
+        <option value="flat">Flat Messages</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

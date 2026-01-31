@@ -1,0 +1,156 @@
+<div x-data="{
+  file: null,
+  format: 'json',
+  preview: null,
+  importing: false,
+  status: '',
+  dragOver: false,
+
+  handleDrop(e) {
+    this.dragOver = false;
+    const files = e.dataTransfer.files;
+    if (files.length > 0) this.selectFile(files[0]);
+  },
+
+  selectFile(f) {
+    this.file = f;
+    this.preview = null;
+    this.status = '';
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const text = ev.target.result;
+        if (this.format === 'json') {
+          const parsed = JSON.parse(text);
+          const msgs = Array.isArray(parsed) ? parsed : (parsed.messages || []);
+          this.preview = msgs.slice(0, 5).map(m => ({ role: m.role || 'unknown', content: (m.content || '').substring(0, 120) }));
+        } else if (this.format === 'jsonl') {
+          const lines = text.trim().split('\\n').filter(l => l.trim());
+          this.preview = lines.slice(0, 5).map(l => {
+            try { const m = JSON.parse(l); return { role: m.role || 'unknown', content: (m.content || '').substring(0, 120) }; }
+            catch { return { role: 'unknown', content: l.substring(0, 120) }; }
+          });
+        } else {
+          const lines = text.split('\\n').filter(l => l.trim());
+          this.preview = lines.slice(0, 5).map(l => ({ role: 'text', content: l.substring(0, 120) }));
+        }
+      } catch (err) {
+        this.status = 'Failed to parse file: ' + err.message;
+      }
+    };
+    reader.readAsText(f);
+  },
+
+  async doImport() {
+    if (!this.file) return;
+    this.importing = true;
+    this.status = 'Importing...';
+    const result = await $store.branchStore.importConversation(this.file, this.format);
+    this.importing = false;
+    if (result) {
+      this.status = 'Import successful! ' + (result.messageCount || 0) + ' messages imported.';
+      this.file = null;
+      this.preview = null;
+    } else {
+      this.status = 'Import failed. ' + ($store.branchStore.error || '');
+    }
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">upload_file</span>
+    Import Conversation
+  </div>
+
+  <!-- Format Selector -->
+  <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+    <label style="font-size: 0.78rem; color: var(--color-text-secondary, #888);">Format:</label>
+    <template x-for="fmt in ['json', 'jsonl', 'markdown']" :key="fmt">
+      <button class="eval-btn" :class="format === fmt ? 'primary' : ''" @click="format = fmt"
+        x-text="fmt.toUpperCase()" style="text-transform: uppercase;"></button>
+    </template>
+  </div>
+
+  <!-- Drop Zone -->
+  <div class="import-dropzone"
+    :class="dragOver ? 'drag-over' : ''"
+    @dragover.prevent="dragOver = true"
+    @dragleave.prevent="dragOver = false"
+    @drop.prevent="handleDrop($event)"
+    @click="$refs.fileInput.click()">
+    <input type="file" x-ref="fileInput" style="display: none;"
+      accept=".json,.jsonl,.md,.txt"
+      @change="selectFile($event.target.files[0])">
+    <template x-if="!file">
+      <div>
+        <span class="material-symbols-outlined" style="font-size: 36px; color: var(--color-text-secondary, #666); display: block; margin-bottom: 0.5rem;">cloud_upload</span>
+        <div style="font-size: 0.82rem; color: var(--color-text-secondary, #888);">
+          Drag & drop a file here, or click to browse
+        </div>
+        <div style="font-size: 0.68rem; color: var(--color-text-secondary, #666); margin-top: 0.25rem;">
+          Supports JSON, JSONL, Markdown
+        </div>
+      </div>
+    </template>
+    <template x-if="file">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <span class="material-symbols-outlined" style="font-size: 20px; color: #22c55e;">description</span>
+        <span style="font-size: 0.82rem;" x-text="file.name"></span>
+        <span style="font-size: 0.68rem; color: var(--color-text-secondary, #888);"
+          x-text="(file.size / 1024).toFixed(1) + ' KB'"></span>
+      </div>
+    </template>
+  </div>
+
+  <!-- Preview -->
+  <template x-if="preview && preview.length > 0">
+    <div style="margin-top: 1rem;">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-secondary, #888);">
+        Preview (first 5 messages)
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.35rem; max-height: 200px; overflow-y: auto;">
+        <template x-for="(msg, i) in preview" :key="i">
+          <div style="display: flex; gap: 0.5rem; padding: 0.4rem 0.6rem; border-radius: 6px; background: rgba(255,255,255,0.03); font-size: 0.75rem;">
+            <span style="color: #22c55e; font-weight: 600; min-width: 60px; text-transform: capitalize;" x-text="msg.role"></span>
+            <span style="color: var(--color-text, #ccc); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="msg.content"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+
+  <!-- Import Button -->
+  <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem;">
+    <button class="eval-btn primary" :disabled="!file || importing" @click="doImport()">
+      <span class="material-symbols-outlined" style="font-size: 16px;"
+        :class="importing ? 'spin' : ''">
+        <template x-if="importing">sync</template>
+        <template x-if="!importing">upload</template>
+      </span>
+      <span x-text="importing ? 'Importing...' : 'Import'"></span>
+    </button>
+    <span x-show="status" style="font-size: 0.75rem;"
+      :style="status.includes('failed') || status.includes('Failed') ? 'color: #ef4444;' : 'color: #22c55e;'"
+      x-text="status"></span>
+  </div>
+
+  <style>
+    .import-dropzone {
+      border: 2px dashed var(--color-border, #333);
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(255,255,255,0.01);
+    }
+    .import-dropzone:hover, .import-dropzone.drag-over {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.05);
+    }
+    .light-mode .import-dropzone { border-color: #ccc; background: #fafafa; }
+    .light-mode .import-dropzone:hover, .light-mode .import-dropzone.drag-over {
+      border-color: #22c55e; background: rgba(34, 197, 94, 0.05);
+    }
+  </style>
+</div>

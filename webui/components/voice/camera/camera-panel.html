@@ -1,0 +1,59 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">videocam</span>
+    Camera
+  </div>
+
+  <!-- Enable / Disable -->
+  <div class="voice-field">
+    <label class="voice-label">Enabled</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.camera.enabled">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Device selector -->
+  <div class="voice-field">
+    <label class="voice-label">Device</label>
+    <select class="voice-select" x-model="$store.voiceStore.camera.device">
+      <template x-for="dev in $store.voiceStore.camera.devices" :key="dev.id || dev">
+        <option :value="dev.id || dev" x-text="dev.label || dev.name || dev"></option>
+      </template>
+    </select>
+  </div>
+
+  <!-- Resolution -->
+  <div class="voice-field">
+    <label class="voice-label">Resolution</label>
+    <select class="voice-select" x-model="$store.voiceStore.camera.resolution">
+      <option value="480p">480p</option>
+      <option value="720p">720p</option>
+      <option value="1080p">1080p</option>
+    </select>
+  </div>
+
+  <!-- Status -->
+  <div class="voice-field">
+    <label class="voice-label">Status</label>
+    <div class="voice-status">
+      <span class="voice-status-dot"
+        :class="{
+          'voice-status-ready': $store.voiceStore.camera.status === 'active',
+          'voice-status-offline': $store.voiceStore.camera.status === 'inactive',
+          'voice-status-active': $store.voiceStore.camera.status === 'capturing'
+        }"></span>
+      <span x-text="$store.voiceStore.camera.status"></span>
+    </div>
+  </div>
+
+  <!-- Take Photo -->
+  <div class="voice-field">
+    <button class="voice-btn voice-btn-primary"
+      @click="$store.voiceStore._post('/api/voice/camera/photo', {})"
+      :disabled="!$store.voiceStore.camera.enabled">
+      <span class="material-symbols-outlined">photo_camera</span>
+      Take Photo
+    </button>
+  </div>
+</div>

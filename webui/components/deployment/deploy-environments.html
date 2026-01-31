@@ -1,0 +1,44 @@
+<div>
+  <template x-if="$store.deployStore.environments.length === 0 && !$store.deployStore.loading">
+    <div class="deploy-empty">
+      <span class="material-symbols-outlined">dns</span>
+      <div>No environments configured</div>
+      <div style="font-size: 0.75rem;">Set up dev, staging, and production environments.</div>
+    </div>
+  </template>
+
+  <div class="deploy-env-grid">
+    <template x-for="env in $store.deployStore.environments" :key="env.name">
+      <div class="deploy-env-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div class="deploy-env-name" x-text="env.name"></div>
+          <span class="deploy-badge" :class="env.name" x-text="env.name"></span>
+        </div>
+
+        <div class="deploy-env-detail">
+          <span class="material-symbols-outlined" style="font-size: 14px;">link</span>
+          <span x-text="env.url || 'No URL configured'"></span>
+        </div>
+
+        <div class="deploy-env-detail">
+          <span class="material-symbols-outlined" style="font-size: 14px;">tag</span>
+          <span x-text="env.currentVersion ? 'v' + env.currentVersion : 'Not deployed'"></span>
+        </div>
+
+        <div class="deploy-env-detail">
+          <span class="status-dot"
+            :class="env.health === 'healthy' || env.health === 'ok' ? 'online' : (env.health === 'degraded' ? 'warning' : 'offline')">
+          </span>
+          <span x-text="env.health || 'Unknown'"></span>
+        </div>
+
+        <div style="margin-top: 0.25rem;">
+          <button class="deploy-btn">
+            <span class="material-symbols-outlined">settings</span>
+            Configure
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+</div>

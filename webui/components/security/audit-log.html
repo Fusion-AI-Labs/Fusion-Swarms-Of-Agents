@@ -1,0 +1,47 @@
+<div>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <span style="font-size: 0.78rem; color: var(--color-text-secondary);"
+      x-text="$store.securityStore.auditLog.length + ' entries'"></span>
+    <button class="sec-btn danger" @click="$store.securityStore.clearAudit()">
+      <span class="material-symbols-outlined">delete_sweep</span>
+      Clear Log
+    </button>
+  </div>
+
+  <template x-if="$store.securityStore.auditLog.length === 0 && !$store.securityStore.loading">
+    <div class="sec-empty">
+      <span class="material-symbols-outlined">history</span>
+      <div>No audit entries</div>
+      <div style="font-size: 0.75rem;">Security events will be logged here.</div>
+    </div>
+  </template>
+
+  <template x-if="$store.securityStore.auditLog.length > 0">
+    <div class="sec-panel">
+      <table class="sec-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>User / Agent</th>
+            <th>Action</th>
+            <th>Resource</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="entry in $store.securityStore.auditLog" :key="entry.id || entry.timestamp">
+            <tr>
+              <td class="sec-audit-time" x-text="entry.timestamp ? new Date(entry.timestamp).toLocaleString() : 'N/A'"></td>
+              <td x-text="entry.user || entry.agent || 'system'"></td>
+              <td style="font-weight: 500;" x-text="entry.action"></td>
+              <td style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="entry.resource || '-'"></td>
+              <td>
+                <span class="sec-badge" :class="entry.result" x-text="entry.result"></span>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </template>
+</div>

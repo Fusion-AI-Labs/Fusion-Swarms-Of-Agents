@@ -1,0 +1,37 @@
+<div>
+  <template x-if="$store.workflowsStore.runHistory.length > 0">
+    <div class="wf-card" style="padding: 0; overflow: hidden;">
+      <table class="wf-table">
+        <thead>
+          <tr>
+            <th>Workflow Name</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Duration</th>
+            <th>Steps Completed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="wf in $store.workflowsStore.runHistory" :key="wf.id + '-' + wf.lastRun">
+            <tr>
+              <td x-text="wf.name"></td>
+              <td>
+                <span class="wf-badge" :class="wf.status" x-text="wf.status"></span>
+              </td>
+              <td x-text="wf.lastRun ? new Date(wf.lastRun).toLocaleString() : '-'"></td>
+              <td x-text="wf.duration || '-'"></td>
+              <td x-text="(wf.completedSteps || 0) + ' / ' + (wf.steps || []).length"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </template>
+
+  <template x-if="!$store.workflowsStore.loading && $store.workflowsStore.runHistory.length === 0">
+    <div class="wf-empty">
+      <span class="material-symbols-outlined">history</span>
+      No workflow runs yet. Execute a workflow to see its run history here.
+    </div>
+  </template>
+</div>

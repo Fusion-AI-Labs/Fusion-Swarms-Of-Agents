@@ -1,0 +1,107 @@
+<div x-data="{
+  clearing: false,
+
+  async toggleCache() {
+    await $store.settingsDashStore.updateCache({ enabled: !$store.settingsDashStore.cacheConfig.enabled });
+  },
+
+  async saveTtl(val) {
+    await $store.settingsDashStore.updateCache({ ttl: parseInt(val) || 3600 });
+  },
+
+  async saveMaxEntries(val) {
+    await $store.settingsDashStore.updateCache({ maxEntries: parseInt(val) || 1000 });
+  },
+
+  async clearCache() {
+    this.clearing = true;
+    await $store.settingsDashStore.clearCache();
+    this.clearing = false;
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">cached</span>
+    Cache Settings
+  </div>
+
+  <!-- Cache Stats -->
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem;">
+    <div class="sdash-card" style="text-align: center;">
+      <div style="font-size: 1.4rem; font-weight: 700; color: #22c55e;"
+        x-text="($store.settingsDashStore.cacheConfig.stats.hitRate * 100).toFixed(1) + '%'"></div>
+      <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Hit Rate</div>
+    </div>
+    <div class="sdash-card" style="text-align: center;">
+      <div style="font-size: 1.4rem; font-weight: 700; color: #fff;"
+        x-text="$store.settingsDashStore.cacheConfig.stats.entries.toLocaleString()"></div>
+      <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Entries</div>
+    </div>
+    <div class="sdash-card" style="text-align: center;">
+      <div style="font-size: 1.4rem; font-weight: 700; color: #fff;"
+        x-text="($store.settingsDashStore.cacheConfig.stats.size / 1024 / 1024).toFixed(1) + ' MB'"></div>
+      <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Size</div>
+    </div>
+  </div>
+
+  <div class="sdash-card">
+    <!-- Prediction Cache Toggle -->
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0;">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 500;">Prediction Cache</div>
+        <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Cache model predictions for faster repeat queries</div>
+      </div>
+      <label class="sdash-toggle">
+        <input type="checkbox" :checked="$store.settingsDashStore.cacheConfig.enabled" @change="toggleCache()">
+        <span class="sdash-toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- TTL -->
+    <div style="padding: 0.6rem 0; border-top: 1px solid var(--color-border, #222);">
+      <label style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 0.3rem;">TTL (seconds)</label>
+      <input type="number" :value="$store.settingsDashStore.cacheConfig.ttl" min="60" max="86400"
+        @change="saveTtl($event.target.value)"
+        style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+      <div style="font-size: 0.68rem; color: var(--color-text-secondary, #666); margin-top: 0.2rem;">
+        How long cached entries remain valid. Default: 3600 (1 hour).
+      </div>
+    </div>
+
+    <!-- Max Entries -->
+    <div style="padding: 0.6rem 0; border-top: 1px solid var(--color-border, #222);">
+      <label style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 0.3rem;">Max Entries</label>
+      <input type="number" :value="$store.settingsDashStore.cacheConfig.maxEntries" min="10" max="100000"
+        @change="saveMaxEntries($event.target.value)"
+        style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+    </div>
+
+    <!-- Clear Cache -->
+    <div style="padding-top: 0.75rem; border-top: 1px solid var(--color-border, #222);">
+      <button class="sdash-btn" style="color: #ef4444; border-color: rgba(239,68,68,0.3);"
+        :disabled="clearing" @click="clearCache()">
+        <span class="material-symbols-outlined" style="font-size: 16px;" :class="clearing ? 'spin' : ''">delete_sweep</span>
+        <span x-text="clearing ? 'Clearing...' : 'Clear Cache'"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Recent Cache Entries -->
+  <div style="margin-top: 1rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-secondary, #888);">Recent Entries</div>
+    <template x-if="($store.settingsDashStore.cacheConfig.recentEntries || []).length === 0">
+      <div style="font-size: 0.72rem; color: var(--color-text-secondary, #666); text-align: center; padding: 1rem;">No cached entries.</div>
+    </template>
+    <div style="display: flex; flex-direction: column; gap: 0.3rem; max-height: 200px; overflow-y: auto;">
+      <template x-for="(entry, i) in ($store.settingsDashStore.cacheConfig.recentEntries || []).slice(0, 20)" :key="i">
+        <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem; background: rgba(255,255,255,0.02); border-radius: 4px; font-size: 0.72rem;">
+          <span class="material-symbols-outlined" style="font-size: 14px; color: #22c55e;">check_circle</span>
+          <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text, #ccc);"
+            x-text="entry.query || entry.key || 'Unknown'"></span>
+          <span style="font-size: 0.6rem; color: var(--color-text-secondary, #666);"
+            x-text="entry.age || ''"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

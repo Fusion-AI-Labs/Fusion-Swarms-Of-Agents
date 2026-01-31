@@ -1,0 +1,224 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as commandCenter } from "/components/dashboard/command-center-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+</head>
+
+<body>
+  <div x-data x-init="$store.commandCenter.init()">
+    <div class="dashboard-page">
+
+      <!-- Header -->
+      <div class="dashboard-page-header">
+        <h2>
+          <span class="material-symbols-outlined">dashboard</span>
+          Command Center
+        </h2>
+        <button class="quick-action-btn" @click="$store.commandCenter.refresh()">
+          <span class="material-symbols-outlined" :class="$store.commandCenter.loading ? 'spin' : ''">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Top Row: Key Metrics -->
+      <div class="widget-grid" style="margin-bottom: 1rem;">
+
+        <!-- System Health -->
+        <div class="widget-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">
+              <span class="material-symbols-outlined">monitor_heart</span>
+              System Health
+            </span>
+            <span class="status-badge" :class="$store.commandCenter.healthStatus"
+              x-text="$store.commandCenter.healthStatus"></span>
+          </div>
+          <div class="widget-card-value">
+            <span class="status-dot" :class="$store.commandCenter.healthStatus"></span>
+            <span x-text="$store.commandCenter.health.status || 'Checking...'"></span>
+          </div>
+          <div class="widget-card-subtitle"
+            x-text="$store.commandCenter.health.version ? 'v' + $store.commandCenter.health.version : ''"></div>
+        </div>
+
+        <!-- Active Agents -->
+        <div class="widget-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">
+              <span class="material-symbols-outlined">smart_toy</span>
+              Active Agents
+            </span>
+          </div>
+          <div class="widget-card-value" x-text="$store.commandCenter.activeAgents"></div>
+          <div class="widget-card-subtitle">Running subagents</div>
+        </div>
+
+        <!-- Provider Status -->
+        <div class="widget-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">
+              <span class="material-symbols-outlined">cloud</span>
+              Providers
+            </span>
+          </div>
+          <div class="widget-card-value">
+            <span x-text="$store.commandCenter.onlineProviderCount"></span>
+            <span style="font-size: 0.9rem; color: var(--color-text-secondary);">
+              / <span x-text="$store.commandCenter.providers.length"></span>
+            </span>
+          </div>
+          <div class="widget-card-subtitle">Online providers</div>
+        </div>
+
+        <!-- Channels -->
+        <div class="widget-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">
+              <span class="material-symbols-outlined">forum</span>
+              Messaging Channels
+            </span>
+          </div>
+          <div class="widget-card-value" x-text="$store.commandCenter.onlineChannelCount"></div>
+          <div class="widget-card-subtitle">Connected channels</div>
+        </div>
+      </div>
+
+      <!-- Second Row: Budget + Voice + Quick Actions -->
+      <div class="widget-grid" style="margin-bottom: 1rem;">
+
+        <!-- Budget Gauge -->
+        <div class="widget-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">
+              <span class="material-symbols-outlined">account_balance</span>
+              Daily Budget
+            </span>
+            <span class="widget-card-subtitle"
+              x-text="'$' + ($store.commandCenter.budget.daily_spent || 0).toFixed(2) + ' / $' + ($store.commandCenter.budget.daily_limit || 0).toFixed(2)">
+            </span>
+          </div>
+          <div class="budget-bar">
+            <div class="budget-bar-fill" :class="$store.commandCenter.budgetLevel"
+              :style="'width: ' + $store.commandCenter.budgetPercent + '%'"></div>
+          </div>
+          <div class="widget-card-subtitle"
+            x-text="$store.commandCenter.budgetPercent + '% of daily limit used'"></div>
+        </div>
+
+        <!-- Voice Status -->
+        <div class="widget-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">
+              <span class="material-symbols-outlined">record_voice_over</span>
+              Voice & Companion
+            </span>
+          </div>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem;">
+              <span class="status-dot"
+                :class="$store.commandCenter.voiceStatus.wake_word?.running ? 'online' : 'offline'"></span>
+              Wake Word
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem;">
+              <span class="status-dot"
+                :class="$store.commandCenter.voiceStatus.stt?.backend ? 'online' : 'offline'"></span>
+              STT
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem;">
+              <span class="status-dot"
+                :class="$store.commandCenter.voiceStatus.tts?.backend ? 'online' : 'offline'"></span>
+              TTS
+            </div>
+          </div>
+          <div class="widget-card-subtitle"
+            x-text="'TTS: ' + ($store.commandCenter.voiceStatus.tts?.backend || 'none')"></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="widget-card">
+          <div class="widget-card-header">
+            <span class="widget-card-title">
+              <span class="material-symbols-outlined">bolt</span>
+              Quick Actions
+            </span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('messaging')">
+              <span class="material-symbols-outlined">forum</span> Messaging
+            </button>
+            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('voice')">
+              <span class="material-symbols-outlined">mic</span> Voice
+            </button>
+            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('providers')">
+              <span class="material-symbols-outlined">cloud</span> Providers
+            </button>
+            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('agents')">
+              <span class="material-symbols-outlined">smart_toy</span> Agents
+            </button>
+            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('security')">
+              <span class="material-symbols-outlined">shield</span> Security
+            </button>
+            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('workflows')">
+              <span class="material-symbols-outlined">account_tree</span> Workflows
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Provider Mini Grid -->
+      <div class="widget-card" style="margin-bottom: 1rem;">
+        <div class="widget-card-header">
+          <span class="widget-card-title">
+            <span class="material-symbols-outlined">dns</span>
+            Provider Overview
+          </span>
+          <button class="quick-action-btn" @click="$store.dashboardNav.navigate('providers')">
+            View All
+          </button>
+        </div>
+        <div class="provider-mini-grid">
+          <template x-for="provider in ($store.commandCenter.providers || []).slice(0, 12)" :key="provider.name">
+            <div class="provider-mini-card">
+              <span class="status-dot"
+                :class="provider.status === 'active' || provider.status === 'online' ? 'online' : 'offline'"></span>
+              <span x-text="provider.name"></span>
+            </div>
+          </template>
+          <template x-if="!$store.commandCenter.providers || $store.commandCenter.providers.length === 0">
+            <div style="font-size: 0.78rem; color: var(--color-text-secondary); padding: 0.5rem;">
+              No providers configured yet.
+              <a href="#" @click.prevent="$store.dashboardNav.navigate('providers')" style="color: var(--color-primary);">Add providers</a>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.commandCenter.error">
+        <div class="widget-card" style="border-color: #ef4444;">
+          <div class="widget-card-title" style="color: #ef4444;">
+            <span class="material-symbols-outlined">error</span>
+            Error loading dashboard data
+          </div>
+          <div class="widget-card-subtitle" x-text="$store.commandCenter.error"></div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

@@ -1,0 +1,111 @@
+<div class="prov-panel" x-data="{
+  newChain: { primary: '', secondary: '', tertiary: '' },
+  adding: false,
+  async toggleAutoFailover() {
+    $store.providersStore.failover.auto_failover = !$store.providersStore.failover.auto_failover;
+  },
+  addChain() {
+    if (!this.newChain.primary) return;
+    const chain = {
+      primary: this.newChain.primary,
+      secondary: this.newChain.secondary || null,
+      tertiary: this.newChain.tertiary || null,
+    };
+    if (!$store.providersStore.failover.chains) $store.providersStore.failover.chains = [];
+    $store.providersStore.failover.chains.push(chain);
+    this.newChain = { primary: '', secondary: '', tertiary: '' };
+    this.adding = false;
+  },
+  removeChain(index) {
+    $store.providersStore.failover.chains.splice(index, 1);
+  }
+}">
+  <div class="prov-panel-header">
+    <h3>
+      <span class="material-symbols-outlined">sync_alt</span>
+      Failover Configuration
+    </h3>
+  </div>
+
+  <!-- Auto-Failover Toggle -->
+  <div style="display: flex; align-items: center; gap: var(--spacing-md, 0.75rem); margin-bottom: var(--spacing-lg, 1rem); padding: var(--spacing-md, 0.75rem); background: var(--color-input, #1a1a1a); border-radius: 8px; border: 1px solid var(--color-border, #222);">
+    <label class="prov-toggle">
+      <input type="checkbox" :checked="$store.providersStore.failover.auto_failover" @change="toggleAutoFailover()">
+      <span class="prov-toggle-slider"></span>
+    </label>
+    <div>
+      <div style="font-weight: 500;">Automatic Failover</div>
+      <div style="font-size: 0.8rem; color: var(--color-text-muted, #888);">
+        Automatically route to backup providers when the primary is unavailable.
+      </div>
+    </div>
+  </div>
+
+  <!-- Failover Chains -->
+  <div style="margin-bottom: var(--spacing-md, 0.75rem); display: flex; align-items: center; justify-content: space-between;">
+    <h4 style="margin: 0; font-size: 0.95rem;">Failover Chains</h4>
+    <button class="prov-btn" @click="adding = !adding">
+      <span class="material-symbols-outlined" style="font-size: 16px;" x-text="adding ? 'close' : 'add'"></span>
+      <span x-text="adding ? 'Cancel' : 'Add Chain'"></span>
+    </button>
+  </div>
+
+  <!-- Add Chain Form -->
+  <div x-show="adding" x-transition
+    style="padding: var(--spacing-md, 0.75rem); margin-bottom: var(--spacing-md, 0.75rem); background: var(--color-input, #1a1a1a); border-radius: 8px; border: 1px solid var(--color-border, #222);">
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--spacing-sm, 0.5rem); margin-bottom: var(--spacing-sm, 0.5rem);">
+      <div class="prov-field">
+        <label class="prov-field-label">Primary *</label>
+        <input type="text" class="prov-input" x-model="newChain.primary" placeholder="e.g. openai">
+      </div>
+      <div class="prov-field">
+        <label class="prov-field-label">Secondary</label>
+        <input type="text" class="prov-input" x-model="newChain.secondary" placeholder="e.g. anthropic">
+      </div>
+      <div class="prov-field">
+        <label class="prov-field-label">Tertiary</label>
+        <input type="text" class="prov-input" x-model="newChain.tertiary" placeholder="e.g. ollama">
+      </div>
+    </div>
+    <button class="prov-btn" @click="addChain()" :disabled="!newChain.primary">
+      <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+      Save Chain
+    </button>
+  </div>
+
+  <!-- Chain List -->
+  <div style="display: flex; flex-direction: column; gap: var(--spacing-sm, 0.5rem);">
+    <template x-for="(chain, idx) in ($store.providersStore.failover.chains || [])" :key="idx">
+      <div class="prov-chain-row">
+        <div class="prov-chain-nodes">
+          <span class="prov-chain-node prov-chain-primary" x-text="chain.primary"></span>
+          <template x-if="chain.secondary">
+            <span>
+              <span class="material-symbols-outlined" style="font-size: 16px; color: var(--color-text-muted, #888);">arrow_forward</span>
+              <span class="prov-chain-node prov-chain-secondary" x-text="chain.secondary"></span>
+            </span>
+          </template>
+          <template x-if="chain.tertiary">
+            <span>
+              <span class="material-symbols-outlined" style="font-size: 16px; color: var(--color-text-muted, #888);">arrow_forward</span>
+              <span class="prov-chain-node prov-chain-tertiary" x-text="chain.tertiary"></span>
+            </span>
+          </template>
+        </div>
+        <button class="prov-btn prov-btn-danger" @click="removeChain(idx)" title="Remove chain">
+          <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+        </button>
+      </div>
+    </template>
+  </div>
+
+  <!-- Empty State -->
+  <div class="prov-empty" x-show="!$store.providersStore.failover.chains || $store.providersStore.failover.chains.length === 0">
+    <span class="material-symbols-outlined" style="font-size: 48px;">sync_alt</span>
+    <p>No failover chains configured.</p>
+    <button class="prov-btn" @click="adding = true">
+      <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+      Add First Chain
+    </button>
+  </div>
+</div>

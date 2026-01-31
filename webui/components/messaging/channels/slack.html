@@ -1,0 +1,93 @@
+<div class="channel-config" x-data="{
+  saving: false,
+  testing: false,
+  config: $store.messagingStore.getChannel('slack')?.config || {},
+  async testConnection() {
+    this.testing = true;
+    try {
+      const res = await (globalThis.fetchApi || fetch)('/api/gateway/channels/slack/test', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Slack API reachable.' : ('Test failed: ' + (data.error || 'Unknown error')));
+    } catch (e) { alert('Test failed: ' + e.message); }
+    this.testing = false;
+  },
+  async saveConfig() {
+    this.saving = true;
+    try {
+      await (globalThis.fetchApi || fetch)('/api/gateway/channels/slack/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      $store.messagingStore.refresh();
+    } catch (e) { alert('Save failed: ' + e.message); }
+    this.saving = false;
+  }
+}">
+
+  <!-- Connection Settings -->
+  <div class="channel-config-section">
+    <h4>Connection Settings</h4>
+    <div class="config-field">
+      <label>Bot Token (xoxb-...)</label>
+      <input type="password" class="config-input"
+        placeholder="xoxb-1234567890-1234567890123-AbCdEfGhIjKlMnOpQrStUv"
+        x-model="config.bot_token" />
+    </div>
+    <div class="config-field">
+      <label>Signing Secret</label>
+      <input type="password" class="config-input"
+        placeholder="a1b2c3d4e5f6..."
+        x-model="config.signing_secret" />
+    </div>
+    <div class="config-field">
+      <label>App-Level Token (xapp-...)</label>
+      <input type="password" class="config-input"
+        placeholder="xapp-1-A0123456789-1234567890123-abc..."
+        x-model="config.app_token" />
+    </div>
+    <div class="config-field">
+      <label>Channel IDs (comma-separated)</label>
+      <input type="text" class="config-input"
+        placeholder="C01234ABCDE, C05678FGHIJ"
+        x-model="config.channel_ids" />
+    </div>
+  </div>
+
+  <!-- Behavior -->
+  <div class="channel-config-section">
+    <h4>Behavior</h4>
+    <div class="config-field">
+      <label>Auto-reply</label>
+      <select class="config-input" x-model="config.auto_reply">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Agent Routing</label>
+      <select class="config-input" x-model="config.agent_routing">
+        <option value="default">Default Agent</option>
+        <option value="custom">Custom Rule</option>
+      </select>
+    </div>
+    <div class="config-field">
+      <label>Socket Mode</label>
+      <select class="config-input" x-model="config.socket_mode">
+        <option value="enabled">Enabled</option>
+        <option value="disabled">Disabled (HTTP)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="channel-config-actions">
+    <button class="config-btn config-btn-test" @click="testConnection()" :disabled="testing">
+      <span x-text="testing ? 'Testing...' : 'Test Connection'"></span>
+    </button>
+    <button class="config-btn config-btn-save" @click="saveConfig()" :disabled="saving">
+      <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
+    </button>
+  </div>
+
+</div>

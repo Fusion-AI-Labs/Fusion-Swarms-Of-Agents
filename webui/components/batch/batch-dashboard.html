@@ -1,0 +1,90 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as batchStore } from "/components/batch/batch-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/batch.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.batchStore.init()">
+    <div class="batch-dashboard">
+
+      <!-- Header -->
+      <div class="batch-header">
+        <h2>
+          <span class="material-symbols-outlined">batch_prediction</span>
+          Batch Processing
+        </h2>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div class="batch-header-stats">
+            Active: <span x-text="$store.batchStore.activeCount"></span>
+            &middot;
+            Queued: <span x-text="$store.batchStore.queuedCount"></span>
+            &middot;
+            Completed: <span x-text="$store.batchStore.completedCount"></span>
+          </div>
+          <button class="batch-btn" @click="$store.batchStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.batchStore.loading ? 'spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="batch-tabs">
+        <button class="batch-tab" :class="$store.batchStore.activeTab === 'queue' ? 'active' : ''"
+          @click="$store.batchStore.setTab('queue')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">queue</span>
+          Queue
+        </button>
+        <button class="batch-tab" :class="$store.batchStore.activeTab === 'history' ? 'active' : ''"
+          @click="$store.batchStore.setTab('history')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">history</span>
+          History
+        </button>
+        <button class="batch-tab" :class="$store.batchStore.activeTab === 'config' ? 'active' : ''"
+          @click="$store.batchStore.setTab('config')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">settings</span>
+          Config
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="batch-content">
+        <template x-if="$store.batchStore.activeTab === 'queue'">
+          <x-component path="/components/batch/batch-queue.html"></x-component>
+        </template>
+        <template x-if="$store.batchStore.activeTab === 'history'">
+          <x-component path="/components/batch/batch-history.html"></x-component>
+        </template>
+        <template x-if="$store.batchStore.activeTab === 'config'">
+          <x-component path="/components/batch/batch-config.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.batchStore.error">
+        <div class="batch-job-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+            <span x-text="$store.batchStore.error"></span>
+          </div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+
+</html>

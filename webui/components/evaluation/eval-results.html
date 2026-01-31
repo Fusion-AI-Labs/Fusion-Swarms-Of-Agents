@@ -1,0 +1,52 @@
+<div>
+  <!-- Suite filter info -->
+  <template x-if="$store.evalStore.selectedSuite">
+    <div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+      <span style="font-size: 0.82rem; color: var(--color-text-secondary, #888);">
+        Filtering by suite:
+      </span>
+      <span style="font-size: 0.82rem; font-weight: 600;" x-text="$store.evalStore.selectedSuite.name"></span>
+      <button class="eval-btn" @click="$store.evalStore.selectSuite(null)" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">
+        <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+        Clear
+      </button>
+    </div>
+  </template>
+
+  <template x-if="$store.evalStore.filteredResults().length > 0">
+    <div class="eval-card" style="padding: 0; overflow: hidden;">
+      <table class="eval-table">
+        <thead>
+          <tr>
+            <th>Test Name</th>
+            <th>Suite</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Output</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="result in $store.evalStore.filteredResults()" :key="result.id">
+            <tr>
+              <td x-text="result.name"></td>
+              <td x-text="result.suiteName || '-'"></td>
+              <td>
+                <span class="eval-badge" :class="result.status" x-text="result.status"></span>
+              </td>
+              <td x-text="result.duration ? result.duration + 'ms' : '-'"></td>
+              <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                x-text="result.output || '-'"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </template>
+
+  <template x-if="!$store.evalStore.loading && $store.evalStore.filteredResults().length === 0">
+    <div class="eval-empty">
+      <span class="material-symbols-outlined">checklist</span>
+      No results available. Run an evaluation suite to see results here.
+    </div>
+  </template>
+</div>

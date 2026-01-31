@@ -1,0 +1,45 @@
+<div>
+  <template x-if="!$store.securityStore.rateLimits.endpoints || $store.securityStore.rateLimits.endpoints.length === 0">
+    <div class="sec-empty">
+      <span class="material-symbols-outlined">speed</span>
+      <div>No rate limits configured</div>
+      <div style="font-size: 0.75rem;">Rate limits will appear here when endpoints are protected.</div>
+    </div>
+  </template>
+
+  <template x-if="$store.securityStore.rateLimits.endpoints && $store.securityStore.rateLimits.endpoints.length > 0">
+    <div class="sec-rate-grid">
+      <template x-for="rl in $store.securityStore.rateLimits.endpoints" :key="rl.endpoint">
+        <div class="sec-rate-card">
+          <div class="sec-rate-endpoint" x-text="rl.endpoint"></div>
+
+          <div class="sec-rate-limits">
+            <span x-text="(rl.rpm || 0) + ' req/min'"></span>
+            <span style="margin: 0 0.3rem;">|</span>
+            <span x-text="(rl.rph || 0) + ' req/hour'"></span>
+          </div>
+
+          <div class="sec-rate-bar">
+            <div class="sec-rate-bar-fill"
+              :class="(rl.currentUsage / rl.rpm * 100) > 85 ? 'danger' : ((rl.currentUsage / rl.rpm * 100) > 60 ? 'warn' : '')"
+              :style="'width: ' + Math.min(100, Math.round((rl.currentUsage || 0) / (rl.rpm || 1) * 100)) + '%'">
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; color: var(--color-text-secondary);">
+            <span x-text="(rl.currentUsage || 0) + ' / ' + (rl.rpm || 0) + ' used this minute'"></span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+            <label style="font-size: 0.68rem; color: var(--color-text-secondary);">RPM:</label>
+            <input type="number" class="sec-rate-input" :value="rl.rpm" min="1"
+              @change="rl.rpm = parseInt($event.target.value)">
+            <label style="font-size: 0.68rem; color: var(--color-text-secondary);">RPH:</label>
+            <input type="number" class="sec-rate-input" :value="rl.rph" min="1"
+              @change="rl.rph = parseInt($event.target.value)">
+          </div>
+        </div>
+      </template>
+    </div>
+  </template>
+</div>

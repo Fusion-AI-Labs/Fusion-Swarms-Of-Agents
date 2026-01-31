@@ -1,0 +1,78 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">mic</span>
+    Speech-to-Text Configuration
+  </div>
+
+  <!-- Engine -->
+  <div class="voice-field">
+    <label class="voice-label">Engine</label>
+    <select class="voice-select" x-model="$store.voiceStore.stt.engine">
+      <option value="whisper">Whisper</option>
+      <option value="deepgram">Deepgram</option>
+      <option value="azure">Azure Speech</option>
+    </select>
+  </div>
+
+  <!-- Model -->
+  <div class="voice-field">
+    <label class="voice-label">Model</label>
+    <select class="voice-select" x-model="$store.voiceStore.stt.model">
+      <option value="tiny">Tiny</option>
+      <option value="base">Base</option>
+      <option value="small">Small</option>
+      <option value="medium">Medium</option>
+      <option value="large">Large</option>
+    </select>
+  </div>
+
+  <!-- Language -->
+  <div class="voice-field">
+    <label class="voice-label">Language</label>
+    <input class="voice-input" type="text"
+      x-model="$store.voiceStore.stt.language"
+      placeholder="en">
+  </div>
+
+  <!-- Streaming toggle -->
+  <div class="voice-field">
+    <label class="voice-label">Streaming</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.stt.streaming">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- VAD toggle -->
+  <div class="voice-field">
+    <label class="voice-label">Voice Activity Detection</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.stt.vad_enabled">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- VAD threshold slider -->
+  <div class="voice-field" x-show="$store.voiceStore.stt.vad_enabled">
+    <label class="voice-label">
+      VAD Threshold
+      <span class="voice-label-value" x-text="$store.voiceStore.stt.vad_threshold.toFixed(2)"></span>
+    </label>
+    <input class="voice-slider" type="range" min="0" max="1" step="0.05"
+      x-model.number="$store.voiceStore.stt.vad_threshold">
+  </div>
+
+  <!-- Status -->
+  <div class="voice-field">
+    <label class="voice-label">Status</label>
+    <div class="voice-status">
+      <span class="voice-status-dot"
+        :class="{
+          'voice-status-ready': $store.voiceStore.stt.status === 'ready',
+          'voice-status-active': $store.voiceStore.stt.status === 'listening',
+          'voice-status-offline': $store.voiceStore.stt.status === 'error'
+        }"></span>
+      <span x-text="$store.voiceStore.stt.status"></span>
+    </div>
+  </div>
+</div>

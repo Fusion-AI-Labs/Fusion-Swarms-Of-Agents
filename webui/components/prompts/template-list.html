@@ -1,0 +1,36 @@
+<div x-data>
+  <div class="template-list">
+    <template x-for="tpl in $store.promptsStore.templates" :key="tpl.name">
+      <div class="template-item"
+        :class="$store.promptsStore.selectedTemplate && $store.promptsStore.selectedTemplate.name === tpl.name ? 'template-item-active' : ''"
+        @click="$store.promptsStore.selectTemplate(tpl)">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-weight: 600; font-size: 0.88rem;" x-text="tpl.name"></div>
+            <div style="font-size: 0.73rem; color: var(--color-text-secondary, #888); margin-top: 0.15rem;"
+              x-text="tpl.description || 'No description'"></div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0; margin-left: 1rem;">
+            <div style="font-size: 0.68rem; color: var(--color-text-secondary, #666);">
+              <span x-text="(tpl.variables || []).length"></span> vars
+            </div>
+            <div style="font-size: 0.65rem; color: var(--color-text-secondary, #555); margin-top: 0.1rem;">
+              v<span x-text="tpl.version || '1'"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Empty State -->
+  <template x-if="!$store.promptsStore.templates || $store.promptsStore.templates.length === 0">
+    <div class="prompts-empty">
+      <span class="material-symbols-outlined" style="font-size: 32px; color: var(--color-text-secondary);">description</span>
+      <p>No prompt templates found.</p>
+      <button class="prompts-btn" @click="$store.promptsStore.setTab('library')" style="margin-top: 0.5rem;">
+        Browse Library
+      </button>
+    </div>
+  </template>
+</div>

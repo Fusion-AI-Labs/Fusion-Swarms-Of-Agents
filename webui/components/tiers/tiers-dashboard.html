@@ -1,0 +1,89 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as tiersStore } from "/components/tiers/tiers-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/tiers.css" />
+</head>
+
+<body>
+  <div x-data x-init="$store.tiersStore.init()">
+    <div class="tiers-dashboard">
+
+      <!-- Header -->
+      <div class="tiers-header">
+        <h2>
+          <span class="material-symbols-outlined">toll</span>
+          Tiers &amp; Budget
+        </h2>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <template x-if="$store.tiersStore.isOverBudget">
+            <span class="status-badge error" style="font-size: 0.7rem;">OVER BUDGET</span>
+          </template>
+          <button class="tiers-btn" @click="$store.tiersStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.tiersStore.loading ? 'spin' : ''"
+              style="font-size: 16px;">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tiers-tabs">
+        <button class="tiers-tab" :class="$store.tiersStore.activeTab === 'config' ? 'tiers-tab-active' : ''"
+          @click="$store.tiersStore.setTab('config')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
+          Config
+        </button>
+        <button class="tiers-tab" :class="$store.tiersStore.activeTab === 'budget' ? 'tiers-tab-active' : ''"
+          @click="$store.tiersStore.setTab('budget')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">account_balance</span>
+          Budget
+        </button>
+        <button class="tiers-tab" :class="$store.tiersStore.activeTab === 'auto' ? 'tiers-tab-active' : ''"
+          @click="$store.tiersStore.setTab('auto')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">auto_awesome</span>
+          Auto-Tier
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tiers-content">
+        <template x-if="$store.tiersStore.activeTab === 'config'">
+          <div x-component="/components/tiers/tier-config.html"></div>
+        </template>
+        <template x-if="$store.tiersStore.activeTab === 'budget'">
+          <div x-component="/components/tiers/budget-chart.html"></div>
+        </template>
+        <template x-if="$store.tiersStore.activeTab === 'auto'">
+          <div x-component="/components/tiers/auto-tier.html"></div>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.tiersStore.error">
+        <div class="tier-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+            <span x-text="$store.tiersStore.error"></span>
+          </div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

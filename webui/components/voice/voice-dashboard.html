@@ -1,0 +1,84 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/components/voice/voice-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/voice.css">
+</head>
+<body>
+  <div x-data x-init="$store.voiceStore.init()" x-destroy="$store.voiceStore.destroy()">
+    <template x-if="$store.voiceStore">
+      <div class="voice-dashboard">
+
+        <!-- Header -->
+        <div class="voice-header">
+          <h2>Voice & Companion</h2>
+          <div class="voice-header-status">
+            <span class="voice-badge" :class="$store.voiceStore.voiceReady ? 'voice-badge-ready' : 'voice-badge-offline'">
+              <span class="material-symbols-outlined" x-text="$store.voiceStore.voiceReady ? 'mic' : 'mic_off'"></span>
+              <span x-text="$store.voiceStore.voiceReady ? 'Voice Ready' : 'Voice Offline'"></span>
+            </span>
+            <span class="voice-badge" :class="$store.voiceStore.isListening ? 'voice-badge-active' : ''" x-show="$store.voiceStore.wakeWord.enabled">
+              <span class="material-symbols-outlined">hearing</span>
+              Listening
+            </span>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="voice-tabs">
+          <template x-for="tab in [
+            {id: 'profiles', icon: 'person', label: 'Profiles'},
+            {id: 'wakeword', icon: 'hearing', label: 'Wake Word'},
+            {id: 'stt', icon: 'mic', label: 'STT'},
+            {id: 'tts', icon: 'volume_up', label: 'TTS'},
+            {id: 'realtime', icon: 'call', label: 'Realtime'},
+            {id: 'camera', icon: 'videocam', label: 'Camera'},
+            {id: 'screen', icon: 'screen_share', label: 'Screen'},
+            {id: 'location', icon: 'location_on', label: 'Location'},
+            {id: 'notifications', icon: 'notifications', label: 'Push'},
+          ]" :key="tab.id">
+            <button class="voice-tab" :class="{'voice-tab-active': $store.voiceStore.activeTab === tab.id}"
+              @click="$store.voiceStore.setTab(tab.id)">
+              <span class="material-symbols-outlined" x-text="tab.icon"></span>
+              <span x-text="tab.label"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="voice-content">
+          <template x-if="$store.voiceStore.activeTab === 'profiles'">
+            <x-component path="voice/profiles/profile-grid.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'wakeword'">
+            <x-component path="voice/wake-word/wake-word-panel.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'stt'">
+            <x-component path="voice/stt/stt-panel.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'tts'">
+            <x-component path="voice/tts/tts-panel.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'realtime'">
+            <x-component path="voice/realtime/realtime-panel.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'camera'">
+            <x-component path="voice/camera/camera-panel.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'screen'">
+            <x-component path="voice/screen/screen-panel.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'location'">
+            <x-component path="voice/location/location-panel.html"></x-component>
+          </template>
+          <template x-if="$store.voiceStore.activeTab === 'notifications'">
+            <x-component path="voice/notifications/notify-panel.html"></x-component>
+          </template>
+        </div>
+
+      </div>
+    </template>
+  </div>
+</body>
+</html>

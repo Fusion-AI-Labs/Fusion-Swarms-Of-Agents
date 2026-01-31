@@ -1,0 +1,110 @@
+<div class="ui-gen-panel" x-data="{
+  colors: {
+    primary: '#22c55e',
+    secondary: '#3b82f6',
+    background: '#0a0a0a',
+    text: '#e0e0e0',
+    border: '#222222',
+    accent: '#00c340',
+  },
+  presets: [
+    {name: 'Fusion Green', primary: '#22c55e', secondary: '#3b82f6', background: '#0a0a0a', text: '#e0e0e0', border: '#222222', accent: '#00c340'},
+    {name: 'Ocean Blue', primary: '#3b82f6', secondary: '#06b6d4', background: '#0b1120', text: '#d1d5db', border: '#1e3a5f', accent: '#60a5fa'},
+    {name: 'Sunset Amber', primary: '#f59e0b', secondary: '#ef4444', background: '#1a0f00', text: '#fde68a', border: '#3d2800', accent: '#fbbf24'},
+    {name: 'Midnight Purple', primary: '#a855f7', secondary: '#ec4899', background: '#0d0518', text: '#d8b4fe', border: '#2d1654', accent: '#c084fc'},
+  ],
+  resetColors() {
+    this.colors = {primary: '#22c55e', secondary: '#3b82f6', background: '#0a0a0a', text: '#e0e0e0', border: '#222222', accent: '#00c340'};
+  },
+  applyPreset(preset) {
+    this.colors.primary = preset.primary;
+    this.colors.secondary = preset.secondary;
+    this.colors.background = preset.background;
+    this.colors.text = preset.text;
+    this.colors.border = preset.border;
+    this.colors.accent = preset.accent;
+  }
+}">
+  <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+
+    <!-- Color editor -->
+    <div style="flex:1;min-width:280px;">
+      <div class="ui-gen-panel-header">
+        <span class="material-symbols-outlined">palette</span>
+        Color Palette
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:0.75rem;">
+        <template x-for="[key, label] in [
+          ['primary','Primary'],
+          ['secondary','Secondary'],
+          ['background','Background'],
+          ['text','Text'],
+          ['border','Border'],
+          ['accent','Accent'],
+        ]" :key="key">
+          <div class="ui-gen-field" style="flex-direction:row;align-items:center;gap:0.75rem;">
+            <div class="ui-gen-swatch" :style="'background-color:' + colors[key]"></div>
+            <label class="ui-gen-label" style="min-width:80px;margin:0;" x-text="label"></label>
+            <input type="color" class="ui-gen-color-input" x-model="colors[key]">
+            <input type="text" class="ui-gen-text-input" x-model="colors[key]"
+              style="width:90px;font-family:monospace;font-size:0.78rem;">
+          </div>
+        </template>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+        <button class="ui-gen-btn ui-gen-btn-primary"
+          @click="$store.uiGenStore.saveTheme(colors)">
+          <span class="material-symbols-outlined">save</span>
+          Save Theme
+        </button>
+        <button class="ui-gen-btn" @click="resetColors()">
+          <span class="material-symbols-outlined">restart_alt</span>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div style="min-width:220px;">
+      <div class="ui-gen-panel-header">
+        <span class="material-symbols-outlined">auto_fix_high</span>
+        Theme Presets
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.75rem;">
+        <template x-for="preset in presets" :key="preset.name">
+          <button class="ui-gen-sidebar-item" @click="applyPreset(preset)">
+            <div style="display:flex;gap:3px;">
+              <div class="ui-gen-swatch" style="width:14px;height:14px;" :style="'background-color:' + preset.primary"></div>
+              <div class="ui-gen-swatch" style="width:14px;height:14px;" :style="'background-color:' + preset.secondary"></div>
+              <div class="ui-gen-swatch" style="width:14px;height:14px;" :style="'background-color:' + preset.accent"></div>
+            </div>
+            <span x-text="preset.name"></span>
+          </button>
+        </template>
+      </div>
+
+      <!-- Saved themes from server -->
+      <template x-if="$store.uiGenStore.themes.length">
+        <div style="margin-top:1rem;">
+          <div class="ui-gen-panel-header" style="font-size:0.78rem;">
+            <span class="material-symbols-outlined">bookmark</span>
+            Saved Themes
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.5rem;">
+            <template x-for="theme in $store.uiGenStore.themes" :key="theme.name || theme.id">
+              <button class="ui-gen-sidebar-item" @click="applyPreset(theme)">
+                <span class="material-symbols-outlined" style="font-size:14px;">bookmark</span>
+                <span x-text="theme.name || theme.id"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+
+  </div>
+</div>

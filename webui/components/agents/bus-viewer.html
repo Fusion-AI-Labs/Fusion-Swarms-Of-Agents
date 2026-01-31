@@ -1,0 +1,69 @@
+<div class="agents-bus-panel">
+
+  <!-- Stats Cards -->
+  <div class="agents-bus-stats">
+    <div class="agents-stat-card">
+      <div class="agents-stat-value" x-text="$store.agentsStore.busStats.totalMessages || 0"></div>
+      <div class="agents-stat-label">Total Messages</div>
+    </div>
+    <div class="agents-stat-card">
+      <div class="agents-stat-value" x-text="$store.agentsStore.busStats.activeTopics || 0"></div>
+      <div class="agents-stat-label">Active Topics</div>
+    </div>
+    <div class="agents-stat-card">
+      <div class="agents-stat-value"
+        x-text="($store.agentsStore.busStats.avgThroughput || 0).toFixed(1) + '/s'"></div>
+      <div class="agents-stat-label">Avg Throughput</div>
+    </div>
+  </div>
+
+  <!-- Topics List -->
+  <div class="agents-bus-section">
+    <h4 class="agents-section-title">Topics</h4>
+    <div class="agents-topic-list">
+      <template x-for="topic in ($store.agentsStore.busStats.topics || [])" :key="topic.name">
+        <div class="agents-topic-item">
+          <span class="agents-topic-name" x-text="topic.name"></span>
+          <span class="agents-topic-count" x-text="(topic.messageCount || 0) + ' msgs'"></span>
+        </div>
+      </template>
+      <template x-if="!$store.agentsStore.busStats.topics || $store.agentsStore.busStats.topics.length === 0">
+        <div class="agents-empty-inline">No active topics.</div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Recent Messages Table -->
+  <div class="agents-bus-section">
+    <h4 class="agents-section-title">Recent Messages</h4>
+    <div class="agents-table-wrap">
+      <table class="agents-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Topic</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="msg in ($store.agentsStore.busStats.recentMessages || []).slice(0, 50)" :key="msg.id || msg.timestamp">
+            <tr>
+              <td class="agents-table-time" x-text="new Date(msg.timestamp).toLocaleTimeString()"></td>
+              <td><code class="agents-code" x-text="msg.topic"></code></td>
+              <td x-text="msg.from || '-'"></td>
+              <td x-text="msg.to || '*'"></td>
+              <td class="agents-table-preview" x-text="(msg.preview || msg.content || '').substring(0, 80)"></td>
+            </tr>
+          </template>
+          <template x-if="!$store.agentsStore.busStats.recentMessages || $store.agentsStore.busStats.recentMessages.length === 0">
+            <tr>
+              <td colspan="5" class="agents-empty-inline">No recent messages on the bus.</td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

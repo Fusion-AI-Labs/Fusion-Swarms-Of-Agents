@@ -1,0 +1,97 @@
+<div class="prov-panel" x-data="{
+  get healthyCount() {
+    return $store.providersStore.health.filter(c => c.status === 'ok' || c.status === 'healthy' || c.status === 'connected').length;
+  },
+  get totalCount() {
+    return $store.providersStore.health.length;
+  },
+  get lastCheck() {
+    const checks = $store.providersStore.health;
+    if (!checks.length) return 'Never';
+    const times = checks.map(c => c.checked_at || c.timestamp || 0).filter(Boolean);
+    if (!times.length) return 'Unknown';
+    const latest = new Date(Math.max(...times.map(t => new Date(t).getTime())));
+    return latest.toLocaleTimeString();
+  },
+  isHealthy(status) {
+    return status === 'ok' || status === 'healthy' || status === 'connected';
+  }
+}">
+  <div class="prov-panel-header">
+    <h3>
+      <span class="material-symbols-outlined">monitor_heart</span>
+      Health Monitor
+    </h3>
+    <button class="prov-btn" @click="$store.providersStore.refresh()">
+      <span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--spacing-md, 0.75rem); margin-bottom: var(--spacing-lg, 1rem);">
+
+    <!-- Healthy / Total -->
+    <div class="prov-health-card">
+      <div class="prov-health-card-icon provider-status-ok">
+        <span class="material-symbols-outlined">check_circle</span>
+      </div>
+      <div>
+        <div class="prov-health-card-value">
+          <span x-text="healthyCount"></span> / <span x-text="totalCount"></span>
+        </div>
+        <div class="prov-health-card-label">Healthy Checks</div>
+      </div>
+    </div>
+
+    <!-- Unhealthy -->
+    <div class="prov-health-card">
+      <div class="prov-health-card-icon provider-status-error">
+        <span class="material-symbols-outlined">error</span>
+      </div>
+      <div>
+        <div class="prov-health-card-value" x-text="totalCount - healthyCount"></div>
+        <div class="prov-health-card-label">Unhealthy</div>
+      </div>
+    </div>
+
+    <!-- Last Check -->
+    <div class="prov-health-card">
+      <div class="prov-health-card-icon" style="color: var(--color-text-muted, #888);">
+        <span class="material-symbols-outlined">schedule</span>
+      </div>
+      <div>
+        <div class="prov-health-card-value" x-text="lastCheck"></div>
+        <div class="prov-health-card-label">Last Check</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Individual Check Results -->
+  <div style="display: flex; flex-direction: column; gap: var(--spacing-sm, 0.5rem);">
+    <template x-for="check in $store.providersStore.health" :key="check.name || check.provider">
+      <div class="prov-health-row">
+        <span class="material-symbols-outlined"
+          :class="isHealthy(check.status) ? 'provider-status-ok' : check.status === 'error' ? 'provider-status-error' : 'provider-status-unknown'"
+          style="font-size: 20px;"
+          x-text="isHealthy(check.status) ? 'check_circle' : check.status === 'error' ? 'cancel' : 'help'"></span>
+        <div style="flex: 1; min-width: 0;">
+          <div style="font-weight: 500;" x-text="check.name || check.provider || 'Unknown'"></div>
+          <div style="font-size: 0.8rem; color: var(--color-text-muted, #888);"
+            x-text="check.message || check.error || (isHealthy(check.status) ? 'Responding normally' : 'No details')"></div>
+        </div>
+        <div style="text-align: right; font-size: 0.8rem; font-family: var(--font-family-code, monospace); color: var(--color-text-muted, #888);">
+          <span x-show="check.latency_ms" x-text="check.latency_ms + 'ms'"></span>
+          <div x-show="check.checked_at || check.timestamp"
+            x-text="new Date(check.checked_at || check.timestamp).toLocaleTimeString()" style="font-size: 0.75rem;"></div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Empty State -->
+  <div class="prov-empty" x-show="$store.providersStore.health.length === 0">
+    <span class="material-symbols-outlined" style="font-size: 48px;">monitor_heart</span>
+    <p>No health checks available yet.</p>
+  </div>
+</div>

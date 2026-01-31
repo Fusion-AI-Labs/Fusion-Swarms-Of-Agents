@@ -1,0 +1,95 @@
+<div x-data="{
+  selectedSkill: null,
+  editingConfig: '',
+  editingPrompt: '',
+  saving: false,
+
+  select(skill) {
+    this.selectedSkill = skill.name;
+    this.editingPrompt = skill.promptTemplate || '';
+    this.editingConfig = skill.config ? JSON.stringify(skill.config, null, 2) : '{}';
+  },
+
+  async save() {
+    const skill = $store.settingsDashStore.skills.find(s => s.name === this.selectedSkill);
+    if (!skill) return;
+    this.saving = true;
+    let config = {};
+    try { config = JSON.parse(this.editingConfig); } catch {}
+    await $store.settingsDashStore.saveSkill({
+      ...skill,
+      promptTemplate: this.editingPrompt,
+      config,
+    });
+    this.saving = false;
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">psychology</span>
+    Skills Configuration
+  </div>
+
+  <template x-if="$store.settingsDashStore.skills.length === 0">
+    <div style="text-align: center; padding: 2rem; color: var(--color-text-secondary, #888); font-size: 0.85rem;">
+      <span class="material-symbols-outlined" style="font-size: 48px; display: block; margin-bottom: 0.5rem; opacity: 0.3;">psychology</span>
+      No skills available.
+    </div>
+  </template>
+
+  <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+    <template x-for="skill in $store.settingsDashStore.skills" :key="skill.name">
+      <div class="sdash-card" :style="selectedSkill === skill.name ? 'border-color: #22c55e;' : ''">
+        <!-- Header -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" @click="select(skill)">
+          <label class="sdash-toggle" @click.stop>
+            <input type="checkbox" :checked="skill.enabled" @change="$store.settingsDashStore.toggleSkill(skill.name)">
+            <span class="sdash-toggle-slider"></span>
+          </label>
+          <div style="flex: 1;">
+            <div style="font-size: 0.85rem; font-weight: 600;" x-text="skill.name"></div>
+            <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);" x-text="skill.description || ''"></div>
+          </div>
+          <span class="material-symbols-outlined" style="font-size: 18px; color: var(--color-text-secondary, #888); transition: transform 0.2s;"
+            :style="selectedSkill === skill.name ? 'transform: rotate(180deg);' : ''">expand_more</span>
+        </div>
+
+        <!-- Detail Panel -->
+        <template x-if="selectedSkill === skill.name">
+          <div style="margin-top: 0.75rem; border-top: 1px solid var(--color-border, #222); padding-top: 0.75rem;">
+            <!-- Required Tools -->
+            <template x-if="skill.requiredTools && skill.requiredTools.length > 0">
+              <div style="margin-bottom: 0.75rem;">
+                <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888); margin-bottom: 0.25rem;">Required Tools</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                  <template x-for="tool in skill.requiredTools" :key="tool">
+                    <span style="font-size: 0.65rem; padding: 0.15rem 0.4rem; border-radius: 4px; background: rgba(34,197,94,0.1); color: #22c55e;" x-text="tool"></span>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+            <!-- Prompt Template -->
+            <div style="margin-bottom: 0.75rem;">
+              <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Prompt Template</label>
+              <textarea x-model="editingPrompt" rows="4"
+                class="sdash-code-editor" style="height: auto; min-height: 80px;"></textarea>
+            </div>
+
+            <!-- Config JSON -->
+            <div style="margin-bottom: 0.75rem;">
+              <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Configuration (JSON)</label>
+              <textarea x-model="editingConfig" rows="4"
+                class="sdash-code-editor" style="height: auto; min-height: 80px;"></textarea>
+            </div>
+
+            <button class="sdash-btn sdash-btn-primary" :disabled="saving" @click="save()">
+              <span class="material-symbols-outlined" style="font-size: 16px;" :class="saving ? 'spin' : ''">save</span>
+              <span x-text="saving ? 'Saving...' : 'Save Skill'"></span>
+            </button>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+<div class="agents-list-panel">
+  <div class="agents-grid">
+    <template x-for="agent in $store.agentsStore.agents" :key="agent.name">
+      <div class="agents-card" @click="$store.agentsStore.selectAgent(agent.name)">
+        <div class="agents-card-header">
+          <span class="agents-card-name" x-text="agent.name"></span>
+          <span class="agents-type-badge"
+            :class="'agents-type-' + (agent.type || 'custom')"
+            x-text="agent.type || 'custom'"></span>
+        </div>
+        <div class="agents-card-status">
+          <span class="status-dot"
+            :class="{
+              'online': agent.status === 'running',
+              'offline': agent.status === 'stopped',
+              'error': agent.status === 'error'
+            }"></span>
+          <span class="agents-status-label" x-text="agent.status || 'unknown'"></span>
+        </div>
+        <div class="agents-card-desc" x-text="agent.description || 'No description'"></div>
+        <div class="agents-card-actions">
+          <template x-if="agent.status !== 'running'">
+            <button class="agents-action-btn agents-action-start"
+              @click.stop="$store.agentsStore.startAgent(agent.name)">
+              <span class="material-symbols-outlined">play_arrow</span> Start
+            </button>
+          </template>
+          <template x-if="agent.status === 'running'">
+            <button class="agents-action-btn agents-action-stop"
+              @click.stop="$store.agentsStore.stopAgent(agent.name)">
+              <span class="material-symbols-outlined">stop</span> Stop
+            </button>
+          </template>
+        </div>
+      </div>
+    </template>
+    <template x-if="$store.agentsStore.agents.length === 0">
+      <div class="agents-empty">
+        <span class="material-symbols-outlined">smart_toy</span>
+        <p>No agents registered yet.</p>
+      </div>
+    </template>
+  </div>
+</div>

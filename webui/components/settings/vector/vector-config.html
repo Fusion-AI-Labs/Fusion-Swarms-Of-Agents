@@ -1,0 +1,132 @@
+<div x-data="{
+  embeddingModel: $store.settingsDashStore.vectorConfig.embeddingModel,
+  chunkSize: $store.settingsDashStore.vectorConfig.chunkSize,
+  overlap: $store.settingsDashStore.vectorConfig.overlap,
+  saving: false,
+  reindexing: false,
+
+  async save() {
+    this.saving = true;
+    await $store.settingsDashStore.updateVector({
+      embeddingModel: this.embeddingModel,
+      chunkSize: this.chunkSize,
+      overlap: this.overlap,
+    });
+    this.saving = false;
+  },
+
+  async reindex() {
+    this.reindexing = true;
+    await $store.settingsDashStore.reindex();
+    this.reindexing = false;
+  }
+}" x-effect="
+  embeddingModel = $store.settingsDashStore.vectorConfig.embeddingModel;
+  chunkSize = $store.settingsDashStore.vectorConfig.chunkSize;
+  overlap = $store.settingsDashStore.vectorConfig.overlap;
+">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">hub</span>
+    Vector Store Configuration
+  </div>
+
+  <!-- Index Status -->
+  <div class="sdash-card" style="margin-bottom: 1rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="status-dot"
+          :class="{
+            'online': $store.settingsDashStore.vectorConfig.indexStatus === 'ready',
+            'warning': $store.settingsDashStore.vectorConfig.indexStatus === 'indexing',
+            'offline': $store.settingsDashStore.vectorConfig.indexStatus === 'idle',
+            'error': $store.settingsDashStore.vectorConfig.indexStatus === 'error',
+          }"></div>
+        <span style="font-size: 0.78rem; font-weight: 500;">Index Status:</span>
+        <span style="font-size: 0.78rem; text-transform: capitalize;"
+          :style="$store.settingsDashStore.vectorConfig.indexStatus === 'ready' ? 'color: #22c55e;' : ($store.settingsDashStore.vectorConfig.indexStatus === 'error' ? 'color: #ef4444;' : 'color: var(--color-text-secondary, #888);')"
+          x-text="$store.settingsDashStore.vectorConfig.indexStatus || 'Unknown'"></span>
+      </div>
+      <button class="sdash-btn" :disabled="reindexing" @click="reindex()">
+        <span class="material-symbols-outlined" style="font-size: 16px;" :class="reindexing ? 'spin' : ''">sync</span>
+        <span x-text="reindexing ? 'Reindexing...' : 'Reindex'"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Configuration -->
+  <div class="sdash-card">
+    <!-- Embedding Model -->
+    <div style="margin-bottom: 0.75rem;">
+      <label style="font-size: 0.78rem; font-weight: 500; display: block; margin-bottom: 0.3rem;">Embedding Model</label>
+      <input type="text" x-model="embeddingModel" placeholder="e.g. text-embedding-3-small"
+        style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+    </div>
+
+    <!-- Chunk Size -->
+    <div style="margin-bottom: 0.75rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3rem;">
+        <label style="font-size: 0.78rem; font-weight: 500;">Chunk Size (tokens)</label>
+        <span style="font-size: 0.78rem; color: #22c55e; font-weight: 600;" x-text="chunkSize"></span>
+      </div>
+      <input type="range" min="128" max="2048" step="64" x-model.number="chunkSize"
+        style="width: 100%; accent-color: #22c55e;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--color-text-secondary, #666);">
+        <span>128</span>
+        <span>2048</span>
+      </div>
+    </div>
+
+    <!-- Overlap -->
+    <div style="margin-bottom: 0.75rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3rem;">
+        <label style="font-size: 0.78rem; font-weight: 500;">Overlap (tokens)</label>
+        <span style="font-size: 0.78rem; color: #22c55e; font-weight: 600;" x-text="overlap"></span>
+      </div>
+      <input type="range" min="0" max="512" step="16" x-model.number="overlap"
+        style="width: 100%; accent-color: #22c55e;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--color-text-secondary, #666);">
+        <span>0</span>
+        <span>512</span>
+      </div>
+    </div>
+
+    <!-- Save -->
+    <div style="padding-top: 0.75rem; border-top: 1px solid var(--color-border, #222);">
+      <button class="sdash-btn sdash-btn-primary" :disabled="saving" @click="save()">
+        <span class="material-symbols-outlined" style="font-size: 16px;" :class="saving ? 'spin' : ''">save</span>
+        <span x-text="saving ? 'Saving...' : 'Save Configuration'"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Collections -->
+  <div style="margin-top: 1rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--color-text-secondary, #888);">Collections</div>
+
+    <template x-if="($store.settingsDashStore.vectorConfig.collections || []).length === 0">
+      <div style="font-size: 0.72rem; color: var(--color-text-secondary, #666); text-align: center; padding: 1rem;">
+        No vector collections found.
+      </div>
+    </template>
+
+    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+      <template x-for="col in ($store.settingsDashStore.vectorConfig.collections || [])" :key="col.name">
+        <div class="sdash-card">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <div style="font-size: 0.82rem; font-weight: 600;" x-text="col.name"></div>
+              <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);"
+                x-text="(col.documentCount || 0) + ' documents, ' + (col.vectorCount || 0) + ' vectors'"></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <div class="status-dot" :class="col.status === 'ready' ? 'online' : 'offline'"></div>
+              <span style="font-size: 0.68rem; text-transform: capitalize; color: var(--color-text-secondary, #888);"
+                x-text="col.status || 'unknown'"></span>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

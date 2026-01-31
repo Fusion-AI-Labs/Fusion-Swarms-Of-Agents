@@ -1,0 +1,90 @@
+<div class="ui-gen-panel" x-data="{
+  format: 'figma',
+  scale: 2,
+  includeTokens: true,
+  exporting: false,
+  exportStatus: '',
+  recentExports: []
+}">
+  <div class="ui-gen-panel-header">
+    <span class="material-symbols-outlined">download</span>
+    Export Settings
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:1rem;max-width:500px;">
+
+    <!-- Format selector -->
+    <div class="ui-gen-field">
+      <label class="ui-gen-label">Export Format</label>
+      <select class="ui-gen-select" x-model="format">
+        <option value="figma">Figma</option>
+        <option value="sketch">Sketch</option>
+        <option value="xd">Adobe XD</option>
+      </select>
+    </div>
+
+    <!-- Scale -->
+    <div class="ui-gen-field">
+      <label class="ui-gen-label">Scale</label>
+      <select class="ui-gen-select" x-model="scale">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="3">3x</option>
+      </select>
+    </div>
+
+    <!-- Include tokens toggle -->
+    <div class="ui-gen-field" style="flex-direction:row;align-items:center;gap:0.5rem;">
+      <input type="checkbox" id="uigen-include-tokens" x-model="includeTokens"
+        style="accent-color:#22c55e;width:16px;height:16px;">
+      <label for="uigen-include-tokens" class="ui-gen-label" style="margin:0;">Include Design Tokens</label>
+    </div>
+
+    <!-- Export button -->
+    <button class="ui-gen-btn ui-gen-btn-primary" :disabled="exporting"
+      @click="
+        exporting = true;
+        exportStatus = 'Exporting...';
+        $store.uiGenStore.exportFigma(format, scale, includeTokens).then(result => {
+          exporting = false;
+          if (result) {
+            exportStatus = 'Export complete!';
+            recentExports.unshift({format, time: new Date().toLocaleTimeString(), status: 'done'});
+          } else {
+            exportStatus = 'Export failed.';
+          }
+        });
+      ">
+      <span class="material-symbols-outlined" :class="exporting ? 'spin' : ''">download</span>
+      <span x-text="exporting ? 'Exporting...' : 'Export'"></span>
+    </button>
+
+    <!-- Status -->
+    <template x-if="exportStatus">
+      <div style="font-size:0.78rem;color:var(--color-text-secondary);" x-text="exportStatus"></div>
+    </template>
+  </div>
+
+  <!-- Recent exports -->
+  <div style="margin-top:1.5rem;">
+    <div class="ui-gen-panel-header">
+      <span class="material-symbols-outlined">history</span>
+      Recent Exports
+    </div>
+    <template x-if="!recentExports.length">
+      <div class="ui-gen-empty">
+        <span class="material-symbols-outlined" style="font-size:36px;opacity:0.3;">folder_open</span>
+        <p>No recent exports.</p>
+      </div>
+    </template>
+    <div style="display:flex;flex-direction:column;gap:0.25rem;">
+      <template x-for="(exp, i) in recentExports" :key="i">
+        <div style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0.5rem;font-size:0.78rem;border-bottom:1px solid var(--color-border,#222);">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#22c55e;">check_circle</span>
+          <span x-text="exp.format.toUpperCase()"></span>
+          <span style="margin-left:auto;color:var(--color-text-secondary);" x-text="exp.time"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

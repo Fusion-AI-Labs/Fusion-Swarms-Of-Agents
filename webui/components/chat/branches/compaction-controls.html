@@ -1,0 +1,123 @@
+<div x-data="{ compacting: false }">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">compress</span>
+    Context Compaction
+  </div>
+
+  <!-- Context Size Bar -->
+  <div class="eval-card" style="margin-bottom: 1rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+      <span style="font-size: 0.78rem; font-weight: 500;">Context Usage</span>
+      <span style="font-size: 0.72rem; color: var(--color-text-secondary, #888);">
+        <span x-text="$store.branchStore.compaction.currentTokens.toLocaleString()"></span>
+        /
+        <span x-text="$store.branchStore.compaction.maxTokens.toLocaleString()"></span>
+        tokens
+      </span>
+    </div>
+    <div class="eval-pass-bar" style="height: 12px; border-radius: 6px;">
+      <div class="eval-pass-bar-fill"
+        :style="'width: ' + Math.min(100, ($store.branchStore.compaction.currentTokens / $store.branchStore.compaction.maxTokens * 100)) + '%'"
+        :class="{
+          'compaction-bar-ok': ($store.branchStore.compaction.currentTokens / $store.branchStore.compaction.maxTokens) < 0.7,
+          'compaction-bar-warn': ($store.branchStore.compaction.currentTokens / $store.branchStore.compaction.maxTokens) >= 0.7 && ($store.branchStore.compaction.currentTokens / $store.branchStore.compaction.maxTokens) < 0.9,
+          'compaction-bar-danger': ($store.branchStore.compaction.currentTokens / $store.branchStore.compaction.maxTokens) >= 0.9,
+        }">
+      </div>
+    </div>
+    <div style="font-size: 0.68rem; color: var(--color-text-secondary, #666); margin-top: 0.25rem;"
+      x-text="Math.round($store.branchStore.compaction.currentTokens / $store.branchStore.compaction.maxTokens * 100) + '% used'">
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="eval-card">
+    <!-- Threshold Slider -->
+    <div style="margin-bottom: 1rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
+        <label style="font-size: 0.78rem; font-weight: 500;">Compaction Threshold</label>
+        <span style="font-size: 0.72rem; color: #22c55e; font-weight: 600;"
+          x-text="Math.round($store.branchStore.compaction.threshold * 100) + '%'"></span>
+      </div>
+      <input type="range" min="0.5" max="0.95" step="0.05"
+        :value="$store.branchStore.compaction.threshold"
+        @change="$store.branchStore.setThreshold(parseFloat($event.target.value))"
+        style="width: 100%; accent-color: #22c55e;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--color-text-secondary, #666);">
+        <span>50%</span>
+        <span>95%</span>
+      </div>
+    </div>
+
+    <!-- Auto-Compact Toggle -->
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-top: 1px solid var(--color-border, #222);">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 500;">Auto-Compact</div>
+        <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Automatically compact when threshold is reached</div>
+      </div>
+      <label class="compaction-toggle">
+        <input type="checkbox"
+          :checked="$store.branchStore.compaction.autoCompact"
+          @change="$store.branchStore.setAutoCompact($event.target.checked)">
+        <span class="compaction-toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- Manual Compact Button -->
+    <div style="padding-top: 0.75rem; border-top: 1px solid var(--color-border, #222);">
+      <button class="eval-btn primary" :disabled="compacting"
+        @click="compacting = true; $store.branchStore.compactNow().then(() => compacting = false)">
+        <span class="material-symbols-outlined" style="font-size: 16px;" :class="compacting ? 'spin' : ''">compress</span>
+        <span x-text="compacting ? 'Compacting...' : 'Compact Now'"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Compaction History -->
+  <div style="margin-top: 1rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Compaction History</div>
+
+    <template x-if="$store.branchStore.compaction.history.length === 0">
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary, #888); padding: 1rem; text-align: center;">
+        No compaction history yet.
+      </div>
+    </template>
+
+    <div style="display: flex; flex-direction: column; gap: 0.35rem; max-height: 200px; overflow-y: auto;">
+      <template x-for="(entry, i) in $store.branchStore.compaction.history" :key="i">
+        <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; border-radius: 6px; background: rgba(255,255,255,0.03); font-size: 0.72rem;">
+          <span class="material-symbols-outlined" style="font-size: 14px; color: #22c55e;">check_circle</span>
+          <div style="flex: 1;">
+            <span x-text="(entry.tokensBefore || 0).toLocaleString() + ' -> ' + (entry.tokensAfter || 0).toLocaleString() + ' tokens'"></span>
+            <span style="color: var(--color-text-secondary, #666); margin-left: 0.5rem;"
+              x-text="'saved ' + ((entry.tokensBefore || 0) - (entry.tokensAfter || 0)).toLocaleString()"></span>
+          </div>
+          <span style="color: var(--color-text-secondary, #666); font-size: 0.65rem;"
+            x-text="entry.timestamp ? new Date(entry.timestamp).toLocaleString() : ''"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <style>
+    .compaction-bar-ok { background: linear-gradient(90deg, #22c55e, #4ade80) !important; }
+    .compaction-bar-warn { background: linear-gradient(90deg, #f59e0b, #fbbf24) !important; }
+    .compaction-bar-danger { background: linear-gradient(90deg, #ef4444, #f87171) !important; }
+
+    .compaction-toggle {
+      position: relative; display: inline-block; width: 40px; height: 22px;
+    }
+    .compaction-toggle input { opacity: 0; width: 0; height: 0; }
+    .compaction-toggle-slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--color-border, #333); border-radius: 22px; transition: 0.2s;
+    }
+    .compaction-toggle-slider::before {
+      content: ""; position: absolute; height: 16px; width: 16px;
+      left: 3px; bottom: 3px; background-color: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .compaction-toggle input:checked + .compaction-toggle-slider { background-color: #22c55e; }
+    .compaction-toggle input:checked + .compaction-toggle-slider::before { transform: translateX(18px); }
+  </style>
+</div>

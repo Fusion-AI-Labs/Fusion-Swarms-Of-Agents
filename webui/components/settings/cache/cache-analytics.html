@@ -1,0 +1,77 @@
+<div x-data>
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">insights</span>
+    Cache Analytics
+  </div>
+
+  <!-- Hit/Miss Ratio Bar -->
+  <div class="sdash-card">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Hit / Miss Ratio</div>
+    <div style="display: flex; height: 24px; border-radius: 6px; overflow: hidden; background: var(--color-border, #222);">
+      <div style="height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 600; color: #000;"
+        :style="'width: ' + ($store.settingsDashStore.cacheConfig.stats.hitRate * 100) + '%'"
+        x-text="($store.settingsDashStore.cacheConfig.stats.hitRate * 100).toFixed(0) + '% hits'">
+      </div>
+      <div style="height: 100%; background: rgba(239, 68, 68, 0.3); flex: 1; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #ef4444;"
+        x-text="((1 - $store.settingsDashStore.cacheConfig.stats.hitRate) * 100).toFixed(0) + '% miss'">
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Cached Queries -->
+  <div class="sdash-card" style="margin-top: 0.75rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Top Cached Queries</div>
+    <template x-if="($store.settingsDashStore.cacheConfig.recentEntries || []).length === 0">
+      <div style="font-size: 0.72rem; color: var(--color-text-secondary, #666); text-align: center; padding: 0.75rem;">No data.</div>
+    </template>
+    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+      <template x-for="(entry, i) in ($store.settingsDashStore.cacheConfig.recentEntries || []).slice(0, 10)" :key="i">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 0.65rem; color: var(--color-text-secondary, #666); min-width: 20px; text-align: right;" x-text="i + 1"></span>
+          <div style="flex: 1; height: 14px; background: var(--color-border, #222); border-radius: 3px; overflow: hidden;">
+            <div style="height: 100%; background: #22c55e; border-radius: 3px; transition: width 0.5s ease;"
+              :style="'width: ' + Math.max(5, (entry.hitCount || 1) / Math.max(1, ($store.settingsDashStore.cacheConfig.recentEntries || [])[0]?.hitCount || 1) * 100) + '%'">
+            </div>
+          </div>
+          <span style="font-size: 0.65rem; color: var(--color-text, #ccc); min-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+            x-text="(entry.hitCount || 0) + ' hits'"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Cache Size Over Time -->
+  <div class="sdash-card" style="margin-top: 0.75rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Cache Size Over Time</div>
+    <div style="display: flex; align-items: flex-end; gap: 2px; height: 80px;">
+      <template x-for="(point, i) in ($store.settingsDashStore.cacheConfig.stats.history || []).slice(-20)" :key="i">
+        <div style="flex: 1; min-width: 4px; border-radius: 2px 2px 0 0; background: #22c55e; transition: height 0.3s ease;"
+          :style="'height: ' + Math.max(4, (point.size || 0) / Math.max(1, Math.max(...($store.settingsDashStore.cacheConfig.stats.history || []).map(p => p.size || 0))) * 100) + '%'"
+          :title="(point.label || '') + ': ' + ((point.size || 0) / 1024).toFixed(0) + ' KB'">
+        </div>
+      </template>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--color-text-secondary, #666); margin-top: 0.2rem;">
+      <span>Older</span>
+      <span>Recent</span>
+    </div>
+  </div>
+
+  <!-- Savings Estimate -->
+  <div class="sdash-card" style="margin-top: 0.75rem;">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Savings Estimate</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+      <div style="text-align: center;">
+        <div style="font-size: 1.2rem; font-weight: 700; color: #22c55e;"
+          x-text="(($store.settingsDashStore.cacheConfig.stats.tokensSaved || 0) / 1000).toFixed(1) + 'K'"></div>
+        <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Tokens Saved</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 1.2rem; font-weight: 700; color: #22c55e;"
+          x-text="'$' + ($store.settingsDashStore.cacheConfig.stats.costSaved || 0).toFixed(2)"></div>
+        <div style="font-size: 0.68rem; color: var(--color-text-secondary, #888);">Cost Saved</div>
+      </div>
+    </div>
+  </div>
+</div>

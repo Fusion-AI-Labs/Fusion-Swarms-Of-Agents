@@ -1,0 +1,103 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as agentsStore } from "/components/agents/agents-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/agents.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.agentsStore.init()">
+    <div class="dashboard-page">
+
+      <!-- Header -->
+      <div class="dashboard-page-header">
+        <h2>
+          <span class="material-symbols-outlined">smart_toy</span>
+          Agents
+          <span class="agents-header-count">
+            <span x-text="$store.agentsStore.activeAgents"></span> /
+            <span x-text="$store.agentsStore.agents.length"></span> active
+          </span>
+        </h2>
+        <button class="quick-action-btn" @click="$store.agentsStore.refresh()">
+          <span class="material-symbols-outlined" :class="$store.agentsStore.loading ? 'spin' : ''">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="agents-tab-bar">
+        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'list' ? 'active' : ''"
+          @click="$store.agentsStore.setTab('list')">
+          <span class="material-symbols-outlined">view_list</span> List
+        </button>
+        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'detail' ? 'active' : ''"
+          @click="$store.agentsStore.setTab('detail')">
+          <span class="material-symbols-outlined">info</span> Detail
+        </button>
+        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'routing' ? 'active' : ''"
+          @click="$store.agentsStore.setTab('routing')">
+          <span class="material-symbols-outlined">alt_route</span> Routing
+        </button>
+        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'bus' ? 'active' : ''"
+          @click="$store.agentsStore.setTab('bus')">
+          <span class="material-symbols-outlined">hub</span> Bus
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="agents-tab-content">
+        <template x-if="$store.agentsStore.activeTab === 'list'">
+          <div>
+            <x-component path="/components/agents/agent-list.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.agentsStore.activeTab === 'detail'">
+          <div>
+            <x-component path="/components/agents/agent-detail.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.agentsStore.activeTab === 'routing'">
+          <div>
+            <x-component path="/components/agents/routing-rules.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.agentsStore.activeTab === 'bus'">
+          <div>
+            <x-component path="/components/agents/bus-viewer.html"></x-component>
+          </div>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.agentsStore.error">
+        <div class="widget-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div class="widget-card-title" style="color: #ef4444;">
+            <span class="material-symbols-outlined">error</span>
+            Error loading agent data
+          </div>
+          <div class="widget-card-subtitle" x-text="$store.agentsStore.error"></div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

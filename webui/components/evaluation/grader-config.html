@@ -1,0 +1,95 @@
+<div x-data="{
+  graderType: $store.evalStore.graderConfig?.type || 'exact_match',
+  llmModel: $store.evalStore.graderConfig?.llmModel || '',
+  customRegex: $store.evalStore.graderConfig?.customRegex || '',
+  customScript: $store.evalStore.graderConfig?.customScript || '',
+  saving: false,
+
+  async save() {
+    this.saving = true;
+    await $store.evalStore.saveGraderConfig({
+      type: this.graderType,
+      llmModel: this.llmModel,
+      customRegex: this.customRegex,
+      customScript: this.customScript,
+    });
+    this.saving = false;
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">grading</span>
+    Grader Configuration
+  </div>
+
+  <!-- Grader Type Selector -->
+  <div class="eval-card">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.6rem;">Grader Type</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+      <template x-for="type in ['exact_match', 'contains', 'llm_judge', 'custom']" :key="type">
+        <button class="eval-btn" :class="graderType === type ? 'primary' : ''"
+          @click="graderType = type"
+          x-text="type.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())">
+        </button>
+      </template>
+    </div>
+  </div>
+
+  <!-- LLM Judge Options -->
+  <template x-if="graderType === 'llm_judge'">
+    <div class="eval-card">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">LLM Judge Settings</div>
+      <div style="margin-bottom: 0.75rem;">
+        <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Judge Model</label>
+        <input type="text" x-model="llmModel" placeholder="e.g. gpt-4, claude-3-sonnet"
+          style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+      </div>
+      <div style="font-size: 0.68rem; color: var(--color-text-secondary, #666);">
+        The LLM judge will evaluate responses using the specified model to grade output quality.
+      </div>
+    </div>
+  </template>
+
+  <!-- Custom Options -->
+  <template x-if="graderType === 'custom'">
+    <div class="eval-card">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Custom Grader Settings</div>
+      <div style="margin-bottom: 0.75rem;">
+        <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Regex Pattern</label>
+        <input type="text" x-model="customRegex" placeholder="e.g. ^(yes|no)$"
+          style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem; font-family: monospace;">
+      </div>
+      <div>
+        <label style="font-size: 0.72rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Custom Script (optional)</label>
+        <textarea x-model="customScript" placeholder="// Return true/false or a score 0-1"
+          rows="4"
+          style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem; font-family: monospace; resize: vertical;"></textarea>
+      </div>
+    </div>
+  </template>
+
+  <!-- Exact Match / Contains info -->
+  <template x-if="graderType === 'exact_match'">
+    <div class="eval-card">
+      <div style="font-size: 0.78rem; color: var(--color-text-secondary, #888);">
+        Exact match compares the model output directly with the expected output. Case-sensitive by default.
+      </div>
+    </div>
+  </template>
+
+  <template x-if="graderType === 'contains'">
+    <div class="eval-card">
+      <div style="font-size: 0.78rem; color: var(--color-text-secondary, #888);">
+        Contains grader checks if the expected output appears anywhere within the model output.
+      </div>
+    </div>
+  </template>
+
+  <!-- Save -->
+  <div style="margin-top: 1rem;">
+    <button class="eval-btn primary" :disabled="saving" @click="save()">
+      <span class="material-symbols-outlined" style="font-size: 16px;" :class="saving ? 'spin' : ''">save</span>
+      <span x-text="saving ? 'Saving...' : 'Save Configuration'"></span>
+    </button>
+  </div>
+</div>

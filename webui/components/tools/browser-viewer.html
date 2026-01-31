@@ -1,0 +1,70 @@
+<div class="tools-browser-panel" x-data="{ navUrl: $store.toolsStore.browserState.url || '' }">
+
+  <!-- URL Bar -->
+  <div class="tools-url-bar">
+    <input type="text" class="tools-url-input" x-model="navUrl" placeholder="https://example.com"
+      @keydown.enter="$store.toolsStore.navigateTo(navUrl)">
+    <button class="tools-url-go" @click="$store.toolsStore.navigateTo(navUrl)">
+      <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+  </div>
+
+  <!-- Controls Row -->
+  <div class="tools-browser-controls">
+    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_back', {})">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_forward', {})">
+      <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.refreshBrowser()">
+      <span class="material-symbols-outlined">refresh</span>
+    </button>
+    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_screenshot', {})">
+      <span class="material-symbols-outlined">screenshot_monitor</span>
+    </button>
+    <span class="tools-browser-url-display" x-text="$store.toolsStore.browserState.url || 'No page loaded'"></span>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tools-browser-tabs">
+    <template x-for="tab in ($store.toolsStore.browserState.tabs || [])" :key="tab.id">
+      <button class="tools-browser-tab" :class="tab.active ? 'active' : ''"
+        @click="$store.toolsStore.selectTab(tab.id)">
+        <span class="tools-browser-tab-title" x-text="tab.title || 'New Tab'"></span>
+      </button>
+    </template>
+    <template x-if="!$store.toolsStore.browserState.tabs || $store.toolsStore.browserState.tabs.length === 0">
+      <span class="tools-browser-no-tabs">No open tabs</span>
+    </template>
+  </div>
+
+  <!-- Screenshot / Preview Area -->
+  <div class="tools-browser-preview">
+    <template x-if="$store.toolsStore.browserState.screenshot">
+      <img :src="$store.toolsStore.browserState.screenshot" alt="Browser screenshot" class="tools-browser-screenshot">
+    </template>
+    <template x-if="!$store.toolsStore.browserState.screenshot">
+      <div class="tools-browser-placeholder">
+        <span class="material-symbols-outlined">web</span>
+        <p>No screenshot available. Navigate to a URL or take a screenshot.</p>
+      </div>
+    </template>
+  </div>
+
+  <!-- Console Output -->
+  <div class="tools-browser-console-section">
+    <h4 class="tools-section-title">Console Output</h4>
+    <div class="tools-browser-console">
+      <template x-for="(line, i) in ($store.toolsStore.browserState.console || [])" :key="i">
+        <div class="tools-console-line" :class="'tools-console-' + (line.level || 'log')">
+          <span class="tools-console-level" x-text="(line.level || 'log').toUpperCase()"></span>
+          <span class="tools-console-text" x-text="line.text || line"></span>
+        </div>
+      </template>
+      <template x-if="!$store.toolsStore.browserState.console || $store.toolsStore.browserState.console.length === 0">
+        <div class="tools-console-empty">Console is empty.</div>
+      </template>
+    </div>
+  </div>
+</div>

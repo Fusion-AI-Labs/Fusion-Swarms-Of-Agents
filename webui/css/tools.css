@@ -1,0 +1,979 @@
+/* ===== Tools Dashboard ===== */
+
+.tools-header-info {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--color-text-secondary, #888);
+  margin-left: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tools-header-sep {
+  color: var(--color-border, #333);
+  margin: 0 0.15rem;
+}
+
+/* ===== Tab Bar ===== */
+
+.tools-tab-bar {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border, #222);
+  padding-bottom: 0.5rem;
+}
+
+.tools-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-tab-btn:hover {
+  color: var(--color-text, #e0e0e0);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.tools-tab-btn.active {
+  color: #22c55e;
+  border-color: var(--color-border, #222);
+  border-bottom-color: transparent;
+  background: var(--color-panel, #111);
+}
+
+.tools-tab-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.tools-tab-content {
+  min-height: 300px;
+}
+
+/* ===== Section Title ===== */
+
+.tools-section-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #22c55e;
+}
+
+/* ===== Browser Viewer ===== */
+
+.tools-url-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tools-url-input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #333);
+  background: var(--color-input, #0a0a0a);
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.82rem;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+}
+
+.tools-url-input:focus {
+  outline: none;
+  border-color: #22c55e;
+}
+
+.tools-url-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #333);
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-url-go:hover {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: #22c55e;
+}
+
+.tools-url-go .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.tools-browser-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  padding: 0.4rem 0;
+}
+
+.tools-browser-ctrl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #222);
+  background: var(--color-panel, #111);
+  color: var(--color-text-secondary, #888);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-browser-ctrl-btn:hover {
+  color: #22c55e;
+  border-color: #22c55e;
+}
+
+.tools-browser-ctrl-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.tools-browser-url-display {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary, #666);
+  margin-left: 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Browser Tabs */
+
+.tools-browser-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tools-browser-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tools-browser-tab {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid var(--color-border, #222);
+  border-bottom: none;
+  background: transparent;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.15s ease;
+}
+
+.tools-browser-tab.active {
+  background: var(--color-panel, #111);
+  color: #22c55e;
+  border-color: #22c55e;
+}
+
+.tools-browser-tab:hover {
+  color: var(--color-text, #e0e0e0);
+}
+
+.tools-browser-no-tabs {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary, #666);
+  padding: 0.35rem 0;
+}
+
+/* Screenshot / Preview */
+
+.tools-browser-preview {
+  background: var(--color-panel, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 10px;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.tools-browser-screenshot {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
+.tools-browser-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary, #555);
+  padding: 2rem;
+  text-align: center;
+}
+
+.tools-browser-placeholder .material-symbols-outlined {
+  font-size: 48px;
+  opacity: 0.3;
+}
+
+.tools-browser-placeholder p {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+/* Console */
+
+.tools-browser-console-section {
+  background: var(--color-panel, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.tools-browser-console {
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.72rem;
+}
+
+.tools-console-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid var(--color-border, #1a1a1a);
+}
+
+.tools-console-line:last-child {
+  border-bottom: none;
+}
+
+.tools-console-level {
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  min-width: 36px;
+  text-align: center;
+}
+
+.tools-console-log .tools-console-level {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-secondary, #888);
+}
+
+.tools-console-warn .tools-console-level {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.tools-console-error .tools-console-level {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.tools-console-info .tools-console-level {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+}
+
+.tools-console-text {
+  color: var(--color-text, #ccc);
+  word-break: break-all;
+}
+
+.tools-console-empty {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #555);
+  padding: 0.5rem;
+  text-align: center;
+}
+
+/* ===== Tool Registry ===== */
+
+.tools-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #222);
+  background: var(--color-panel, #111);
+}
+
+.tools-search-bar .material-symbols-outlined {
+  font-size: 20px;
+  color: var(--color-text-secondary, #666);
+}
+
+.tools-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.tools-registry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tools-registry-card {
+  background: var(--color-panel, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  transition: border-color 0.2s ease;
+}
+
+.tools-registry-card:hover {
+  border-color: #22c55e;
+}
+
+.tools-registry-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.tools-registry-card-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tools-registry-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text, #e0e0e0);
+}
+
+.tools-category-badge {
+  font-size: 0.62rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+}
+
+.tools-registry-desc {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #888);
+  line-height: 1.4;
+}
+
+.tools-test-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #222);
+  background: transparent;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-test-btn:hover {
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.tools-test-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* Test Form */
+
+.tools-test-form {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border, #1a1a1a);
+}
+
+.tools-test-param {
+  margin-bottom: 0.5rem;
+}
+
+.tools-test-param-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-text, #ccc);
+  margin-bottom: 0.2rem;
+}
+
+.tools-test-param-input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border-radius: 5px;
+  border: 1px solid var(--color-border, #333);
+  background: var(--color-input, #0a0a0a);
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.78rem;
+}
+
+.tools-test-param-input:focus {
+  outline: none;
+  border-color: #22c55e;
+}
+
+.tools-test-no-params {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #666);
+  margin-bottom: 0.5rem;
+}
+
+.tools-test-execute-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #22c55e;
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-top: 0.5rem;
+}
+
+.tools-test-execute-btn:hover {
+  background: rgba(34, 197, 94, 0.2);
+}
+
+.tools-test-execute-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tools-test-execute-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.tools-test-result {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-border, #1a1a1a);
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.7rem;
+  color: var(--color-text, #ccc);
+  overflow-x: auto;
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  scrollbar-width: thin;
+}
+
+/* ===== File Watcher ===== */
+
+.tools-fw-section {
+  background: var(--color-panel, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.tools-fw-path-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tools-fw-path-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.tools-fw-path-name {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.78rem;
+  color: var(--color-text, #ccc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tools-fw-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #333);
+  background: transparent;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-fw-toggle.active {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.tools-fw-add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.tools-fw-add-input {
+  flex: 1;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #333);
+  background: var(--color-input, #0a0a0a);
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.82rem;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+}
+
+.tools-fw-add-input:focus {
+  outline: none;
+  border-color: #22c55e;
+}
+
+.tools-fw-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #222);
+  background: var(--color-panel, #111);
+  color: var(--color-text, #ccc);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-fw-add-btn:hover {
+  border-color: #22c55e;
+  color: #22c55e;
+}
+
+.tools-fw-add-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tools-fw-add-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.tools-fw-events-list {
+  max-height: 300px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.tools-fw-event-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--color-border, #1a1a1a);
+  font-size: 0.75rem;
+}
+
+.tools-fw-event-item:last-child {
+  border-bottom: none;
+}
+
+.tools-fw-event-time {
+  font-size: 0.68rem;
+  color: var(--color-text-secondary, #666);
+  white-space: nowrap;
+  min-width: 65px;
+}
+
+.tools-fw-event-type {
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+  min-width: 50px;
+  text-align: center;
+}
+
+.tools-fw-evt-create {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.tools-fw-evt-modify,
+.tools-fw-evt-change {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+}
+
+.tools-fw-evt-delete {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.tools-fw-evt-rename {
+  background: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+}
+
+.tools-fw-event-path {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.72rem;
+  color: var(--color-text, #ccc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Git Viewer ===== */
+
+.tools-git-branch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--color-text, #ccc);
+}
+
+.tools-git-branch .material-symbols-outlined {
+  font-size: 20px;
+  color: #22c55e;
+}
+
+.tools-git-branch strong {
+  color: #22c55e;
+}
+
+.tools-git-section {
+  background: var(--color-panel, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.tools-git-checkpoint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 350px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.tools-git-checkpoint {
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border, #1a1a1a);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-git-checkpoint:hover {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.03);
+}
+
+.tools-git-checkpoint.selected {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.06);
+}
+
+.tools-git-cp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+}
+
+.tools-git-hash {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.72rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  background: rgba(34, 197, 94, 0.08);
+  color: #22c55e;
+}
+
+.tools-git-cp-time {
+  font-size: 0.68rem;
+  color: var(--color-text-secondary, #666);
+}
+
+.tools-git-cp-message {
+  font-size: 0.78rem;
+  color: var(--color-text, #ccc);
+  margin-bottom: 0.4rem;
+}
+
+.tools-git-cp-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tools-git-restore-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border, #333);
+  background: transparent;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tools-git-restore-btn:hover {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.tools-git-restore-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tools-git-restore-btn .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.tools-git-diff {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-border, #1a1a1a);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.7rem;
+  color: var(--color-text, #ccc);
+  overflow-x: auto;
+  max-height: 350px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  scrollbar-width: thin;
+}
+
+/* ===== Empty States ===== */
+
+.tools-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-secondary, #666);
+  text-align: center;
+}
+
+.tools-empty .material-symbols-outlined {
+  font-size: 48px;
+  margin-bottom: 0.75rem;
+  opacity: 0.4;
+}
+
+.tools-empty p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.tools-empty-inline {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #666);
+  padding: 0.75rem;
+  text-align: center;
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 768px) {
+  .tools-tab-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tools-tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tools-fw-add-form {
+    flex-direction: column;
+  }
+
+  .tools-fw-event-item {
+    flex-wrap: wrap;
+  }
+
+  .tools-browser-controls {
+    flex-wrap: wrap;
+  }
+
+  .tools-url-bar {
+    flex-direction: column;
+  }
+
+  .tools-url-go {
+    align-self: flex-end;
+  }
+}
+
+/* ===== Light Mode ===== */
+
+.light-mode .tools-registry-card {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .tools-registry-card:hover {
+  border-color: #16a34a;
+}
+
+.light-mode .tools-registry-name {
+  color: #111;
+}
+
+.light-mode .tools-search-bar {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .tools-search-input {
+  color: #333;
+}
+
+.light-mode .tools-browser-preview {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .tools-browser-console-section {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .tools-console-text {
+  color: #333;
+}
+
+.light-mode .tools-fw-section {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .tools-fw-path-item {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.light-mode .tools-fw-path-name {
+  color: #333;
+}
+
+.light-mode .tools-git-section {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .tools-git-checkpoint {
+  border-color: #ddd;
+  background: rgba(0, 0, 0, 0.01);
+}
+
+.light-mode .tools-git-checkpoint:hover {
+  border-color: #16a34a;
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.light-mode .tools-git-checkpoint.selected {
+  border-color: #16a34a;
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.light-mode .tools-git-diff {
+  background: #f5f5f5;
+  border-color: #ddd;
+  color: #333;
+}
+
+.light-mode .tools-test-result {
+  background: #f5f5f5;
+  border-color: #ddd;
+  color: #333;
+}
+
+.light-mode .tools-url-input,
+.light-mode .tools-fw-add-input,
+.light-mode .tools-test-param-input {
+  background: #fff;
+  border-color: #ddd;
+  color: #333;
+}
+
+.light-mode .tools-tab-btn.active {
+  background: #fff;
+}
+
+.light-mode .tools-fw-toggle {
+  border-color: #ccc;
+  color: #666;
+}
+
+.light-mode .tools-fw-toggle.active {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: #16a34a;
+  color: #16a34a;
+}
+
+.light-mode .tools-browser-ctrl-btn {
+  background: #fff;
+  border-color: #ddd;
+  color: #666;
+}
+
+.light-mode .tools-browser-ctrl-btn:hover {
+  color: #16a34a;
+  border-color: #16a34a;
+}

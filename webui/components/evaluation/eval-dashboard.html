@@ -1,0 +1,136 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as evalStore } from "/components/evaluation/eval-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/evaluation.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.evalStore.init()">
+    <div class="eval-dashboard">
+
+      <!-- Header -->
+      <div class="eval-header">
+        <h2>
+          <span class="material-symbols-outlined">science</span>
+          Evaluation & Testing
+        </h2>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div class="eval-header-stats">
+            Suites: <span x-text="$store.evalStore.suiteCount"></span>
+            &middot;
+            Pass Rate: <span x-text="$store.evalStore.passRate + '%'"></span>
+          </div>
+          <button class="eval-btn" @click="$store.evalStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.evalStore.loading ? 'spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="eval-tabs" style="flex-wrap: wrap;">
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'suites' ? 'active' : ''"
+          @click="$store.evalStore.setTab('suites')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">folder</span>
+          Suites
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'results' ? 'active' : ''"
+          @click="$store.evalStore.setTab('results')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">checklist</span>
+          Results
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'metrics' ? 'active' : ''"
+          @click="$store.evalStore.setTab('metrics')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">analytics</span>
+          Metrics
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'grader' ? 'active' : ''"
+          @click="$store.evalStore.setTab('grader')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">grading</span>
+          Grader
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'abtest' ? 'active' : ''"
+          @click="$store.evalStore.setTab('abtest')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">compare</span>
+          A/B Test
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'datasets' ? 'active' : ''"
+          @click="$store.evalStore.setTab('datasets')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">dataset</span>
+          Datasets
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'benchmark' ? 'active' : ''"
+          @click="$store.evalStore.setTab('benchmark')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">speed</span>
+          Benchmark
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'alerts' ? 'active' : ''"
+          @click="$store.evalStore.setTab('alerts')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">notifications_active</span>
+          Alerts
+        </button>
+        <button class="eval-tab" :class="$store.evalStore.activeTab === 'charts' ? 'active' : ''"
+          @click="$store.evalStore.setTab('charts')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">bar_chart</span>
+          Charts
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="eval-content">
+        <template x-if="$store.evalStore.activeTab === 'suites'">
+          <x-component path="/components/evaluation/suite-list.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'results'">
+          <x-component path="/components/evaluation/eval-results.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'metrics'">
+          <x-component path="/components/evaluation/eval-metrics.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'grader'">
+          <x-component path="/components/evaluation/grader-config.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'abtest'">
+          <x-component path="/components/evaluation/ab-test.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'datasets'">
+          <x-component path="/components/evaluation/dataset-manager.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'benchmark'">
+          <x-component path="/components/evaluation/benchmark-runner.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'alerts'">
+          <x-component path="/components/evaluation/regression-alerts.html"></x-component>
+        </template>
+        <template x-if="$store.evalStore.activeTab === 'charts'">
+          <x-component path="/components/evaluation/eval-charts.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.evalStore.error">
+        <div class="eval-card" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+            <span x-text="$store.evalStore.error"></span>
+          </div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+
+</html>

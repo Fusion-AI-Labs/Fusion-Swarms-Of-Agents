@@ -1,0 +1,71 @@
+<div class="tools-filewatcher-panel" x-data="{
+  newPath: '',
+  adding: false,
+
+  async addPath() {
+    if (!this.newPath.trim()) return;
+    this.adding = true;
+    try {
+      const fetchFn = globalThis.fetchApi || globalThis.fetch;
+      await fetchFn('/api/tools/file-watcher/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: this.newPath.trim() }),
+      });
+      this.newPath = '';
+      $store.toolsStore.refresh();
+    } catch (e) {
+      $store.toolsStore.error = 'Failed to add path: ' + e.message;
+    } finally {
+      this.adding = false;
+    }
+  }
+}">
+
+  <!-- Watched Paths -->
+  <div class="tools-fw-section">
+    <h4 class="tools-section-title">Watched Paths</h4>
+    <div class="tools-fw-path-list">
+      <template x-for="item in ($store.toolsStore.fileWatcher.paths || [])" :key="item.path || item">
+        <div class="tools-fw-path-item">
+          <span class="tools-fw-path-name" x-text="item.path || item"></span>
+          <button class="tools-fw-toggle" :class="(item.enabled !== false) ? 'active' : ''"
+            @click="$store.toolsStore.toggleFileWatcher(item.path || item)">
+            <span x-text="(item.enabled !== false) ? 'Watching' : 'Paused'"></span>
+          </button>
+        </div>
+      </template>
+      <template x-if="!$store.toolsStore.fileWatcher.paths || $store.toolsStore.fileWatcher.paths.length === 0">
+        <div class="tools-empty-inline">No paths being watched.</div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Add Path Form -->
+  <div class="tools-fw-add-form">
+    <input type="text" class="tools-fw-add-input" x-model="newPath"
+      placeholder="/path/to/watch" @keydown.enter="addPath()">
+    <button class="tools-fw-add-btn" @click="addPath()" :disabled="adding || !newPath.trim()">
+      <span class="material-symbols-outlined">add</span>
+      <span x-text="adding ? 'Adding...' : 'Add Path'"></span>
+    </button>
+  </div>
+
+  <!-- Recent Change Events -->
+  <div class="tools-fw-section" style="margin-top: 1.5rem;">
+    <h4 class="tools-section-title">Recent Change Events</h4>
+    <div class="tools-fw-events-list">
+      <template x-for="evt in ($store.toolsStore.fileWatcher.recentEvents || []).slice(0, 50)" :key="evt.id || (evt.timestamp + evt.path)">
+        <div class="tools-fw-event-item">
+          <span class="tools-fw-event-time" x-text="new Date(evt.timestamp).toLocaleTimeString()"></span>
+          <span class="tools-fw-event-type" :class="'tools-fw-evt-' + (evt.type || 'change')"
+            x-text="evt.type || 'change'"></span>
+          <span class="tools-fw-event-path" x-text="evt.path"></span>
+        </div>
+      </template>
+      <template x-if="!$store.toolsStore.fileWatcher.recentEvents || $store.toolsStore.fileWatcher.recentEvents.length === 0">
+        <div class="tools-empty-inline">No recent file change events.</div>
+      </template>
+    </div>
+  </div>
+</div>

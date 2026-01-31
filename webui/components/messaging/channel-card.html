@@ -1,0 +1,26 @@
+<div class="channel-card" :class="channel.connected ? 'channel-connected' : ''"
+  @click="$store.messagingStore.selectChannel(channel.id)">
+  <div class="channel-card-header">
+    <span class="material-symbols-outlined channel-icon" x-text="channel.icon"></span>
+    <span class="channel-name" x-text="channel.name"></span>
+    <span class="channel-status-dot" :class="$store.messagingStore.getStatusClass(channel.status)"></span>
+  </div>
+  <div class="channel-card-body">
+    <div class="channel-stat">
+      <span class="channel-stat-label">Status</span>
+      <span class="channel-stat-value" :class="$store.messagingStore.getStatusClass(channel.status)"
+        x-text="channel.status"></span>
+    </div>
+    <div class="channel-stat">
+      <span class="channel-stat-label">Sessions</span>
+      <span class="channel-stat-value" x-text="channel.sessions"></span>
+    </div>
+    <div class="channel-stat">
+      <span class="channel-stat-label">Messages (24h)</span>
+      <span class="channel-stat-value" x-text="channel.messages_24h"></span>
+    </div>
+  </div>
+  <div class="channel-card-footer">
+    <span class="channel-tier" x-text="channel.tier"></span>
+  </div>
+</div>

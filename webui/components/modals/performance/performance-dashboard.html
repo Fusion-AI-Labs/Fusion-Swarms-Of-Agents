@@ -1,0 +1,754 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store } from "/components/modals/performance/performance-store.js";
+  </script>
+</head>
+
+<body>
+  <div x-data x-init="$store.modelPerformance.onTabActivated()"
+    x-destroy="$store.modelPerformance.onModalClosed()">
+    <template x-if="$store.modelPerformance">
+      <div class="perf-dashboard">
+
+        <!-- Loading State -->
+        <template x-if="$store.modelPerformance.loading">
+          <div class="perf-loading">Loading metrics...</div>
+        </template>
+
+        <!-- Error State -->
+        <template x-if="$store.modelPerformance.error && !$store.modelPerformance.loading">
+          <div class="perf-error">
+            <span class="material-symbols-outlined">error</span>
+            <span x-text="$store.modelPerformance.error"></span>
+            <button class="perf-retry-btn" @click="$store.modelPerformance.refresh()">Retry</button>
+          </div>
+        </template>
+
+        <template x-if="!$store.modelPerformance.loading">
+          <div class="perf-content">
+
+            <!-- Section 1: Summary Cards -->
+            <div class="perf-section">
+              <div class="perf-section-title">
+                <span class="material-symbols-outlined">dashboard</span>
+                Overview
+                <small class="perf-refresh-time" x-text="$store.modelPerformance.lastRefresh ? 'Updated ' + $store.modelPerformance.lastRefresh : ''"></small>
+              </div>
+              <div class="perf-cards">
+                <div class="perf-card">
+                  <div class="perf-card-label">Total Calls (24h)</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.totalRequests"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Success Rate</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.successRate"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Avg Latency</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.formatLatency($store.modelPerformance.performanceSummary.avg_latency_ms)"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Est. Cost (24h)</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.formatCost($store.modelPerformance.performanceSummary.total_cost)"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Circuit Breakers</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.healthyProviders"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Log Entries</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.entryCount"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Live Model Stats -->
+            <div class="perf-section">
+              <div class="perf-section-title">
+                <span class="material-symbols-outlined">smart_toy</span>
+                Live Model Stats
+              </div>
+              <div class="perf-table-wrap">
+                <table class="perf-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Provider</th>
+                      <th>Avg Latency</th>
+                      <th>Error Rate</th>
+                      <th>Requests</th>
+                      <th>Health</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="m in $store.modelPerformance.models" :key="m.name">
+                      <tr>
+                        <td class="perf-model-name" x-text="m.name"></td>
+                        <td x-text="m.provider"></td>
+                        <td x-text="$store.modelPerformance.formatLatency(m.avg_latency_ms)"></td>
+                        <td x-text="$store.modelPerformance.formatPercent(m.error_rate)"></td>
+                        <td x-text="m.total_requests"></td>
+                        <td>
+                          <span class="perf-health-dot" :class="$store.modelPerformance.getCircuitStateClass(m.health)"></span>
+                          <span x-text="m.health"></span>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+                <template x-if="!$store.modelPerformance.models.length">
+                  <div class="perf-empty">No models registered yet</div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Section 3: Benchmark Scores -->
+            <div class="perf-section">
+              <div class="perf-section-title">
+                <span class="material-symbols-outlined">leaderboard</span>
+                Benchmark Scores
+              </div>
+              <div class="perf-table-wrap">
+                <table class="perf-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Arena Elo</th>
+                      <th>MMLU</th>
+                      <th>HumanEval</th>
+                      <th>GSM8k</th>
+                      <th>MT-Bench</th>
+                      <th>SWE-bench</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="[name, scores] in Object.entries($store.modelPerformance.benchmarks)" :key="name">
+                      <tr>
+                        <td class="perf-model-name" x-text="name"></td>
+                        <td x-text="scores.arena_elo || '-'"></td>
+                        <td x-text="scores.mmlu || '-'"></td>
+                        <td x-text="scores.humaneval || '-'"></td>
+                        <td x-text="scores.gsm8k || '-'"></td>
+                        <td x-text="scores.mt_bench || '-'"></td>
+                        <td x-text="scores.swe_bench || '-'"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Section 4: Recent Response Latencies -->
+            <div class="perf-section">
+              <div class="perf-section-title">
+                <span class="material-symbols-outlined">timeline</span>
+                Recent Response Latencies
+              </div>
+              <div class="perf-bar-chart">
+                <template x-for="(r, i) in $store.modelPerformance.recentResponses" :key="i">
+                  <div class="perf-bar-item" :title="`${r.model}: ${r.avg_latency_ms}ms`">
+                    <div class="perf-bar"
+                      :style="`height: ${Math.max(4, (r.avg_latency_ms / $store.modelPerformance.latencyBarMax) * 100)}%`"
+                      :class="r.avg_latency_ms > 2000 ? 'perf-bar-slow' : r.avg_latency_ms > 500 ? 'perf-bar-medium' : 'perf-bar-fast'">
+                    </div>
+                    <div class="perf-bar-label" x-text="r._time?.split(':').slice(0,2).join(':') || ''"></div>
+                  </div>
+                </template>
+                <template x-if="!$store.modelPerformance.recentResponses.length">
+                  <div class="perf-empty">No responses tracked yet. Send messages to populate.</div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Section 5: Self-Awareness Insights -->
+            <div class="perf-section">
+              <div class="perf-section-title">
+                <span class="material-symbols-outlined">psychology</span>
+                Self-Awareness Insights
+              </div>
+
+              <!-- Self Report -->
+              <template x-if="$store.modelPerformance.selfReport">
+                <div class="perf-self-report">
+                  <pre x-text="$store.modelPerformance.selfReport"></pre>
+                </div>
+              </template>
+
+              <!-- Alerts -->
+              <template x-if="($store.modelPerformance.insights.alerts || []).length > 0">
+                <div class="perf-alerts">
+                  <div class="perf-subsection-title">Alerts</div>
+                  <template x-for="alert in $store.modelPerformance.insights.alerts" :key="alert.message">
+                    <div class="perf-alert" :class="'perf-alert-' + alert.severity">
+                      <span class="material-symbols-outlined" x-text="alert.severity === 'high' ? 'error' : 'warning'"></span>
+                      <span x-text="alert.message"></span>
+                    </div>
+                  </template>
+                </div>
+              </template>
+
+              <!-- Recommendations -->
+              <template x-if="($store.modelPerformance.insights.recommendations || []).length > 0">
+                <div class="perf-recommendations">
+                  <div class="perf-subsection-title">Recommendations</div>
+                  <template x-for="rec in $store.modelPerformance.insights.recommendations" :key="rec">
+                    <div class="perf-recommendation">
+                      <span class="material-symbols-outlined">lightbulb</span>
+                      <span x-text="rec"></span>
+                    </div>
+                  </template>
+                </div>
+              </template>
+
+              <!-- Auto-Tune History -->
+              <template x-if="($store.modelPerformance.insights.auto_tune_history || []).length > 0">
+                <div class="perf-autotune">
+                  <div class="perf-subsection-title">Auto-Tune Actions</div>
+                  <template x-for="action in $store.modelPerformance.insights.auto_tune_history" :key="action.timestamp">
+                    <div class="perf-tune-item">
+                      <span class="material-symbols-outlined">tune</span>
+                      <span><strong x-text="action.type"></strong>: <span x-text="action.reason"></span></span>
+                    </div>
+                  </template>
+                </div>
+              </template>
+
+              <!-- Performance Trends -->
+              <template x-if="$store.modelPerformance.performanceTrends.status === 'ok'">
+                <div class="perf-trends">
+                  <div class="perf-subsection-title">Trends</div>
+                  <div class="perf-trend-row">
+                    <span>Latency:</span>
+                    <span :class="$store.modelPerformance.performanceTrends.latency_change_pct < 0 ? 'trend-good' : 'trend-bad'"
+                      x-text="($store.modelPerformance.performanceTrends.latency_change_pct < 0 ? 'Improving ' : 'Degrading ') + Math.abs($store.modelPerformance.performanceTrends.latency_change_pct) + '%'">
+                    </span>
+                  </div>
+                  <div class="perf-trend-row">
+                    <span>Success Rate:</span>
+                    <span :class="$store.modelPerformance.performanceTrends.success_rate_change_pct > 0 ? 'trend-good' : 'trend-bad'"
+                      x-text="($store.modelPerformance.performanceTrends.success_rate_change_pct > 0 ? 'Improving ' : 'Degrading ') + Math.abs($store.modelPerformance.performanceTrends.success_rate_change_pct) + '%'">
+                    </span>
+                  </div>
+                </div>
+              </template>
+
+              <template x-if="!$store.modelPerformance.selfReport && !($store.modelPerformance.insights.alerts || []).length">
+                <div class="perf-empty">No insights yet. The self-awareness engine needs more interaction data.</div>
+              </template>
+            </div>
+
+            <!-- Section 6: Historical Comparison -->
+            <div class="perf-section">
+              <div class="perf-section-title">
+                <span class="material-symbols-outlined">compare_arrows</span>
+                Historical Comparison
+              </div>
+              <template x-if="$store.modelPerformance.historicalComparison && $store.modelPerformance.historicalComparison.this_week">
+                <div class="perf-history-grid">
+                  <!-- This Week -->
+                  <div class="perf-history-card">
+                    <div class="perf-history-card-title">This Week</div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Total Requests</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.historicalComparison.this_week.total_requests || 0"></span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Success Rate</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.formatPercent($store.modelPerformance.historicalComparison.this_week.success_rate)"></span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Avg Latency</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.formatLatency($store.modelPerformance.historicalComparison.this_week.avg_latency_ms)"></span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Total Cost</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.formatCost($store.modelPerformance.historicalComparison.this_week.total_cost)"></span>
+                    </div>
+                  </div>
+                  <!-- Last Week -->
+                  <div class="perf-history-card">
+                    <div class="perf-history-card-title">Last Week</div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Total Requests</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.historicalComparison.last_week.total_requests || 0"></span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Success Rate</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.formatPercent($store.modelPerformance.historicalComparison.last_week.success_rate)"></span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Avg Latency</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.formatLatency($store.modelPerformance.historicalComparison.last_week.avg_latency_ms)"></span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Total Cost</span>
+                      <span class="perf-history-value" x-text="$store.modelPerformance.formatCost($store.modelPerformance.historicalComparison.last_week.total_cost)"></span>
+                    </div>
+                  </div>
+                  <!-- Trend Arrows -->
+                  <div class="perf-history-trends" x-data="{
+                    get changes() {
+                      const tw = $store.modelPerformance.historicalComparison.this_week || {};
+                      const lw = $store.modelPerformance.historicalComparison.last_week || {};
+                      return {
+                        requests: tw.total_requests - (lw.total_requests || 0),
+                        success_rate: (tw.success_rate || 0) - (lw.success_rate || 0),
+                        latency: (tw.avg_latency_ms || 0) - (lw.avg_latency_ms || 0),
+                        cost: (tw.total_cost || 0) - (lw.total_cost || 0),
+                      };
+                    }
+                  }">
+                    <div class="perf-history-card-title">Trends</div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Requests</span>
+                      <span class="perf-history-trend"
+                        :class="changes.requests >= 0 ? 'trend-good' : 'trend-bad'">
+                        <span class="material-symbols-outlined" x-text="changes.requests >= 0 ? 'trending_up' : 'trending_down'"></span>
+                        <span x-text="(changes.requests >= 0 ? '+' : '') + changes.requests"></span>
+                      </span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Success Rate</span>
+                      <span class="perf-history-trend"
+                        :class="changes.success_rate >= 0 ? 'trend-good' : 'trend-bad'">
+                        <span class="material-symbols-outlined" x-text="changes.success_rate >= 0 ? 'trending_up' : 'trending_down'"></span>
+                        <span x-text="(changes.success_rate >= 0 ? '+' : '') + (changes.success_rate * 100).toFixed(1) + '%'"></span>
+                      </span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Avg Latency</span>
+                      <span class="perf-history-trend"
+                        :class="changes.latency <= 0 ? 'trend-good' : 'trend-bad'">
+                        <span class="material-symbols-outlined" x-text="changes.latency <= 0 ? 'trending_down' : 'trending_up'"></span>
+                        <span x-text="(changes.latency >= 0 ? '+' : '') + Math.round(changes.latency) + 'ms'"></span>
+                      </span>
+                    </div>
+                    <div class="perf-history-stat">
+                      <span class="perf-history-label">Cost</span>
+                      <span class="perf-history-trend"
+                        :class="changes.cost <= 0 ? 'trend-good' : 'trend-bad'">
+                        <span class="material-symbols-outlined" x-text="changes.cost <= 0 ? 'trending_down' : 'trending_up'"></span>
+                        <span x-text="(changes.cost >= 0 ? '+$' : '-$') + Math.abs(changes.cost).toFixed(4)"></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <template x-if="!$store.modelPerformance.historicalComparison || !$store.modelPerformance.historicalComparison.this_week">
+                <div class="perf-empty">No historical data available yet. Check back after a full week of usage.</div>
+              </template>
+            </div>
+
+          </div>
+        </template>
+
+      </div>
+    </template>
+  </div>
+
+  <style>
+    .perf-dashboard {
+      padding: 0;
+      color: var(--color-text);
+      max-height: 70vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .perf-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .perf-loading,
+    .perf-error {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 40px 20px;
+      color: var(--color-text-muted);
+      font-size: 0.9rem;
+    }
+
+    .perf-error {
+      color: #e40138;
+    }
+
+    .perf-retry-btn {
+      padding: 4px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      background: var(--color-input);
+      color: var(--color-text);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .perf-retry-btn:hover {
+      background: var(--color-background-hover);
+    }
+
+    .perf-section {
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .perf-section-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-primary);
+      margin-bottom: 12px;
+    }
+
+    .perf-section-title .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    .perf-section-title small {
+      margin-left: auto;
+      font-size: 0.7rem;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--color-text-muted);
+    }
+
+    .perf-subsection-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-bottom: 8px;
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Cards */
+    .perf-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .perf-card {
+      padding: 10px;
+      background: var(--color-input);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .perf-card-label {
+      font-size: 0.65rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .perf-card-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: var(--font-family-code);
+      color: var(--color-text);
+    }
+
+    /* Tables */
+    .perf-table-wrap {
+      overflow-x: auto;
+    }
+
+    .perf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+
+    .perf-table th {
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+    }
+
+    .perf-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: var(--font-family-code);
+      white-space: nowrap;
+    }
+
+    .perf-model-name {
+      color: var(--color-primary);
+      font-weight: 500;
+    }
+
+    .perf-health-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .cb-closed {
+      background: #00c340;
+      box-shadow: 0 0 4px #00c340;
+    }
+
+    .cb-open {
+      background: #e40138;
+      box-shadow: 0 0 4px #e40138;
+    }
+
+    .cb-half-open {
+      background: #f5a623;
+      box-shadow: 0 0 4px #f5a623;
+    }
+
+    /* Bar Chart */
+    .perf-bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 100px;
+      padding: 8px 0;
+    }
+
+    .perf-bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .perf-bar {
+      width: 100%;
+      min-height: 4px;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.3s ease;
+    }
+
+    .perf-bar-fast {
+      background: #00c340;
+    }
+
+    .perf-bar-medium {
+      background: #f5a623;
+    }
+
+    .perf-bar-slow {
+      background: #e40138;
+    }
+
+    .perf-bar-label {
+      font-size: 0.55rem;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    /* Self Report */
+    .perf-self-report {
+      background: var(--color-input);
+      border-radius: 6px;
+      padding: 12px;
+      border-left: 3px solid var(--color-primary);
+    }
+
+    .perf-self-report pre {
+      margin: 0;
+      font-size: 0.75rem;
+      font-family: var(--font-family-code);
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--color-text);
+      line-height: 1.5;
+    }
+
+    /* Alerts */
+    .perf-alert {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+    }
+
+    .perf-alert .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    .perf-alert-high {
+      background: rgba(228, 1, 56, 0.15);
+      border-left: 3px solid #e40138;
+      color: #ff6b8a;
+    }
+
+    .perf-alert-medium {
+      background: rgba(245, 166, 35, 0.15);
+      border-left: 3px solid #f5a623;
+      color: #f5c96a;
+    }
+
+    .perf-alert-low {
+      background: rgba(0, 195, 64, 0.1);
+      border-left: 3px solid #00c340;
+      color: #6dd99a;
+    }
+
+    /* Recommendations */
+    .perf-recommendation {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 6px 0;
+      font-size: 0.75rem;
+      color: var(--color-text);
+    }
+
+    .perf-recommendation .material-symbols-outlined {
+      font-size: 16px;
+      color: #f5a623;
+      flex-shrink: 0;
+    }
+
+    /* Auto-Tune */
+    .perf-tune-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 4px 0;
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+    }
+
+    .perf-tune-item .material-symbols-outlined {
+      font-size: 14px;
+      color: var(--color-primary);
+    }
+
+    /* Trends */
+    .perf-trends {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .perf-trend-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      background: var(--color-input);
+      border-radius: 4px;
+    }
+
+    .trend-good {
+      color: #00c340;
+    }
+
+    .trend-bad {
+      color: #e40138;
+    }
+
+    /* Empty state */
+    .perf-empty {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Historical Comparison */
+    .perf-history-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .perf-history-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .perf-history-card {
+      background: var(--color-input);
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    .perf-history-card-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--color-primary);
+      margin-bottom: 10px;
+    }
+
+    .perf-history-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 0.75rem;
+    }
+
+    .perf-history-label {
+      color: var(--color-text-muted);
+    }
+
+    .perf-history-value {
+      font-family: var(--font-family-code);
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .perf-history-trend {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-family: var(--font-family-code);
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .perf-history-trend .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    .perf-history-trends {
+      background: var(--color-input);
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    /* Light mode */
+    .light-mode .perf-section {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .light-mode .perf-self-report {
+      background: rgba(0, 0, 0, 0.04);
+    }
+  </style>
+</body>
+
+</html>

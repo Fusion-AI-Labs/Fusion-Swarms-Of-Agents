@@ -1,0 +1,126 @@
+<div x-data="{
+  showAdd: false,
+  newEvent: 'before_tool',
+  newCommand: '',
+  testResult: null,
+  testingId: null,
+
+  async addHook() {
+    if (!this.newCommand.trim()) return;
+    await $store.settingsDashStore.saveHook({ event: this.newEvent, command: this.newCommand, enabled: true });
+    this.newCommand = '';
+    this.showAdd = false;
+  },
+
+  async toggleHook(hook) {
+    await $store.settingsDashStore.saveHook({ ...hook, enabled: !hook.enabled });
+  },
+
+  async deleteHook(id) {
+    await $store.settingsDashStore.deleteHook(id);
+  },
+
+  async testHook(id) {
+    this.testingId = id;
+    this.testResult = null;
+    const result = await $store.settingsDashStore.testHook(id);
+    this.testResult = result;
+    this.testingId = null;
+  }
+}">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600;">
+      <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">webhook</span>
+      Hook Definitions
+    </div>
+    <button class="sdash-btn" @click="showAdd = !showAdd">
+      <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+      Add Hook
+    </button>
+  </div>
+
+  <!-- Add Hook Form -->
+  <template x-if="showAdd">
+    <div class="sdash-card" style="border-color: #22c55e; margin-bottom: 1rem;">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">New Hook</div>
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+        <div>
+          <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Event Type</label>
+          <select x-model="newEvent"
+            style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem;">
+            <option value="before_tool">Before Tool</option>
+            <option value="after_tool">After Tool</option>
+            <option value="before_response">Before Response</option>
+            <option value="after_response">After Response</option>
+            <option value="on_error">On Error</option>
+            <option value="on_start">On Start</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.68rem; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.2rem;">Command</label>
+          <input type="text" x-model="newCommand" placeholder="python scripts/my_hook.py"
+            style="width: 100%; padding: 0.4rem 0.5rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.78rem; font-family: monospace;"
+            @keydown.enter="addHook()">
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.4rem;">
+        <button class="sdash-btn sdash-btn-primary" @click="addHook()">Add</button>
+        <button class="sdash-btn" @click="showAdd = false">Cancel</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Hook List -->
+  <template x-if="$store.settingsDashStore.hooks.length === 0">
+    <div style="text-align: center; padding: 2rem; color: var(--color-text-secondary, #888); font-size: 0.85rem;">
+      <span class="material-symbols-outlined" style="font-size: 48px; display: block; margin-bottom: 0.5rem; opacity: 0.3;">webhook</span>
+      No hooks configured.
+    </div>
+  </template>
+
+  <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+    <template x-for="hook in $store.settingsDashStore.hooks" :key="hook.id">
+      <div class="sdash-card">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <!-- Toggle -->
+          <label class="sdash-toggle">
+            <input type="checkbox" :checked="hook.enabled" @change="toggleHook(hook)">
+            <span class="sdash-toggle-slider"></span>
+          </label>
+
+          <!-- Info -->
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="sdash-event-badge" x-text="hook.event"></span>
+              <span style="font-size: 0.78rem; font-family: monospace; color: var(--color-text, #e0e0e0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                x-text="hook.command"></span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div style="display: flex; gap: 0.3rem;">
+            <button class="sdash-btn" style="padding: 0.25rem 0.4rem; font-size: 0.68rem;"
+              :disabled="testingId === hook.id"
+              @click="testHook(hook.id)">
+              <span class="material-symbols-outlined" style="font-size: 14px;" :class="testingId === hook.id ? 'spin' : ''">play_arrow</span>
+              Test
+            </button>
+            <button class="sdash-btn" style="padding: 0.25rem 0.4rem; color: #ef4444;"
+              @click="deleteHook(hook.id)">
+              <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Test Result -->
+        <template x-if="testResult && testingId === null && testResult.hookId === hook.id">
+          <div style="margin-top: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-family: monospace;"
+            :style="testResult.success ? 'background: rgba(34,197,94,0.1); color: #22c55e;' : 'background: rgba(239,68,68,0.1); color: #ef4444;'"
+            x-text="testResult.output || (testResult.success ? 'Hook executed successfully' : 'Hook execution failed')">
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+</div>

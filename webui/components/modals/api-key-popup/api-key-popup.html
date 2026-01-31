@@ -1,0 +1,362 @@
+<html>
+<head>
+  <script type="module">
+    // API Key Popup Store
+    const registerStore = () => {
+      Alpine.store('apiKeyPopup', {
+        isOpen: false,
+        provider: '',
+        providerName: '',
+        apiKey: '',
+        callback: null,
+        skipCallback: null,
+
+        // Open the popup requesting API key for a provider
+        open(provider, providerName, onSubmit, onSkip) {
+          this.provider = provider;
+          this.providerName = providerName || provider;
+          this.apiKey = '';
+          this.callback = onSubmit;
+          this.skipCallback = onSkip;
+          this.isOpen = true;
+          // Focus the input after a brief delay
+          setTimeout(() => {
+            const input = document.getElementById('api-key-input');
+            if (input) input.focus();
+          }, 100);
+        },
+
+        close() {
+          this.isOpen = false;
+          this.apiKey = '';
+          this.callback = null;
+          this.skipCallback = null;
+        },
+
+        async submit() {
+          if (!this.apiKey.trim()) {
+            return;
+          }
+
+          // Save the API key
+          try {
+            const csrfResp = await fetch('/csrf_token');
+            const csrfData = await csrfResp.json();
+
+            // Get current settings
+            const settingsResp = await fetch('/settings_get', {
+              headers: { 'Origin': window.location.origin }
+            });
+            const settingsData = await settingsResp.json();
+            const settings = settingsData.settings || {};
+
+            // Update api_keys
+            if (!settings.api_keys) settings.api_keys = {};
+            settings.api_keys[this.provider.toUpperCase() + '_API_KEY'] = this.apiKey;
+
+            // Save settings
+            await fetch('/settings_set', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfData.csrf_token
+              },
+              body: JSON.stringify(settings)
+            });
+
+            // Also set as environment variable for current session
+            console.log(`API key saved for ${this.provider}`);
+
+            if (this.callback) {
+              await this.callback(this.apiKey);
+            }
+          } catch (e) {
+            console.error('Failed to save API key:', e);
+          }
+
+          this.close();
+        },
+
+        skip() {
+          if (this.skipCallback) {
+            this.skipCallback();
+          }
+          this.close();
+        },
+
+        handleKeydown(event) {
+          if (event.key === 'Enter') {
+            this.submit();
+          } else if (event.key === 'Escape') {
+            this.skip();
+          }
+        }
+      });
+    };
+
+    if (window.Alpine) {
+      registerStore();
+    } else {
+      document.addEventListener('alpine:init', registerStore);
+    }
+
+    // Global function to request API key
+    window.requestApiKey = function(provider, providerName) {
+      return new Promise((resolve, reject) => {
+        // Wait for store to be available
+        const checkStore = () => {
+          if (window.Alpine && Alpine.store('apiKeyPopup')) {
+            Alpine.store('apiKeyPopup').open(
+              provider,
+              providerName,
+              (key) => resolve({ action: 'submit', key }),
+              () => resolve({ action: 'skip' })
+            );
+          } else {
+            setTimeout(checkStore, 100);
+          }
+        };
+        checkStore();
+      });
+    };
+  </script>
+</head>
+
+<body>
+  <div x-data>
+    <template x-if="$store.apiKeyPopup">
+      <!-- Backdrop -->
+      <div class="api-key-backdrop"
+           x-show="$store.apiKeyPopup.isOpen"
+           x-transition:enter="transition ease-out duration-200"
+           x-transition:enter-start="opacity-0"
+           x-transition:enter-end="opacity-100"
+           x-transition:leave="transition ease-in duration-150"
+           x-transition:leave-start="opacity-100"
+           x-transition:leave-end="opacity-0"
+           @click="$store.apiKeyPopup.skip()">
+
+        <!-- Modal -->
+        <div class="api-key-modal" @click.stop>
+          <div class="api-key-header">
+            <span class="material-symbols-outlined">key</span>
+            <h3>API Key Required</h3>
+          </div>
+
+          <div class="api-key-content">
+            <p>The provider <strong x-text="$store.apiKeyPopup.providerName"></strong> requires an API key to continue.</p>
+
+            <div class="api-key-input-wrapper">
+              <input
+                type="password"
+                id="api-key-input"
+                class="api-key-input"
+                placeholder="Paste your API key here..."
+                x-model="$store.apiKeyPopup.apiKey"
+                @keydown="$store.apiKeyPopup.handleKeydown($event)"
+                autocomplete="off"
+              />
+            </div>
+
+            <p class="api-key-hint">Press <kbd>Enter</kbd> to submit or <kbd>Esc</kbd> to skip to next provider</p>
+          </div>
+
+          <div class="api-key-actions">
+            <button class="api-key-btn skip" @click="$store.apiKeyPopup.skip()">
+              <span class="material-symbols-outlined">skip_next</span>
+              Skip to Next Provider
+            </button>
+            <button class="api-key-btn submit" @click="$store.apiKeyPopup.submit()" :disabled="!$store.apiKeyPopup.apiKey.trim()">
+              <span class="material-symbols-outlined">check</span>
+              Apply Key
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <style>
+    .api-key-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .api-key-modal {
+      background: var(--color-panel);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 24px;
+      min-width: 400px;
+      max-width: 500px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      animation: slideIn 0.2s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .api-key-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .api-key-header .material-symbols-outlined {
+      font-size: 28px;
+      color: var(--color-primary);
+    }
+
+    .api-key-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .api-key-content {
+      margin-bottom: 20px;
+    }
+
+    .api-key-content p {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      margin: 0 0 16px 0;
+      line-height: 1.5;
+    }
+
+    .api-key-input-wrapper {
+      margin-bottom: 12px;
+    }
+
+    .api-key-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--color-input);
+      border: 2px solid var(--color-border);
+      border-radius: 8px;
+      color: var(--color-text);
+      font-size: 1rem;
+      font-family: var(--font-family-code);
+      transition: border-color 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    .api-key-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+
+    .api-key-input::placeholder {
+      color: var(--color-text-muted);
+      opacity: 0.6;
+    }
+
+    .api-key-hint {
+      font-size: 0.75rem !important;
+      color: var(--color-text-muted) !important;
+      opacity: 0.7;
+    }
+
+    .api-key-hint kbd {
+      background: var(--color-input);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-family-code);
+      font-size: 0.7rem;
+      border: 1px solid var(--color-border);
+    }
+
+    .api-key-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .api-key-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .api-key-btn .material-symbols-outlined {
+      font-size: 18px;
+    }
+
+    .api-key-btn.skip {
+      background: transparent;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+
+    .api-key-btn.skip:hover {
+      background: var(--color-background-hover);
+      color: var(--color-text);
+    }
+
+    .api-key-btn.submit {
+      background: #4248f1;
+      color: white;
+    }
+
+    .api-key-btn.submit:hover:not(:disabled) {
+      background: #353bc5;
+    }
+
+    .api-key-btn.submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Light mode */
+    .light-mode .api-key-modal {
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Mobile */
+    @media (max-width: 640px) {
+      .api-key-modal {
+        min-width: auto;
+        margin: 16px;
+        max-width: calc(100% - 32px);
+      }
+
+      .api-key-actions {
+        flex-direction: column;
+      }
+
+      .api-key-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</body>
+</html>

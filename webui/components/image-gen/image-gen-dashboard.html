@@ -1,0 +1,83 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/components/image-gen/image-gen-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/image-gen.css">
+</head>
+<body>
+  <div x-data x-init="$store.imageGenStore.init()" x-destroy="$store.imageGenStore.destroy()">
+    <template x-if="$store.imageGenStore">
+      <div class="image-gen-dashboard">
+
+        <!-- Header -->
+        <div class="image-gen-header">
+          <h2>
+            <span class="material-symbols-outlined">auto_awesome</span>
+            Image Generation
+          </h2>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span style="font-size:0.78rem;color:var(--color-text-secondary);">
+              <span x-text="$store.imageGenStore.imageCount"></span> images
+              &middot;
+              <span x-text="$store.imageGenStore.availableModels.length"></span> models
+            </span>
+            <button class="image-gen-btn" @click="$store.imageGenStore.refresh()">
+              <span class="material-symbols-outlined" :class="$store.imageGenStore.loading ? 'spin' : ''">refresh</span>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="image-gen-tabs">
+          <template x-for="tab in [
+            {id: 'generate', icon: 'auto_awesome', label: 'Generate'},
+            {id: 'gallery', icon: 'photo_library', label: 'Gallery'},
+            {id: 'settings', icon: 'settings', label: 'Settings'},
+          ]" :key="tab.id">
+            <button class="image-gen-tab" :class="{'image-gen-tab-active': $store.imageGenStore.activeTab === tab.id}"
+              @click="$store.imageGenStore.setTab(tab.id)">
+              <span class="material-symbols-outlined" x-text="tab.icon"></span>
+              <span x-text="tab.label"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="image-gen-content">
+          <template x-if="$store.imageGenStore.activeTab === 'generate'">
+            <x-component path="image-gen/prompt-builder.html"></x-component>
+          </template>
+          <template x-if="$store.imageGenStore.activeTab === 'gallery'">
+            <x-component path="image-gen/gallery.html"></x-component>
+          </template>
+          <template x-if="$store.imageGenStore.activeTab === 'settings'">
+            <x-component path="image-gen/settings.html"></x-component>
+          </template>
+        </div>
+
+        <!-- Error Display -->
+        <template x-if="$store.imageGenStore.error">
+          <div class="image-gen-panel" style="border-color:#ef4444;margin-top:1rem;">
+            <div style="display:flex;align-items:center;gap:0.4rem;color:#ef4444;font-size:0.85rem;">
+              <span class="material-symbols-outlined">error</span>
+              <span x-text="$store.imageGenStore.error"></span>
+            </div>
+          </div>
+        </template>
+
+      </div>
+    </template>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin { animation: spin 1s linear infinite; }
+</style>
+
+</html>

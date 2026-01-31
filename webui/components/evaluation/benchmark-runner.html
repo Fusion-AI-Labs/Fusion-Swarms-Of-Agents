@@ -1,0 +1,125 @@
+<div x-data="{
+  selectedModels: [],
+  benchmarkSuite: '',
+  running: false,
+  progress: 0,
+
+  toggleModel(model) {
+    const idx = this.selectedModels.indexOf(model);
+    if (idx >= 0) this.selectedModels.splice(idx, 1);
+    else this.selectedModels.push(model);
+  },
+
+  async runBenchmark() {
+    if (this.selectedModels.length === 0 || !this.benchmarkSuite) return;
+    this.running = true;
+    this.progress = 0;
+    const interval = setInterval(() => {
+      if (this.progress < 90) this.progress += Math.random() * 15;
+    }, 1000);
+    await $store.evalStore.runBenchmark({
+      models: this.selectedModels,
+      suite: this.benchmarkSuite,
+    });
+    clearInterval(interval);
+    this.progress = 100;
+    this.running = false;
+  }
+}">
+
+  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 600;">
+    <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">speed</span>
+    Benchmark Runner
+  </div>
+
+  <!-- Model Selection -->
+  <div class="eval-card">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Select Models</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+      <template x-for="m in ($store.evalStore.availableModels || [])" :key="m">
+        <label style="display: flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.6rem; border-radius: 6px; border: 1px solid var(--color-border, #333); cursor: pointer; font-size: 0.75rem; transition: all 0.15s ease;"
+          :style="selectedModels.includes(m) ? 'border-color: #22c55e; background: rgba(34,197,94,0.1);' : ''">
+          <input type="checkbox" :checked="selectedModels.includes(m)" @change="toggleModel(m)"
+            style="accent-color: #22c55e;">
+          <span x-text="m"></span>
+        </label>
+      </template>
+    </div>
+    <template x-if="($store.evalStore.availableModels || []).length === 0">
+      <div style="font-size: 0.72rem; color: var(--color-text-secondary, #888);">No models available.</div>
+    </template>
+  </div>
+
+  <!-- Benchmark Suite -->
+  <div class="eval-card">
+    <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Benchmark Suite</div>
+    <select x-model="benchmarkSuite"
+      style="width: 100%; padding: 0.5rem 0.6rem; background: var(--color-input, #1a1a1a); border: 1px solid var(--color-border, #333); border-radius: 6px; color: var(--color-text, #e0e0e0); font-size: 0.8rem;">
+      <option value="">Select benchmark suite...</option>
+      <template x-for="s in ($store.evalStore.suites || [])" :key="s.id">
+        <option :value="s.id" x-text="s.name"></option>
+      </template>
+    </select>
+  </div>
+
+  <!-- Run Button -->
+  <div style="margin-top: 0.75rem;">
+    <button class="eval-btn primary" :disabled="running || selectedModels.length === 0 || !benchmarkSuite"
+      @click="runBenchmark()">
+      <span class="material-symbols-outlined" style="font-size: 16px;" :class="running ? 'spin' : ''">play_arrow</span>
+      <span x-text="running ? 'Running...' : 'Run Benchmark'"></span>
+    </button>
+  </div>
+
+  <!-- Progress -->
+  <template x-if="running">
+    <div style="margin-top: 1rem;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 0.3rem;">
+        <span>Progress</span>
+        <span x-text="Math.round(progress) + '%'"></span>
+      </div>
+      <div class="eval-pass-bar" style="height: 10px;">
+        <div class="eval-pass-bar-fill" :style="'width: ' + progress + '%'"></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Results Table -->
+  <template x-if="($store.evalStore.benchmarkRuns || []).length > 0">
+    <div style="margin-top: 1.5rem;">
+      <div style="font-size: 0.78rem; font-weight: 500; margin-bottom: 0.5rem;">Benchmark Results</div>
+      <template x-for="run in $store.evalStore.benchmarkRuns" :key="run.id">
+        <div class="eval-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="font-size: 0.82rem; font-weight: 600;" x-text="run.suite || 'Benchmark'"></span>
+            <span class="eval-badge" :class="run.status === 'complete' ? 'pass' : 'running'" x-text="run.status"></span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="eval-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <template x-for="metric in (run.metricNames || [])" :key="metric">
+                    <th x-text="metric"></th>
+                  </template>
+                  <th>Overall</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(result, model) in (run.results || {})" :key="model">
+                  <tr>
+                    <td style="font-weight: 500;" x-text="model"></td>
+                    <template x-for="metric in (run.metricNames || [])" :key="metric">
+                      <td x-text="result[metric] != null ? result[metric] : '-'"></td>
+                    </template>
+                    <td style="font-weight: 600; color: #22c55e;" x-text="result.overall != null ? result.overall : '-'"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
+    </div>
+  </template>
+</div>

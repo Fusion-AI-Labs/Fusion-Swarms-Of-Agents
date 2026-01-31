@@ -1,0 +1,92 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as securityStore } from "/components/security/security-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/security.css">
+</head>
+
+<body>
+  <div x-data x-init="$store.securityStore.init()">
+    <div class="sec-dashboard">
+
+      <!-- Header -->
+      <div class="sec-header">
+        <h2>
+          <span class="material-symbols-outlined">shield</span>
+          Security &amp; Permissions
+        </h2>
+        <button class="sec-btn" @click="$store.securityStore.refresh()">
+          <span class="material-symbols-outlined" :class="$store.securityStore.loading ? 'spin' : ''">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="sec-tabs">
+        <button class="sec-tab" :class="$store.securityStore.activeTab === 'permissions' ? 'active' : ''"
+          @click="$store.securityStore.setTab('permissions')">
+          <span class="material-symbols-outlined">shield</span>
+          Permissions
+        </button>
+        <button class="sec-tab" :class="$store.securityStore.activeTab === 'audit' ? 'active' : ''"
+          @click="$store.securityStore.setTab('audit')">
+          <span class="material-symbols-outlined">history</span>
+          Audit Log
+        </button>
+        <button class="sec-tab" :class="$store.securityStore.activeTab === 'rate-limits' ? 'active' : ''"
+          @click="$store.securityStore.setTab('rate-limits')">
+          <span class="material-symbols-outlined">speed</span>
+          Rate Limits
+        </button>
+        <button class="sec-tab" :class="$store.securityStore.activeTab === 'moderation' ? 'active' : ''"
+          @click="$store.securityStore.setTab('moderation')">
+          <span class="material-symbols-outlined">policy</span>
+          Moderation
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="sec-content">
+        <template x-if="$store.securityStore.activeTab === 'permissions'">
+          <x-component path="/components/security/permissions-panel.html"></x-component>
+        </template>
+        <template x-if="$store.securityStore.activeTab === 'audit'">
+          <x-component path="/components/security/audit-log.html"></x-component>
+        </template>
+        <template x-if="$store.securityStore.activeTab === 'rate-limits'">
+          <x-component path="/components/security/rate-limits.html"></x-component>
+        </template>
+        <template x-if="$store.securityStore.activeTab === 'moderation'">
+          <x-component path="/components/security/moderation-panel.html"></x-component>
+        </template>
+      </div>
+
+      <!-- Error Display -->
+      <template x-if="$store.securityStore.error">
+        <div class="sec-panel" style="border-color: #ef4444; margin-top: 1rem;">
+          <div style="color: #ef4444; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+            Error loading security data
+          </div>
+          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.securityStore.error"></div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
+
+</html>

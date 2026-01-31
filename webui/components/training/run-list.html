@@ -1,0 +1,78 @@
+<div>
+  <!-- Active Runs -->
+  <template x-for="run in $store.trainingStore.activeRuns" :key="run.id">
+    <div class="train-card">
+      <div class="train-card-header">
+        <div class="train-card-title" x-text="run.name"></div>
+        <span class="train-badge running">running</span>
+      </div>
+      <div class="train-card-meta">
+        <span x-text="'Model: ' + (run.model || '-')"></span>
+        <span x-text="'Dataset: ' + (run.dataset || '-')"></span>
+        <span x-text="'Started: ' + (run.startedAt ? new Date(run.startedAt).toLocaleTimeString() : '-')"></span>
+      </div>
+      <!-- Epoch Progress -->
+      <div class="train-progress-label">
+        <span x-text="'Epoch ' + (run.epoch || 0) + ' / ' + (run.totalEpochs || 0)"></span>
+        <span x-text="$store.trainingStore.epochProgress(run) + '%'"></span>
+      </div>
+      <div class="train-progress">
+        <div class="train-progress-bar" :style="'width: ' + $store.trainingStore.epochProgress(run) + '%'"></div>
+      </div>
+      <!-- Metrics -->
+      <div class="train-metrics-row">
+        <div class="train-metric">
+          <span class="train-metric-label">Loss:</span>
+          <span class="train-metric-value" x-text="$store.trainingStore.formatLoss(run.loss)"></span>
+        </div>
+        <div class="train-metric">
+          <span class="train-metric-label">Accuracy:</span>
+          <span class="train-metric-value" x-text="$store.trainingStore.formatAccuracy(run.accuracy)"></span>
+        </div>
+      </div>
+      <div>
+        <button class="train-btn danger" @click="$store.trainingStore.stopRun(run.id)">
+          <span class="material-symbols-outlined">stop</span>
+          Stop
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Completed Runs -->
+  <template x-if="$store.trainingStore.completedRuns.length > 0">
+    <div style="margin-top: 1rem;">
+      <h3 style="margin: 0 0 0.75rem 0; font-size: 0.9rem; font-weight: 600; color: var(--color-text-secondary, #888);">Completed Runs</h3>
+      <template x-for="run in $store.trainingStore.completedRuns" :key="run.id">
+        <div class="train-card">
+          <div class="train-card-header">
+            <div class="train-card-title" x-text="run.name"></div>
+            <span class="train-badge" :class="run.status" x-text="run.status"></span>
+          </div>
+          <div class="train-card-meta">
+            <span x-text="'Model: ' + (run.model || '-')"></span>
+            <span x-text="'Epochs: ' + (run.epoch || 0) + '/' + (run.totalEpochs || 0)"></span>
+          </div>
+          <div class="train-metrics-row">
+            <div class="train-metric">
+              <span class="train-metric-label">Final Loss:</span>
+              <span class="train-metric-value" x-text="$store.trainingStore.formatLoss(run.loss)"></span>
+            </div>
+            <div class="train-metric">
+              <span class="train-metric-label">Final Accuracy:</span>
+              <span class="train-metric-value" x-text="$store.trainingStore.formatAccuracy(run.accuracy)"></span>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </template>
+
+  <!-- Empty State -->
+  <template x-if="!$store.trainingStore.loading && $store.trainingStore.runs.length === 0">
+    <div class="train-empty">
+      <span class="material-symbols-outlined">model_training</span>
+      No training runs yet. Configure and start a training run from the Config tab.
+    </div>
+  </template>
+</div>

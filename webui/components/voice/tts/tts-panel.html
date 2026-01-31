@@ -1,0 +1,89 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">volume_up</span>
+    Text-to-Speech Configuration
+  </div>
+
+  <!-- Engine -->
+  <div class="voice-field">
+    <label class="voice-label">Engine</label>
+    <select class="voice-select" x-model="$store.voiceStore.tts.engine">
+      <option value="kokoro">Kokoro</option>
+      <option value="elevenlabs">ElevenLabs</option>
+      <option value="azure">Azure Speech</option>
+      <option value="system">System Default</option>
+    </select>
+  </div>
+
+  <!-- Voice -->
+  <div class="voice-field">
+    <label class="voice-label">Voice</label>
+    <select class="voice-select" x-model="$store.voiceStore.tts.voice">
+      <option value="default">Default</option>
+      <template x-for="v in $store.voiceStore.tts.voices" :key="v">
+        <option :value="v" x-text="v"></option>
+      </template>
+    </select>
+  </div>
+
+  <!-- Speed -->
+  <div class="voice-field">
+    <label class="voice-label">
+      Speed
+      <span class="voice-label-value" x-text="$store.voiceStore.tts.speed.toFixed(1) + 'x'"></span>
+    </label>
+    <input class="voice-slider" type="range" min="0.5" max="2.0" step="0.1"
+      x-model.number="$store.voiceStore.tts.speed">
+  </div>
+
+  <!-- Pitch -->
+  <div class="voice-field">
+    <label class="voice-label">
+      Pitch
+      <span class="voice-label-value" x-text="$store.voiceStore.tts.pitch.toFixed(1) + 'x'"></span>
+    </label>
+    <input class="voice-slider" type="range" min="0.5" max="2.0" step="0.1"
+      x-model.number="$store.voiceStore.tts.pitch">
+  </div>
+
+  <!-- Volume -->
+  <div class="voice-field">
+    <label class="voice-label">
+      Volume
+      <span class="voice-label-value" x-text="Math.round($store.voiceStore.tts.volume * 100) + '%'"></span>
+    </label>
+    <input class="voice-slider" type="range" min="0" max="1" step="0.05"
+      x-model.number="$store.voiceStore.tts.volume">
+  </div>
+
+  <!-- Streaming -->
+  <div class="voice-field">
+    <label class="voice-label">Streaming</label>
+    <label class="voice-toggle">
+      <input type="checkbox" x-model="$store.voiceStore.tts.streaming">
+      <span class="voice-toggle-slider"></span>
+    </label>
+  </div>
+
+  <!-- Status -->
+  <div class="voice-field">
+    <label class="voice-label">Status</label>
+    <div class="voice-status">
+      <span class="voice-status-dot"
+        :class="{
+          'voice-status-ready': $store.voiceStore.tts.status === 'ready',
+          'voice-status-active': $store.voiceStore.tts.status === 'speaking',
+          'voice-status-offline': $store.voiceStore.tts.status === 'error'
+        }"></span>
+      <span x-text="$store.voiceStore.tts.status"></span>
+    </div>
+  </div>
+
+  <!-- Test button -->
+  <div class="voice-field">
+    <button class="voice-btn voice-btn-primary" @click="$store.voiceStore.testTTS()">
+      <span class="material-symbols-outlined">play_arrow</span>
+      Test Voice
+    </button>
+  </div>
+</div>

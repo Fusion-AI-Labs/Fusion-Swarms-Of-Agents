@@ -1,0 +1,155 @@
+<div x-data="{
+  renderTree(nodes, depth) {
+    return nodes || [];
+  }
+}" class="branch-viewer">
+
+  <!-- Header -->
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600;">
+      <span class="material-symbols-outlined" style="font-size: 18px; color: #22c55e;">account_tree</span>
+      Conversation Branches
+      <span style="font-size: 0.72rem; color: var(--color-text-secondary, #888); font-weight: 400;"
+        x-text="'(' + $store.branchStore.branchCount + ')'"></span>
+    </div>
+    <button class="eval-btn" @click="$store.branchStore.createBranch($store.branchStore.activeBranch)">
+      <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+      New Branch
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <template x-if="$store.branchStore.branches.length === 0">
+    <div style="text-align: center; padding: 2rem; color: var(--color-text-secondary, #888); font-size: 0.85rem;">
+      <span class="material-symbols-outlined" style="font-size: 48px; display: block; margin-bottom: 0.5rem; opacity: 0.3;">account_tree</span>
+      No branches yet. Start a new branch from the current conversation.
+    </div>
+  </template>
+
+  <!-- Branch Tree -->
+  <div class="branch-tree">
+    <template x-for="branch in $store.branchStore.branchTree" :key="branch.id">
+      <div class="branch-tree-root">
+        <!-- Root Node -->
+        <div class="branch-node"
+          :class="$store.branchStore.activeBranch === branch.id ? 'active' : ''"
+          @click="$store.branchStore.selectBranch(branch.id)">
+          <div class="branch-node-icon">
+            <span class="material-symbols-outlined" style="font-size: 14px;">
+              <template x-if="$store.branchStore.activeBranch === branch.id">radio_button_checked</template>
+              <template x-if="$store.branchStore.activeBranch !== branch.id">radio_button_unchecked</template>
+            </span>
+          </div>
+          <div class="branch-node-content">
+            <div class="branch-node-name" x-text="branch.name || ('Branch ' + branch.id)"></div>
+            <div class="branch-node-meta">
+              <span x-text="(branch.messageCount || 0) + ' messages'"></span>
+              <span>&middot;</span>
+              <span x-text="branch.createdAt ? new Date(branch.createdAt).toLocaleDateString() : 'Unknown'"></span>
+            </div>
+          </div>
+          <button class="branch-delete-btn" @click.stop="$store.branchStore.deleteBranch(branch.id)"
+            title="Delete branch">
+            <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+          </button>
+        </div>
+
+        <!-- Children (depth 1) -->
+        <template x-for="child in branch.children" :key="child.id">
+          <div style="margin-left: 1.5rem;">
+            <div class="branch-tree-line"></div>
+            <div class="branch-node"
+              :class="$store.branchStore.activeBranch === child.id ? 'active' : ''"
+              @click="$store.branchStore.selectBranch(child.id)">
+              <div class="branch-node-icon">
+                <span class="material-symbols-outlined" style="font-size: 14px;">
+                  <template x-if="$store.branchStore.activeBranch === child.id">radio_button_checked</template>
+                  <template x-if="$store.branchStore.activeBranch !== child.id">radio_button_unchecked</template>
+                </span>
+              </div>
+              <div class="branch-node-content">
+                <div class="branch-node-name" x-text="child.name || ('Branch ' + child.id)"></div>
+                <div class="branch-node-meta">
+                  <span x-text="(child.messageCount || 0) + ' messages'"></span>
+                  <span>&middot;</span>
+                  <span x-text="child.createdAt ? new Date(child.createdAt).toLocaleDateString() : 'Unknown'"></span>
+                </div>
+              </div>
+              <button class="branch-delete-btn" @click.stop="$store.branchStore.deleteBranch(child.id)"
+                title="Delete branch">
+                <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+              </button>
+            </div>
+
+            <!-- Children (depth 2) -->
+            <template x-for="grandchild in child.children" :key="grandchild.id">
+              <div style="margin-left: 1.5rem;">
+                <div class="branch-tree-line"></div>
+                <div class="branch-node"
+                  :class="$store.branchStore.activeBranch === grandchild.id ? 'active' : ''"
+                  @click="$store.branchStore.selectBranch(grandchild.id)">
+                  <div class="branch-node-icon">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">
+                      <template x-if="$store.branchStore.activeBranch === grandchild.id">radio_button_checked</template>
+                      <template x-if="$store.branchStore.activeBranch !== grandchild.id">radio_button_unchecked</template>
+                    </span>
+                  </div>
+                  <div class="branch-node-content">
+                    <div class="branch-node-name" x-text="grandchild.name || ('Branch ' + grandchild.id)"></div>
+                    <div class="branch-node-meta">
+                      <span x-text="(grandchild.messageCount || 0) + ' messages'"></span>
+                      <span>&middot;</span>
+                      <span x-text="grandchild.createdAt ? new Date(grandchild.createdAt).toLocaleDateString() : 'Unknown'"></span>
+                    </div>
+                  </div>
+                  <button class="branch-delete-btn" @click.stop="$store.branchStore.deleteBranch(grandchild.id)"
+                    title="Delete branch">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+    </template>
+  </div>
+
+  <style>
+    .branch-viewer { padding: 0.5rem 0; }
+    .branch-tree { display: flex; flex-direction: column; gap: 0.25rem; }
+    .branch-tree-root { display: flex; flex-direction: column; gap: 0.25rem; }
+    .branch-tree-line {
+      width: 2px; height: 12px; margin-left: 10px;
+      background: var(--color-border, #333);
+    }
+    .branch-node {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.6rem 0.75rem; border-radius: 8px;
+      border: 1px solid var(--color-border, #222);
+      background: var(--color-panel, #111);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .branch-node:hover { border-color: #22c55e; background: rgba(34, 197, 94, 0.05); }
+    .branch-node.active {
+      border-color: #22c55e; background: rgba(34, 197, 94, 0.1);
+    }
+    .branch-node.active .branch-node-icon { color: #22c55e; }
+    .branch-node-icon { color: var(--color-text-secondary, #888); display: flex; align-items: center; }
+    .branch-node-content { flex: 1; min-width: 0; }
+    .branch-node-name { font-size: 0.82rem; font-weight: 500; color: var(--color-text, #e0e0e0); }
+    .branch-node-meta { font-size: 0.68rem; color: var(--color-text-secondary, #888); display: flex; gap: 0.4rem; }
+    .branch-delete-btn {
+      background: none; border: none; color: var(--color-text-secondary, #666);
+      cursor: pointer; padding: 0.2rem; border-radius: 4px;
+      opacity: 0; transition: opacity 0.15s ease;
+    }
+    .branch-node:hover .branch-delete-btn { opacity: 1; }
+    .branch-delete-btn:hover { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+
+    .light-mode .branch-node { background: #fff; border-color: #ddd; }
+    .light-mode .branch-node:hover { border-color: #22c55e; background: rgba(34, 197, 94, 0.05); }
+    .light-mode .branch-node.active { background: rgba(34, 197, 94, 0.08); }
+    .light-mode .branch-node-name { color: #333; }
+  </style>
+</div>

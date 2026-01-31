@@ -1,0 +1,105 @@
+<div class="prov-panel" x-data="{ search: '', sortCol: 'name', sortAsc: true }">
+  <div class="prov-panel-header">
+    <h3>
+      <span class="material-symbols-outlined">smart_toy</span>
+      Model Browser
+    </h3>
+    <span class="prov-stat" x-text="$store.providersStore.models.length + ' models'"></span>
+  </div>
+
+  <!-- Search / Filter -->
+  <div class="prov-field" style="margin-bottom: var(--spacing-md, 0.75rem);">
+    <span class="material-symbols-outlined" style="position:absolute; margin: 0.6rem 0 0 0.5rem; color: var(--color-text-muted, #888); font-size: 18px;">search</span>
+    <input type="text" class="prov-input" x-model="search"
+      placeholder="Search models by name, provider, or tier..."
+      style="padding-left: 2rem; width: 100%;">
+  </div>
+
+  <!-- Table -->
+  <div style="overflow-x: auto;">
+    <table class="prov-table">
+      <thead>
+        <tr>
+          <template x-for="col in [
+            {key: 'name', label: 'Name'},
+            {key: 'tier', label: 'Tier'},
+            {key: 'provider', label: 'Provider'},
+            {key: 'quality', label: 'Quality'},
+            {key: 'speed', label: 'Speed'},
+            {key: 'health', label: 'Health'},
+            {key: 'avg_latency_ms', label: 'Avg Latency'},
+            {key: 'error_rate', label: 'Error Rate'},
+            {key: 'requests', label: 'Requests'},
+          ]" :key="col.key">
+            <th @click="sortCol === col.key ? sortAsc = !sortAsc : (sortCol = col.key, sortAsc = true)"
+              style="cursor: pointer; user-select: none;">
+              <span x-text="col.label"></span>
+              <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;"
+                x-show="sortCol === col.key"
+                x-text="sortAsc ? 'arrow_upward' : 'arrow_downward'"></span>
+            </th>
+          </template>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="model in $store.providersStore.models
+          .filter(m => {
+            if (!search.trim()) return true;
+            const q = search.toLowerCase();
+            return (m.name || '').toLowerCase().includes(q)
+              || (m.provider || '').toLowerCase().includes(q)
+              || (m.tier || '').toLowerCase().includes(q);
+          })
+          .sort((a, b) => {
+            let va = a[sortCol] ?? '', vb = b[sortCol] ?? '';
+            if (typeof va === 'number' && typeof vb === 'number') return sortAsc ? va - vb : vb - va;
+            va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+            return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+          })" :key="model.name">
+          <tr>
+            <td>
+              <span style="font-family: var(--font-family-code, monospace); font-weight: 500;" x-text="model.name"></span>
+            </td>
+            <td>
+              <span class="prov-badge" x-text="model.tier || 'unknown'"></span>
+            </td>
+            <td x-text="model.provider || '-'"></td>
+            <td>
+              <span x-text="model.quality != null ? model.quality : '-'"></span>
+            </td>
+            <td>
+              <span x-text="model.speed != null ? model.speed : '-'"></span>
+            </td>
+            <td>
+              <span class="material-symbols-outlined"
+                :class="model.health === 'ok' || model.health === 'connected'
+                  ? 'provider-status-ok'
+                  : model.health === 'error' ? 'provider-status-error' : 'provider-status-unknown'"
+                style="font-size: 18px;"
+                x-text="model.health === 'ok' || model.health === 'connected'
+                  ? 'check_circle' : model.health === 'error' ? 'error' : 'help'"></span>
+            </td>
+            <td>
+              <span x-text="model.avg_latency_ms != null ? model.avg_latency_ms + 'ms' : '-'"
+                style="font-family: var(--font-family-code, monospace);"></span>
+            </td>
+            <td>
+              <span x-text="model.error_rate != null ? (model.error_rate * 100).toFixed(1) + '%' : '-'"
+                :style="model.error_rate > 0.05 ? 'color: #ef4444;' : ''"></span>
+            </td>
+            <td>
+              <span x-text="model.requests != null ? model.requests.toLocaleString() : '-'"
+                style="font-family: var(--font-family-code, monospace);"></span>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Empty State -->
+  <div class="prov-empty" x-show="$store.providersStore.models.length === 0">
+    <span class="material-symbols-outlined" style="font-size: 48px;">smart_toy</span>
+    <p>No models discovered yet.</p>
+  </div>
+</div>

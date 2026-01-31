@@ -1,0 +1,27 @@
+<div class="voice-panel" x-data>
+  <div class="voice-panel-header">
+    <span class="material-symbols-outlined">person</span>
+    Voice Profiles
+    <button class="voice-btn voice-btn-primary" style="margin-left:auto"
+      @click="$store.voiceStore._post('/api/voice/profiles', {action:'create'}).then(() => $store.voiceStore.refresh())">
+      <span class="material-symbols-outlined">add</span>
+      Add Profile
+    </button>
+  </div>
+
+  <!-- Empty state -->
+  <template x-if="!$store.voiceStore.profiles.length && !$store.voiceStore.loading">
+    <div class="voice-empty">
+      <span class="material-symbols-outlined" style="font-size:48px;opacity:0.3">person_off</span>
+      <p>No voice profiles yet.</p>
+      <p style="font-size:0.75rem;opacity:0.5">Create a profile to customise voice, language and persona.</p>
+    </div>
+  </template>
+
+  <!-- Profile grid -->
+  <div class="voice-grid" x-show="$store.voiceStore.profiles.length">
+    <template x-for="profile in $store.voiceStore.profiles" :key="profile.id || profile.name">
+      <x-component path="voice/profiles/profile-card.html" :data="{profile}"></x-component>
+    </template>
+  </div>
+</div>
