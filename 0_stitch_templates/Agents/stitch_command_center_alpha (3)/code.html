@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agents: Breeze Desktop Registry</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "breeze-dark": "#232629",
+                        "breeze-border": "#31363b",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .breeze-card-hover:active {
+            box-shadow: 0 0 15px rgba(19, 127, 236, 0.3);
+            border-color: #137fec;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .custom-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur border-b border-slate-200 dark:border-breeze-border">
+<div class="flex items-center p-4 justify-between max-w-xl mx-auto w-full">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-10 items-center justify-center bg-primary/10 rounded-lg">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<div>
+<h2 class="text-slate-900 dark:text-white text-base font-bold leading-tight tracking-tight">Agents: Breeze Registry</h2>
+<p class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 font-semibold">Arch Linux Wayland Session</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex items-center bg-primary/20 border border-primary/30 px-3 py-1 rounded-full">
+<div class="size-2 bg-primary rounded-full animate-pulse mr-2"></div>
+<span class="text-primary text-xs font-bold leading-none">12/15 Active</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Tabs (Horizontal Scrollable) -->
+<nav class="bg-background-light dark:bg-background-dark border-b border-slate-200 dark:border-breeze-border overflow-x-auto custom-scrollbar">
+<div class="flex px-4 gap-6 min-w-max mx-auto">
+<a class="flex flex-col items-center justify-center border-b-[3px] border-primary text-primary pb-3 pt-4" href="#">
+<span class="text-sm font-bold tracking-wide">List</span>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-[#9dabb9] pb-3 pt-4 hover:text-primary transition-colors" href="#">
+<span class="text-sm font-bold tracking-wide">Detail</span>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-[#9dabb9] pb-3 pt-4 hover:text-primary transition-colors" href="#">
+<span class="text-sm font-bold tracking-wide">Config</span>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-[#9dabb9] pb-3 pt-4 hover:text-primary transition-colors" href="#">
+<span class="text-sm font-bold tracking-wide">Routing</span>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-[#9dabb9] pb-3 pt-4 hover:text-primary transition-colors" href="#">
+<span class="text-sm font-bold tracking-wide">Bus</span>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-transparent text-slate-500 dark:text-[#9dabb9] pb-3 pt-4 hover:text-primary transition-colors" href="#">
+<span class="text-sm font-bold tracking-wide">Isolation</span>
+</a>
+</div>
+</nav>
+<!-- SectionHeader -->
+<div class="max-w-xl mx-auto w-full">
+<div class="flex items-center justify-between px-4 pt-6 pb-2">
+<h3 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">grid_view</span>
+                Agent Registry
+            </h3>
+<span class="material-symbols-outlined text-slate-400 dark:text-slate-500 cursor-pointer">filter_list</span>
+</div>
+</div>
+<!-- ImageGrid (Agent Cards) -->
+<main class="flex-1 max-w-xl mx-auto w-full overflow-y-auto">
+<div class="grid grid-cols-2 gap-3 p-4">
+<!-- Card 1 -->
+<div class="flex flex-col gap-3 p-3 bg-white dark:bg-breeze-dark border border-slate-200 dark:border-breeze-border rounded-lg breeze-card-hover transition-all">
+<div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden bg-cover bg-center" data-alt="Technical schematic of a Dev-Ops AI assistant" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAvwUmWraRLmo0c5C6lF-EHHLv-oQrpwY588-HTmXC7HzwsdYNARquNBAkn8_OlvZ5xcqCgj73XLWTuSqKz30JqDAuhjvsmCr-7agWZA9aGeRmBD0fymOpA8N1XUG5DBA77RSVzgv5HS_WE_HIbAAkglXqhnpHg6jaMFNRCaS0uGfKe1E1F8L5uKN_D2bwQ7tyFdrdI1_Hy-Q22O4b-B4Vgq7SuPUYLHHMi8sd4CYBtyGZx4IK6xxTicj-qoa7Ky5KkCGr5GOZ0EcQ");'>
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="size-2.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<p class="text-slate-900 dark:text-white text-sm font-bold leading-tight">Dev-Ops Pro</p>
+<p class="text-primary text-[10px] font-mono uppercase tracking-tighter">GPT-4 Turbo</p>
+<div class="flex flex-col pt-1">
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Uptime: 99.9%</span>
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Load: 12%</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col gap-3 p-3 bg-white dark:bg-breeze-dark border border-slate-200 dark:border-breeze-border rounded-lg breeze-card-hover transition-all">
+<div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden bg-cover bg-center" data-alt="Digital encryption shield icon on a dark background" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAmXy1ImljxhH76hJk68YtsoZDiV-RVPDPfxSNB3GWcZS6s_em0bnWVoDyjjPOkmQLIO-zRxT18be1222O5nqnSXarbT60eEBlz-1q9WtX1o40fFFte-vXtM5LWm8DntOPAXKDjW_fDKKoONYm3k26ZkvC3o0hhpHKRSMUrSzP4hQxQRV3riYkraW6AuYOTLEhGd5A6gF7L5i3i0SjUUUg3s4JqSsEFqIXT7SR_FaTZbqJS4rME5U--tauI7puZTKWBeZ29RVkEa20");'>
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="size-2.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<p class="text-slate-900 dark:text-white text-sm font-bold leading-tight">Security Auditor</p>
+<p class="text-primary text-[10px] font-mono uppercase tracking-tighter">Claude 3.5</p>
+<div class="flex flex-col pt-1">
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Uptime: 45m</span>
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Load: 5%</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex flex-col gap-3 p-3 bg-white dark:bg-breeze-dark border border-slate-200 dark:border-breeze-border rounded-lg breeze-card-hover transition-all">
+<div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden bg-cover bg-center" data-alt="Network topology visualization with amber warning lights" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCJ4bey-Hb6pqmgAi4tWRchfZnpBvDQ9ph3tbyO1U6O1kJ-JGHir0GegLP-fa1lAE7Y8XnjtqMuUbinY9eP9hvvxxNtNhKC9tNFKPP1QBAD0d0O92rEiFc46NUtww5sQIiWkd0tA65ERDDZRKKZzOCrHQrBhN4oT-fziUC-ftbuFatf98TiHz58x1r0Zf6uZcE_HBdn2Wjc3KhoQ8hl7mkSNz4QZ3TtZyv69P3o8X7eyFq26mJaXtSviKCupEe2eK-KeyEMW9NwwdQ");'>
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="size-2.5 bg-amber-500 rounded-full shadow-[0_0_8px_rgba(245,158,11,0.6)] animate-pulse"></div>
+</div>
+</div>
+<div class="space-y-1">
+<p class="text-slate-900 dark:text-white text-sm font-bold leading-tight">Router Node 7</p>
+<p class="text-primary text-[10px] font-mono uppercase tracking-tighter">Custom Arch-RT</p>
+<div class="flex flex-col pt-1">
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Uptime: 12h</span>
+<span class="text-amber-500 text-[10px] font-medium font-mono">Warning: Latency</span>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="flex flex-col gap-3 p-3 bg-white dark:bg-breeze-dark border border-slate-200 dark:border-breeze-border rounded-lg breeze-card-hover transition-all">
+<div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden bg-cover bg-center" data-alt="Flowchart of data streams being merged" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBBJ6-HYCapIcFGAPLCbtJ6bfnBtKN5zFIEtyjC3o7K5lcZUE0PG9OfKyzGmG94hxyx36QQxSriDqrdfSdvqKC8VXmLQXavsSraJqoFdjMX_JdxetZBDpW1o3t9f5Dx3_7C4xSmPd3X_hyYFdu7Z486eJ4yUGXTJkXCeuDCKw7GKZHZaBEQFKG5BJNp2hZx_b8LV50V0qwvqfOmxe2J2G3PeB5oyGCOk8sNB2yU9c9trq57e0l8eTKfSDNKMySzsMsX6P_-i8lDz-w");'>
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="size-2.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<p class="text-slate-900 dark:text-white text-sm font-bold leading-tight">Data Synthesizer</p>
+<p class="text-primary text-[10px] font-mono uppercase tracking-tighter">Llama-3 70B</p>
+<div class="flex flex-col pt-1">
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Uptime: 2d</span>
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Load: 89%</span>
+</div>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="flex flex-col gap-3 p-3 bg-white dark:bg-breeze-dark border border-slate-200 dark:border-breeze-border rounded-lg breeze-card-hover transition-all">
+<div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden bg-cover bg-center" data-alt="Microchip and binary code visualization" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBTUTnaXqGo-UBJrrjhIjZLso_ZZRzXzi4fS0tKaeptbXNHQEsC8yGqRYsCK_0Y7daF2v0QfxoQow2vZ_ysDsGpZDFCC6HIouCvgcz5b4TYafNAHbXHMQ2Mqi9zjrIGRO7dqqLxyV5JmBA5dqR7YdM4KtAyCjzHb3n7DJX03zfws3pYMOhQuMhCEQwsqUOLkw7ZoQblpTxB6g30t_yfvCI5kZ_KKmW9oKCQA5mHJ2Jp9G3tFvlne_9d1wW4C2R0g_1xVu-lyJkvpo0");'>
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="size-2.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<p class="text-slate-900 dark:text-white text-sm font-bold leading-tight">Kernel Monitor</p>
+<p class="text-primary text-[10px] font-mono uppercase tracking-tighter">Rust-Core 1.2</p>
+<div class="flex flex-col pt-1">
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Uptime: 5d</span>
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Load: 2%</span>
+</div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="flex flex-col gap-3 p-3 bg-white dark:bg-breeze-dark border border-slate-200 dark:border-breeze-border rounded-lg breeze-card-hover transition-all">
+<div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden bg-cover bg-center" data-alt="Abstract traffic signal icon with clean lines" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAPAUTFZ6gI4m41PCzvFb5ommnnb1q6RDhWWQSmBtZ_oPcxkvsVgqYFYqcR2OjmuQAayL_aP-XgS5cfrTWiFyBCHTQTBhQMwBCnrEaPOscdE5jK-2sDpduc2Z7OA2-a7ozd9UP4W2Tma0jfG6KODB0ymzInePu6NuJKfhJXyUwwYV_ifEzwauBOV4ZA901mkkvkHEZ0OyY2B4BOV2IpfIX5ybE8LGWmQIfZNtCbgmQT3a2vtwUjlRuNBVCyKSp3Z1nHd55FuX7YsFE");'>
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="size-2.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<p class="text-slate-900 dark:text-white text-sm font-bold leading-tight">Traffic Controller</p>
+<p class="text-primary text-[10px] font-mono uppercase tracking-tighter">GPT-4o</p>
+<div class="flex flex-col pt-1">
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Uptime: 1h</span>
+<span class="text-slate-500 dark:text-[#9dabb9] text-[10px] font-medium">Load: 24%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Space for FAB -->
+<div class="h-24"></div>
+</main>
+<!-- System Footer Info -->
+<div class="max-w-xl mx-auto w-full px-4 py-2 border-t border-slate-200 dark:border-breeze-border bg-background-light dark:bg-background-dark">
+<div class="flex justify-between items-center text-[10px] font-mono text-slate-400 dark:text-slate-500">
+<div class="flex items-center gap-2">
+<span class="size-1.5 bg-green-500 rounded-full"></span>
+<span>SYSTEM LOAD: 42%</span>
+</div>
+<div>NET: 124MB/s</div>
+<div>PLASM-WLYND: ACTIVE</div>
+</div>
+</div>
+<!-- FAB -->
+<div class="fixed bottom-10 right-4 z-[100] max-w-xl w-full flex justify-end px-4">
+<button class="flex items-center justify-center rounded-lg h-14 bg-primary text-white text-base font-bold leading-normal tracking-wide shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95 pl-4 pr-6 border border-white/10">
+<div class="mr-2">
+<span class="material-symbols-outlined">add</span>
+</div>
+<span class="truncate">Deploy Agent</span>
+</button>
+</div>
+</body></html>

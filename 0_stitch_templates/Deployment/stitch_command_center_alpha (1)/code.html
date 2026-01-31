@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tools &amp; Browser: Nord Tool Registry</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "nord-0": "#2e3440",
+                        "nord-1": "#3b4252",
+                        "nord-2": "#434c5e",
+                        "nord-3": "#4c566a",
+                        "nord-4": "#d8dee9",
+                        "nord-5": "#e5e9f0",
+                        "nord-6": "#eceff4",
+                        "nord-7": "#8fbcbb",
+                        "nord-8": "#88c0d0",
+                        "nord-9": "#81a1c1",
+                        "nord-10": "#5e81ac",
+                        "nord-11": "#bf616a",
+                        "nord-12": "#d08770",
+                        "nord-13": "#ebcb8b",
+                        "nord-14": "#a3be8c",
+                        "nord-15": "#b48ead",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-nord-0 text-nord-4 overflow-hidden h-screen font-sans;
+            }
+        }
+        .acrylic-sidebar {
+            background: rgba(46, 52, 64, 0.85);
+            backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(129, 161, 193, 0.15);
+        }
+        .tool-card {
+            @apply bg-nord-1 border border-nord-2 hover:border-nord-8 transition-all duration-200 cursor-pointer;
+        }
+        .tool-card.active {
+            @apply border-nord-8 bg-nord-2 ring-1 ring-nord-8;
+        }
+        .terminal-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #4c566a;
+        }
+        .glow-text {
+            text-shadow: 0 0 8px rgba(136, 192, 208, 0.4);
+        }
+        .glow-text-green {
+            text-shadow: 0 0 8px rgba(163, 190, 140, 0.4);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col">
+<header class="h-14 border-b border-nord-2 bg-nord-1 flex items-center justify-between px-6 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-nord-8 text-2xl">terminal</span>
+<span class="font-bold text-sm tracking-[0.2em] text-nord-6">NORD_TOOL_REGISTRY</span>
+</div>
+<div class="flex gap-8 text-[11px] font-mono tracking-wider">
+<div class="flex flex-col">
+<span class="text-nord-3 text-[9px]">SYSTEM_LOAD</span>
+<span class="text-nord-8 glow-text">0.42 / 1.10 / 0.98</span>
+</div>
+<div class="flex flex-col">
+<span class="text-nord-3 text-[9px]">REGISTRY_UPTIME</span>
+<span class="text-nord-14 glow-text-green">244D 12H 04M</span>
+</div>
+<div class="flex flex-col">
+<span class="text-nord-3 text-[9px]">NETWORK_I/O</span>
+<span class="text-nord-9 glow-text">8.4 MB/S</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 bg-nord-0 px-3 py-1 rounded border border-nord-2">
+<span class="material-symbols-outlined text-xs text-nord-14">fiber_manual_record</span>
+<span class="text-[10px] font-mono text-nord-4">WAYLAND_0.12.4</span>
+</div>
+<button class="bg-nord-10 hover:bg-nord-9 text-nord-6 px-4 py-1.5 rounded-sm text-xs font-bold transition-colors">
+                + REGISTER TOOL
+            </button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<aside class="w-16 acrylic-sidebar flex flex-col items-center py-6 border-r border-nord-2 gap-8">
+<a class="text-nord-8 border-b-2 border-nord-8 pb-1" href="#" title="Tools">
+<span class="material-symbols-outlined">construction</span>
+</a>
+<a class="text-nord-3 hover:text-nord-4 transition-colors" href="#" title="Browser">
+<span class="material-symbols-outlined">public</span>
+</a>
+<a class="text-nord-3 hover:text-nord-4 transition-colors" href="#" title="Settings">
+<span class="material-symbols-outlined">settings</span>
+</a>
+<div class="mt-auto pb-4">
+<span class="material-symbols-outlined text-nord-3 text-lg">help_outline</span>
+</div>
+</aside>
+<div class="w-80 border-r border-nord-2 flex flex-col bg-nord-0">
+<div class="p-4 border-b border-nord-2">
+<div class="relative">
+<input class="w-full bg-nord-1 border-nord-2 text-xs py-2 pl-9 rounded-sm focus:ring-1 focus:ring-nord-8 focus:border-nord-8 text-nord-4 placeholder-nord-3" placeholder="Search registry..." type="text"/>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm text-nord-3">search</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto">
+<div class="px-4 py-2 text-[10px] font-bold text-nord-3 uppercase tracking-widest bg-nord-1/30">Runtimes</div>
+<div class="tool-card active p-3 m-2 rounded-sm shadow-sm flex items-center gap-3">
+<div class="size-8 bg-nord-0 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-nord-13">code</span>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6">Python 3.12</h3>
+<p class="text-[10px] text-nord-3">Local Interpreter</p>
+</div>
+</div>
+<div class="tool-card p-3 m-2 rounded-sm shadow-sm flex items-center gap-3">
+<div class="size-8 bg-nord-0 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-nord-14">terminal</span>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6">Bash Core</h3>
+<p class="text-[10px] text-nord-3">System Shell</p>
+</div>
+</div>
+<div class="px-4 py-2 text-[10px] font-bold text-nord-3 uppercase tracking-widest bg-nord-1/30 mt-2">Utilities</div>
+<div class="tool-card p-3 m-2 rounded-sm shadow-sm flex items-center gap-3">
+<div class="size-8 bg-nord-0 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-nord-8">calculate</span>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6">Precise Calculator</h3>
+<p class="text-[10px] text-nord-3">Scientific Engine</p>
+</div>
+</div>
+<div class="px-4 py-2 text-[10px] font-bold text-nord-3 uppercase tracking-widest bg-nord-1/30 mt-2">Engines</div>
+<div class="tool-card p-3 m-2 rounded-sm shadow-sm flex items-center gap-3">
+<div class="size-8 bg-nord-0 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-nord-9">travel_explore</span>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6">DuckDuckGo</h3>
+<p class="text-[10px] text-nord-3">Web Search API</p>
+</div>
+</div>
+</div>
+</div>
+<main class="flex-1 flex flex-col bg-nord-0 overflow-hidden">
+<div class="flex-1 flex overflow-hidden">
+<div class="flex-1 p-8 overflow-y-auto">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h1 class="text-2xl font-bold text-nord-6 mb-1">Python 3.12 Runtime</h1>
+<p class="text-sm text-nord-3">ID: system_rt_py_312_core</p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-nord-1 border border-nord-2 rounded-sm text-xs font-bold hover:bg-nord-2 transition-colors">DISABLE TOOL</button>
+<button class="px-4 py-2 bg-nord-11 text-nord-6 rounded-sm text-xs font-bold hover:bg-opacity-80 transition-colors">DEREGISTER</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-8 mb-8">
+<div class="bg-nord-1/50 border border-nord-2 p-6 rounded-sm">
+<h2 class="text-[10px] font-bold text-nord-3 uppercase tracking-[0.2em] mb-4">Runtime Status</h2>
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<span class="text-xs text-nord-4">Process State</span>
+<span class="text-xs font-mono text-nord-14 px-2 py-0.5 bg-nord-14/10 rounded-full">RUNNING</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-xs text-nord-4">Active Threads</span>
+<span class="text-xs font-mono text-nord-8">14</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-xs text-nord-4">V-Mem Usage</span>
+<span class="text-xs font-mono text-nord-8">128.4 MB</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-xs text-nord-4">Library Path</span>
+<span class="text-[10px] font-mono text-nord-3">/usr/bin/python3.12</span>
+</div>
+</div>
+</div>
+<div class="bg-nord-1/50 border border-nord-2 p-6 rounded-sm">
+<h2 class="text-[10px] font-bold text-nord-3 uppercase tracking-[0.2em] mb-4">Permission Matrix</h2>
+<div class="space-y-3">
+<label class="flex items-center justify-between group cursor-pointer">
+<span class="text-xs text-nord-4">File System Read</span>
+<input checked="" class="rounded border-nord-3 bg-nord-1 text-nord-8 focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between group cursor-pointer">
+<span class="text-xs text-nord-4">File System Write</span>
+<input class="rounded border-nord-3 bg-nord-1 text-nord-8 focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between group cursor-pointer">
+<span class="text-xs text-nord-4">Network Access</span>
+<input checked="" class="rounded border-nord-3 bg-nord-1 text-nord-8 focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between group cursor-pointer">
+<span class="text-xs text-nord-4">IPC Subprocesses</span>
+<input checked="" class="rounded border-nord-3 bg-nord-1 text-nord-8 focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+</label>
+</div>
+</div>
+</div>
+<div class="bg-nord-1/30 border border-nord-2 rounded-sm overflow-hidden">
+<div class="px-4 py-2 bg-nord-1 border-b border-nord-2 flex justify-between items-center">
+<span class="text-[10px] font-bold text-nord-4 uppercase tracking-widest">Environment Variables</span>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">add</span>
+</div>
+<div class="p-4 font-mono text-[11px] space-y-2">
+<div class="flex gap-4">
+<span class="text-nord-9 w-24">PYTHONPATH</span>
+<span class="text-nord-3">=</span>
+<span class="text-nord-14">/home/arch/tools/python_libs</span>
+</div>
+<div class="flex gap-4">
+<span class="text-nord-9 w-24">RT_DEBUG</span>
+<span class="text-nord-3">=</span>
+<span class="text-nord-14">false</span>
+</div>
+<div class="flex gap-4">
+<span class="text-nord-9 w-24">MAX_MEMORY</span>
+<span class="text-nord-3">=</span>
+<span class="text-nord-14">2048M</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<footer class="h-48 border-t border-nord-2 bg-nord-0 flex flex-col">
+<div class="flex items-center justify-between px-4 py-1.5 bg-nord-1 border-b border-nord-2">
+<div class="flex items-center gap-4">
+<span class="text-[10px] font-bold text-nord-8 tracking-widest flex items-center gap-2">
+<span class="size-1.5 bg-nord-8 rounded-full animate-pulse"></span>
+                            LIVE TOOL OUTPUT (STDIO)
+                        </span>
+<span class="text-[10px] font-mono text-nord-3">CHANNEL: /dev/rt_stdout</span>
+</div>
+<div class="flex gap-3">
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer hover:text-nord-8">delete_sweep</span>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer hover:text-nord-8">close_fullscreen</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-4 font-mono text-[11px] leading-relaxed terminal-scroll bg-black/20">
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:48:02]</span>
+<span class="text-nord-8">PROC</span>
+<span class="text-nord-4">Runtime "Python 3.12" initialized via PID 4402</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:48:02]</span>
+<span class="text-nord-14">OK</span>
+<span class="text-nord-4">Library path verified: /usr/lib/python3.12</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:48:05]</span>
+<span class="text-nord-10">CALL</span>
+<span class="text-nord-3">exec(calculate_fibonacci, depth=10)</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:48:06]</span>
+<span class="text-nord-14">OK</span>
+<span class="text-nord-4">Result: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55]</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:49:12]</span>
+<span class="text-nord-13">WARN</span>
+<span class="text-nord-4">High CPU spike detected during garbage collection cycle</span>
+</div>
+<div class="flex gap-4 mb-1 text-nord-9">
+<span class="text-nord-3">[14:49:15]</span>
+<span>&gt;_ tail -f /var/log/tool_registry.log</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:49:16]</span>
+<span class="text-nord-8">PROC</span>
+<span class="text-nord-4">Awaiting next instruction on bus pipe...</span>
+</div>
+</div>
+</footer>
+</main>
+</div>
+
+</body></html>

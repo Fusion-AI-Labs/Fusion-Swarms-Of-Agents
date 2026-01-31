@@ -1,11 +1,117 @@
 <div x-data>
+
+  <!-- Auto-Tier Flow Diagram (Acrylic Node Style) -->
+  <div style="margin-bottom: 1.5rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+      <h3 style="margin: 0; font-size: var(--tiers-body); font-weight: 700; color: var(--tiers-text-primary); display: flex; align-items: center; gap: 0.5rem;">
+        <span class="material-symbols-outlined" style="font-size: var(--tiers-icon-lg); color: var(--tiers-accent);">hub</span>
+        Logic Flow Control
+      </h3>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0;">
+
+      <!-- Node 1: Incoming Tasks -->
+      <div class="tiers-flow-node">
+        <div class="tiers-flow-icon-col">
+          <div class="tiers-flow-icon" style="border-color: rgba(59, 130, 246, 0.3);">
+            <span class="material-symbols-outlined" style="color: #3b82f6;">input</span>
+          </div>
+          <div class="tiers-flow-line" style="background: linear-gradient(to bottom, rgba(59,130,246,0.3), rgba(148,163,184,0.1));"></div>
+        </div>
+        <div class="tiers-flow-card" style="border-left: 4px solid #3b82f6;">
+          <div class="tiers-flow-card-title">Incoming Tasks</div>
+          <div class="tiers-flow-card-sub">Validation: Budget Check Pass</div>
+          <div style="margin-top: 0.5rem; height: 4px; width: 100%; background: rgba(148,163,184,0.08); border-radius: 999px; overflow: hidden;">
+            <div style="height: 100%; width: 75%; background: #3b82f6; border-radius: 999px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Node 2: Economy Tier -->
+      <div class="tiers-flow-node">
+        <div class="tiers-flow-icon-col">
+          <div class="tiers-flow-icon" style="border-color: rgba(34, 197, 94, 0.3);">
+            <span class="material-symbols-outlined" style="color: #22c55e;">savings</span>
+          </div>
+          <div class="tiers-flow-line" style="background: linear-gradient(to bottom, rgba(34,197,94,0.3), rgba(148,163,184,0.1));"></div>
+        </div>
+        <div class="tiers-flow-card" style="border-left: 4px solid #22c55e;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div class="tiers-flow-card-title">Economy Tier</div>
+              <div class="tiers-flow-card-sub">Local models, zero cost</div>
+            </div>
+            <span style="font-size: var(--tiers-tiny); padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(34,197,94,0.15); color: #22c55e; font-weight: 700;">FREE</span>
+          </div>
+          <div class="tiers-flow-tags">
+            <span class="tiers-flow-tag">ollama/*</span>
+            <span class="tiers-flow-tag">LOCAL_ONLY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Node 3: Standard Tier -->
+      <div class="tiers-flow-node">
+        <div class="tiers-flow-icon-col">
+          <div class="tiers-flow-icon" style="border-color: rgba(59, 130, 246, 0.3);">
+            <span class="material-symbols-outlined" style="color: #3b82f6;">speed</span>
+          </div>
+          <div class="tiers-flow-line" style="background: linear-gradient(to bottom, rgba(59,130,246,0.3), rgba(148,163,184,0.1));"></div>
+        </div>
+        <div class="tiers-flow-card" style="border-left: 4px solid #3b82f6;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div class="tiers-flow-card-title">Standard Tier</div>
+              <div class="tiers-flow-card-sub">Fast cloud models, balanced</div>
+            </div>
+            <span style="font-size: var(--tiers-tiny); padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(59,130,246,0.15); color: #3b82f6; font-weight: 700;">$0.003/1k</span>
+          </div>
+          <div class="tiers-flow-card-rule">
+            <span class="material-symbols-outlined">analytics</span>
+            <span>IF complexity == medium THEN route_standard</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Node 4: Priority Tier -->
+      <div class="tiers-flow-node">
+        <div class="tiers-flow-icon-col">
+          <div class="tiers-flow-icon" style="border-color: rgba(168, 85, 247, 0.5);">
+            <span class="material-symbols-outlined" style="color: #a855f7;">diamond</span>
+          </div>
+        </div>
+        <div class="tiers-flow-card" style="border-left: 4px solid #a855f7;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div class="tiers-flow-card-title">Priority Tier</div>
+              <div class="tiers-flow-card-sub">Maximum quality for critical tasks</div>
+            </div>
+            <span style="font-size: var(--tiers-tiny); padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(168,85,247,0.15); color: #a855f7; font-weight: 700;">$0.015/1k</span>
+          </div>
+          <div class="tiers-flow-card-rule">
+            <span class="material-symbols-outlined">analytics</span>
+            <span>IF BUDGET &lt; 10% THEN AUTO_MIGRATE</span>
+          </div>
+          <div class="tiers-flow-tags">
+            <span class="tiers-flow-tag">GPU_ACCEL</span>
+            <span class="tiers-flow-tag">RT_SYNC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Table -->
   <div class="tier-card">
     <div class="tier-card-header">
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <span class="material-symbols-outlined" style="font-size: 20px; color: #22c55e;">auto_awesome</span>
-        <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Auto-Tier Selection Rules</h3>
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span class="material-symbols-outlined"
+          style="font-size: var(--tiers-icon-lg); color: var(--tiers-ok);">auto_awesome</span>
+        <h3 style="margin: 0; font-size: var(--tiers-body); font-weight: 700; color: var(--tiers-text-primary);">
+          Auto-Tier Selection Rules</h3>
       </div>
-      <span style="font-size: 0.7rem; color: var(--color-text-secondary, #888);">
+      <span style="font-size: var(--tiers-small); color: var(--tiers-text-muted);">
         Tasks are routed to tiers based on complexity
       </span>
     </div>
@@ -23,14 +129,15 @@
           <template x-for="rule in $store.tiersStore.autoTierRules" :key="rule.id">
             <tr>
               <td>
-                <span style="font-weight: 600; text-transform: capitalize;" x-text="rule.complexity"></span>
+                <span style="font-weight: 700; text-transform: capitalize; color: var(--tiers-text-primary);"
+                  x-text="rule.complexity"></span>
               </td>
               <td>
-                <span style="font-size: 0.75rem; color: var(--color-text-secondary, #aaa);"
+                <span style="font-size: var(--tiers-small); color: var(--tiers-text-muted);"
                   x-text="rule.description"></span>
               </td>
               <td>
-                <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 500;"
+                <span style="font-size: var(--tiers-small); padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 600;"
                   :style="rule.tier === 'economy'
                     ? 'background: rgba(34,197,94,0.15); color: #22c55e;'
                     : rule.tier === 'standard'
@@ -40,7 +147,7 @@
               </td>
               <td>
                 <input type="number" min="0" step="10"
-                  style="width: 80px; background: rgba(255,255,255,0.05); border: 1px solid var(--color-border, #333); border-radius: 4px; padding: 0.2rem 0.4rem; color: var(--color-text, #ccc); font-size: 0.78rem; text-align: center;"
+                  style="width: 90px; background: rgba(255,255,255,0.04); border: 1px solid var(--tiers-card-border); border-radius: 6px; padding: 0.3rem 0.5rem; color: var(--tiers-text-primary); font-size: var(--tiers-small); text-align: center; font-family: 'JetBrains Mono', monospace;"
                   :value="rule.threshold"
                   @change="rule.threshold = parseInt($event.target.value) || 0"
                 />
@@ -55,7 +162,7 @@
   <!-- Empty State -->
   <template x-if="!$store.tiersStore.autoTierRules || $store.tiersStore.autoTierRules.length === 0">
     <div class="tiers-empty">
-      <span class="material-symbols-outlined" style="font-size: 32px; color: var(--color-text-secondary);">auto_awesome</span>
+      <span class="material-symbols-outlined" style="font-size: 48px;">auto_awesome</span>
       <p>No auto-tier rules configured.</p>
     </div>
   </template>

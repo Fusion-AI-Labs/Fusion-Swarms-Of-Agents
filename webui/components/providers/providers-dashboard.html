@@ -6,9 +6,45 @@
   <link rel="stylesheet" href="/css/providers.css">
 </head>
 <body>
-  <div x-data x-init="$store.providersStore.init()" x-destroy="$store.providersStore.destroy()">
+  <div x-data="{ provFontSize: 'm' }" x-init="$store.providersStore.init()" x-destroy="$store.providersStore.destroy()"
+    :data-prov-size="provFontSize">
     <template x-if="$store.providersStore">
       <div class="prov-dashboard">
+
+        <!-- Telemetry Bar (Plasma 6 Glass Style) -->
+        <div class="prov-telemetry">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="prov-telemetry-stat">
+              <span class="prov-telemetry-label">Active Providers</span>
+              <span class="prov-telemetry-value">
+                <span x-text="$store.providersStore.connectedProviders"></span><span
+                  style="color: var(--prov-text-dim); font-weight: 400;">/<span
+                    x-text="$store.providersStore.providers.length"></span></span>
+              </span>
+            </div>
+            <div class="prov-telemetry-divider"></div>
+            <div class="prov-telemetry-stat">
+              <span class="prov-telemetry-label">Model Count</span>
+              <span class="prov-telemetry-value" x-text="$store.providersStore.models.length"></span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <!-- Font Size Control -->
+            <div class="prov-font-control">
+              <template x-for="sz in [{id:'s',label:'S'},{id:'m',label:'M'},{id:'l',label:'L'},{id:'xl',label:'XL'}]"
+                :key="sz.id">
+                <button class="prov-font-btn" :class="{'prov-font-active': provFontSize === sz.id}"
+                  @click="provFontSize = sz.id" x-text="sz.label"></button>
+              </template>
+            </div>
+            <button class="prov-btn" @click="$store.providersStore.refresh()"
+              style="padding: 0.4rem;">
+              <span class="material-symbols-outlined"
+                :class="$store.providersStore.loading ? 'spin' : ''"
+                style="font-size: 20px;">refresh</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Header -->
         <div class="prov-header">
@@ -16,7 +52,9 @@
           <div class="prov-header-stats">
             <span class="prov-stat">
               <span class="material-symbols-outlined">cloud</span>
-              <span x-text="$store.providersStore.connectedProviders + '/' + $store.providersStore.providers.length"></span> Active
+              <span
+                x-text="$store.providersStore.connectedProviders + '/' + $store.providersStore.providers.length"></span>
+              Active
             </span>
             <span class="prov-stat">
               <span class="material-symbols-outlined">smart_toy</span>
@@ -55,6 +93,17 @@
                 </div>
               </div>
             </template>
+
+            <!-- Empty State -->
+            <template x-if="$store.providersStore.providers.length === 0 && !$store.providersStore.loading">
+              <div class="prov-empty">
+                <span class="material-symbols-outlined">cloud_off</span>
+                <p>No providers discovered yet.</p>
+                <button class="prov-btn" @click="$store.providersStore.refresh()">
+                  <span class="material-symbols-outlined">refresh</span> Retry
+                </button>
+              </div>
+            </template>
           </div>
         </template>
 
@@ -86,8 +135,28 @@
           </div>
         </template>
 
+        <!-- Error Display -->
+        <template x-if="$store.providersStore.error">
+          <div class="prov-panel" style="border-color: var(--prov-danger); margin-top: 1rem;">
+            <div style="color: var(--prov-danger); font-size: var(--prov-label); display: flex; align-items: center; gap: 0.5rem;">
+              <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
+              <span x-text="$store.providersStore.error"></span>
+            </div>
+          </div>
+        </template>
+
       </div>
     </template>
   </div>
 </body>
+
+<style>
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+</style>
 </html>

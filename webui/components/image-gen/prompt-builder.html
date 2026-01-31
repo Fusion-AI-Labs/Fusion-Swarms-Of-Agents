@@ -1,81 +1,120 @@
 <div class="image-gen-panel" x-data>
   <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
 
-    <!-- Prompt controls -->
-    <div style="flex:1;min-width:300px;display:flex;flex-direction:column;gap:1rem;">
+    <!-- Left Column: Prompt controls -->
+    <div style="flex:1;min-width:300px;display:flex;flex-direction:column;gap:1.25rem;">
 
-      <!-- Prompt -->
+      <!-- Model selector row (circle style from Acrylic Workbench template) -->
+      <div>
+        <div class="image-gen-panel-header" style="margin-bottom:0.5rem;">
+          <span class="material-symbols-outlined">model_training</span>
+          Select Model
+        </div>
+        <div class="ig-model-row">
+          <template x-for="m in $store.imageGenStore.availableModels" :key="m">
+            <div class="ig-model-item"
+              :class="$store.imageGenStore.model === m ? 'ig-model-active' : 'ig-model-inactive'"
+              @click="$store.imageGenStore.model = m">
+              <div class="ig-model-circle">
+                <span class="material-symbols-outlined"
+                  x-text="m === 'dall-e-3' ? 'auto_awesome' : m === 'stable-diffusion' ? 'view_in_ar' : 'brush'"></span>
+              </div>
+              <span class="ig-model-name" x-text="m.replace('-', ' ').toUpperCase()"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Positive Prompt -->
       <div class="image-gen-field">
-        <label class="image-gen-label">Prompt</label>
-        <textarea class="image-gen-prompt" rows="4" placeholder="Describe the image you want to generate..."
+        <label class="image-gen-label">Positive Prompt</label>
+        <textarea class="image-gen-prompt" rows="4"
+          placeholder="A futuristic cyberpunk city, vibrant neon-glow, hyper-detailed..."
           x-model="$store.imageGenStore.prompt"></textarea>
       </div>
 
       <!-- Negative Prompt -->
       <div class="image-gen-field">
         <label class="image-gen-label">Negative Prompt</label>
-        <textarea class="image-gen-prompt" rows="2" placeholder="What to exclude from the image..."
-          x-model="$store.imageGenStore.negativePrompt"></textarea>
+        <textarea class="image-gen-prompt" rows="2"
+          placeholder="blurry, low quality, distorted, watermark..."
+          x-model="$store.imageGenStore.negativePrompt"
+          style="color:var(--ig-text-secondary);"></textarea>
       </div>
 
-      <!-- Model selector -->
-      <div class="image-gen-field">
-        <label class="image-gen-label">Model</label>
-        <select class="image-gen-select" x-model="$store.imageGenStore.model">
-          <option value="dall-e-3">DALL-E 3</option>
-          <option value="stable-diffusion">Stable Diffusion</option>
-          <option value="midjourney">Midjourney</option>
-        </select>
-      </div>
+      <!-- Parameters Panel -->
+      <div style="background:rgba(0,0,0,0.2);border:1px solid var(--ig-border-glass);border-radius:14px;padding:1.25rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <span style="font-size:calc(14px * var(--ig-font-scale, 1));font-weight:700;color:var(--ig-text-secondary);">Parameters</span>
+          <span class="material-symbols-outlined" style="font-size:18px;color:var(--ig-text-dim);">settings_input_component</span>
+        </div>
 
-      <!-- Size selector -->
-      <div class="image-gen-field">
-        <label class="image-gen-label">Size</label>
-        <select class="image-gen-select" x-model="$store.imageGenStore.size">
-          <option value="1024x1024">1024 x 1024</option>
-          <option value="512x512">512 x 512</option>
-          <option value="768x768">768 x 768</option>
-        </select>
-      </div>
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <!-- Aspect Ratio / Size -->
+          <div class="image-gen-field">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label class="image-gen-label">Size</label>
+              <span style="font-size:calc(12px * var(--ig-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ig-primary);"
+                x-text="$store.imageGenStore.size"></span>
+            </div>
+            <div class="ig-aspect-grid">
+              <button class="ig-aspect-btn" :class="{'ig-aspect-active': $store.imageGenStore.size === '512x512'}"
+                @click="$store.imageGenStore.size = '512x512'">512</button>
+              <button class="ig-aspect-btn" :class="{'ig-aspect-active': $store.imageGenStore.size === '768x768'}"
+                @click="$store.imageGenStore.size = '768x768'">768</button>
+              <button class="ig-aspect-btn" :class="{'ig-aspect-active': $store.imageGenStore.size === '1024x1024'}"
+                @click="$store.imageGenStore.size = '1024x1024'">1024</button>
+              <button class="ig-aspect-btn" :class="{'ig-aspect-active': $store.imageGenStore.size === '1536x1536'}"
+                @click="$store.imageGenStore.size = '1536x1536'">1536</button>
+            </div>
+          </div>
 
-      <!-- Steps slider -->
-      <div class="image-gen-field">
-        <label class="image-gen-label">
-          Steps: <span x-text="$store.imageGenStore.steps"></span>
-        </label>
-        <div class="image-gen-slider-wrap">
-          <input type="range" class="image-gen-slider" min="1" max="100" step="1"
-            x-model.number="$store.imageGenStore.steps">
-          <div class="image-gen-slider-range">
-            <span>1</span><span>100</span>
+          <!-- Steps slider -->
+          <div class="image-gen-field">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label class="image-gen-label">Steps</label>
+              <span style="font-size:calc(12px * var(--ig-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ig-primary);"
+                x-text="$store.imageGenStore.steps"></span>
+            </div>
+            <div class="image-gen-slider-wrap">
+              <input type="range" class="image-gen-slider" min="1" max="100" step="1"
+                x-model.number="$store.imageGenStore.steps">
+              <div class="image-gen-slider-range">
+                <span>1</span><span>100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guidance slider -->
+          <div class="image-gen-field">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label class="image-gen-label">Guidance</label>
+              <span style="font-size:calc(12px * var(--ig-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ig-primary);"
+                x-text="$store.imageGenStore.guidance"></span>
+            </div>
+            <div class="image-gen-slider-wrap">
+              <input type="range" class="image-gen-slider" min="1" max="20" step="0.5"
+                x-model.number="$store.imageGenStore.guidance">
+              <div class="image-gen-slider-range">
+                <span>1</span><span>20</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Guidance slider -->
-      <div class="image-gen-field">
-        <label class="image-gen-label">
-          Guidance Scale: <span x-text="$store.imageGenStore.guidance"></span>
-        </label>
-        <div class="image-gen-slider-wrap">
-          <input type="range" class="image-gen-slider" min="1" max="20" step="0.5"
-            x-model.number="$store.imageGenStore.guidance">
-          <div class="image-gen-slider-range">
-            <span>1</span><span>20</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Generate button -->
+      <!-- Generate button (full-width, prominent) -->
       <button class="image-gen-btn image-gen-btn-primary"
+        style="padding:1rem;justify-content:center;border-radius:14px;font-size:calc(16px * var(--ig-font-scale, 1));box-shadow:0 0 25px rgba(19,182,236,0.3);"
         :disabled="$store.imageGenStore.generating || !$store.imageGenStore.prompt.trim()"
         @click="$store.imageGenStore.generate()">
-        <span class="material-symbols-outlined" :class="$store.imageGenStore.generating ? 'spin' : ''">auto_awesome</span>
+        <span class="material-symbols-outlined" :class="$store.imageGenStore.generating ? 'spin' : ''"
+          style="font-size:calc(22px * var(--ig-font-scale, 1));">bolt</span>
         <span x-text="$store.imageGenStore.generating ? 'Generating...' : 'Generate Image'"></span>
       </button>
     </div>
 
-    <!-- Result display -->
+    <!-- Right Column: Result display -->
     <div style="flex:1;min-width:300px;display:flex;flex-direction:column;gap:0.75rem;">
       <div class="image-gen-panel-header">
         <span class="material-symbols-outlined">image</span>
@@ -85,14 +124,44 @@
       <template x-if="$store.imageGenStore.images.length > 0 && $store.imageGenStore.images[0].url">
         <div class="image-gen-result">
           <img :src="$store.imageGenStore.images[0].url" :alt="$store.imageGenStore.images[0].prompt || 'Generated image'"
-            style="max-width:100%;border-radius:8px;">
+            style="max-width:100%;border-radius:14px;display:block;">
+          <!-- Overlay info -->
+          <div style="padding:0.75rem 1rem;display:flex;align-items:center;gap:0.5rem;">
+            <span style="font-size:calc(12px * var(--ig-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ig-text-muted);"
+              x-text="$store.imageGenStore.images[0].model || $store.imageGenStore.model"></span>
+            <span style="color:var(--ig-text-dim);">&middot;</span>
+            <span style="font-size:calc(12px * var(--ig-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ig-text-muted);"
+              x-text="$store.imageGenStore.size"></span>
+          </div>
         </div>
       </template>
 
       <template x-if="!$store.imageGenStore.images.length || !$store.imageGenStore.images[0]?.url">
-        <div class="image-gen-empty">
-          <span class="material-symbols-outlined" style="font-size:64px;opacity:0.2;">image</span>
-          <p>Generated images will appear here.</p>
+        <div class="image-gen-empty" style="flex:1;min-height:300px;">
+          <span class="material-symbols-outlined" style="font-size:80px;">image</span>
+          <p style="color:var(--ig-text-muted);font-size:calc(15px * var(--ig-font-scale, 1));">Generated images will appear here</p>
+          <p style="color:var(--ig-text-dim);font-size:calc(13px * var(--ig-font-scale, 1));">Enter a prompt and click Generate</p>
+        </div>
+      </template>
+
+      <!-- Recent generations (mini gallery) -->
+      <template x-if="$store.imageGenStore.images.length > 1">
+        <div>
+          <div style="font-size:calc(12px * var(--ig-font-scale, 1));font-weight:700;color:var(--ig-text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;">Recent</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;">
+            <template x-for="(img, idx) in $store.imageGenStore.images.slice(1, 5)" :key="img.id || idx">
+              <div style="aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--ig-border-glass);background:rgba(0,0,0,0.2);">
+                <template x-if="img.url || img.thumbnail">
+                  <img :src="img.thumbnail || img.url" :alt="img.prompt || ''" style="width:100%;height:100%;object-fit:cover;">
+                </template>
+                <template x-if="!img.url && !img.thumbnail">
+                  <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                    <span class="material-symbols-outlined" style="font-size:24px;color:var(--ig-text-dim);opacity:0.3;">image</span>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
         </div>
       </template>
     </div>

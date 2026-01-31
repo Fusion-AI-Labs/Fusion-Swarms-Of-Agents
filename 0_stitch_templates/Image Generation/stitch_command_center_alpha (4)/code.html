@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Image Gen: Breeze Creative</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3daee9",
+                        "breeze-dark": "#232629",
+                        "breeze-black": "#1b1e20",
+                        "breeze-grey": "#31363b",
+                        "breeze-blue": "#3daee9",
+                        "glass-border": "rgba(255, 255, 255, 0.08)",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-breeze-black text-white antialiased;
+                min-height: 100dvh;
+            }
+        }
+        .breeze-glass {
+            background: rgba(49, 54, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .plasma-bg {
+            background-color: #1b1e20;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(61, 174, 233, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(61, 174, 233, 0.05) 0px, transparent 50%);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3daee9;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="plasma-bg font-sans">
+<div class="relative flex flex-col min-h-screen max-w-md mx-auto border-x border-glass-border shadow-2xl overflow-hidden">
+<header class="pt-10 px-4 pb-4 border-b border-glass-border bg-breeze-dark/80 sticky top-0 z-50">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<div class="size-8 bg-breeze-blue rounded flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-white text-xl">palette</span>
+</div>
+<h1 class="font-bold text-sm tracking-wide">Creative Suite</h1>
+</div>
+<div class="flex gap-2">
+<div class="bg-breeze-grey/50 px-2 py-1 rounded border border-glass-border">
+<p class="text-[8px] uppercase text-white/50 leading-none">Images</p>
+<p class="text-[12px] font-mono font-bold text-breeze-blue">1,248</p>
+</div>
+<div class="bg-breeze-grey/50 px-2 py-1 rounded border border-glass-border">
+<p class="text-[8px] uppercase text-white/50 leading-none">Models</p>
+<p class="text-[12px] font-mono font-bold text-breeze-blue">14</p>
+</div>
+</div>
+</div>
+<div class="flex gap-1 bg-breeze-black p-1 rounded-lg">
+<button class="flex-1 py-2 text-xs font-semibold rounded-md bg-breeze-blue text-white shadow-md">Generate</button>
+<button class="flex-1 py-2 text-xs font-semibold rounded-md text-white/60 hover:text-white transition-colors">Gallery</button>
+<button class="flex-1 py-2 text-xs font-semibold rounded-md text-white/60 hover:text-white transition-colors">Settings</button>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6 pb-24">
+<section class="space-y-4">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-breeze-blue text-sm">auto_awesome</span>
+<h2 class="text-xs font-bold uppercase tracking-widest text-white/60">Generate Workspace</h2>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="aspect-square rounded-lg bg-breeze-grey border border-glass-border overflow-hidden breeze-glass relative group">
+<img alt="Generated" class="w-full h-full object-cover opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYpZSOTpHrOYeSBsxSB6C56sk8YGpXE2G2f_5H6BqHO4A57ZrsF6BhlPpAx823UVDvSqDVTP4wSNgnsiRsZw1f8S9iuw-MXF_z-gBH6F0PlHKXOwdipCpekTGdoJCguZO7CS6kFLrgnL0p4YTAXH928gCAnmElBkwyhoKqUKIu8zq0Lo0CWga9rzF4zz7xFd-8yfTAjFBBOWOD0YvYcxdKRR6vsPwQt__AGjbG2ogOoIJfypcp6HqQyBQuSla2llryVHw1KHlftlg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-breeze-black/60 to-transparent"></div>
+</div>
+<div class="aspect-square rounded-lg bg-breeze-grey border border-glass-border overflow-hidden breeze-glass relative">
+<img alt="Generated" class="w-full h-full object-cover opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLgI5G90lHGP5BPnatZch7_79XQ2uu8d9usRJZgu58jWR0HBU1VFDuAqiGMUuKtTl_z3P4ysGP2fYHxf3rUI35zcv82mu94_KOKuOV6LsNavHQ_1IB7on3WZDQ6ku0fWldpM-W9rEC99O7DW_wELcAOhEADoLb52_iK2x7O1hfthNpjVbCm5SXMgJ1j5YqXb93o4cIkJ7hr0wlTX7wHP0tE9NWKvFD7UVBV5qV2pVGWV_q6K6_du-PZDtZM1iZL3cn1t_rjASH2-s"/>
+<div class="absolute inset-0 bg-gradient-to-t from-breeze-black/60 to-transparent"></div>
+</div>
+<div class="aspect-square rounded-lg bg-breeze-grey border border-glass-border overflow-hidden breeze-glass relative">
+<img alt="Generated" class="w-full h-full object-cover opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCO2U1fOtrxMPZryYEERLJYULzh8MEVykd5kXoyKTF9_KySt2hCf0sHb2rRJXCJYYGN0XqWfFI-1HTwte9xMtxrcs5SAi37DOXv9Ld0WUKtLJHp-ewkYEdf_iJILmRTg3o48R-D3c8ZqGXxX0SmzxmCfDsQTHTzz92C7V-HZaMIpreN-uwi22pNvpSUtahCmVCf48rZ53Pa5KnY5OlqMAwe65AeptlOTt8CrUi7-R2WpKjaoTBdjl2zIYzXn25lAn7V8_IeiNHmrs4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-breeze-black/60 to-transparent"></div>
+</div>
+<div class="aspect-square rounded-lg bg-breeze-grey border border-glass-border overflow-hidden breeze-glass flex flex-col items-center justify-center gap-2">
+<div class="size-8 rounded-full border-2 border-dashed border-white/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/20 text-sm">hourglass_empty</span>
+</div>
+<p class="text-[10px] text-white/30 font-medium">Queue Empty</p>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-[11px] font-bold text-white/40 uppercase ml-1">Positive Prompt</label>
+<div class="bg-breeze-black/80 border border-glass-border rounded-xl p-3 shadow-inner">
+<textarea class="w-full bg-transparent border-none focus:ring-0 font-mono text-sm text-breeze-blue min-h-[100px] p-0 placeholder-white/20 resize-none" placeholder="A futuristic cyberpunk city in the style of KDE plasma, vibrant colors, hyper-detailed..."></textarea>
+</div>
+</div>
+<div class="bg-breeze-dark/40 border border-glass-border rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-xs font-bold text-white/70">Parameters</h3>
+<span class="material-symbols-outlined text-white/40 text-sm">settings_input_component</span>
+</div>
+<div class="space-y-3">
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<label class="text-[10px] text-white/50 uppercase">Aspect Ratio</label>
+<span class="text-[10px] font-mono text-breeze-blue">16:9</span>
+</div>
+<div class="grid grid-cols-4 gap-1">
+<button class="py-1.5 bg-breeze-grey border border-glass-border rounded text-[10px] font-bold text-white/80">1:1</button>
+<button class="py-1.5 bg-breeze-grey border border-glass-border rounded text-[10px] font-bold text-white/80">4:3</button>
+<button class="py-1.5 bg-breeze-blue border border-breeze-blue/30 rounded text-[10px] font-bold text-white">16:9</button>
+<button class="py-1.5 bg-breeze-grey border border-glass-border rounded text-[10px] font-bold text-white/80">21:9</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-1.5">
+<div class="flex justify-between">
+<label class="text-[10px] text-white/50 uppercase">Steps</label>
+<span class="text-[10px] font-mono text-breeze-blue">32</span>
+</div>
+<div class="h-1.5 bg-breeze-black rounded-full relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-2/3 bg-breeze-blue"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between">
+<label class="text-[10px] text-white/50 uppercase">Guidance</label>
+<span class="text-[10px] font-mono text-breeze-blue">7.5</span>
+</div>
+<div class="h-1.5 bg-breeze-black rounded-full relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1/2 bg-breeze-blue"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div class="fixed bottom-10 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[calc(448px-2rem)]">
+<button class="w-full bg-breeze-blue hover:bg-breeze-blue/90 text-white font-bold py-4 rounded-xl shadow-[0_0_20px_rgba(61,174,233,0.4)] flex items-center justify-center gap-2 transition-all active:scale-95 group">
+<span class="material-symbols-outlined group-hover:rotate-45 transition-transform">bolt</span>
+<span>Generate Imagery</span>
+</button>
+</div>
+<div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-32 h-1 bg-white/10 rounded-full z-50"></div>
+</div>
+
+</body></html>

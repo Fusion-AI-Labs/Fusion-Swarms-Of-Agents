@@ -9,8 +9,8 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.memoryStore.init()">
-    <div class="mem-dashboard">
+  <div x-data="{ memFontSize: 'm' }" x-init="$store.memoryStore.init()">
+    <div class="mem-dashboard" :class="'mem-size-' + memFontSize">
 
       <!-- Header -->
       <div class="mem-header">
@@ -19,10 +19,51 @@
           Memory System
           <span class="mem-count" x-text="$store.memoryStore.totalMemories + ' memories'"></span>
         </h2>
-        <button class="mem-btn" @click="$store.memoryStore.refresh()">
-          <span class="material-symbols-outlined" :class="$store.memoryStore.loading ? 'spin' : ''">refresh</span>
-          Refresh
-        </button>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <!-- Font Size Controls -->
+          <div class="mem-size-controls">
+            <button class="mem-size-btn" :class="memFontSize === 's' ? 'active' : ''"
+              @click="memFontSize = 's'">S</button>
+            <button class="mem-size-btn" :class="memFontSize === 'm' ? 'active' : ''"
+              @click="memFontSize = 'm'">M</button>
+            <button class="mem-size-btn" :class="memFontSize === 'l' ? 'active' : ''"
+              @click="memFontSize = 'l'">L</button>
+            <button class="mem-size-btn" :class="memFontSize === 'xl' ? 'active' : ''"
+              @click="memFontSize = 'xl'">XL</button>
+          </div>
+          <button class="mem-btn" @click="$store.memoryStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.memoryStore.loading ? 'mem-spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Summary Row -->
+      <div class="mem-stats-row">
+        <div class="mem-stats-tile">
+          <div class="mem-stats-tile-label">Total</div>
+          <div class="mem-stats-tile-value" x-text="$store.memoryStore.stats.total"></div>
+        </div>
+        <template x-for="area in $store.memoryStore.areas" :key="'stat-' + area">
+          <div class="mem-stats-tile">
+            <div class="mem-stats-tile-label" x-text="area"></div>
+            <div class="mem-stats-tile-value" x-text="$store.memoryStore.stats.byArea[area] || 0"></div>
+          </div>
+        </template>
+        <div class="mem-stats-tile">
+          <div class="mem-stats-tile-label">Status</div>
+          <div class="mem-stats-tile-value">
+            <template x-if="$store.memoryStore.loading">
+              <span style="color: var(--mem-orange); font-size: var(--mem-fz-label);">Syncing...</span>
+            </template>
+            <template x-if="!$store.memoryStore.loading && !$store.memoryStore.error">
+              <span style="color: var(--mem-accent); font-size: var(--mem-fz-label);">Synced</span>
+            </template>
+            <template x-if="!$store.memoryStore.loading && $store.memoryStore.error">
+              <span style="color: var(--mem-red); font-size: var(--mem-fz-label);">Error</span>
+            </template>
+          </div>
+        </div>
       </div>
 
       <!-- Tabs -->
@@ -59,27 +100,17 @@
 
       <!-- Error Display -->
       <template x-if="$store.memoryStore.error">
-        <div class="mem-entry" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+        <div class="mem-entry" style="border-color: var(--mem-red); margin-top: 1rem;">
+          <div style="color: var(--mem-red); font-size: var(--mem-fz-label); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
             Error loading memory data
           </div>
-          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.memoryStore.error"></div>
+          <div style="font-size: var(--mem-fz-small); color: var(--mem-text-muted);" x-text="$store.memoryStore.error"></div>
         </div>
       </template>
 
     </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-</style>
 
 </html>

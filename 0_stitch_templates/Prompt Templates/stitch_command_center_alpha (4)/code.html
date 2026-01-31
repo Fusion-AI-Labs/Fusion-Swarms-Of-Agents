@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nord Library Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#101d22",
+                        "nord-bg": "#101d22",
+                        "nord-card": "#1c2c33",
+                        "nord-border": "#283539",
+                        "nord-text": "#d8dee9",
+                        "nord-muted": "#9db2b9",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .digital-readout {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.05em;
+        }
+        /* Custom scrollbar for that tech look */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #101d22;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #283539;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #13b6ec;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-nord-text min-h-screen flex flex-col">
+<!-- TopAppBar - Terminal Style -->
+<header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-nord-border">
+<div class="flex items-center p-4 justify-between max-w-2xl mx-auto w-full">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-8 items-center justify-center bg-primary/10 rounded-lg">
+<span class="material-symbols-outlined text-xl">terminal</span>
+</div>
+<div>
+<h1 class="text-white text-base font-bold leading-tight tracking-tight">Nord Tech View</h1>
+<p class="text-[10px] text-primary digital-readout uppercase tracking-widest">Library Console v4.0.1</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 text-nord-muted hover:text-primary transition-colors">
+<span class="material-symbols-outlined">settings_input_component</span>
+</button>
+<div class="h-4 w-[1px] bg-nord-border mx-1"></div>
+<div class="size-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#13b6ec]"></div>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-2xl mx-auto pb-20">
+<!-- KRunner Style Search Bar -->
+<div class="px-4 py-6">
+<div class="relative group">
+<div class="absolute inset-0 bg-primary/5 rounded-xl blur-xl group-focus-within:bg-primary/10 transition-all"></div>
+<label class="relative flex flex-col w-full">
+<div class="flex w-full items-stretch rounded-xl bg-nord-card/50 border border-nord-border focus-within:border-primary/50 transition-all h-14">
+<div class="text-nord-muted flex items-center justify-center pl-4">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent focus:ring-0 text-white placeholder:text-nord-muted/60 px-4 text-base font-medium" placeholder="Run command or search templates..."/>
+<div class="hidden sm:flex items-center pr-4">
+<kbd class="bg-nord-border/50 text-nord-muted text-[10px] px-1.5 py-0.5 rounded border border-nord-border">ALT+SPACE</kbd>
+</div>
+</div>
+</label>
+</div>
+</div>
+<!-- Tabs -->
+<nav class="px-4">
+<div class="flex border-b border-nord-border gap-6">
+<a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">Library</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-nord-muted hover:text-nord-text pb-3 pt-2 transition-colors" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">Terminal</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-nord-muted hover:text-nord-text pb-3 pt-2 transition-colors" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">Scripts</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-nord-muted hover:text-nord-text pb-3 pt-2 transition-colors" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">System</p>
+</a>
+</div>
+</nav>
+<!-- Section Header -->
+<div class="flex items-center justify-between px-4 pt-8 pb-4">
+<h3 class="text-white text-lg font-bold tracking-tight">Active Templates</h3>
+<div class="flex items-center gap-2 bg-primary/10 px-2 py-1 rounded border border-primary/20">
+<span class="material-symbols-outlined text-primary text-sm">database</span>
+<span class="text-primary text-xs font-bold digital-readout">[065]</span>
+</div>
+</div>
+<!-- Accordions -->
+<div class="flex flex-col p-4 gap-4">
+<!-- Creative Expanded -->
+<details class="group flex flex-col rounded-xl border border-nord-border bg-nord-card/30 overflow-hidden" open="">
+<summary class="flex cursor-pointer items-center justify-between p-4 hover:bg-nord-card/50 transition-colors list-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary group-open:rotate-90 transition-transform">auto_awesome</span>
+<p class="text-white text-sm font-bold uppercase tracking-widest">Creative</p>
+<span class="text-primary text-[10px] digital-readout bg-primary/10 px-1.5 py-0.5 rounded">024</span>
+</div>
+<span class="material-symbols-outlined text-nord-muted group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="px-4 pb-4 space-y-2 border-t border-nord-border/30 pt-4">
+<div class="flex items-center justify-between p-3 rounded-lg bg-nord-bg border border-nord-border/50 hover:border-primary/40 transition-all group/item">
+<div class="flex items-center gap-3">
+<span class="text-[10px] text-nord-muted digital-readout">01</span>
+<p class="text-sm font-medium text-nord-text">Story Weaver Pro</p>
+</div>
+<span class="material-symbols-outlined text-nord-muted group-hover/item:text-primary text-lg cursor-pointer">play_circle</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded-lg bg-nord-bg border border-nord-border/50 hover:border-primary/40 transition-all group/item">
+<div class="flex items-center gap-3">
+<span class="text-[10px] text-nord-muted digital-readout">02</span>
+<p class="text-sm font-medium text-nord-text">Character Brainstormer</p>
+</div>
+<span class="material-symbols-outlined text-nord-muted group-hover/item:text-primary text-lg cursor-pointer">play_circle</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded-lg bg-nord-bg border border-nord-border/50 hover:border-primary/40 transition-all group/item">
+<div class="flex items-center gap-3">
+<span class="text-[10px] text-nord-muted digital-readout">03</span>
+<p class="text-sm font-medium text-nord-text">World Builder v2</p>
+</div>
+<span class="material-symbols-outlined text-nord-muted group-hover/item:text-primary text-lg cursor-pointer">play_circle</span>
+</div>
+</div>
+</details>
+<!-- Technical Collapsed -->
+<details class="group flex flex-col rounded-xl border border-nord-border bg-nord-card/30 overflow-hidden">
+<summary class="flex cursor-pointer items-center justify-between p-4 hover:bg-nord-card/50 transition-colors list-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-nord-muted group-open:text-primary transition-colors">code</span>
+<p class="text-white text-sm font-bold uppercase tracking-widest">Technical</p>
+<span class="text-nord-muted text-[10px] digital-readout bg-nord-border px-1.5 py-0.5 rounded">015</span>
+</div>
+<span class="material-symbols-outlined text-nord-muted group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-4 border-t border-nord-border/30 bg-nord-bg/50">
+<p class="text-xs text-nord-muted leading-relaxed">System Architect, API Documentation Helper, SQL Optimizer, Code Refactor Suite.</p>
+</div>
+</details>
+<!-- System Collapsed -->
+<details class="group flex flex-col rounded-xl border border-nord-border bg-nord-card/30 overflow-hidden">
+<summary class="flex cursor-pointer items-center justify-between p-4 hover:bg-nord-card/50 transition-colors list-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-nord-muted group-open:text-primary transition-colors">settings_input_svideo</span>
+<p class="text-white text-sm font-bold uppercase tracking-widest">System</p>
+<span class="text-nord-muted text-[10px] digital-readout bg-nord-border px-1.5 py-0.5 rounded">026</span>
+</div>
+<span class="material-symbols-outlined text-nord-muted group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-4 border-t border-nord-border/30 bg-nord-bg/50">
+<p class="text-xs text-nord-muted leading-relaxed">Shell Scripting Assistant, Dockerfile Generator, Arch Linux Config Helper.</p>
+</div>
+</details>
+</div>
+</main>
+<!-- OS Style Footer -->
+<footer class="fixed bottom-0 left-0 right-0 bg-background-dark/90 backdrop-blur-xl border-t border-nord-border px-4 py-2 flex items-center justify-between text-[10px] uppercase tracking-widest text-nord-muted font-bold">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-primary shadow-[0_0_4px_#13b6ec]"></div>
+<span>Kernel: Nord-v4.0.1</span>
+</div>
+<span>Wayland: Active</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-primary digital-readout">CPU: 12%</span>
+<span class="digital-readout">14:42:01</span>
+</div>
+</footer>
+<!-- Floating Action Button - Modern KDE Feel -->
+<button class="fixed bottom-10 right-6 size-14 bg-primary text-white rounded-xl shadow-[0_8px_20px_-4px_#13b6ec] hover:scale-105 transition-transform flex items-center justify-center z-40">
+<span class="material-symbols-outlined text-2xl">add</span>
+</button>
+</body></html>

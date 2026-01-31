@@ -198,7 +198,7 @@
 
 .message-code-exe .msg-heading h4 {
   font-family: var(--font-family-code);
-  font-size: 0.75rem;
+  font-size: 0.94rem;
   color: #8b949e;
   margin: 0;
   display: flex;
@@ -215,7 +215,7 @@
 .message-code-exe .msg-content {
   padding: 12px;
   font-family: var(--font-family-code);
-  font-size: 0.72rem;
+  font-size: 0.9rem;
   color: #c9d1d9;
   line-height: 1.5;
   max-height: 300px;
@@ -317,7 +317,7 @@
   font-family: var(--font-family-code);
   font-optical-sizing: auto;
   -webkit-font-optical-sizing: auto;
-  font-size: 0.75rem;
+  font-size: 0.94rem;
 }
 
 .msg-kvps th,

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tools &amp; Browser: Tiling File &amp; Git</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "arch-dark": "#0f1419",
+                        "arch-bg": "#171d23",
+                        "arch-blue": "#1793d1",
+                        "arch-cyan": "#00ffff",
+                        "nord-0": "#2e3440",
+                        "nord-1": "#3b4252",
+                        "nord-2": "#434c5e",
+                        "nord-3": "#4c566a",
+                        "nord-4": "#d8dee9",
+                        "nord-14": "#a3be8c",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-arch-dark text-nord-4 overflow-hidden h-screen font-mono;
+            }
+        }
+        .tiling-border {
+            border: 1px solid #2e3440;
+        }
+        .active-window {
+            border: 1px solid #1793d1;
+        }
+        .sidebar-item-active {
+            @apply bg-arch-blue/20 text-arch-blue border-r-2 border-arch-blue;
+        }
+        .terminal-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #1793d1;
+        }
+        .file-row:hover {
+            @apply bg-nord-1;
+        }
+        .active-pane {
+            @apply ring-1 ring-arch-blue/50;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col">
+<header class="h-8 bg-arch-dark border-b border-nord-2 flex items-center justify-between px-3 text-[11px] font-mono select-none">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="text-arch-blue font-bold">ARCH</span>
+<span class="text-nord-3">|</span>
+<span class="text-nord-4">workspace: 02</span>
+</div>
+<div class="flex gap-4">
+<span class="text-nord-3">CPU: <span class="text-arch-blue">12.4%</span></span>
+<span class="text-nord-3">MEM: <span class="text-arch-blue">4.2GiB</span></span>
+<span class="text-nord-3">NET: <span class="text-arch-blue">↑12kb ↓44kb</span></span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">wifi</span>
+<span class="text-nord-4">WLAN0</span>
+</div>
+<span class="text-nord-4">OCT 24 14:42:01</span>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<aside class="w-16 bg-arch-bg border-r border-nord-2 flex flex-col items-center py-4 gap-6">
+<button class="flex flex-col items-center gap-1 text-nord-3 hover:text-arch-blue transition-colors">
+<span class="material-symbols-outlined text-xl">terminal</span>
+<span class="text-[9px] font-bold">SHELL</span>
+</button>
+<button class="sidebar-item-active flex flex-col items-center gap-1 w-full py-2">
+<span class="material-symbols-outlined text-xl">folder_open</span>
+<span class="text-[9px] font-bold">FILES</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-nord-3 hover:text-arch-blue transition-colors">
+<span class="material-symbols-outlined text-xl">account_tree</span>
+<span class="text-[9px] font-bold">GIT</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-nord-3 hover:text-arch-blue transition-colors">
+<span class="material-symbols-outlined text-xl">language</span>
+<span class="text-[9px] font-bold">WEB</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-nord-3 hover:text-arch-blue transition-colors">
+<span class="material-symbols-outlined text-xl">monitoring</span>
+<span class="text-[9px] font-bold">STAT</span>
+</button>
+</aside>
+<main class="flex-1 flex flex-col p-2 gap-2">
+<div class="flex-1 flex gap-2 overflow-hidden">
+<div class="flex-1 flex flex-col bg-arch-bg active-window overflow-hidden">
+<div class="bg-nord-1 px-3 py-1 flex items-center justify-between text-[11px]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-arch-blue">folder</span>
+<span>/home/arch/agents/data_core</span>
+</div>
+<span class="text-nord-3">402KB</span>
+</div>
+<div class="flex-1 overflow-y-auto terminal-scroll text-[12px]">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-arch-bg text-nord-3 text-[10px] border-b border-nord-2">
+<tr>
+<th class="p-2 font-normal">NAME</th>
+<th class="p-2 font-normal">SIZE</th>
+<th class="p-2 font-normal">MODIFIED</th>
+</tr>
+</thead>
+<tbody class="text-nord-4">
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-3">arrow_upward</span>
+<span>..</span>
+</td>
+<td class="p-2 text-nord-3">UP--DIR</td>
+<td class="p-2 text-nord-3">--</td>
+</tr>
+<tr class="file-row bg-arch-blue/10">
+<td class="p-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-14">description</span>
+<span>agent_logic.py</span>
+</td>
+<td class="p-2">12.4 KB</td>
+<td class="p-2 text-nord-3">2m ago</td>
+</tr>
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-14">description</span>
+<span>config.yaml</span>
+</td>
+<td class="p-2">1.2 KB</td>
+<td class="p-2 text-nord-3">1h ago</td>
+</tr>
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2 text-arch-blue">
+<span class="material-symbols-outlined text-sm">folder</span>
+<span>logs/</span>
+</td>
+<td class="p-2 text-nord-3">--</td>
+<td class="p-2 text-nord-3">12h ago</td>
+</tr>
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-14">description</span>
+<span>model_weights.bin</span>
+</td>
+<td class="p-2">144.0 MB</td>
+<td class="p-2 text-nord-3">2d ago</td>
+</tr>
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-14">description</span>
+<span>schema.sql</span>
+</td>
+<td class="p-2">4.5 KB</td>
+<td class="p-2 text-nord-3">4d ago</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="flex-1 flex flex-col bg-arch-bg tiling-border overflow-hidden opacity-80">
+<div class="bg-nord-1 px-3 py-1 flex items-center justify-between text-[11px]">
+<div class="flex items-center gap-2 text-nord-3">
+<span class="material-symbols-outlined text-sm">folder</span>
+<span>/mnt/backup/snapshots</span>
+</div>
+<span class="text-nord-3">2.4GB</span>
+</div>
+<div class="flex-1 overflow-y-auto terminal-scroll text-[12px]">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-arch-bg text-nord-3 text-[10px] border-b border-nord-2">
+<tr>
+<th class="p-2 font-normal">NAME</th>
+<th class="p-2 font-normal">SIZE</th>
+<th class="p-2 font-normal">MODIFIED</th>
+</tr>
+</thead>
+<tbody class="text-nord-4">
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-3">arrow_upward</span>
+<span>..</span>
+</td>
+<td class="p-2 text-nord-3">UP--DIR</td>
+<td class="p-2 text-nord-3">--</td>
+</tr>
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2 text-arch-blue">
+<span class="material-symbols-outlined text-sm">folder</span>
+<span>snap_2023_10_20/</span>
+</td>
+<td class="p-2 text-nord-3">--</td>
+<td class="p-2 text-nord-3">4d ago</td>
+</tr>
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2 text-arch-blue">
+<span class="material-symbols-outlined text-sm">folder</span>
+<span>snap_2023_10_21/</span>
+</td>
+<td class="p-2 text-nord-3">--</td>
+<td class="p-2 text-nord-3">3d ago</td>
+</tr>
+<tr class="file-row">
+<td class="p-2 flex items-center gap-2 text-arch-blue">
+<span class="material-symbols-outlined text-sm">folder</span>
+<span>snap_2023_10_22/</span>
+</td>
+<td class="p-2 text-nord-3">--</td>
+<td class="p-2 text-nord-3">2d ago</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="h-48 bg-arch-bg tiling-border flex flex-col overflow-hidden">
+<div class="bg-nord-1 px-3 py-1 flex items-center justify-between text-[11px]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-14">terminal</span>
+<span class="font-bold">GIT_STATUS: /home/arch/agents/data_core</span>
+<span class="text-arch-blue ml-2">[main]</span>
+</div>
+<div class="flex gap-4">
+<span class="text-nord-14">M: 2</span>
+<span class="text-arch-blue">A: 0</span>
+<span class="text-nord-3">D: 0</span>
+</div>
+</div>
+<div class="flex-1 p-3 text-[12px] font-mono overflow-y-auto terminal-scroll text-nord-4 leading-relaxed">
+<div><span class="text-nord-3">arch@wayland</span>:<span class="text-arch-blue">~/agents/data_core</span>$ git status</div>
+<div>On branch <span class="text-arch-blue">main</span></div>
+<div>Your branch is up to date with 'origin/main'.</div>
+<br/>
+<div>Changes not staged for commit:</div>
+<div class="pl-4 text-nord-3">(use "git add &lt;file&gt;..." to update what will be committed)</div>
+<div class="pl-4 text-nord-3">(use "git restore &lt;file&gt;..." to discard changes in working directory)</div>
+<div class="pl-8 text-nord-11">modified:   agent_logic.py</div>
+<div class="pl-8 text-nord-11">modified:   config.yaml</div>
+<br/>
+<div>no changes added to commit (use "git add" and/or "git commit -a")</div>
+<div class="mt-2 flex gap-2">
+<span class="text-nord-3">arch@wayland</span>:<span class="text-arch-blue">~/agents/data_core</span>$ <span class="w-2 h-4 bg-arch-blue inline-block animate-pulse align-middle"></span>
+</div>
+</div>
+</div>
+</main>
+</div>
+<footer class="h-6 bg-arch-blue flex items-center justify-between px-3 text-[10px] text-arch-dark font-bold">
+<div class="flex gap-4 uppercase tracking-tighter">
+<span>Mode: Normal</span>
+<span>Focus: File Explorer (Left)</span>
+</div>
+<div class="flex gap-4 uppercase tracking-tighter">
+<span>Encoding: UTF-8</span>
+<span>Line: 24, Col: 12</span>
+</div>
+</footer>
+
+</body></html>

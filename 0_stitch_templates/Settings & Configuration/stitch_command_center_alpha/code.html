@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings: Tiling Hook Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1592d1",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111c21",
+                        "charcoal": "#0b0e11",
+                        "border-arch": "#1592d1",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .code-editor {
+            background-color: #0b0e11;
+            background-image: linear-gradient(#1a1a1a 1px, transparent 1px);
+            background-size: 100% 1.5rem;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-200 antialiased overflow-hidden h-screen flex flex-col">
+<!-- Top Bar: Tiling Window Manager Style -->
+<header class="flex items-center bg-charcoal border-b border-primary/30 p-3 justify-between">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-8 items-center justify-center border border-primary/50 bg-primary/10 rounded">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+<h1 class="text-white text-sm font-bold tracking-tight uppercase">Settings: Tiling Hook Manager</h1>
+</div>
+<div class="flex gap-2">
+<button class="flex items-center justify-center rounded border border-primary bg-primary/20 px-3 py-1 text-xs font-bold text-primary uppercase tracking-wider">
+                Apply
+            </button>
+<button class="flex items-center justify-center rounded border border-slate-700 bg-transparent px-3 py-1 text-xs font-bold text-slate-400 uppercase tracking-wider">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- Slim Navigation Drawer (Sidebar) -->
+<nav class="w-16 flex flex-col items-center bg-charcoal border-r border-primary/20 py-4 gap-6">
+<div class="group relative flex flex-col items-center">
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer p-2">settings</span>
+<span class="absolute left-16 bg-primary text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50">General</span>
+</div>
+<div class="group relative flex flex-col items-center">
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer p-2">grid_view</span>
+<span class="absolute left-16 bg-primary text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50">Layouts</span>
+</div>
+<div class="group relative flex flex-col items-center">
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer p-2">keyboard</span>
+<span class="absolute left-16 bg-primary text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50">Keybinds</span>
+</div>
+<div class="group relative flex flex-col items-center bg-primary/20 border-l-2 border-primary w-full">
+<span class="material-symbols-outlined text-primary cursor-pointer p-2">content_cut</span>
+<span class="absolute left-16 bg-primary text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50">Hooks</span>
+</div>
+<div class="group relative flex flex-col items-center">
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer p-2">dock</span>
+<span class="absolute left-16 bg-primary text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50">Bars</span>
+</div>
+<div class="group relative flex flex-col items-center">
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer p-2">security</span>
+<span class="absolute left-16 bg-primary text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50">Rules</span>
+</div>
+<div class="group relative flex flex-col items-center">
+<span class="material-symbols-outlined text-slate-500 hover:text-white cursor-pointer p-2">code</span>
+<span class="absolute left-16 bg-primary text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50">Scripts</span>
+</div>
+</nav>
+<!-- Main Content Area: Split Pane -->
+<main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+<!-- Left Pane: Registered Hooks Table -->
+<section class="flex-1 flex flex-col border-r border-primary/20 overflow-hidden min-w-[320px]">
+<div class="bg-primary/5 border-b border-primary/10 px-4 py-2 flex justify-between items-center">
+<span class="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">Registered System Hooks</span>
+<span class="material-symbols-outlined text-[16px] text-primary/60">filter_list</span>
+</div>
+<div class="flex-1 overflow-y-auto scrollbar-hide divide-y divide-primary/5 bg-background-dark">
+<!-- Hook Item 1 -->
+<div class="flex items-center gap-4 px-4 py-3 hover:bg-primary/5 transition-colors group cursor-pointer border-l-2 border-primary bg-primary/10">
+<div class="text-primary flex items-center justify-center rounded bg-primary/10 shrink-0 size-10 border border-primary/20">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+<div class="flex flex-col justify-center flex-1">
+<p class="text-white text-sm font-bold font-mono leading-tight">on_workspace_change</p>
+<p class="text-slate-500 text-[10px] font-medium leading-normal uppercase">Trigger: Workspace Switch</p>
+</div>
+<div class="shrink-0">
+<label class="relative flex h-[20px] w-[36px] cursor-pointer items-center rounded-full border border-primary/40 bg-charcoal p-0.5 has-[:checked]:bg-primary">
+<div class="h-full w-[16px] rounded-full bg-white transition-all shadow-lg"></div>
+<input checked="" class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<!-- Hook Item 2 -->
+<div class="flex items-center gap-4 px-4 py-3 hover:bg-primary/5 transition-colors group cursor-pointer">
+<div class="text-slate-400 flex items-center justify-center rounded bg-slate-800 shrink-0 size-10 border border-slate-700">
+<span class="material-symbols-outlined">mouse</span>
+</div>
+<div class="flex flex-col justify-center flex-1">
+<p class="text-slate-300 text-sm font-bold font-mono leading-tight">on_window_focus</p>
+<p class="text-slate-500 text-[10px] font-medium leading-normal uppercase">Trigger: Focus Change</p>
+</div>
+<div class="shrink-0">
+<label class="relative flex h-[20px] w-[36px] cursor-pointer items-center rounded-full border border-slate-700 bg-charcoal p-0.5 has-[:checked]:bg-primary">
+<div class="h-full w-[16px] rounded-full bg-white transition-all"></div>
+<input checked="" class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<!-- Hook Item 3 -->
+<div class="flex items-center gap-4 px-4 py-3 hover:bg-primary/5 transition-colors group cursor-pointer">
+<div class="text-slate-400 flex items-center justify-center rounded bg-slate-800 shrink-0 size-10 border border-slate-700">
+<span class="material-symbols-outlined">add_box</span>
+</div>
+<div class="flex flex-col justify-center flex-1">
+<p class="text-slate-300 text-sm font-bold font-mono leading-tight">on_window_open</p>
+<p class="text-slate-500 text-[10px] font-medium leading-normal uppercase">Trigger: Process Start</p>
+</div>
+<div class="shrink-0">
+<label class="relative flex h-[20px] w-[36px] cursor-pointer items-center rounded-full border border-slate-700 bg-charcoal p-0.5 has-[:checked]:bg-primary">
+<div class="h-full w-[16px] rounded-full bg-white transition-all"></div>
+<input class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<!-- Hook Item 4 -->
+<div class="flex items-center gap-4 px-4 py-3 hover:bg-primary/5 transition-colors group cursor-pointer">
+<div class="text-slate-400 flex items-center justify-center rounded bg-slate-800 shrink-0 size-10 border border-slate-700">
+<span class="material-symbols-outlined">monitor</span>
+</div>
+<div class="flex flex-col justify-center flex-1">
+<p class="text-slate-300 text-sm font-bold font-mono leading-tight">on_output_reload</p>
+<p class="text-slate-500 text-[10px] font-medium leading-normal uppercase">Trigger: Display Change</p>
+</div>
+<div class="shrink-0">
+<label class="relative flex h-[20px] w-[36px] cursor-pointer items-center rounded-full border border-slate-700 bg-charcoal p-0.5 has-[:checked]:bg-primary">
+<div class="h-full w-[16px] rounded-full bg-white transition-all"></div>
+<input checked="" class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+</div>
+<!-- System Stats Footer -->
+<div class="bg-charcoal border-t border-primary/20 p-2 flex justify-between items-center text-[9px] font-mono text-slate-500 px-4">
+<span>CONFIG: /etc/sway/hooks.conf</span>
+<span class="text-primary">ARCH_WM_VER: 2.4.1-STABLE</span>
+</div>
+</section>
+<!-- Right Pane: Code Editor -->
+<section class="flex-[1.5] flex flex-col overflow-hidden bg-charcoal">
+<div class="bg-charcoal border-b border-primary/10 px-4 py-2 flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">exec_logic.lua</span>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-[16px] text-slate-500 cursor-pointer">search</span>
+<span class="material-symbols-outlined text-[16px] text-slate-500 cursor-pointer">undo</span>
+</div>
+</div>
+<div class="flex-1 p-4 font-mono text-xs leading-relaxed overflow-y-auto code-editor">
+<pre class="text-slate-300"><span class="text-primary/70">-- Hook: on_workspace_change</span>
+<span class="text-primary">local</span> active_workspace = wm.get_active()
+<span class="text-primary">local</span> prev_workspace = wm.get_previous()
+
+<span class="text-primary">function</span> <span class="text-yellow-400">handle_change</span>(new, old)
+    <span class="text-primary">if</span> new.id == <span class="text-orange-400">9</span> <span class="text-primary">then</span>
+        wm.exec(<span class="text-green-400">"polybar-msg cmd show"</span>)
+    <span class="text-primary">else</span>
+        wm.exec(<span class="text-green-400">"polybar-msg cmd hide"</span>)
+    <span class="text-primary">end</span>
+    
+    <span class="text-primary/70">-- Notify system bus</span>
+    os.execute(<span class="text-green-400">"notify-send 'WS Switch' 'To: ' .. new.name"</span>)
+<span class="text-primary">end</span>
+
+<span class="text-primary">return</span> handle_change(active_workspace, prev_workspace)</pre>
+</div>
+<!-- Editor Actions -->
+<div class="p-3 border-t border-primary/20 bg-charcoal flex gap-2">
+<button class="flex-1 bg-primary text-white py-2 rounded text-[10px] font-bold uppercase tracking-widest">
+                        Execute Test
+                    </button>
+<button class="px-4 border border-slate-700 text-slate-400 py-2 rounded text-[10px] font-bold uppercase tracking-widest">
+                        Reset
+                    </button>
+</div>
+</section>
+</main>
+</div>
+<!-- Tiling Status Bar (Footer) -->
+<footer class="h-6 bg-primary flex items-center justify-between px-3 text-[10px] font-bold text-white uppercase tracking-tighter">
+<div class="flex gap-4">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">memory</span>
+<span>CPU: 12%</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">database</span>
+<span>RAM: 4.2G / 16G</span>
+</div>
+</div>
+<div class="flex gap-4">
+<span>UPTIME: 4d 12h</span>
+<span class="bg-white/20 px-2">12:45 PM</span>
+</div>
+</footer>
+</body></html>

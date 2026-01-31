@@ -9,54 +9,78 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.toolsStore.init()">
+  <div x-data="{ fontSize: 'M' }" x-init="$store.toolsStore.init()"
+    :class="'tb-font-' + fontSize.toLowerCase()">
+
     <div class="dashboard-page">
 
       <!-- Header -->
-      <div class="dashboard-page-header">
-        <h2>
-          <span class="material-symbols-outlined" style="color: #22c55e;">build</span>
-          Tools &amp; Browser
-          <span class="tools-header-info">
-            <span x-text="$store.toolsStore.toolCount"></span> tools
-            <span class="tools-header-sep">|</span>
+      <div class="tb-header">
+        <div class="tb-header-left">
+          <h2>
+            <span class="material-symbols-outlined">build</span>
+            Tools &amp; Browser
+          </h2>
+          <span class="tb-header-info">
+            <span x-text="$store.toolsStore.toolCount" style="color: #22c55e; font-weight: 700;"></span> tools
+            <span class="tb-header-sep">|</span>
             Browser:
-            <span class="status-dot" :class="$store.toolsStore.browserActive ? 'online' : 'offline'"
-              style="margin-left: 0.25rem;"></span>
+            <span class="tb-status-dot" :class="$store.toolsStore.browserActive ? 'online' : 'offline'"></span>
           </span>
-        </h2>
-        <button class="quick-action-btn tools-refresh-btn" @click="$store.toolsStore.refresh()">
-          <span class="material-symbols-outlined" :class="$store.toolsStore.loading ? 'spin' : ''">refresh</span>
-          Refresh
-        </button>
+        </div>
+        <div class="tb-header-right">
+          <!-- Font Size Control -->
+          <div class="tb-font-size-picker">
+            <button class="tb-font-size-btn" :class="fontSize === 'S' ? 'active' : ''"
+              @click="fontSize = 'S'">S</button>
+            <button class="tb-font-size-btn" :class="fontSize === 'M' ? 'active' : ''"
+              @click="fontSize = 'M'">M</button>
+            <button class="tb-font-size-btn" :class="fontSize === 'L' ? 'active' : ''"
+              @click="fontSize = 'L'">L</button>
+            <button class="tb-font-size-btn" :class="fontSize === 'XL' ? 'active' : ''"
+              @click="fontSize = 'XL'">XL</button>
+          </div>
+
+          <!-- Floating Stats -->
+          <div class="tb-floating-stat">
+            <div class="tb-floating-stat-label">Active Tools</div>
+            <div class="tb-floating-stat-value" x-text="$store.toolsStore.toolCount"></div>
+          </div>
+
+          <!-- Refresh -->
+          <button class="tb-action-btn" @click="$store.toolsStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.toolsStore.loading ? 'tb-spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
       </div>
 
-      <!-- Tab Bar -->
-      <div class="tools-tab-bar">
-        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'browser' ? 'active' : ''"
+      <!-- Tab Bar (KDE-style) -->
+      <div class="tb-tab-bar">
+        <button class="tb-tab-btn" :class="$store.toolsStore.activeTab === 'browser' ? 'active' : ''"
           @click="$store.toolsStore.setTab('browser')">
           <span class="material-symbols-outlined">web</span> Browser
         </button>
-        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'tools' ? 'active' : ''"
+        <button class="tb-tab-btn" :class="$store.toolsStore.activeTab === 'tools' ? 'active' : ''"
           @click="$store.toolsStore.setTab('tools')">
           <span class="material-symbols-outlined">handyman</span> Tools
         </button>
-        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'files' ? 'active' : ''"
+        <button class="tb-tab-btn" :class="$store.toolsStore.activeTab === 'files' ? 'active' : ''"
           @click="$store.toolsStore.setTab('files')">
           <span class="material-symbols-outlined">folder_open</span> Files
         </button>
-        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'git' ? 'active' : ''"
+        <button class="tb-tab-btn" :class="$store.toolsStore.activeTab === 'git' ? 'active' : ''"
           @click="$store.toolsStore.setTab('git')">
           <span class="material-symbols-outlined">commit</span> Git
         </button>
-        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'allowlist' ? 'active' : ''"
+        <button class="tb-tab-btn" :class="$store.toolsStore.activeTab === 'allowlist' ? 'active' : ''"
           @click="$store.toolsStore.setTab('allowlist')">
           <span class="material-symbols-outlined">link</span> URL Allowlist
         </button>
       </div>
 
       <!-- Tab Content -->
-      <div class="tools-tab-content">
+      <div class="tb-tab-content">
         <template x-if="$store.toolsStore.activeTab === 'browser'">
           <div>
             <x-component path="/components/tools/browser-viewer.html"></x-component>
@@ -90,27 +114,17 @@
 
       <!-- Error Display -->
       <template x-if="$store.toolsStore.error">
-        <div class="widget-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div class="widget-card-title" style="color: #ef4444;">
-            <span class="material-symbols-outlined">error</span>
+        <div class="tb-glass-card" style="border-color: #ef4444; margin-top: 1.25rem; padding: 1rem 1.25rem;">
+          <div style="color: #ef4444; font-size: calc(15px * var(--tb-font-scale)); display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
             Error loading tools data
           </div>
-          <div class="widget-card-subtitle" x-text="$store.toolsStore.error"></div>
+          <div style="color: #cbd5e1; font-size: calc(14px * var(--tb-font-scale)); margin-top: 0.35rem;" x-text="$store.toolsStore.error"></div>
         </div>
       </template>
 
     </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-</style>
 
 </html>

@@ -98,7 +98,7 @@ const model = {
       this.contexts = [...updatedContexts];
 
       // Show success notification
-      justToast("Chat deleted successfully", "success", 1000, "chat-removal");
+      justToast("Chat archived successfully", "success", 1000, "chat-removal");
     } catch (e) {
       console.error("Error deleting chat:", e);
       toastFetchError("Error deleting chat", e);

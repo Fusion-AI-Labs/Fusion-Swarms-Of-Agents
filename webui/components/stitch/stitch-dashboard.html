@@ -1,0 +1,405 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as stitchStore } from "/components/stitch/stitch-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/stitch.css">
+</head>
+
+<body>
+  <div x-data="{
+    fontSize: localStorage.getItem('stitch-font') || 'm',
+    setFont(s) { this.fontSize = s; localStorage.setItem('stitch-font', s); },
+    promoteTarget: ''
+  }" x-init="$store.stitchStore.init()" x-destroy="$store.stitchStore.destroy()">
+
+    <div class="st-dashboard" :class="'st-font-' + fontSize">
+
+      <!-- ========== HEADER ========== -->
+      <div class="st-header">
+        <h2>
+          <span class="material-symbols-outlined">design_services</span>
+          Stitch UI Pipeline
+        </h2>
+        <div class="st-header-right">
+          <div class="st-font-control">
+            <template x-for="s in ['s','m','l','xl']" :key="s">
+              <button class="st-font-btn" :class="fontSize === s ? 'active' : ''"
+                @click="setFont(s)" x-text="s.toUpperCase()"></button>
+            </template>
+          </div>
+          <button class="st-action-btn" @click="$store.stitchStore.refresh()"
+            :disabled="$store.stitchStore.loading">
+            <span class="material-symbols-outlined"
+              :class="$store.stitchStore.loading ? 'st-spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== STATUS CHIPS ========== -->
+      <div class="st-status-row">
+        <div class="st-chip" :class="$store.stitchStore.mcpConnected ? 'st-chip-green' : 'st-chip-red'">
+          <span class="material-symbols-outlined">power</span>
+          <span>MCP</span>
+          <span class="st-chip-value" x-text="$store.stitchStore.mcpConnected ? 'Connected' : 'Offline'"></span>
+        </div>
+        <div class="st-chip st-chip-blue">
+          <span class="material-symbols-outlined">collections</span>
+          <span>Screens</span>
+          <span class="st-chip-value" x-text="$store.stitchStore.screensCount"></span>
+        </div>
+        <div class="st-chip st-chip-amber">
+          <span class="material-symbols-outlined">folder_open</span>
+          <span>Queue</span>
+          <span class="st-chip-value" x-text="$store.stitchStore.queueCount"></span>
+        </div>
+        <div class="st-chip" :class="$store.stitchStore.status.design_system_loaded ? 'st-chip-green' : 'st-chip-red'">
+          <span class="material-symbols-outlined">palette</span>
+          <span>Design System</span>
+          <span class="st-chip-value" x-text="$store.stitchStore.status.design_system_loaded ? 'Loaded' : 'Missing'"></span>
+        </div>
+      </div>
+
+      <!-- ========== TABS ========== -->
+      <div class="st-tabs">
+        <button class="st-tab" :class="$store.stitchStore.activeTab === 'overview' ? 'active' : ''"
+          @click="$store.stitchStore.setTab('overview')">
+          <span class="material-symbols-outlined">dashboard</span> Overview
+        </button>
+        <button class="st-tab" :class="$store.stitchStore.activeTab === 'generate' ? 'active' : ''"
+          @click="$store.stitchStore.setTab('generate')">
+          <span class="material-symbols-outlined">auto_fix_high</span> Generate
+        </button>
+        <button class="st-tab" :class="$store.stitchStore.activeTab === 'screens' ? 'active' : ''"
+          @click="$store.stitchStore.setTab('screens')">
+          <span class="material-symbols-outlined">collections</span> Screens
+        </button>
+        <button class="st-tab" :class="$store.stitchStore.activeTab === 'queue' ? 'active' : ''"
+          @click="$store.stitchStore.setTab('queue')">
+          <span class="material-symbols-outlined">folder_open</span> Queue
+        </button>
+        <button class="st-tab" :class="$store.stitchStore.activeTab === 'design' ? 'active' : ''"
+          @click="$store.stitchStore.setTab('design'); $store.stitchStore.loadDesignSystem()">
+          <span class="material-symbols-outlined">palette</span> Design System
+        </button>
+        <button class="st-tab" :class="$store.stitchStore.activeTab === 'sitemap' ? 'active' : ''"
+          @click="$store.stitchStore.setTab('sitemap'); $store.stitchStore.loadSitemap()">
+          <span class="material-symbols-outlined">map</span> Sitemap
+        </button>
+        <button class="st-tab" :class="$store.stitchStore.activeTab === 'log' ? 'active' : ''"
+          @click="$store.stitchStore.setTab('log')">
+          <span class="material-symbols-outlined">receipt_long</span> Log
+        </button>
+      </div>
+
+      <!-- ========== ERROR ========== -->
+      <template x-if="$store.stitchStore.error">
+        <div class="st-result st-result-error" style="margin-bottom: 1rem;">
+          <span x-text="$store.stitchStore.error"></span>
+          <button style="float: right; background: none; border: none; color: #ef4444; cursor: pointer; font-weight: 700;"
+            @click="$store.stitchStore.error = null">Dismiss</button>
+        </div>
+      </template>
+
+      <!-- ========== OVERVIEW TAB ========== -->
+      <template x-if="$store.stitchStore.activeTab === 'overview'">
+        <div>
+          <div class="st-stats-grid">
+            <div class="st-stat-card">
+              <span class="st-stat-label">Project</span>
+              <span class="st-stat-value text-blue" x-text="$store.stitchStore.projectName"></span>
+            </div>
+            <div class="st-stat-card">
+              <span class="st-stat-label">MCP Status</span>
+              <span class="st-stat-value" :class="$store.stitchStore.mcpConnected ? 'text-green' : 'text-red'"
+                x-text="$store.stitchStore.mcpConnected ? 'Connected' : 'Offline'"></span>
+            </div>
+            <div class="st-stat-card">
+              <span class="st-stat-label">Screens Generated</span>
+              <span class="st-stat-value" x-text="$store.stitchStore.screensCount"></span>
+            </div>
+            <div class="st-stat-card">
+              <span class="st-stat-label">Queue Files</span>
+              <span class="st-stat-value text-amber" x-text="$store.stitchStore.queueCount"></span>
+            </div>
+            <div class="st-stat-card">
+              <span class="st-stat-label">Design System</span>
+              <span class="st-stat-value" :class="$store.stitchStore.status.design_system_loaded ? 'text-green' : 'text-red'"
+                x-text="$store.stitchStore.status.design_system_loaded ? 'Loaded' : 'Missing'"></span>
+            </div>
+            <div class="st-stat-card">
+              <span class="st-stat-label">Sitemap</span>
+              <span class="st-stat-value" :class="$store.stitchStore.status.sitemap_loaded ? 'text-green' : 'text-red'"
+                x-text="$store.stitchStore.status.sitemap_loaded ? 'Loaded' : 'Missing'"></span>
+            </div>
+          </div>
+
+          <!-- Baton (next-prompt.md) -->
+          <div class="st-panel">
+            <div class="st-panel-header">
+              <span class="st-panel-title">
+                <span class="material-symbols-outlined">description</span>
+                Next Prompt (Baton)
+              </span>
+              <div style="display: flex; gap: 0.5rem;">
+                <template x-if="!$store.stitchStore.editingBaton">
+                  <button class="st-btn-sm" @click="$store.stitchStore.editBatonDraft = $store.stitchStore.baton; $store.stitchStore.editingBaton = true">
+                    <span class="material-symbols-outlined">edit</span> Edit
+                  </button>
+                </template>
+                <template x-if="$store.stitchStore.editingBaton">
+                  <div style="display: flex; gap: 0.5rem;">
+                    <button class="st-btn-sm" @click="$store.stitchStore.saveBaton()">
+                      <span class="material-symbols-outlined">save</span> Save
+                    </button>
+                    <button class="st-btn-sm" @click="$store.stitchStore.editingBaton = false">
+                      <span class="material-symbols-outlined">close</span> Cancel
+                    </button>
+                  </div>
+                </template>
+              </div>
+            </div>
+            <template x-if="!$store.stitchStore.editingBaton">
+              <div class="st-log-viewer" style="max-height: 200px;"
+                x-text="$store.stitchStore.baton || '(empty -- no baton set)'"></div>
+            </template>
+            <template x-if="$store.stitchStore.editingBaton">
+              <textarea class="st-editor" style="min-height: 200px;"
+                x-model="$store.stitchStore.editBatonDraft"></textarea>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- ========== GENERATE TAB ========== -->
+      <template x-if="$store.stitchStore.activeTab === 'generate'">
+        <div class="st-panel">
+          <span class="st-panel-title" style="margin-bottom: 1rem;">
+            <span class="material-symbols-outlined">auto_fix_high</span>
+            Generate UI Screen
+          </span>
+
+          <div class="st-form-group">
+            <label class="st-form-label">Page Name</label>
+            <input class="st-form-input" type="text" placeholder="e.g. dashboard, settings-panel"
+              x-model="$store.stitchStore.generateForm.page_name">
+          </div>
+
+          <div class="st-form-group">
+            <label class="st-form-label">Prompt</label>
+            <textarea class="st-form-textarea" placeholder="Describe the UI screen you want to generate..."
+              x-model="$store.stitchStore.generateForm.prompt"></textarea>
+          </div>
+
+          <div class="st-form-group">
+            <label class="st-form-label">Device Target</label>
+            <select class="st-form-select" x-model="$store.stitchStore.generateForm.device">
+              <option value="DESKTOP">Desktop (1440px)</option>
+              <option value="TABLET">Tablet (768px)</option>
+              <option value="MOBILE">Mobile (375px)</option>
+            </select>
+          </div>
+
+          <button class="st-submit-btn" @click="$store.stitchStore.generate()"
+            :disabled="$store.stitchStore.generating">
+            <span class="material-symbols-outlined"
+              :class="$store.stitchStore.generating ? 'st-spin' : ''">auto_fix_high</span>
+            <span x-text="$store.stitchStore.generating ? 'Generating...' : 'Generate Screen'"></span>
+          </button>
+
+          <template x-if="$store.stitchStore.generateResult">
+            <div class="st-result" :class="$store.stitchStore.generateResult.error ? 'st-result-error' : 'st-result-success'">
+              <template x-if="$store.stitchStore.generateResult.error">
+                <span x-text="'Error: ' + $store.stitchStore.generateResult.error"></span>
+              </template>
+              <template x-if="!$store.stitchStore.generateResult.error">
+                <span>
+                  Generated <strong x-text="$store.stitchStore.generateResult.page_name"></strong>
+                  (<span x-text="$store.stitchStore.generateResult.device"></span>)
+                  -- <span x-text="($store.stitchStore.generateResult.artifacts || []).length"></span> artifacts saved
+                  <template x-if="$store.stitchStore.generateResult.mcp_used">
+                    <span class="st-badge st-badge-green">MCP</span>
+                  </template>
+                  <template x-if="!$store.stitchStore.generateResult.mcp_used">
+                    <span class="st-badge st-badge-amber">Offline</span>
+                  </template>
+                </span>
+              </template>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- ========== SCREENS TAB ========== -->
+      <template x-if="$store.stitchStore.activeTab === 'screens'">
+        <div>
+          <template x-if="$store.stitchStore.screensList.length === 0">
+            <div class="st-empty">
+              <span class="material-symbols-outlined">collections</span>
+              No screens generated yet. Go to the Generate tab to create one.
+            </div>
+          </template>
+          <template x-for="screen in $store.stitchStore.screensList" :key="screen.key">
+            <div class="st-screen-card">
+              <div class="st-screen-icon">
+                <span class="material-symbols-outlined">web</span>
+              </div>
+              <div class="st-screen-info">
+                <div class="st-screen-name" x-text="screen.page_name || screen.key"></div>
+                <div class="st-screen-meta">
+                  <span class="st-badge" :class="screen.mcp_used ? 'st-badge-green' : 'st-badge-amber'"
+                    x-text="screen.mcp_used ? 'MCP' : 'Offline'"></span>
+                  <span x-text="screen.device || 'DESKTOP'"></span>
+                  &middot;
+                  <span x-text="screen.generated_at ? new Date(screen.generated_at).toLocaleString() : 'Unknown'"></span>
+                  &middot;
+                  <span x-text="(screen.artifacts || []).length + ' artifacts'"></span>
+                  <template x-if="screen.promoted_to">
+                    <span class="st-badge st-badge-blue" style="margin-left: 0.5rem;">Promoted</span>
+                  </template>
+                </div>
+              </div>
+              <div class="st-screen-actions">
+                <button class="st-btn-sm" @click="promoteTarget = 'webui/components/' + screen.key + '.html'; $store.stitchStore.promoteScreen(screen.key, promoteTarget)">
+                  <span class="material-symbols-outlined">publish</span> Promote
+                </button>
+                <button class="st-btn-sm danger" @click="$store.stitchStore.deleteScreen(screen.key)">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- ========== QUEUE TAB ========== -->
+      <template x-if="$store.stitchStore.activeTab === 'queue'">
+        <div class="st-panel">
+          <div class="st-panel-header">
+            <span class="st-panel-title">
+              <span class="material-symbols-outlined">folder_open</span>
+              Queue Files
+            </span>
+          </div>
+          <template x-if="$store.stitchStore.queueFiles.length === 0">
+            <div class="st-empty">
+              <span class="material-symbols-outlined">folder_off</span>
+              Queue is empty.
+            </div>
+          </template>
+          <template x-for="file in $store.stitchStore.queueFiles" :key="file.name">
+            <div class="st-queue-item">
+              <span class="material-symbols-outlined" style="font-size: 18px; color: var(--color-primary);">description</span>
+              <span class="st-queue-name" x-text="file.name"></span>
+              <span class="st-queue-size" x-text="(file.size / 1024).toFixed(1) + ' KB'"></span>
+              <span class="st-queue-size" x-text="new Date(file.modified).toLocaleDateString()"></span>
+              <button class="st-btn-sm danger" @click="$store.stitchStore.deleteQueueFile(file.name)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- ========== DESIGN SYSTEM TAB ========== -->
+      <template x-if="$store.stitchStore.activeTab === 'design'">
+        <div class="st-panel">
+          <div class="st-panel-header">
+            <span class="st-panel-title">
+              <span class="material-symbols-outlined">palette</span>
+              DESIGN.md
+            </span>
+            <div style="display: flex; gap: 0.5rem;">
+              <template x-if="!$store.stitchStore.editingDesign">
+                <button class="st-btn-sm" @click="$store.stitchStore.editDesignDraft = $store.stitchStore.designSystem; $store.stitchStore.editingDesign = true">
+                  <span class="material-symbols-outlined">edit</span> Edit
+                </button>
+              </template>
+              <template x-if="$store.stitchStore.editingDesign">
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="st-btn-sm" @click="$store.stitchStore.saveDesignSystem()">
+                    <span class="material-symbols-outlined">save</span> Save
+                  </button>
+                  <button class="st-btn-sm" @click="$store.stitchStore.editingDesign = false">
+                    <span class="material-symbols-outlined">close</span> Cancel
+                  </button>
+                </div>
+              </template>
+            </div>
+          </div>
+          <template x-if="!$store.stitchStore.editingDesign">
+            <div class="st-log-viewer" x-text="$store.stitchStore.designSystem || '(Not loaded or empty)'"></div>
+          </template>
+          <template x-if="$store.stitchStore.editingDesign">
+            <textarea class="st-editor" x-model="$store.stitchStore.editDesignDraft"></textarea>
+          </template>
+        </div>
+      </template>
+
+      <!-- ========== SITEMAP TAB ========== -->
+      <template x-if="$store.stitchStore.activeTab === 'sitemap'">
+        <div class="st-panel">
+          <div class="st-panel-header">
+            <span class="st-panel-title">
+              <span class="material-symbols-outlined">map</span>
+              SITE.md
+            </span>
+            <div style="display: flex; gap: 0.5rem;">
+              <template x-if="!$store.stitchStore.editingSitemap">
+                <button class="st-btn-sm" @click="$store.stitchStore.editSitemapDraft = $store.stitchStore.sitemap; $store.stitchStore.editingSitemap = true">
+                  <span class="material-symbols-outlined">edit</span> Edit
+                </button>
+              </template>
+              <template x-if="$store.stitchStore.editingSitemap">
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="st-btn-sm" @click="$store.stitchStore.saveSitemap()">
+                    <span class="material-symbols-outlined">save</span> Save
+                  </button>
+                  <button class="st-btn-sm" @click="$store.stitchStore.editingSitemap = false">
+                    <span class="material-symbols-outlined">close</span> Cancel
+                  </button>
+                </div>
+              </template>
+            </div>
+          </div>
+          <template x-if="!$store.stitchStore.editingSitemap">
+            <div class="st-log-viewer" x-text="$store.stitchStore.sitemap || '(Not loaded or empty)'"></div>
+          </template>
+          <template x-if="$store.stitchStore.editingSitemap">
+            <textarea class="st-editor" x-model="$store.stitchStore.editSitemapDraft"></textarea>
+          </template>
+        </div>
+      </template>
+
+      <!-- ========== LOG TAB ========== -->
+      <template x-if="$store.stitchStore.activeTab === 'log'">
+        <div class="st-panel">
+          <div class="st-panel-header">
+            <span class="st-panel-title">
+              <span class="material-symbols-outlined">receipt_long</span>
+              Generation Log
+            </span>
+            <button class="st-btn-sm danger" @click="$store.stitchStore.clearLog()">
+              <span class="material-symbols-outlined">delete_sweep</span> Clear
+            </button>
+          </div>
+          <template x-if="$store.stitchStore.log">
+            <div class="st-log-viewer" x-text="$store.stitchStore.log"></div>
+          </template>
+          <template x-if="!$store.stitchStore.log">
+            <div class="st-empty">
+              <span class="material-symbols-outlined">receipt_long</span>
+              No log entries yet.
+            </div>
+          </template>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+</html>

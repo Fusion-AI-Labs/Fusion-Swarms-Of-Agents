@@ -164,6 +164,9 @@
             <button class="quick-action-btn" @click="$store.dashboardNav.navigate('workflows')">
               <span class="material-symbols-outlined">account_tree</span> Workflows
             </button>
+            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('blackarch')" style="border-color: rgba(244,63,94,0.3);">
+              <span class="material-symbols-outlined" style="color: #F43F5E;">security</span> BlackArch
+            </button>
           </div>
         </div>
       </div>
@@ -196,6 +199,112 @@
         </div>
       </div>
 
+      <!-- Full Operational Profile -->
+      <div class="widget-card operational-profile-card" style="margin-bottom: 1rem;">
+        <div class="widget-card-header">
+          <span class="widget-card-title">
+            <span class="material-symbols-outlined">shield</span>
+            Full Operational Profile
+          </span>
+          <span class="status-badge online">HIGH-AGENCY</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--color-text-secondary); margin: 0.25rem 0 0.75rem;">
+          Fusion Swarms operates on BlackArch Linux with 2,850+ security tools across 39 categories, full root access, and swarm intelligence. More powerful than Kali Linux.
+        </p>
+        <div class="op-profile-grid">
+
+          <!-- 1. Systemic & OS Mastery -->
+          <div class="op-profile-domain">
+            <div class="op-profile-domain-header">
+              <span class="material-symbols-outlined" style="color: #3B82F6;">terminal</span>
+              <strong>BlackArch OS Mastery</strong>
+            </div>
+            <ul class="op-profile-list">
+              <li><b>Root Access</b> — Full control over BlackArch Linux environment</li>
+              <li><b>2,850+ Tools</b> — Largest security tool collection (4x Kali)</li>
+              <li><b>39 Categories</b> — Scanner, recon, exploitation, forensic, etc.</li>
+              <li><b>pacman</b> — Install any tool or category instantly</li>
+            </ul>
+          </div>
+
+          <!-- 2. Advanced Programming -->
+          <div class="op-profile-domain">
+            <div class="op-profile-domain-header">
+              <span class="material-symbols-outlined" style="color: #8B5CF6;">code</span>
+              <strong>Advanced Programming</strong>
+            </div>
+            <ul class="op-profile-list">
+              <li><b>Python 3</b> — Data science, ML, automation, APIs</li>
+              <li><b>Node.js</b> — Real-time apps, JS tooling, scraping</li>
+              <li><b>Bash/Terminal</b> — System admin, file batching, piped workflows</li>
+              <li><b>Rust Core</b> — Low-latency file/process ops via WebSocket</li>
+            </ul>
+          </div>
+
+          <!-- 3. Swarm Intelligence -->
+          <div class="op-profile-domain">
+            <div class="op-profile-domain-header">
+              <span class="material-symbols-outlined" style="color: #10B981;">hub</span>
+              <strong>Swarm Intelligence</strong>
+            </div>
+            <ul class="op-profile-list">
+              <li><b>Subordinate Delegation</b> — Spawn agents with roles & sub-tasks</li>
+              <li><b>Agentic Planning</b> — Plan, iterate, verify until solved</li>
+              <li><b>Subagent Types</b> — Verifier, Explorer, Code-reviewer, Browser</li>
+              <li><b>A2A Protocol</b> — Agent-to-agent communication</li>
+            </ul>
+          </div>
+
+          <!-- 4. Memory & Knowledge -->
+          <div class="op-profile-domain">
+            <div class="op-profile-domain-header">
+              <span class="material-symbols-outlined" style="color: #F59E0B;">memory</span>
+              <strong>Memory & Knowledge</strong>
+            </div>
+            <ul class="op-profile-list">
+              <li><b>Persistent Memory</b> — Save/load info across sessions</li>
+              <li><b>Knowledge Base</b> — RAG retrieval over documents</li>
+              <li><b>File Inclusion</b> — Reference large files without token cost</li>
+              <li><b>Vector Embeddings</b> — Long-term semantic memory</li>
+            </ul>
+          </div>
+
+          <!-- 5. Multimodal -->
+          <div class="op-profile-domain">
+            <div class="op-profile-domain-header">
+              <span class="material-symbols-outlined" style="color: #F43F5E;">visibility</span>
+              <strong>Multimodal Capabilities</strong>
+            </div>
+            <ul class="op-profile-list">
+              <li><b>Vision</b> — Analyze images, screenshots, visual data</li>
+              <li><b>Document Processing</b> — PDF, HTML, Office, structured data</li>
+              <li><b>Voice Interface</b> — Whisper STT + TTS output</li>
+              <li><b>Secret Handling</b> — Secure API key bridge</li>
+            </ul>
+          </div>
+
+          <!-- 6. Instruments & Integrations -->
+          <div class="op-profile-domain">
+            <div class="op-profile-domain-header">
+              <span class="material-symbols-outlined" style="color: #06B6D4;">extension</span>
+              <strong>Instruments & Integrations</strong>
+            </div>
+            <ul class="op-profile-list">
+              <li><b>Instruments</b> — Pre-built programs for complex tasks</li>
+              <li><b>Browser Automation</b> — Playwright (navigate, scrape, fill)</li>
+              <li><b>Web Search</b> — SearXNG real-time search</li>
+              <li><b>Multi-Channel</b> — Telegram, Slack, Discord, Email</li>
+              <li><b>MCP Hub</b> — External tool federation</li>
+              <li><b>n8n / Stitch / Vercel / Codex</b> — Platform integrations</li>
+            </ul>
+          </div>
+
+        </div>
+        <div style="margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--color-border); font-size: 0.72rem; color: var(--color-text-secondary); font-style: italic;">
+          2,850+ security tools. Full root access. Swarm intelligence. If it can be done in a Linux terminal, hacked with a security tool, or solved by a team of AI agents — Fusion Swarms can execute it.
+        </div>
+      </div>
+
       <!-- Error Display -->
       <template x-if="$store.commandCenter.error">
         <div class="widget-card" style="border-color: #ef4444;">
@@ -218,6 +327,67 @@
   }
   .spin {
     animation: spin 1s linear infinite;
+  }
+
+  /* Operational Profile Grid */
+  .operational-profile-card {
+    background: linear-gradient(135deg, rgba(26,26,46,0.95), rgba(15,20,35,0.98));
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+  .op-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+  }
+  .op-profile-domain {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .op-profile-domain:hover {
+    border-color: rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+  }
+  .op-profile-domain-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.82rem;
+  }
+  .op-profile-domain-header .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+  .op-profile-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+  .op-profile-list li {
+    padding: 0.1rem 0;
+  }
+  .op-profile-list b {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* Light mode */
+  .light-mode .operational-profile-card {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-color: rgba(59,130,246,0.15);
+  }
+  .light-mode .op-profile-domain {
+    background: rgba(0,0,0,0.02);
+    border-color: rgba(0,0,0,0.06);
+  }
+  .light-mode .op-profile-domain:hover {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.1);
   }
 </style>
 

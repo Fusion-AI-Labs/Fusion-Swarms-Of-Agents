@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sway Audit - Tiling UI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1791cf",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0b0e10",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .tiling-border {
+            border: 1px solid #1791cf44;
+        }
+        .active-window {
+            border: 1px solid #1791cf;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white overflow-hidden h-screen flex flex-col">
+<!-- TOP STATUS BAR (Waybar Style) -->
+<header class="flex items-center justify-between px-3 py-1 bg-[#111c21] border-b border-primary/30 h-8">
+<div class="flex items-center gap-3">
+<span class="text-[10px] font-mono text-primary font-bold">WS:02 [AUDIT]</span>
+<span class="text-[10px] font-mono text-[#9dafb8]">CPU: 14%</span>
+<span class="text-[10px] font-mono text-[#9dafb8]">MEM: 2.1G</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-[10px] font-mono text-[#9dafb8]">5.15.0-arch1-1</span>
+<span class="text-[10px] font-mono text-primary">12:45 PM</span>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SLIM SIDEBAR RAIL -->
+<nav class="w-14 bg-[#0b0e10] border-r border-primary/20 flex flex-col items-center py-4 gap-6">
+<div class="text-primary opacity-50 hover:opacity-100 cursor-pointer">
+<span class="material-symbols-outlined text-2xl">grid_view</span>
+</div>
+<div class="relative flex items-center justify-center w-full">
+<div class="absolute left-0 w-1 h-6 bg-primary rounded-r"></div>
+<div class="text-primary cursor-pointer">
+<span class="material-symbols-outlined text-2xl">terminal</span>
+</div>
+</div>
+<div class="text-[#9dafb8] opacity-50 hover:opacity-100 cursor-pointer">
+<span class="material-symbols-outlined text-2xl">shield_person</span>
+</div>
+<div class="text-[#9dafb8] opacity-50 hover:opacity-100 cursor-pointer">
+<span class="material-symbols-outlined text-2xl">key</span>
+</div>
+<div class="mt-auto mb-4 text-[#9dafb8] opacity-30">
+<span class="material-symbols-outlined text-2xl">settings</span>
+</div>
+</nav>
+<!-- MAIN CONTENT AREA -->
+<main class="flex-1 flex flex-col p-2 gap-2 bg-background-dark">
+<!-- HEADER PANE -->
+<div class="active-window bg-[#111c21] p-3 rounded-lg flex flex-col gap-2">
+<div class="flex justify-between items-center">
+<h2 class="text-xs font-bold tracking-widest text-primary uppercase">Audit Log Stream</h2>
+<span class="text-[10px] font-mono bg-primary/20 text-primary px-2 py-0.5 rounded">LIVE_FEED</span>
+</div>
+<!-- SEARCH PANE (Integrated) -->
+<div class="relative">
+<div class="flex items-center bg-black/40 border border-primary/20 rounded h-10 px-3">
+<span class="material-symbols-outlined text-primary text-lg mr-2">search</span>
+<span class="font-mono text-[#9dafb8] text-xs mr-1">[grep:</span>
+<input class="bg-transparent border-none focus:ring-0 text-white font-mono text-xs p-0 w-full placeholder:text-primary/30" placeholder="system_events" type="text"/>
+<span class="font-mono text-[#9dafb8] text-xs">]</span>
+</div>
+</div>
+</div>
+<!-- LOGS PANE -->
+<div class="flex-1 tiling-border bg-[#0b0e10] rounded-lg flex flex-col overflow-hidden">
+<div class="bg-[#111c21] px-4 py-2 border-b border-primary/20 flex justify-between items-center">
+<span class="text-[10px] font-mono text-[#9dafb8]">TIMESTAMP | SOURCE | EVENT</span>
+<div class="flex gap-2">
+<div class="size-2 rounded-full bg-red-500/50"></div>
+<div class="size-2 rounded-full bg-yellow-500/50"></div>
+<div class="size-2 rounded-full bg-green-500/50"></div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto scrollbar-hide p-1">
+<!-- LOG ITEM 1 -->
+<div class="flex gap-3 px-3 py-3 border-b border-primary/5 hover:bg-primary/5 group">
+<div class="shrink-0 pt-1">
+<span class="material-symbols-outlined text-primary text-sm">chevron_right</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between mb-0.5">
+<p class="font-mono text-[11px] text-white truncate">12:45:02 | Sway-Input | focus_changed</p>
+<p class="font-mono text-[10px] text-primary/60">now</p>
+</div>
+<p class="font-mono text-[10px] text-[#9dafb8] break-all leading-tight">user initiated workspace switch to 'audit'</p>
+<div class="flex items-center mt-1 gap-2">
+<span class="text-[9px] font-mono px-1 border border-primary/30 text-primary uppercase">ID: AGENT_04</span>
+<span class="text-[9px] font-mono text-green-400">[STATUS: OK]</span>
+</div>
+</div>
+</div>
+<!-- LOG ITEM 2 -->
+<div class="flex gap-3 px-3 py-3 border-b border-primary/5 hover:bg-primary/5 group">
+<div class="shrink-0 pt-1">
+<span class="material-symbols-outlined text-yellow-500 text-sm">warning</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between mb-0.5">
+<p class="font-mono text-[11px] text-white truncate">12:44:58 | Kernel-Net | unauthorized_ping</p>
+<p class="font-mono text-[10px] text-[#9dafb8]">4s ago</p>
+</div>
+<p class="font-mono text-[10px] text-[#9dafb8] break-all leading-tight">Incoming packet blocked: SRC=192.168.1.105 PORT=22</p>
+<div class="flex items-center mt-1 gap-2">
+<span class="text-[9px] font-mono px-1 border border-primary/30 text-primary uppercase">ID: FIREWALL_X</span>
+<span class="text-[9px] font-mono text-yellow-500">[STATUS: BLOCKED]</span>
+</div>
+</div>
+</div>
+<!-- LOG ITEM 3 -->
+<div class="flex gap-3 px-3 py-3 border-b border-primary/5 hover:bg-primary/5 group">
+<div class="shrink-0 pt-1">
+<span class="material-symbols-outlined text-primary text-sm">chevron_right</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between mb-0.5">
+<p class="font-mono text-[11px] text-white truncate">12:44:30 | Sway-Output | render_complete</p>
+<p class="font-mono text-[10px] text-[#9dafb8]">32s ago</p>
+</div>
+<p class="font-mono text-[10px] text-[#9dafb8] break-all leading-tight">Buffer swap triggered on eDP-1. Total latency: 4.2ms</p>
+<div class="flex items-center mt-1 gap-2">
+<span class="text-[9px] font-mono px-1 border border-primary/30 text-primary uppercase">ID: AGENT_01</span>
+<span class="text-[9px] font-mono text-green-400">[STATUS: OK]</span>
+</div>
+</div>
+</div>
+<!-- LOG ITEM 4 -->
+<div class="flex gap-3 px-3 py-3 border-b border-primary/5 hover:bg-primary/5 group">
+<div class="shrink-0 pt-1">
+<span class="material-symbols-outlined text-red-500 text-sm">error</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between mb-0.5">
+<p class="font-mono text-[11px] text-white truncate">12:43:12 | System-Auth | login_failure</p>
+<p class="font-mono text-[10px] text-[#9dafb8]">2m ago</p>
+</div>
+<p class="font-mono text-[10px] text-red-400/80 break-all leading-tight">Invalid credentials for user 'guest' via TTY2</p>
+<div class="flex items-center mt-1 gap-2">
+<span class="text-[9px] font-mono px-1 border border-red-500/30 text-red-500 uppercase">ID: PAM_MODULE</span>
+<span class="text-[9px] font-mono text-red-500">[STATUS: CRIT]</span>
+</div>
+</div>
+</div>
+<!-- LOG ITEM 5 -->
+<div class="flex gap-3 px-3 py-3 border-b border-primary/5 hover:bg-primary/5 group">
+<div class="shrink-0 pt-1">
+<span class="material-symbols-outlined text-primary text-sm">chevron_right</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between mb-0.5">
+<p class="font-mono text-[11px] text-white truncate">12:42:01 | Audit-Daemon | rotate_log</p>
+<p class="font-mono text-[10px] text-[#9dafb8]">3m ago</p>
+</div>
+<p class="font-mono text-[10px] text-[#9dafb8] break-all leading-tight">Log file 'audit_20231024.log' moved to /var/log/archive</p>
+<div class="flex items-center mt-1 gap-2">
+<span class="text-[9px] font-mono px-1 border border-primary/30 text-primary uppercase">ID: SYS_CRON</span>
+<span class="text-[9px] font-mono text-green-400">[STATUS: OK]</span>
+</div>
+</div>
+</div>
+</div>
+<!-- MINI CONSOLE PANE -->
+<div class="bg-black p-2 border-t border-primary/40 h-10 flex items-center gap-2">
+<span class="text-primary font-bold text-xs">$</span>
+<input class="bg-transparent border-none focus:ring-0 text-white font-mono text-xs p-0 w-full placeholder:text-[#3c4b53]" placeholder="type command (e.g. clear, filter, export)..." type="text"/>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-primary/50 text-base">keyboard_command_key</span>
+<span class="material-symbols-outlined text-primary/50 text-base">expand_less</span>
+</div>
+</div>
+</div>
+<!-- TABS MOBILE NAVIGATION (Overlay style) -->
+<div class="grid grid-cols-4 gap-2 h-12">
+<div class="bg-[#111c21] tiling-border rounded flex items-center justify-center">
+<span class="text-[8px] font-mono text-[#9dafb8] uppercase">Dash</span>
+</div>
+<div class="bg-primary/20 active-window rounded flex items-center justify-center">
+<span class="text-[8px] font-mono text-primary uppercase font-bold">Audit</span>
+</div>
+<div class="bg-[#111c21] tiling-border rounded flex items-center justify-center">
+<span class="text-[8px] font-mono text-[#9dafb8] uppercase">Agents</span>
+</div>
+<div class="bg-[#111c21] tiling-border rounded flex items-center justify-center">
+<span class="text-[8px] font-mono text-[#9dafb8] uppercase">Perms</span>
+</div>
+</div>
+</main>
+</div>
+<!-- MOCK KEYBOARD HINT (Wayland/Sway aesthetic) -->
+<footer class="h-6 bg-primary flex items-center px-4 justify-between">
+<div class="flex gap-4">
+<span class="text-[9px] font-bold text-black uppercase tracking-tighter">[MOD+Q] CLOSE</span>
+<span class="text-[9px] font-bold text-black uppercase tracking-tighter">[MOD+F] FULLSCREEN</span>
+<span class="text-[9px] font-bold text-black uppercase tracking-tighter">[MOD+ENTER] TERMINAL</span>
+</div>
+<div class="flex gap-2 items-center">
+<span class="material-symbols-outlined text-xs text-black">wifi</span>
+<span class="material-symbols-outlined text-xs text-black">battery_full</span>
+</div>
+</footer>
+</body></html>

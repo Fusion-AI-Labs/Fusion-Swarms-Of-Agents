@@ -208,6 +208,48 @@ async def serve_index():
     )
     return index
 
+def _register_v1_routes(app):
+    """Auto-discover and register all v1 API route modules.
+
+    Scans python/api/*_v1.py for register_*_routes(app) functions
+    and calls each one to attach the routes to the Flask app.
+    """
+    import importlib
+    import glob as _glob
+
+    v1_dir = get_abs_path("python/api")
+    pattern = os.path.join(v1_dir, "*_v1.py")
+    registered = []
+
+    for filepath in sorted(_glob.glob(pattern)):
+        basename = os.path.basename(filepath)
+        module_name = "python.api." + basename[:-3]  # strip .py
+        try:
+            mod = importlib.import_module(module_name)
+        except Exception as exc:
+            logging.getLogger("v1_routes").warning(
+                "Failed to import %s: %s", module_name, exc
+            )
+            continue
+
+        # Find any register_*_routes callable in the module
+        for attr_name in dir(mod):
+            if attr_name.startswith("register_") and attr_name.endswith("_routes"):
+                fn = getattr(mod, attr_name)
+                if callable(fn):
+                    try:
+                        fn(app)
+                        registered.append(f"{module_name}.{attr_name}")
+                    except Exception as exc:
+                        logging.getLogger("v1_routes").warning(
+                            "Failed to register %s.%s: %s",
+                            module_name, attr_name, exc,
+                        )
+
+    if registered:
+        PrintStyle().debug(f"Registered {len(registered)} v1 route modules")
+
+
 def run():
     PrintStyle().print("Initializing framework...")
 
@@ -255,6 +297,9 @@ def run():
     handlers = load_classes_from_folder("python/api", "*.py", ApiHandler)
     for handler in handlers:
         register_api_handler(webapp, handler)
+
+    # Register v1 API route modules (register_*_routes pattern)
+    _register_v1_routes(webapp)
 
     # add the webapp, mcp, and a2a to the app
     middleware_routes = {

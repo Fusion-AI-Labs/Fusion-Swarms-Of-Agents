@@ -1,22 +1,38 @@
-<div class="provider-card" :class="$store.providersStore.getStatusClass(provider.status)"
+<div class="provider-card"
   @click="$store.providersStore.selectProvider(provider.name)">
-  <div class="provider-card-header">
-    <span class="material-symbols-outlined provider-status-icon"
-      x-text="$store.providersStore.getStatusIcon(provider.status)"></span>
-    <span class="provider-name" x-text="provider.name"></span>
+
+  <!-- Status indicator dot -->
+  <div style="position: absolute; top: 0.5rem; right: 0.5rem;">
+    <div class="provider-status-dot"
+      :class="{
+        'provider-status-dot-ok': provider.status === 'connected' || provider.status === 'ok',
+        'provider-status-dot-error': provider.status === 'error',
+        'provider-status-dot-unknown': provider.status !== 'connected' && provider.status !== 'ok' && provider.status !== 'error'
+      }"></div>
   </div>
+
+  <!-- Icon -->
+  <div class="provider-card-icon" style="margin-bottom: 0.6rem;">
+    <span class="material-symbols-outlined"
+      x-text="provider.status === 'connected' || provider.status === 'ok' ? 'hub' : provider.status === 'error' ? 'error' : 'help'"></span>
+  </div>
+
   <div class="provider-card-body">
-    <div class="provider-info">
-      <span class="provider-info-label">Status</span>
-      <span class="provider-info-value" x-text="provider.status || 'unknown'"></span>
-    </div>
-    <div class="provider-info" x-show="provider.models">
-      <span class="provider-info-label">Models</span>
-      <span class="provider-info-value" x-text="provider.models || 0"></span>
-    </div>
-    <div class="provider-info" x-show="provider.latency_ms">
-      <span class="provider-info-label">Latency</span>
-      <span class="provider-info-value" x-text="(provider.latency_ms || 0) + 'ms'"></span>
+    <!-- Name -->
+    <span class="provider-name" x-text="provider.name"></span>
+
+    <!-- Models Label -->
+    <span class="provider-models-label" x-show="provider.models"
+      x-text="(typeof provider.models === 'number' ? provider.models + ' models' : provider.models)"></span>
+
+    <!-- Metrics Row -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.4rem;">
+      <span class="provider-latency" x-show="provider.latency_ms"
+        x-text="(provider.latency_ms || 0) + 'ms'"></span>
+      <span class="provider-uptime" x-show="provider.uptime"
+        x-text="(provider.uptime || '---') + ' Up'"></span>
+      <span class="provider-info-value" x-show="!provider.latency_ms && !provider.uptime"
+        x-text="provider.status || 'unknown'"></span>
     </div>
   </div>
 </div>

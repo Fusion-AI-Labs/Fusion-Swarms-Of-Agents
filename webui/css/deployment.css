@@ -39,12 +39,12 @@
 }
 
 .deploy-header h2 .material-symbols-outlined {
-  font-size: 24px;
+  font-size: 30px;
   color: #22c55e;
 }
 
 .deploy-header .deploy-count {
-  font-size: 0.75rem;
+  font-size: 0.94rem;
   background: rgba(34, 197, 94, 0.15);
   color: #22c55e;
   padding: 0.15rem 0.5rem;
@@ -67,7 +67,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.5rem 1rem;
-  font-size: 0.8rem;
+  font-size: 1.0rem;
   font-weight: 500;
   color: var(--color-text-secondary, #888);
   background: none;
@@ -87,7 +87,7 @@
 }
 
 .deploy-tab .material-symbols-outlined {
-  font-size: 16px;
+  font-size: 20px;
 }
 
 /* ===== Content ===== */
@@ -121,7 +121,7 @@
 }
 
 .deploy-card-name {
-  font-size: 0.95rem;
+  font-size: 1.19rem;
   font-weight: 600;
   color: var(--color-text, #e0e0e0);
 }
@@ -131,12 +131,12 @@
   align-items: center;
   gap: 0.6rem;
   flex-wrap: wrap;
-  font-size: 0.75rem;
+  font-size: 0.94rem;
   color: var(--color-text-secondary, #888);
 }
 
 .deploy-card-url {
-  font-size: 0.72rem;
+  font-size: 0.9rem;
   color: #22c55e;
   text-decoration: none;
   word-break: break-all;
@@ -182,7 +182,7 @@
 }
 
 .deploy-env-detail {
-  font-size: 0.75rem;
+  font-size: 0.94rem;
   color: var(--color-text-secondary, #888);
   display: flex;
   align-items: center;
@@ -214,11 +214,11 @@
   border: 1px solid var(--color-border, #333);
   border-radius: 6px;
   padding: 0.35rem 0.6rem;
-  font-size: 0.75rem;
+  font-size: 0.94rem;
 }
 
 .deploy-log-controls label {
-  font-size: 0.75rem;
+  font-size: 0.94rem;
   color: var(--color-text-secondary, #888);
   display: flex;
   align-items: center;
@@ -231,7 +231,7 @@
   border-radius: 6px;
   padding: 0.75rem;
   font-family: "JetBrains Mono", "Fira Code", monospace;
-  font-size: 0.72rem;
+  font-size: 0.9rem;
   line-height: 1.5;
   max-height: 400px;
   overflow-y: auto;
@@ -244,7 +244,7 @@
 /* ===== Badges ===== */
 
 .deploy-badge {
-  font-size: 0.65rem;
+  font-size: 0.81rem;
   padding: 0.12rem 0.45rem;
   border-radius: 999px;
   font-weight: 500;
@@ -273,7 +273,7 @@
   border: 1px solid var(--color-border, #222);
   background: var(--color-panel, #111);
   color: var(--color-text, #ccc);
-  font-size: 0.72rem;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -285,7 +285,7 @@
 }
 
 .deploy-btn .material-symbols-outlined {
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .deploy-btn.primary {
@@ -316,7 +316,7 @@
   justify-content: center;
   padding: 3rem 1rem;
   color: var(--color-text-secondary, #666);
-  font-size: 0.85rem;
+  font-size: 1.06rem;
   text-align: center;
   gap: 0.5rem;
 }

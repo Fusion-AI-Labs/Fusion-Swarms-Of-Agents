@@ -9,61 +9,84 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.workflowsStore.init()">
-    <div class="wf-dashboard">
+  <div x-data="{ fontSize: 'M' }" x-init="$store.workflowsStore.init()"
+    :class="'wfp-font-' + fontSize.toLowerCase()">
+
+    <div class="wfp-dashboard">
 
       <!-- Header -->
-      <div class="wf-header">
+      <div class="wfp-header">
         <h2>
           <span class="material-symbols-outlined">account_tree</span>
-          Workflows & Pipelines
+          Workflows &amp; Pipelines
         </h2>
-        <div style="display: flex; align-items: center; gap: 1rem;">
-          <div class="wf-header-stats">
-            Total: <span x-text="$store.workflowsStore.workflowCount"></span>
-            &middot;
-            Running: <span x-text="$store.workflowsStore.runningCount"></span>
-            &middot;
-            Completed: <span x-text="$store.workflowsStore.completedCount"></span>
+        <div class="wfp-header-right">
+          <!-- Font Size Control -->
+          <div class="wfp-font-size-picker">
+            <button class="wfp-font-size-btn" :class="fontSize === 'S' ? 'active' : ''"
+              @click="fontSize = 'S'">S</button>
+            <button class="wfp-font-size-btn" :class="fontSize === 'M' ? 'active' : ''"
+              @click="fontSize = 'M'">M</button>
+            <button class="wfp-font-size-btn" :class="fontSize === 'L' ? 'active' : ''"
+              @click="fontSize = 'L'">L</button>
+            <button class="wfp-font-size-btn" :class="fontSize === 'XL' ? 'active' : ''"
+              @click="fontSize = 'XL'">XL</button>
           </div>
-          <button class="wf-btn" @click="$store.workflowsStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.workflowsStore.loading ? 'spin' : ''">refresh</span>
+
+          <!-- Floating Stats -->
+          <div style="display: flex; gap: 0.6rem;">
+            <div class="wfp-floating-stat">
+              <div class="wfp-floating-stat-label">Total</div>
+              <div class="wfp-floating-stat-value" x-text="$store.workflowsStore.workflowCount"></div>
+            </div>
+            <div class="wfp-floating-stat" style="border-left-color: #3b82f6;">
+              <div class="wfp-floating-stat-label">Running</div>
+              <div class="wfp-floating-stat-value" style="color: #3b82f6;" x-text="$store.workflowsStore.runningCount"></div>
+            </div>
+            <div class="wfp-floating-stat" style="border-left-color: #a3be8c;">
+              <div class="wfp-floating-stat-label">Done</div>
+              <div class="wfp-floating-stat-value" style="color: #a3be8c;" x-text="$store.workflowsStore.completedCount"></div>
+            </div>
+          </div>
+
+          <button class="wfp-btn" @click="$store.workflowsStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.workflowsStore.loading ? 'wfp-spin' : ''">refresh</span>
             Refresh
           </button>
         </div>
       </div>
 
       <!-- Tabs -->
-      <div class="wf-tabs">
-        <button class="wf-tab" :class="$store.workflowsStore.activeTab === 'list' ? 'active' : ''"
+      <div class="wfp-tabs">
+        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'list' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('list')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">list</span>
+          <span class="material-symbols-outlined">list</span>
           Workflows
         </button>
-        <button class="wf-tab" :class="$store.workflowsStore.activeTab === 'editor' ? 'active' : ''"
+        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'editor' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('editor')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">edit</span>
+          <span class="material-symbols-outlined">edit</span>
           Editor
         </button>
-        <button class="wf-tab" :class="$store.workflowsStore.activeTab === 'runs' ? 'active' : ''"
+        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'runs' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('runs')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">history</span>
+          <span class="material-symbols-outlined">history</span>
           Runs
         </button>
-        <button class="wf-tab" :class="$store.workflowsStore.activeTab === 'triggers' ? 'active' : ''"
+        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'triggers' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('triggers')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">bolt</span>
+          <span class="material-symbols-outlined">bolt</span>
           Triggers
         </button>
-        <button class="wf-tab" :class="$store.workflowsStore.activeTab === 'errors' ? 'active' : ''"
+        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'errors' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('errors')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">error</span>
+          <span class="material-symbols-outlined">error</span>
           Errors
         </button>
       </div>
 
       <!-- Content -->
-      <div class="wf-content">
+      <div class="wfp-content">
         <template x-if="$store.workflowsStore.activeTab === 'list'">
           <x-component path="/components/workflows/workflow-list.html"></x-component>
         </template>
@@ -83,9 +106,9 @@
 
       <!-- Error Display -->
       <template x-if="$store.workflowsStore.error">
-        <div class="wf-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+        <div class="wfp-card" style="border-color: #ef4444; margin-top: 1.25rem;">
+          <div style="color: #ef4444; font-size: calc(15px * var(--wfp-font-scale)); display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
             <span x-text="$store.workflowsStore.error"></span>
           </div>
         </div>
@@ -94,13 +117,5 @@
     </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin { animation: spin 1s linear infinite; }
-</style>
 
 </html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>UI Gen: Desktop Theme Architect</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#101d22",
+                        "nord-slate": "#2e3440",
+                        "nord-deep": "#1a2327",
+                        "theme-nord": "#88c0d0",
+                        "theme-gruv-bg": "#282828",
+                        "theme-gruv-fg": "#ebdbb2",
+                        "theme-arch": "#1793d1",
+                        "theme-breeze": "#3daee9",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #101d22;
+        }
+        .theme-grid-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(19, 182, 236, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to bottom, rgba(19, 182, 236, 0) 0%, rgba(19, 182, 236, 0.1) 50%, rgba(19, 182, 236, 0) 100%);
+            position: absolute;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-slate-200 min-h-screen pb-16 theme-grid-pattern">
+<header class="sticky top-0 z-50 bg-nord-deep/90 backdrop-blur-xl border-b border-primary/20 p-4">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">architecture</span>
+<h1 class="text-sm font-bold tracking-[0.2em] uppercase">Theme Architect</h1>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10">
+<span class="text-[10px] font-mono text-emerald-400">WAYLAND v1.23</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between mt-4">
+<div class="flex gap-4">
+<div class="flex flex-col">
+<span class="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Active Themes</span>
+<span class="text-xl font-mono font-bold text-primary">08</span>
+</div>
+<div class="w-[1px] h-8 bg-primary/20 mx-2"></div>
+<div class="flex flex-col">
+<span class="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Current Env</span>
+<span class="text-xl font-mono font-bold text-slate-200">PLASMA_KDE</span>
+</div>
+</div>
+<button class="bg-primary hover:bg-primary/80 text-background-dark px-4 py-2 text-xs font-black rounded flex items-center gap-2 transition-all">
+<span class="material-symbols-outlined text-sm">add_box</span>
+            CREATE NEW
+        </button>
+</div>
+</header>
+<nav class="flex px-4 border-b border-white/5 bg-nord-deep/40">
+<button class="px-4 py-3 text-xs font-bold tracking-widest text-primary border-b-2 border-primary">THEMES</button>
+<button class="px-4 py-3 text-xs font-bold tracking-widest text-slate-500 hover:text-slate-300">PALETTES</button>
+<button class="px-4 py-3 text-xs font-bold tracking-widest text-slate-500 hover:text-slate-300">ASSETS</button>
+<button class="px-4 py-3 text-xs font-bold tracking-widest text-slate-500 hover:text-slate-300">HISTORY</button>
+</nav>
+<main class="p-4 space-y-4">
+<div class="flex gap-2">
+<div class="relative flex-grow">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">search</span>
+<input class="w-full bg-nord-slate/30 border border-primary/20 rounded px-9 py-2 text-xs font-mono placeholder:text-slate-600 focus:outline-none focus:border-primary/50" placeholder="SEARCH SYSTEM THEMES..." type="text"/>
+</div>
+<button class="p-2 border border-primary/20 rounded bg-nord-slate/30">
+<span class="material-symbols-outlined text-primary">filter_list</span>
+</button>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<div class="bg-nord-deep border border-primary/30 rounded-lg overflow-hidden group">
+<div class="h-24 bg-gradient-to-r from-[#2e3440] via-[#3b4252] to-[#4c566a] relative flex items-end p-3">
+<div class="absolute top-2 right-2 px-2 py-0.5 bg-primary/20 border border-primary/40 rounded text-[9px] font-bold text-primary">ACTIVE</div>
+<div class="flex gap-1.5">
+<div class="size-6 rounded-full border border-white/20" style="background-color: #88c0d0;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #81a1c1;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #5e81ac;"></div>
+</div>
+</div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h3 class="font-bold text-sm tracking-tight">Nordic Aurora</h3>
+<p class="text-[10px] text-slate-500 font-mono">ID: system.nord.01</p>
+</div>
+<span class="text-[10px] font-mono text-slate-400">Ver 2.4.0</span>
+</div>
+<div class="bg-black/20 p-2 rounded mb-4">
+<p class="text-[10px] font-mono text-slate-300 mb-1">Typography</p>
+<p class="text-xs font-display font-medium">Space Grotesk / JetBrains Mono</p>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 border border-primary/40 bg-primary/10 text-primary text-[10px] font-bold tracking-widest hover:bg-primary hover:text-nord-deep transition-all">APPLY</button>
+<button class="py-2 border border-white/10 bg-white/5 text-white text-[10px] font-bold tracking-widest hover:bg-white/10 transition-all uppercase">Edit</button>
+</div>
+</div>
+</div>
+<div class="bg-nord-deep border border-white/10 rounded-lg overflow-hidden group">
+<div class="h-24 bg-gradient-to-r from-[#31363b] via-[#232629] to-[#3daee9] relative flex items-end p-3">
+<div class="flex gap-1.5">
+<div class="size-6 rounded-full border border-white/20" style="background-color: #3daee9;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #2ecc71;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #f67400;"></div>
+</div>
+</div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h3 class="font-bold text-sm tracking-tight">Breeze Dark</h3>
+<p class="text-[10px] text-slate-500 font-mono">ID: plasma.breeze.dark</p>
+</div>
+<span class="text-[10px] font-mono text-slate-400">Ver 5.27.0</span>
+</div>
+<div class="bg-black/20 p-2 rounded mb-4">
+<p class="text-[10px] font-mono text-slate-300 mb-1">Typography</p>
+<p class="text-xs font-sans font-medium">Noto Sans / Hack Mono</p>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary hover:text-nord-deep transition-all">APPLY</button>
+<button class="py-2 border border-white/10 bg-white/5 text-white text-[10px] font-bold tracking-widest hover:bg-white/10 transition-all uppercase">Edit</button>
+</div>
+</div>
+</div>
+<div class="bg-nord-deep border border-white/10 rounded-lg overflow-hidden group">
+<div class="h-24 bg-gradient-to-r from-[#282828] via-[#fb4934] to-[#b8bb26] relative flex items-end p-3">
+<div class="flex gap-1.5">
+<div class="size-6 rounded-full border border-white/20" style="background-color: #fb4934;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #b8bb26;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #fabd2f;"></div>
+</div>
+</div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h3 class="font-bold text-sm tracking-tight">Retro Gruvbox</h3>
+<p class="text-[10px] text-slate-500 font-mono">ID: community.gruvbox</p>
+</div>
+<span class="text-[10px] font-mono text-slate-400">Ver 1.0.2</span>
+</div>
+<div class="bg-black/20 p-2 rounded mb-4">
+<p class="text-[10px] font-mono text-slate-300 mb-1">Typography</p>
+<p class="text-xs font-mono font-medium">Fira Code / IBM Plex Mono</p>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary hover:text-nord-deep transition-all">APPLY</button>
+<button class="py-2 border border-white/10 bg-white/5 text-white text-[10px] font-bold tracking-widest hover:bg-white/10 transition-all uppercase">Edit</button>
+</div>
+</div>
+</div>
+<div class="bg-nord-deep border border-white/10 rounded-lg overflow-hidden group">
+<div class="h-24 bg-gradient-to-r from-[#1793d1] via-[#333333] to-[#000000] relative flex items-end p-3">
+<div class="flex gap-1.5">
+<div class="size-6 rounded-full border border-white/20" style="background-color: #1793d1;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #ffffff;"></div>
+<div class="size-6 rounded-full border border-white/20" style="background-color: #333333;"></div>
+</div>
+</div>
+<div class="p-4">
+<div class="flex justify-between items-start mb-3">
+<div>
+<h3 class="font-bold text-sm tracking-tight">Arch Linux Core</h3>
+<p class="text-[10px] text-slate-500 font-mono">ID: arch.official.dark</p>
+</div>
+<span class="text-[10px] font-mono text-slate-400">Ver 6.1.0</span>
+</div>
+<div class="bg-black/20 p-2 rounded mb-4">
+<p class="text-[10px] font-mono text-slate-300 mb-1">Typography</p>
+<p class="text-xs font-mono font-medium">Source Code Pro</p>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 border border-primary/40 text-primary text-[10px] font-bold tracking-widest hover:bg-primary hover:text-nord-deep transition-all">APPLY</button>
+<button class="py-2 border border-white/10 bg-white/5 text-white text-[10px] font-bold tracking-widest hover:bg-white/10 transition-all uppercase">Edit</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer class="fixed bottom-0 w-full z-50 bg-[#0d1417] border-t border-primary/20 px-4 py-2 flex items-center justify-between text-[10px] font-mono">
+<div class="flex gap-4">
+<div class="flex items-center gap-1.5">
+<span class="size-1.5 bg-primary rounded-full animate-pulse"></span>
+<span class="text-primary font-bold">TTY1</span>
+</div>
+<div class="flex items-center gap-1.5 text-slate-400">
+<span class="material-symbols-outlined text-[12px]">memory</span>
+<span>4.8/16.0 GB</span>
+</div>
+</div>
+<div class="flex gap-3 text-slate-400 uppercase">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">database</span>
+<span>SYNCED</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+<span>14:32</span>
+</div>
+</div>
+</footer>
+<div class="hidden">
+<img data-alt="Theme palette preview" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwxv421rlwYsv2Yb79540Z019eael1O79-4gpYF9CsTPyr9oq6RYDkh-VmtgaTLAjwgJbixQiky7FerOhuXgX7EKxTRTJOq8_ceI3ZylXHcFgFImadMBgLEpBqWAxJcija-TXGnCU8R3-9qPNc3ErJL8m0IPeLURpNpqaXHKqM4AS6RVJweDQVRTJ0UURrCnC2DyfJaIPUEKPbFUWSRNJGfHSSJZs8HrSDEdMgZCPCP_r5zWRlPbuSwQYG_ryPYKcK2mYp9sF0-RQ"/>
+<img data-alt="Typography sample preview" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCjxPZu1-4-lzNVeAzhhj7H8zBugJynmuQfM3SF4XCEE9Nr6ryPSBp3XJp2C-DCxNKdJv13qvPLB-xCoMGzjH7OteW3AmSDNqxs1qdckR6TpSN7RLS5NJNdTc1kLNTN4Ztv325wjnGZm2LoNrCf1BcK7jg_5Qu0bGFIMC75xoE9AcKOstddcXZm-L351qp0G5H7DduTJL8Dn4U-1oLe59B9g4J8W_whizfPVIIiiGs8rZNgy3SgOqC0IK6S3DQKyXalpzGn_pdR6I"/>
+</div>
+
+</body></html>

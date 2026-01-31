@@ -6,26 +6,48 @@
   <link rel="stylesheet" href="/css/voice.css">
 </head>
 <body>
-  <div x-data x-init="$store.voiceStore.init()" x-destroy="$store.voiceStore.destroy()">
+  <div x-data="{
+    fontSize: 'M',
+    setFontSize(size) {
+      this.fontSize = size;
+      const scales = { S: 0.85, M: 1, L: 1.15, XL: 1.3 };
+      document.documentElement.style.setProperty('--vc-font-scale', scales[size] || 1);
+    }
+  }" x-init="$store.voiceStore.init()" x-destroy="$store.voiceStore.destroy()">
     <template x-if="$store.voiceStore">
       <div class="voice-dashboard">
 
-        <!-- Header -->
+        <!-- Header with glassmorphism -->
         <div class="voice-header">
-          <h2>Voice & Companion</h2>
-          <div class="voice-header-status">
-            <span class="voice-badge" :class="$store.voiceStore.voiceReady ? 'voice-badge-ready' : 'voice-badge-offline'">
-              <span class="material-symbols-outlined" x-text="$store.voiceStore.voiceReady ? 'mic' : 'mic_off'"></span>
-              <span x-text="$store.voiceStore.voiceReady ? 'Voice Ready' : 'Voice Offline'"></span>
-            </span>
-            <span class="voice-badge" :class="$store.voiceStore.isListening ? 'voice-badge-active' : ''" x-show="$store.voiceStore.wakeWord.enabled">
-              <span class="material-symbols-outlined">hearing</span>
-              Listening
-            </span>
+          <h2>
+            <span class="material-symbols-outlined">record_voice_over</span>
+            Voice &amp; Companion
+          </h2>
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <div class="voice-header-status">
+              <span class="voice-badge" :class="$store.voiceStore.voiceReady ? 'voice-badge-ready' : 'voice-badge-offline'">
+                <span class="material-symbols-outlined" x-text="$store.voiceStore.voiceReady ? 'mic' : 'mic_off'"></span>
+                <span x-text="$store.voiceStore.voiceReady ? 'Voice Ready' : 'Voice Offline'"></span>
+              </span>
+              <span class="voice-badge" :class="$store.voiceStore.isListening ? 'voice-badge-active' : ''" x-show="$store.voiceStore.wakeWord.enabled">
+                <span class="material-symbols-outlined">hearing</span>
+                Listening
+              </span>
+            </div>
+            <!-- Font Size Control -->
+            <div class="vc-font-control">
+              <template x-for="s in ['S','M','L','XL']" :key="s">
+                <button class="vc-font-btn"
+                  :class="{'vc-font-active': fontSize === s}"
+                  @click="setFontSize(s)"
+                  x-text="s">
+                </button>
+              </template>
+            </div>
           </div>
         </div>
 
-        <!-- Tabs -->
+        <!-- Tabs with glassmorphism pill -->
         <div class="voice-tabs">
           <template x-for="tab in [
             {id: 'profiles', icon: 'person', label: 'Profiles'},

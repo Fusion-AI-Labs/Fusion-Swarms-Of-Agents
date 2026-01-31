@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nord Tech Console - Budget Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "nord-red": "#bf616a",
+                        "nord-bg": "#101d22",
+                        "nord-surface": "#1a2a30",
+                        "nord-border": "#2d3d44",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#101d22",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .nord-grid {
+            background-image: radial-gradient(circle, #2d3d44 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .digital-glow {
+            text-shadow: 0 0 10px rgba(191, 97, 106, 0.5);
+        }
+        .primary-glow {
+            filter: drop-shadow(0 0 4px rgba(19, 182, 236, 0.4));
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 4px;
+            background: #13b6ec;
+            cursor: pointer;
+            margin-top: -6px;
+            border: 2px solid #101d22;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #2d3d44;
+            border-radius: 3px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-display">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-nord-border">
+<div class="flex items-center justify-between px-4 py-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">terminal</span>
+<h1 class="text-sm font-bold tracking-widest uppercase">Nord Console</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-xl">search</button>
+<button class="material-symbols-outlined text-xl">account_circle</button>
+</div>
+</div>
+<!-- Tab Navigation (Compact) -->
+<nav class="flex px-4 gap-6">
+<a class="flex flex-col items-center py-2 text-slate-500 dark:text-slate-400 border-b-2 border-transparent hover:text-primary transition-colors" href="#">
+<span class="text-xs font-bold uppercase tracking-tighter">Tiers</span>
+</a>
+<a class="flex flex-col items-center py-2 text-primary border-b-2 border-primary" href="#">
+<span class="text-xs font-bold uppercase tracking-tighter">Budget</span>
+</a>
+</nav>
+</header>
+<main class="flex-1 overflow-y-auto pb-8">
+<!-- Status Display (Digital Readout) -->
+<section class="p-4 mt-2">
+<div class="bg-nord-surface/40 border border-nord-border rounded-lg p-5 flex flex-col items-center justify-center text-center">
+<span class="text-[10px] uppercase tracking-[0.2em] text-slate-500 mb-1">System Status</span>
+<p class="text-nord-red text-2xl font-bold tracking-[0.1em] digital-glow uppercase">
+                    &gt; OVER BUDGET_
+                </p>
+<p class="text-nord-red/80 text-sm mt-1 font-mono">Usage: 115.4%</p>
+</div>
+</section>
+<!-- Spending Graph Section -->
+<section class="px-4 py-2">
+<div class="bg-nord-surface/20 border border-nord-border rounded-lg overflow-hidden nord-grid">
+<div class="p-4 flex justify-between items-end">
+<div>
+<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">30-Day Usage Trend</h3>
+<p class="text-3xl font-bold mt-1 text-white tracking-tight">$4,280.00</p>
+</div>
+<div class="text-right">
+<span class="text-[10px] bg-nord-red/20 text-nord-red px-2 py-0.5 rounded border border-nord-red/30">CRITICAL</span>
+</div>
+</div>
+<div class="relative h-[220px] w-full px-2">
+<!-- Graph SVG -->
+<svg class="w-full h-full primary-glow" preserveaspectratio="none" viewbox="0 0 400 150">
+<defs>
+<lineargradient id="lineGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#13b6ec" stop-opacity="0.2"></stop>
+<stop offset="100%" stop-color="#13b6ec" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<!-- Area Fill -->
+<path d="M0,120 Q40,110 80,130 T160,90 T240,100 T320,40 T400,20 L400,150 L0,150 Z" fill="url(#lineGradient)"></path>
+<!-- Line -->
+<path d="M0,120 Q40,110 80,130 T160,90 T240,100 T320,40 T400,20" fill="none" stroke="#13b6ec" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Threshold Line -->
+<line opacity="0.6" stroke="#bf616a" stroke-dasharray="4,4" stroke-width="1" x1="0" x2="400" y1="60" y2="60"></line>
+</svg>
+<!-- Time Labels -->
+<div class="flex justify-between px-2 pt-2 pb-4 text-[10px] text-slate-500 font-mono">
+<span>30D AGO</span>
+<span>15D AGO</span>
+<span>TODAY</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Stats Grid -->
+<section class="grid grid-cols-2 gap-3 px-4 py-4">
+<div class="bg-nord-surface/60 border border-nord-border p-3 rounded-lg">
+<p class="text-[10px] uppercase text-slate-500 font-bold">Projection</p>
+<p class="text-lg font-bold text-white">$4,850</p>
+<p class="text-[10px] text-nord-red">+18.2% vs Plan</p>
+</div>
+<div class="bg-nord-surface/60 border border-nord-border p-3 rounded-lg">
+<p class="text-[10px] uppercase text-slate-500 font-bold">Days Remaining</p>
+<p class="text-lg font-bold text-white">04</p>
+<p class="text-[10px] text-primary">Billing Cycle</p>
+</div>
+</section>
+<!-- Budget Controls -->
+<section class="px-4 py-4">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary text-sm">settings_input_component</span>
+<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Control Console</h3>
+</div>
+<div class="space-y-6 bg-nord-surface/40 border border-nord-border rounded-lg p-5">
+<!-- Hard Cap -->
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<label class="text-xs font-medium text-slate-300">HARD BUDGET CAP</label>
+<span class="text-xs font-mono text-primary bg-primary/10 px-2 py-0.5 rounded">$5,000.00</span>
+</div>
+<input class="w-full h-2 rounded-lg appearance-none cursor-pointer" max="10000" min="1000" type="range" value="5000"/>
+<div class="flex justify-between text-[9px] text-slate-500 font-mono">
+<span>$1K</span>
+<span>$10K</span>
+</div>
+</div>
+<!-- Soft Cap -->
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<label class="text-xs font-medium text-slate-300">SOFT WARNING CAP</label>
+<span class="text-xs font-mono text-primary bg-primary/10 px-2 py-0.5 rounded">$3,500.00</span>
+</div>
+<input class="w-full h-2 rounded-lg appearance-none cursor-pointer opacity-80" max="10000" min="1000" type="range" value="3500"/>
+<div class="flex justify-between text-[9px] text-slate-500 font-mono">
+<span>$1K</span>
+<span>$10K</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="pt-2 flex gap-3">
+<button class="flex-1 bg-primary text-background-dark text-xs font-bold py-3 rounded uppercase tracking-widest hover:bg-primary/90 transition-all">
+                        Commit Changes
+                    </button>
+<button class="px-4 border border-nord-border text-slate-400 text-xs font-bold py-3 rounded uppercase tracking-widest">
+                        Reset
+                    </button>
+</div>
+</div>
+</section>
+<!-- Footer Terminal Note -->
+<footer class="px-4 py-8 text-center">
+<p class="text-[10px] font-mono text-slate-600 uppercase tracking-tighter">
+                Session: Wayland-1 | Kernel: 6.5.9-arch1-1
+            </p>
+</footer>
+</main>
+<!-- Navigation Bar (iOS Style) -->
+<nav class="bg-background-light dark:bg-background-dark border-t border-nord-border pb-6 pt-2 px-6 flex justify-between items-center">
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] uppercase font-bold">Overview</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined">payments</span>
+<span class="text-[10px] uppercase font-bold">Budget</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">layers</span>
+<span class="text-[10px] uppercase font-bold">Tiers</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] uppercase font-bold">Config</span>
+</button>
+</nav>
+</body></html>

@@ -3,7 +3,8 @@
 .dashboard-page {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 1.5rem;
   background-color: var(--color-chat-background, #0a0a0a);
@@ -31,15 +32,15 @@
 
 .dashboard-page-header h2 {
   margin: 0;
-  font-size: 1.3rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .dashboard-page-header h2 .material-symbols-outlined {
-  font-size: 24px;
+  font-size: 30px;
   color: var(--color-primary, #3b82f6);
 }
 
@@ -77,7 +78,7 @@
 }
 
 .widget-card-title {
-  font-size: 0.85rem;
+  font-size: 1.19rem;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -86,7 +87,7 @@
 }
 
 .widget-card-title .material-symbols-outlined {
-  font-size: 18px;
+  font-size: 22px;
   color: var(--color-primary, #3b82f6);
 }
 
@@ -98,8 +99,8 @@
 }
 
 .widget-card-subtitle {
-  font-size: 0.72rem;
-  color: var(--color-text-secondary, #888);
+  font-size: 1.06rem;
+  color: var(--color-text-secondary, #a0a0a0);
 }
 
 /* ===== Status Indicators ===== */
@@ -118,8 +119,8 @@
 .status-dot.warning { background-color: #f59e0b; }
 
 .status-badge {
-  font-size: 0.65rem;
-  padding: 0.15rem 0.5rem;
+  font-size: 0.98rem;
+  padding: 0.2rem 0.55rem;
   border-radius: 999px;
   font-weight: 500;
   text-transform: uppercase;
@@ -147,7 +148,7 @@
   gap: 0.5rem;
   padding: 0.4rem 0;
   border-bottom: 1px solid var(--color-border, #1a1a1a);
-  font-size: 0.78rem;
+  font-size: 1.12rem;
 }
 
 .activity-item:last-child {
@@ -155,8 +156,8 @@
 }
 
 .activity-time {
-  color: var(--color-text-secondary, #666);
-  font-size: 0.68rem;
+  color: var(--color-text-secondary, #888);
+  font-size: 1.0rem;
   white-space: nowrap;
   min-width: 50px;
 }
@@ -187,12 +188,12 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0.45rem 0.85rem;
   border-radius: 6px;
   border: 1px solid var(--color-border, #222);
   background: var(--color-panel, #111);
-  color: var(--color-text, #ccc);
-  font-size: 0.78rem;
+  color: var(--color-text, #e0e0e0);
+  font-size: 1.12rem;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -204,7 +205,7 @@
 }
 
 .quick-action-btn .material-symbols-outlined {
-  font-size: 16px;
+  font-size: 20px;
 }
 
 /* ===== Provider Grid (compact) ===== */
@@ -219,10 +220,10 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.55rem;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.03);
-  font-size: 0.72rem;
+  font-size: 1.06rem;
 }
 
 /* ===== Responsive ===== */

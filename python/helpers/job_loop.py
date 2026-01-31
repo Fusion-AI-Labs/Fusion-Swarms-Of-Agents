@@ -39,6 +39,12 @@ async def scheduler_tick():
     scheduler = TaskScheduler.get()
     # Run the scheduler tick
     await scheduler.tick()
+    # Run archive/trash cleanup
+    try:
+        from python.helpers import chat_archive
+        chat_archive.run_cleanup()
+    except Exception as e:
+        PrintStyle().error("Archive cleanup error: " + errors.error_text(e))
 
 
 def pause_loop():

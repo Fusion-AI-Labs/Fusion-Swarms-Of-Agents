@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MCP Tiling Tools Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#188bcd",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0a0c0e", // Deep charcoal/Arch vibe
+                        "surface-dark": "#111b21",
+                        "border-accent": "#188bcd",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0px", // Sharper for tiling look
+                        "lg": "0.125rem",
+                        "xl": "0.25rem",
+                        "full": "9999px",
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .tiling-border {
+            border: 1px solid #188bcd;
+        }
+        .status-bar-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: -0.02em;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0c0e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #188bcd;
+        }
+        .active-tab-glow {
+            box-shadow: 0 0 10px rgba(24, 139, 205, 0.3);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-200 min-h-screen flex flex-col overflow-hidden">
+<!-- Top Status Bar (Waybar style) -->
+<header class="h-8 bg-black border-b border-primary/30 flex items-center justify-between px-2 shrink-0">
+<div class="flex items-center gap-3">
+<span class="status-bar-text text-primary font-bold">[ ARCH-MCP ]</span>
+<span class="status-bar-text text-white/60">WS: 02/TOOLS</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">memory</span>
+<span class="status-bar-text">4.2G/16G</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-green-500">terminal</span>
+<span class="status-bar-text text-green-500">SRV: OK</span>
+</div>
+<span class="status-bar-text text-white/40">12:45:08</span>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- Vertical Sidebar Navigation -->
+<nav class="w-16 border-r border-primary/20 flex flex-col items-center py-4 gap-6 bg-black/40">
+<a class="group flex flex-col items-center gap-1 text-white/40 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-2xl">dns</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Servers</span>
+</a>
+<a class="group flex flex-col items-center gap-1 text-primary active-tab-glow relative" href="#">
+<div class="absolute -left-1 w-1 h-8 bg-primary rounded-r"></div>
+<span class="material-symbols-outlined text-2xl">construction</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Tools</span>
+</a>
+<a class="group flex flex-col items-center gap-1 text-white/40 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-2xl">settings_input_component</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Config</span>
+</a>
+<div class="mt-auto flex flex-col gap-4 pb-4">
+<span class="material-symbols-outlined text-white/20 text-xl cursor-pointer hover:text-white">info</span>
+<span class="material-symbols-outlined text-white/20 text-xl cursor-pointer hover:text-white">power_settings_new</span>
+</div>
+</nav>
+<!-- Main Content Area (Tiled Layout) -->
+<main class="flex-1 flex flex-col p-3 gap-3 overflow-hidden">
+<!-- Search Tile -->
+<section class="tiling-border bg-black/60 p-1 flex items-center shrink-0">
+<div class="px-3 text-primary">
+<span class="material-symbols-outlined text-lg">terminal</span>
+</div>
+<input class="w-full bg-transparent border-none focus:ring-0 text-primary font-mono text-sm placeholder:text-primary/30 py-2" placeholder='$ mcp-tool-query --active --search="*"' type="text"/>
+</section>
+<!-- Table Header Section -->
+<div class="flex items-end justify-between px-1">
+<h2 class="text-xs font-bold text-primary/80 uppercase tracking-widest font-mono">
+                    [ ACTIVE_TOOLS_MANIFEST ]
+                </h2>
+<span class="text-[10px] font-mono text-white/40">Found: 14 tools</span>
+</div>
+<!-- Scrollable Tools Table Tile -->
+<section class="flex-1 tiling-border bg-[#0d1317] overflow-y-auto">
+<table class="w-full border-collapse font-mono text-xs">
+<thead class="sticky top-0 bg-primary/10 border-b border-primary/30 backdrop-blur-sm">
+<tr>
+<th class="p-3 text-left font-bold text-primary uppercase">Tool Identifier</th>
+<th class="p-3 text-left font-bold text-primary uppercase hidden sm:table-cell">Source</th>
+<th class="p-3 text-right font-bold text-primary uppercase">Ops</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-primary/10">
+<!-- Tool Row 1 -->
+<tr class="hover:bg-primary/5 group">
+<td class="p-3">
+<div class="flex flex-col">
+<span class="text-white font-medium">fetch_web_page</span>
+<span class="text-[10px] text-white/40 mt-1">Tags: [network, scraper]</span>
+</div>
+</td>
+<td class="p-3 text-white/60 hidden sm:table-cell">browser-mcp</td>
+<td class="p-3 text-right">
+<button class="tiling-border border-primary/50 px-2 py-1 text-[10px] text-primary hover:bg-primary hover:text-white transition-all uppercase font-bold">
+                                    Invoke
+                                </button>
+</td>
+</tr>
+<!-- Tool Row 2 -->
+<tr class="hover:bg-primary/5 group">
+<td class="p-3">
+<div class="flex flex-col">
+<span class="text-white font-medium">query_postgres</span>
+<span class="text-[10px] text-white/40 mt-1">Tags: [db, read, sql]</span>
+</div>
+</td>
+<td class="p-3 text-white/60 hidden sm:table-cell">db-service-01</td>
+<td class="p-3 text-right">
+<button class="tiling-border border-primary/50 px-2 py-1 text-[10px] text-primary hover:bg-primary hover:text-white transition-all uppercase font-bold">
+                                    Invoke
+                                </button>
+</td>
+</tr>
+<!-- Tool Row 3 (Active/Expanded visual) -->
+<tr class="bg-primary/10 border-l-4 border-l-primary">
+<td class="p-3">
+<div class="flex flex-col">
+<span class="text-primary font-bold italic underline">execute_bash_cmd</span>
+<span class="text-[10px] text-white/40 mt-1">Tags: [shell, dangerous]</span>
+</div>
+</td>
+<td class="p-3 text-white/60 hidden sm:table-cell">local-daemon</td>
+<td class="p-3 text-right">
+<button class="bg-primary text-black px-2 py-1 text-[10px] font-bold uppercase">
+                                    Active
+                                </button>
+</td>
+</tr>
+<!-- Tool Row 4 -->
+<tr class="hover:bg-primary/5 group">
+<td class="p-3">
+<div class="flex flex-col">
+<span class="text-white font-medium">summarize_thread</span>
+<span class="text-[10px] text-white/40 mt-1">Tags: [llm, slack]</span>
+</div>
+</td>
+<td class="p-3 text-white/60 hidden sm:table-cell">slack-adapter</td>
+<td class="p-3 text-right">
+<button class="tiling-border border-primary/50 px-2 py-1 text-[10px] text-primary hover:bg-primary hover:text-white transition-all uppercase font-bold">
+                                    Invoke
+                                </button>
+</td>
+</tr>
+<!-- Tool Row 5 -->
+<tr class="hover:bg-primary/5 group">
+<td class="p-3">
+<div class="flex flex-col">
+<span class="text-white font-medium">read_fs_structure</span>
+<span class="text-[10px] text-white/40 mt-1">Tags: [files, system]</span>
+</div>
+</td>
+<td class="p-3 text-white/60 hidden sm:table-cell">local-daemon</td>
+<td class="p-3 text-right">
+<button class="tiling-border border-primary/50 px-2 py-1 text-[10px] text-primary hover:bg-primary hover:text-white transition-all uppercase font-bold">
+                                    Invoke
+                                </button>
+</td>
+</tr>
+<!-- Tool Row 6 -->
+<tr class="hover:bg-primary/5 group">
+<td class="p-3">
+<div class="flex flex-col">
+<span class="text-white font-medium">send_web_hook</span>
+<span class="text-[10px] text-white/40 mt-1">Tags: [api, push]</span>
+</div>
+</td>
+<td class="p-3 text-white/60 hidden sm:table-cell">webhook-manager</td>
+<td class="p-3 text-right">
+<button class="tiling-border border-primary/50 px-2 py-1 text-[10px] text-primary hover:bg-primary hover:text-white transition-all uppercase font-bold">
+                                    Invoke
+                                </button>
+</td>
+</tr>
+<!-- Tool Row 7 -->
+<tr class="hover:bg-primary/5 group">
+<td class="p-3">
+<div class="flex flex-col">
+<span class="text-white font-medium">generate_image_asset</span>
+<span class="text-[10px] text-white/40 mt-1">Tags: [genai, media]</span>
+</div>
+</td>
+<td class="p-3 text-white/60 hidden sm:table-cell">stable-diff-srv</td>
+<td class="p-3 text-right">
+<button class="tiling-border border-primary/50 px-2 py-1 text-[10px] text-primary hover:bg-primary hover:text-white transition-all uppercase font-bold">
+                                    Invoke
+                                </button>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- Bottom Console Info Tile -->
+<section class="h-16 tiling-border bg-black/80 flex items-center px-4 shrink-0">
+<div class="flex flex-col gap-1 w-full">
+<div class="flex justify-between items-center">
+<span class="status-bar-text text-primary">LOG: Initializing MCP Handshake...</span>
+<span class="status-bar-text text-white/20">PID: 4012</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="h-1 bg-primary w-2/3"></div>
+<div class="h-1 bg-white/10 flex-1"></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Floating Command Palette Hint -->
+<div class="fixed bottom-6 right-6 flex items-center gap-3">
+<div class="bg-primary text-black font-bold px-3 py-1 text-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">keyboard_command_key</span>
+<span>MOD + SPACE</span>
+</div>
+</div>
+</body></html>

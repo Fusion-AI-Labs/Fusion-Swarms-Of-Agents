@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nord Tech MCP Config</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "nord-bg": "#1a232c",
+                        "nord-panel": "#283039",
+                        "nord-blue": "#88c0d0",
+                        "nord-green": "#a3be8c",
+                        "nord-red": "#bf616a",
+                        "nord-yellow": "#ebcb8b"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .custom-glow {
+            text-shadow: 0 0 8px rgba(19, 127, 236, 0.6);
+        }
+        .yaml-syntax-key { color: #88c0d0; }
+        .yaml-syntax-val { color: #a3be8c; }
+        .yaml-syntax-num { color: #b48ead; }
+        .line-numbers { color: #4c566a; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #3b4754; border-radius: 10px; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<div class="flex h-screen w-full flex-col overflow-hidden max-w-[480px] mx-auto border-x border-white/5 bg-nord-bg">
+<!-- Top Bar / KDE Style Header -->
+<div class="flex items-center justify-between px-4 py-3 bg-background-dark/80 backdrop-blur-md border-b border-white/5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">terminal</span>
+<h1 class="text-sm font-bold tracking-tight uppercase">Nord Tech MCP</h1>
+</div>
+<div class="flex gap-3">
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-primary/10 border border-primary/20">
+<span class="size-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_5px_#137fec]"></span>
+<span class="text-[10px] font-mono font-bold text-primary uppercase">Stable</span>
+</div>
+<button class="material-symbols-outlined text-white/50 text-lg hover:text-white transition-colors">settings</button>
+</div>
+</div>
+<!-- High-Density Stats Badges -->
+<div class="flex gap-2 p-3 overflow-x-auto no-scrollbar border-b border-white/5">
+<div class="flex flex-col min-w-[100px] gap-1 rounded-lg p-3 bg-nord-panel/50 border border-white/5">
+<p class="text-white/40 text-[10px] font-bold uppercase tracking-wider">CPU</p>
+<p class="text-white font-mono text-lg font-bold leading-none custom-glow">12.4%</p>
+</div>
+<div class="flex flex-col min-w-[100px] gap-1 rounded-lg p-3 bg-nord-panel/50 border border-white/5">
+<p class="text-white/40 text-[10px] font-bold uppercase tracking-wider">MEM</p>
+<p class="text-white font-mono text-lg font-bold leading-none">4.2<span class="text-xs font-normal opacity-50 ml-0.5">GB</span></p>
+</div>
+<div class="flex flex-col min-w-[100px] gap-1 rounded-lg p-3 bg-nord-panel/50 border border-white/5">
+<p class="text-white/40 text-[10px] font-bold uppercase tracking-wider">SERVERS</p>
+<p class="text-nord-green font-mono text-lg font-bold leading-none">3 <span class="text-xs uppercase opacity-70">Up</span></p>
+</div>
+</div>
+<!-- Tabs Navigation -->
+<div class="bg-nord-bg">
+<div class="flex border-b border-[#3b4754] px-4 gap-6">
+<a class="flex items-center gap-2 border-b-[2px] border-b-transparent text-white/40 pb-2.5 pt-3 transition-all" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest">Status</p>
+</a>
+<a class="flex items-center gap-2 border-b-[2px] border-b-primary text-white pb-2.5 pt-3" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest">Config</p>
+</a>
+<a class="flex items-center gap-2 border-b-[2px] border-b-transparent text-white/40 pb-2.5 pt-3" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest">Servers</p>
+</a>
+<a class="flex items-center gap-2 border-b-[2px] border-b-transparent text-white/40 pb-2.5 pt-3" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest">Logs</p>
+</a>
+</div>
+</div>
+<!-- Split Pane View (Config Active) -->
+<div class="flex-1 flex flex-col overflow-hidden">
+<!-- Header for Editor -->
+<div class="flex items-center justify-between px-4 py-2 bg-nord-panel/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-nord-yellow">description</span>
+<span class="text-[12px] font-mono text-white/70">mcp-config.yaml</span>
+</div>
+<div class="flex gap-4">
+<button class="text-[10px] font-bold uppercase text-nord-blue hover:underline">Auto-Format</button>
+<button class="text-[10px] font-bold uppercase text-primary hover:underline">Revert</button>
+</div>
+</div>
+<!-- Editor & Validation Split -->
+<div class="flex-1 flex flex-col overflow-hidden">
+<!-- YAML Editor Pane -->
+<div class="relative flex-1 bg-[#1a1f26] border-b border-white/5 overflow-hidden flex">
+<!-- Line Numbers -->
+<div class="w-10 bg-black/20 flex flex-col items-center py-4 font-mono text-[10px] line-numbers select-none">
+<div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
+</div>
+<!-- Editor Area -->
+<div class="flex-1 p-4 font-mono text-[13px] leading-relaxed overflow-y-auto whitespace-pre h-full">
+<span class="yaml-syntax-key">version</span>: <span class="yaml-syntax-num">1.2.0</span>
+<span class="yaml-syntax-key">servers</span>:
+  <span class="yaml-syntax-key">- name</span>: <span class="yaml-syntax-val">"nord-alpha"</span>
+<span class="yaml-syntax-key">path</span>: <span class="yaml-syntax-val">"/usr/bin/python3"</span>
+<span class="yaml-syntax-key">args</span>: [<span class="yaml-syntax-val">"-m"</span>, <span class="yaml-syntax-val">"mcp_server"</span>]
+    <span class="yaml-syntax-key">env</span>:
+      <span class="yaml-syntax-key">API_KEY</span>: <span class="yaml-syntax-val">"sk-nord-****"</span>
+<span class="yaml-syntax-key">DEBUG</span>: <span class="yaml-syntax-num">true</span>
+<span class="yaml-syntax-key">- name</span>: <span class="yaml-syntax-val">"storage-node"</span>
+<span class="yaml-syntax-key">type</span>: <span class="yaml-syntax-val">"sqlite"</span>
+<span class="yaml-syntax-key">db_path</span>: <span class="yaml-syntax-val">"./data.db"</span>
+</div>
+<!-- Cursor Simulation -->
+<div class="absolute top-[162px] left-[105px] w-0.5 h-4 bg-primary animate-pulse shadow-[0_0_8px_#137fec]"></div>
+</div>
+<!-- Validation Log Pane -->
+<div class="h-1/4 bg-nord-bg border-t border-white/10 flex flex-col">
+<div class="px-3 py-1.5 flex items-center justify-between border-b border-white/5 bg-black/10">
+<span class="text-[10px] font-bold uppercase tracking-widest text-white/40">Validation</span>
+<span class="flex items-center gap-1 text-[10px] font-bold text-nord-green">
+<span class="material-symbols-outlined text-sm">check_circle</span> PASSED
+                        </span>
+</div>
+<div class="flex-1 overflow-y-auto p-3 font-mono text-[10px] space-y-2">
+<div class="flex gap-2">
+<span class="text-nord-green">[OK]</span>
+<span class="text-white/60">YAML syntax structure verified.</span>
+</div>
+<div class="flex gap-2">
+<span class="text-nord-blue">[INFO]</span>
+<span class="text-white/60">Found 2 server definitions.</span>
+</div>
+<div class="flex gap-2">
+<span class="text-nord-yellow">[WARN]</span>
+<span class="text-white/60">Server 'storage-node' has no health check defined.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Terminal / Logs Section -->
+<div class="bg-black/40 border-t border-white/10 p-3 h-32 overflow-hidden flex flex-col">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-white/50">output</span>
+<span class="text-[10px] font-bold uppercase tracking-widest text-white/50">Server Logs</span>
+</div>
+<div class="flex gap-2">
+<button class="material-symbols-outlined text-sm text-white/30">delete</button>
+<button class="material-symbols-outlined text-sm text-white/30">download</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto font-mono text-[11px] text-white/80 space-y-1">
+<p><span class="text-white/30">[14:22:01]</span> <span class="text-nord-green">nord-alpha</span> connection established.</p>
+<p><span class="text-white/30">[14:22:05]</span> <span class="text-nord-blue">nord-alpha</span> protocol: v2.4-stable</p>
+<p><span class="text-white/30">[14:23:12]</span> <span class="text-white/50">Heartbeat sent to primary gateway...</span></p>
+<p><span class="text-white/30">[14:23:15]</span> <span class="text-nord-green">ACK</span> received from 127.0.0.1</p>
+<p><span class="text-white/30">[14:24:00]</span> <span class="text-nord-red">ERR</span> Socket timeout on secondary node.</p>
+</div>
+</div>
+<!-- Floating Command Bar -->
+<div class="px-4 py-4 bg-nord-bg border-t border-white/5 flex gap-3">
+<button class="flex-1 h-12 bg-primary rounded-lg flex items-center justify-center gap-2 text-sm font-bold shadow-lg shadow-primary/20 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">save</span>
+                SAVE CONFIG
+            </button>
+<button class="w-14 h-12 bg-nord-panel rounded-lg flex items-center justify-center text-nord-green border border-nord-green/20 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">refresh</span>
+</button>
+<button class="w-14 h-12 bg-nord-panel rounded-lg flex items-center justify-center text-nord-red border border-nord-red/20 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">power_settings_new</span>
+</button>
+</div>
+<!-- iOS Bottom Indicator -->
+<div class="flex justify-center pb-2 bg-nord-bg">
+<div class="w-32 h-1 bg-white/10 rounded-full"></div>
+</div>
+</div>
+</body></html>

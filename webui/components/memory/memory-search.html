@@ -18,7 +18,7 @@
     <div class="mem-empty">
       <span class="material-symbols-outlined">search_off</span>
       <div>No results found</div>
-      <div style="font-size: 0.75rem;">Try a different search query.</div>
+      <div style="font-size: var(--mem-fz-small); color: var(--mem-text-muted);">Try a different search query.</div>
     </div>
   </template>
 
@@ -26,7 +26,7 @@
     <div class="mem-empty">
       <span class="material-symbols-outlined">search</span>
       <div>Enter a search query</div>
-      <div style="font-size: 0.75rem;">Search across all memory areas by content.</div>
+      <div style="font-size: var(--mem-fz-small); color: var(--mem-text-muted);">Search across all memory areas by content.</div>
     </div>
   </template>
 
@@ -40,6 +40,10 @@
             <span class="mem-search-score" x-text="'Score: ' + (result.score * 100).toFixed(1) + '%'"></span>
           </template>
           <span x-text="result.timestamp ? new Date(result.timestamp).toLocaleString() : ''"></span>
+          <template x-if="result.id">
+            <span style="font-family: 'JetBrains Mono', monospace; color: var(--mem-text-muted);"
+              x-text="'#' + (typeof result.id === 'string' ? result.id.substring(0, 8) : result.id)"></span>
+          </template>
         </div>
       </div>
     </template>

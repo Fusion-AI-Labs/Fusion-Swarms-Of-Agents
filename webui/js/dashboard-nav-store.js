@@ -20,10 +20,14 @@ const model = {
     agents:     { icon: "smart_toy",        label: "Agents",         group: "auto" },
     tools:      { icon: "build",            label: "Tools & Browser",group: "auto" },
     deployment: { icon: "rocket_launch",    label: "Deployment",     group: "infra" },
+    blackarch:  { icon: "security",          label: "BlackArch Arsenal", group: "infra" },
+    kali:       { icon: "terminal",         label: "Kali Toolkit",   group: "infra" },
     security:   { icon: "shield",           label: "Security",       group: "infra" },
     mcp:        { icon: "hub",              label: "MCP",            group: "infra" },
     memory:     { icon: "psychology",       label: "Memory",         group: "infra" },
+    chatarchive:{ icon: "inventory_2",      label: "Chat Archive",   group: "infra" },
     uigen:      { icon: "palette",          label: "UI Gen",         group: "gen" },
+    stitch:     { icon: "design_services",   label: "Stitch",         group: "auto" },
     settings:   { icon: "settings",         label: "Settings",       group: "infra" },
   },
 
@@ -53,6 +57,12 @@ const model = {
     if (pageId === "chat" && typeof globalThis.deselectChat === "function") {
       globalThis.deselectChat();
     }
+
+    // Auto-open window when navigating to a dashboard page
+    if (pageId !== "chat") {
+      const wm = typeof Alpine !== "undefined" && Alpine.store("windowManager");
+      if (wm && typeof wm.open === "function") wm.open();
+    }
   },
 
   isActive(pageId) {
@@ -75,10 +85,14 @@ const model = {
       agents:     "agents/agents-dashboard.html",
       tools:      "tools/tools-dashboard.html",
       deployment: "deployment/deploy-dashboard.html",
+      blackarch:  "blackarch/blackarch-dashboard.html",
+      kali:       "kali/kali-dashboard.html",
       security:   "security/security-dashboard.html",
       mcp:        "mcp/mcp-dashboard.html",
       memory:     "memory/memory-dashboard.html",
+      chatarchive:"chat-archive/chat-archive-dashboard.html",
       uigen:      "ui-gen/ui-gen-dashboard.html",
+      stitch:     "stitch/stitch-dashboard.html",
       settings:   "settings/settings-dashboard.html",
     };
     return map[pageId] || null;

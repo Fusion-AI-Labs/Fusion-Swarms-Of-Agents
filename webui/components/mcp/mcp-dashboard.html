@@ -9,8 +9,8 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.mcpStore.init()">
-    <div class="mcp-dashboard">
+  <div x-data="{ mcpFontSize: 'm' }" x-init="$store.mcpStore.init()">
+    <div class="mcp-dashboard" :class="'mcp-size-' + mcpFontSize">
 
       <!-- Header -->
       <div class="mcp-header">
@@ -20,10 +20,53 @@
           <span class="mcp-count"
             x-text="$store.mcpStore.connectedCount + ' / ' + $store.mcpStore.totalCount + ' connected'"></span>
         </h2>
-        <button class="mcp-btn" @click="$store.mcpStore.refresh()">
-          <span class="material-symbols-outlined" :class="$store.mcpStore.loading ? 'spin' : ''">refresh</span>
-          Refresh
-        </button>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <!-- Font Size Controls -->
+          <div class="mcp-size-controls">
+            <button class="mcp-size-btn" :class="mcpFontSize === 's' ? 'active' : ''"
+              @click="mcpFontSize = 's'">S</button>
+            <button class="mcp-size-btn" :class="mcpFontSize === 'm' ? 'active' : ''"
+              @click="mcpFontSize = 'm'">M</button>
+            <button class="mcp-size-btn" :class="mcpFontSize === 'l' ? 'active' : ''"
+              @click="mcpFontSize = 'l'">L</button>
+            <button class="mcp-size-btn" :class="mcpFontSize === 'xl' ? 'active' : ''"
+              @click="mcpFontSize = 'xl'">XL</button>
+          </div>
+          <button class="mcp-btn" @click="$store.mcpStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.mcpStore.loading ? 'mcp-spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="mcp-stats-row">
+        <div class="mcp-stat-tile">
+          <div class="mcp-stat-tile-label">Servers</div>
+          <div class="mcp-stat-tile-value" x-text="$store.mcpStore.totalCount"></div>
+        </div>
+        <div class="mcp-stat-tile">
+          <div class="mcp-stat-tile-label">Connected</div>
+          <div class="mcp-stat-tile-value" style="color: var(--mcp-accent);" x-text="$store.mcpStore.connectedCount"></div>
+        </div>
+        <div class="mcp-stat-tile">
+          <div class="mcp-stat-tile-label">Tools</div>
+          <div class="mcp-stat-tile-value" x-text="$store.mcpStore.tools.length"></div>
+        </div>
+        <div class="mcp-stat-tile">
+          <div class="mcp-stat-tile-label">Status</div>
+          <div class="mcp-stat-tile-value">
+            <template x-if="$store.mcpStore.loading">
+              <span style="color: var(--mcp-orange); font-size: var(--mcp-fz-label);">Loading...</span>
+            </template>
+            <template x-if="!$store.mcpStore.loading && !$store.mcpStore.error">
+              <span style="color: var(--mcp-accent); font-size: var(--mcp-fz-label);">Online</span>
+            </template>
+            <template x-if="!$store.mcpStore.loading && $store.mcpStore.error">
+              <span style="color: var(--mcp-red); font-size: var(--mcp-fz-label);">Error</span>
+            </template>
+          </div>
+        </div>
       </div>
 
       <!-- Tabs -->
@@ -60,27 +103,17 @@
 
       <!-- Error Display -->
       <template x-if="$store.mcpStore.error">
-        <div class="mcp-form" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+        <div class="mcp-form" style="border-color: var(--mcp-red); margin-top: 1rem;">
+          <div style="color: var(--mcp-red); font-size: var(--mcp-fz-label); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
             Error loading MCP data
           </div>
-          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.mcpStore.error"></div>
+          <div style="font-size: var(--mcp-fz-small); color: var(--mcp-text-muted);" x-text="$store.mcpStore.error"></div>
         </div>
       </template>
 
     </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-</style>
 
 </html>

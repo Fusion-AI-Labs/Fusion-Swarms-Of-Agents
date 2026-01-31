@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BlackArch Arsenal: Tools Inventory</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f43e5c",
+                        "background-light": "#f8f5f6",
+                        "background-dark": "#0f1117",
+                        "surface-dark": "#1a1d23",
+                        "terminal-green": "#10b981",
+                        "terminal-blue": "#3b82f6",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for terminal feel */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1117;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #39282b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f43e5c;
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(244, 62, 92, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            pointer-events: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<div class="scanline"></div>
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-primary/20">
+<div class="flex items-center p-4 justify-between max-w-7xl mx-auto">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-10 items-center justify-center rounded bg-primary/10 border border-primary/30">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<div>
+<h1 class="text-lg font-bold leading-tight tracking-tight uppercase text-primary">BlackArch Arsenal</h1>
+<p class="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-medium">Tools Inventory v2.4.0</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-surface-dark border border-slate-700 text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">settings_ethernet</span>
+</button>
+</div>
+</div>
+<!-- Tabs -->
+<div class="px-4">
+<nav class="flex border-b border-slate-200 dark:border-slate-800 gap-6 overflow-x-auto no-scrollbar">
+<a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-2 whitespace-nowrap" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">All Tools</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 pb-3 pt-2 whitespace-nowrap" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">Installed</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 pb-3 pt-2 whitespace-nowrap" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">Categories</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 pb-3 pt-2 whitespace-nowrap" href="#">
+<p class="text-sm font-bold tracking-wider uppercase">Updates</p>
+</a>
+</nav>
+</div>
+</header>
+<main class="max-w-7xl mx-auto pb-20">
+<!-- SearchBar -->
+<div class="px-4 py-4">
+<label class="relative flex flex-col min-w-40 h-11 w-full group">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full border border-slate-700 focus-within:border-primary transition-all bg-surface-dark/50 overflow-hidden">
+<div class="text-slate-500 flex items-center justify-center px-3 group-focus-within:text-primary">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none border-none bg-transparent text-white focus:ring-0 placeholder:text-slate-600 text-sm font-normal leading-normal px-2" placeholder="Search tools (e.g. nmap, metasploit)..." value=""/>
+<div class="flex items-center pr-3">
+<span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">CTRL + K</span>
+</div>
+</div>
+</label>
+</div>
+<!-- Chips / Quick Filters -->
+<div class="flex gap-2 px-4 pb-2 overflow-x-auto no-scrollbar">
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded bg-primary/20 border border-primary/40 px-3 cursor-pointer">
+<span class="text-primary text-[10px] font-bold uppercase tracking-wider">All</span>
+</div>
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded bg-slate-800/50 border border-slate-700 px-3 cursor-pointer hover:border-slate-500">
+<span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Exploitation</span>
+</div>
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded bg-slate-800/50 border border-slate-700 px-3 cursor-pointer hover:border-slate-500">
+<span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Wireless</span>
+</div>
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded bg-slate-800/50 border border-slate-700 px-3 cursor-pointer hover:border-slate-500">
+<span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Scanning</span>
+</div>
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded bg-slate-800/50 border border-slate-700 px-3 cursor-pointer hover:border-slate-500">
+<span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Forensic</span>
+</div>
+</div>
+<!-- High-Density Desktop-Style List/Table -->
+<div class="mt-2 border-t border-slate-800">
+<!-- Table Header -->
+<div class="hidden md:flex bg-slate-900/50 px-4 py-2 border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+<div class="w-1/4">Tool</div>
+<div class="w-1/6 text-center">Category</div>
+<div class="flex-1 px-4">Description</div>
+<div class="w-32 text-right">Action</div>
+</div>
+<!-- List Items (Responsive Rows) -->
+<div class="divide-y divide-slate-800">
+<!-- Tool Item 1 -->
+<div class="flex flex-col md:flex-row gap-2 md:gap-0 bg-background-dark px-4 py-4 md:py-3 items-start md:items-center hover:bg-surface-dark transition-colors group">
+<div class="flex items-center gap-3 w-full md:w-1/4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-surface-dark shrink-0 size-10 border border-slate-700 group-hover:border-primary/50">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<div class="flex flex-col">
+<p class="text-primary text-base font-bold leading-none tracking-tight">nmap</p>
+<p class="text-[10px] text-slate-500 mt-1 uppercase font-mono tracking-tighter">v7.92-1</p>
+</div>
+</div>
+<div class="md:w-1/6 md:flex md:justify-center">
+<span class="text-[10px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-slate-300 uppercase font-medium">Scanning</span>
+</div>
+<div class="flex-1 md:px-4">
+<p class="text-slate-400 text-sm font-normal leading-snug line-clamp-1 md:line-clamp-2">Network exploration tool and security / port scanner with advanced OS detection.</p>
+</div>
+<div class="flex items-center justify-between w-full md:w-32 mt-2 md:mt-0">
+<div class="md:hidden flex items-center gap-1.5">
+<span class="size-2 rounded-full bg-terminal-green animate-pulse"></span>
+<span class="text-[10px] text-terminal-green uppercase">Stable</span>
+</div>
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center rounded border border-terminal-green/50 bg-terminal-green/5 text-terminal-green hover:bg-terminal-green hover:text-white transition-all text-[11px] font-bold uppercase h-8 px-4">
+<span class="truncate">Install</span>
+</button>
+</div>
+</div>
+<!-- Tool Item 2 -->
+<div class="flex flex-col md:flex-row gap-2 md:gap-0 bg-background-dark px-4 py-4 md:py-3 items-start md:items-center hover:bg-surface-dark transition-colors group">
+<div class="flex items-center gap-3 w-full md:w-1/4">
+<div class="text-terminal-blue flex items-center justify-center rounded-lg bg-surface-dark shrink-0 size-10 border border-slate-700 group-hover:border-terminal-blue/50">
+<span class="material-symbols-outlined">memory</span>
+</div>
+<div class="flex flex-col">
+<p class="text-white text-base font-bold leading-none tracking-tight">metasploit</p>
+<p class="text-[10px] text-slate-500 mt-1 uppercase font-mono tracking-tighter">v6.3.15</p>
+</div>
+</div>
+<div class="md:w-1/6 md:flex md:justify-center">
+<span class="text-[10px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-slate-300 uppercase font-medium">Exploit</span>
+</div>
+<div class="flex-1 md:px-4">
+<p class="text-slate-400 text-sm font-normal leading-snug line-clamp-1 md:line-clamp-2">Computer security project that provides information about security vulnerabilities.</p>
+</div>
+<div class="flex items-center justify-between w-full md:w-32 mt-2 md:mt-0">
+<div class="md:hidden flex items-center gap-1.5">
+<span class="size-2 rounded-full bg-slate-600"></span>
+<span class="text-[10px] text-slate-500 uppercase">Installed</span>
+</div>
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center rounded border border-terminal-blue/50 bg-terminal-blue/5 text-terminal-blue hover:bg-terminal-blue hover:text-white transition-all text-[11px] font-bold uppercase h-8 px-4">
+<span class="truncate">Run</span>
+</button>
+</div>
+</div>
+<!-- Tool Item 3 -->
+<div class="flex flex-col md:flex-row gap-2 md:gap-0 bg-background-dark px-4 py-4 md:py-3 items-start md:items-center hover:bg-surface-dark transition-colors group">
+<div class="flex items-center gap-3 w-full md:w-1/4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-surface-dark shrink-0 size-10 border border-slate-700 group-hover:border-primary/50">
+<span class="material-symbols-outlined">wifi</span>
+</div>
+<div class="flex flex-col">
+<p class="text-primary text-base font-bold leading-none tracking-tight">aircrack-ng</p>
+<p class="text-[10px] text-slate-500 mt-1 uppercase font-mono tracking-tighter">v1.7-2</p>
+</div>
+</div>
+<div class="md:w-1/6 md:flex md:justify-center">
+<span class="text-[10px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-slate-300 uppercase font-medium">Wireless</span>
+</div>
+<div class="flex-1 md:px-4">
+<p class="text-slate-400 text-sm font-normal leading-snug line-clamp-1 md:line-clamp-2">Complete suite of tools to assess WiFi network security.</p>
+</div>
+<div class="flex items-center justify-between w-full md:w-32 mt-2 md:mt-0">
+<div class="md:hidden flex items-center gap-1.5">
+<span class="size-2 rounded-full bg-terminal-green"></span>
+<span class="text-[10px] text-terminal-green uppercase">Stable</span>
+</div>
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center rounded border border-terminal-green/50 bg-terminal-green/5 text-terminal-green hover:bg-terminal-green hover:text-white transition-all text-[11px] font-bold uppercase h-8 px-4">
+<span class="truncate">Install</span>
+</button>
+</div>
+</div>
+<!-- Tool Item 4 -->
+<div class="flex flex-col md:flex-row gap-2 md:gap-0 bg-background-dark px-4 py-4 md:py-3 items-start md:items-center hover:bg-surface-dark transition-colors group">
+<div class="flex items-center gap-3 w-full md:w-1/4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-surface-dark shrink-0 size-10 border border-slate-700 group-hover:border-primary/50">
+<span class="material-symbols-outlined">database</span>
+</div>
+<div class="flex flex-col">
+<p class="text-primary text-base font-bold leading-none tracking-tight">sqlmap</p>
+<p class="text-[10px] text-slate-500 mt-1 uppercase font-mono tracking-tighter">v1.6.8</p>
+</div>
+</div>
+<div class="md:w-1/6 md:flex md:justify-center">
+<span class="text-[10px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-slate-300 uppercase font-medium">Database</span>
+</div>
+<div class="flex-1 md:px-4">
+<p class="text-slate-400 text-sm font-normal leading-snug line-clamp-1 md:line-clamp-2">Automatic SQL injection and database takeover tool.</p>
+</div>
+<div class="flex items-center justify-between w-full md:w-32 mt-2 md:mt-0">
+<div class="md:hidden flex items-center gap-1.5">
+<span class="size-2 rounded-full bg-terminal-green"></span>
+<span class="text-[10px] text-terminal-green uppercase">Stable</span>
+</div>
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center rounded border border-terminal-green/50 bg-terminal-green/5 text-terminal-green hover:bg-terminal-green hover:text-white transition-all text-[11px] font-bold uppercase h-8 px-4">
+<span class="truncate">Install</span>
+</button>
+</div>
+</div>
+<!-- Tool Item 5 -->
+<div class="flex flex-col md:flex-row gap-2 md:gap-0 bg-background-dark px-4 py-4 md:py-3 items-start md:items-center hover:bg-surface-dark transition-colors group">
+<div class="flex items-center gap-3 w-full md:w-1/4">
+<div class="text-terminal-blue flex items-center justify-center rounded-lg bg-surface-dark shrink-0 size-10 border border-slate-700 group-hover:border-terminal-blue/50">
+<span class="material-symbols-outlined">visibility</span>
+</div>
+<div class="flex flex-col">
+<p class="text-white text-base font-bold leading-none tracking-tight">wireshark</p>
+<p class="text-[10px] text-slate-500 mt-1 uppercase font-mono tracking-tighter">v4.0.5</p>
+</div>
+</div>
+<div class="md:w-1/6 md:flex md:justify-center">
+<span class="text-[10px] px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-slate-300 uppercase font-medium">Sniffing</span>
+</div>
+<div class="flex-1 md:px-4">
+<p class="text-slate-400 text-sm font-normal leading-snug line-clamp-1 md:line-clamp-2">Network protocol analyzer for interactive packet level analysis.</p>
+</div>
+<div class="flex items-center justify-between w-full md:w-32 mt-2 md:mt-0">
+<div class="md:hidden flex items-center gap-1.5">
+<span class="size-2 rounded-full bg-slate-600"></span>
+<span class="text-[10px] text-slate-500 uppercase">Installed</span>
+</div>
+<button class="flex min-w-[84px] cursor-pointer items-center justify-center rounded border border-terminal-blue/50 bg-terminal-blue/5 text-terminal-blue hover:bg-terminal-blue hover:text-white transition-all text-[11px] font-bold uppercase h-8 px-4">
+<span class="truncate">Run</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation (Mobile Only) -->
+<div class="fixed bottom-0 left-0 right-0 md:hidden bg-background-dark border-t border-slate-800 flex justify-around p-3 pb-6 z-50">
+<button class="flex flex-col items-center text-primary">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="text-[10px] uppercase font-bold tracking-widest mt-1">Tools</span>
+</button>
+<button class="flex flex-col items-center text-slate-600">
+<span class="material-symbols-outlined">download</span>
+<span class="text-[10px] uppercase font-bold tracking-widest mt-1">Queue</span>
+</button>
+<button class="flex flex-col items-center text-slate-600">
+<span class="material-symbols-outlined">hub</span>
+<span class="text-[10px] uppercase font-bold tracking-widest mt-1">Nodes</span>
+</button>
+<button class="flex flex-col items-center text-slate-600">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="text-[10px] uppercase font-bold tracking-widest mt-1">User</span>
+</button>
+</div>
+</body></html>

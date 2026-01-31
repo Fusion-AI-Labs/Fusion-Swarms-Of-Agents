@@ -1,18 +1,25 @@
 <div class="ui-gen-panel" x-data>
-  <div style="display:flex;gap:1rem;height:100%;min-height:400px;">
+  <div style="display:flex;gap:1.25rem;height:100%;min-height:450px;">
 
     <!-- Sidebar: Component List -->
     <div class="ui-gen-sidebar">
-      <div class="ui-gen-panel-header">
+      <div class="ui-gen-panel-header" style="margin-bottom:0.75rem;">
         <span class="material-symbols-outlined">widgets</span>
         Components
       </div>
 
+      <!-- Search -->
+      <div style="position:relative;margin-bottom:0.75rem;">
+        <span class="material-symbols-outlined" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--ug-text-dim);">search</span>
+        <input type="text" placeholder="Search..."
+          style="width:100%;padding:0.45rem 0.5rem 0.45rem 2rem;border:1px solid var(--ug-border-glass);border-radius:8px;background:rgba(0,0,0,0.3);color:var(--ug-text-primary);font-size:calc(13px * var(--ug-font-scale, 1));outline:none;box-sizing:border-box;">
+      </div>
+
       <!-- Empty state -->
       <template x-if="!$store.uiGenStore.components.length && !$store.uiGenStore.loading">
-        <div class="ui-gen-empty">
-          <span class="material-symbols-outlined" style="font-size:40px;opacity:0.3;">widgets</span>
-          <p>No components found.</p>
+        <div class="ui-gen-empty" style="padding:1.5rem;">
+          <span class="material-symbols-outlined" style="font-size:40px;">widgets</span>
+          <p style="font-size:calc(13px * var(--ug-font-scale, 1));">No components found</p>
         </div>
       </template>
 
@@ -31,30 +38,66 @@
 
     <!-- Preview Panel -->
     <div style="flex:1;display:flex;flex-direction:column;gap:0.75rem;">
-      <div class="ui-gen-panel-header">
-        <span class="material-symbols-outlined">visibility</span>
-        Preview
-        <button class="ui-gen-btn ui-gen-btn-primary" style="margin-left:auto;"
-          @click="$store.uiGenStore.generatePreview()"
-          :disabled="!$store.uiGenStore.selectedComponent || $store.uiGenStore.loading">
-          <span class="material-symbols-outlined">auto_awesome</span>
-          Generate
-        </button>
+      <!-- Toolbar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0;">
+        <div class="ui-gen-panel-header" style="margin-bottom:0;">
+          <span class="material-symbols-outlined">visibility</span>
+          Rendered Preview
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <button class="ui-gen-btn" style="padding:0.35rem 0.5rem;" title="Refresh">
+            <span class="material-symbols-outlined" style="font-size:18px;">refresh</span>
+          </button>
+          <button class="ui-gen-btn" style="padding:0.35rem 0.5rem;" title="Desktop">
+            <span class="material-symbols-outlined" style="font-size:18px;">desktop_windows</span>
+          </button>
+          <button class="ui-gen-btn" style="padding:0.35rem 0.5rem;" title="Mobile">
+            <span class="material-symbols-outlined" style="font-size:18px;">smartphone</span>
+          </button>
+          <div style="width:1px;height:20px;background:var(--ug-border-glass);margin:0 0.25rem;"></div>
+          <button class="ui-gen-btn ui-gen-btn-primary"
+            @click="$store.uiGenStore.generatePreview()"
+            :disabled="!$store.uiGenStore.selectedComponent || $store.uiGenStore.loading">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            Generate
+          </button>
+        </div>
       </div>
 
       <!-- Preview area -->
       <template x-if="$store.uiGenStore.previewHtml">
-        <div class="ui-gen-preview">
+        <div class="ui-gen-preview" style="flex:1;">
           <div x-html="$store.uiGenStore.previewHtml"></div>
         </div>
       </template>
 
       <template x-if="!$store.uiGenStore.previewHtml">
-        <div class="ui-gen-empty" style="flex:1;">
-          <span class="material-symbols-outlined" style="font-size:48px;opacity:0.3;">preview</span>
-          <p>Select a component and click Generate to preview.</p>
+        <div class="ui-gen-preview" style="flex:1;display:flex;align-items:center;justify-content:center;">
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:64px;color:var(--ug-primary);opacity:0.12;">preview</span>
+            <p style="color:var(--ug-text-muted);font-size:calc(15px * var(--ug-font-scale, 1));margin-top:0.75rem;">Select a component and click Generate</p>
+            <p style="color:var(--ug-text-dim);font-size:calc(13px * var(--ug-font-scale, 1));">Your rendered preview will appear here</p>
+          </div>
         </div>
       </template>
+
+      <!-- Bottom toolbar (zoom, theme, inspect) -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:1.5rem;padding:0.5rem;background:var(--ug-bg-glass);backdrop-filter:blur(12px);border:1px solid var(--ug-border-glass);border-radius:10px;">
+        <button style="display:flex;align-items:center;gap:0.35rem;background:none;border:none;color:var(--ug-text-muted);cursor:pointer;font-size:calc(12px * var(--ug-font-scale, 1));font-weight:700;">
+          <span class="material-symbols-outlined" style="font-size:18px;">zoom_in</span>
+          100%
+        </button>
+        <div style="width:1px;height:16px;background:var(--ug-border-glass);"></div>
+        <button style="display:flex;align-items:center;gap:0.35rem;background:none;border:none;color:var(--ug-text-muted);cursor:pointer;font-size:calc(12px * var(--ug-font-scale, 1));font-weight:700;">
+          <span class="material-symbols-outlined" style="font-size:18px;">palette</span>
+          THEME
+        </button>
+        <div style="width:1px;height:16px;background:var(--ug-border-glass);"></div>
+        <button style="display:flex;align-items:center;gap:0.35rem;background:none;border:none;color:var(--ug-text-muted);cursor:pointer;font-size:calc(12px * var(--ug-font-scale, 1));font-weight:700;">
+          <span class="material-symbols-outlined" style="font-size:18px;">code</span>
+          INSPECT
+        </button>
+      </div>
     </div>
 
   </div>

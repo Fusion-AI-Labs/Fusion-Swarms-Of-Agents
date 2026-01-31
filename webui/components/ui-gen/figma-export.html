@@ -6,85 +6,165 @@
   exportStatus: '',
   recentExports: []
 }">
-  <div class="ui-gen-panel-header">
-    <span class="material-symbols-outlined">download</span>
-    Export Settings
-  </div>
+  <div style="display:flex;gap:2rem;flex-wrap:wrap;">
 
-  <div style="display:flex;flex-direction:column;gap:1rem;max-width:500px;">
-
-    <!-- Format selector -->
-    <div class="ui-gen-field">
-      <label class="ui-gen-label">Export Format</label>
-      <select class="ui-gen-select" x-model="format">
-        <option value="figma">Figma</option>
-        <option value="sketch">Sketch</option>
-        <option value="xd">Adobe XD</option>
-      </select>
-    </div>
-
-    <!-- Scale -->
-    <div class="ui-gen-field">
-      <label class="ui-gen-label">Scale</label>
-      <select class="ui-gen-select" x-model="scale">
-        <option value="1">1x</option>
-        <option value="2">2x</option>
-        <option value="3">3x</option>
-      </select>
-    </div>
-
-    <!-- Include tokens toggle -->
-    <div class="ui-gen-field" style="flex-direction:row;align-items:center;gap:0.5rem;">
-      <input type="checkbox" id="uigen-include-tokens" x-model="includeTokens"
-        style="accent-color:#22c55e;width:16px;height:16px;">
-      <label for="uigen-include-tokens" class="ui-gen-label" style="margin:0;">Include Design Tokens</label>
-    </div>
-
-    <!-- Export button -->
-    <button class="ui-gen-btn ui-gen-btn-primary" :disabled="exporting"
-      @click="
-        exporting = true;
-        exportStatus = 'Exporting...';
-        $store.uiGenStore.exportFigma(format, scale, includeTokens).then(result => {
-          exporting = false;
-          if (result) {
-            exportStatus = 'Export complete!';
-            recentExports.unshift({format, time: new Date().toLocaleTimeString(), status: 'done'});
-          } else {
-            exportStatus = 'Export failed.';
-          }
-        });
-      ">
-      <span class="material-symbols-outlined" :class="exporting ? 'spin' : ''">download</span>
-      <span x-text="exporting ? 'Exporting...' : 'Export'"></span>
-    </button>
-
-    <!-- Status -->
-    <template x-if="exportStatus">
-      <div style="font-size:0.78rem;color:var(--color-text-secondary);" x-text="exportStatus"></div>
-    </template>
-  </div>
-
-  <!-- Recent exports -->
-  <div style="margin-top:1.5rem;">
-    <div class="ui-gen-panel-header">
-      <span class="material-symbols-outlined">history</span>
-      Recent Exports
-    </div>
-    <template x-if="!recentExports.length">
-      <div class="ui-gen-empty">
-        <span class="material-symbols-outlined" style="font-size:36px;opacity:0.3;">folder_open</span>
-        <p>No recent exports.</p>
-      </div>
-    </template>
-    <div style="display:flex;flex-direction:column;gap:0.25rem;">
-      <template x-for="(exp, i) in recentExports" :key="i">
-        <div style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0.5rem;font-size:0.78rem;border-bottom:1px solid var(--color-border,#222);">
-          <span class="material-symbols-outlined" style="font-size:16px;color:#22c55e;">check_circle</span>
-          <span x-text="exp.format.toUpperCase()"></span>
-          <span style="margin-left:auto;color:var(--color-text-secondary);" x-text="exp.time"></span>
+    <!-- Left: Export Config -->
+    <div style="flex:1;min-width:280px;">
+      <div style="background:rgba(0,0,0,0.2);border:1px solid var(--ug-border-active);border-radius:16px;padding:1.5rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid var(--ug-border-glass);padding-bottom:0.75rem;margin-bottom:1.25rem;">
+          <span class="material-symbols-outlined" style="color:var(--ug-primary);font-size:calc(18px * var(--ug-font-scale, 1));">tune</span>
+          <span style="font-size:calc(14px * var(--ug-font-scale, 1));font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ug-text-secondary);">Export Config</span>
         </div>
-      </template>
+
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+          <!-- Format selector (button grid) -->
+          <div class="ui-gen-field">
+            <label class="ui-gen-label">Format</label>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;">
+              <button style="padding:0.6rem;border-radius:8px;font-size:calc(13px * var(--ug-font-scale, 1));font-weight:700;cursor:pointer;transition:all 0.15s;border:1px solid var(--ug-border-glass);"
+                :style="format === 'figma' ? 'background:var(--ug-primary);color:var(--ug-bg-dark);border-color:var(--ug-primary);' : 'background:rgba(255,255,255,0.03);color:var(--ug-text-secondary);'"
+                @click="format = 'figma'">Figma</button>
+              <button style="padding:0.6rem;border-radius:8px;font-size:calc(13px * var(--ug-font-scale, 1));font-weight:700;cursor:pointer;transition:all 0.15s;border:1px solid var(--ug-border-glass);"
+                :style="format === 'sketch' ? 'background:var(--ug-primary);color:var(--ug-bg-dark);border-color:var(--ug-primary);' : 'background:rgba(255,255,255,0.03);color:var(--ug-text-secondary);'"
+                @click="format = 'sketch'">Sketch</button>
+              <button style="padding:0.6rem;border-radius:8px;font-size:calc(13px * var(--ug-font-scale, 1));font-weight:700;cursor:pointer;transition:all 0.15s;border:1px solid var(--ug-border-glass);"
+                :style="format === 'xd' ? 'background:var(--ug-primary);color:var(--ug-bg-dark);border-color:var(--ug-primary);' : 'background:rgba(255,255,255,0.03);color:var(--ug-text-secondary);'"
+                @click="format = 'xd'">XD</button>
+            </div>
+          </div>
+
+          <!-- Scale factor -->
+          <div class="ui-gen-field">
+            <label class="ui-gen-label">Scale Factor</label>
+            <select class="ui-gen-select" x-model="scale">
+              <option value="1">1x (Original)</option>
+              <option value="2">2x (Retina)</option>
+              <option value="3">3x</option>
+            </select>
+          </div>
+
+          <!-- Token mapping -->
+          <div class="ui-gen-field">
+            <label class="ui-gen-label">Token Mapping</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.6rem 0.75rem;background:rgba(255,255,255,0.03);border:1px solid var(--ug-border-glass);border-radius:10px;">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span class="material-symbols-outlined" style="font-size:16px;color:var(--ug-primary);">link</span>
+                <span style="font-size:calc(13px * var(--ug-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ug-text-secondary);">Nord_Master.json</span>
+              </div>
+              <span class="material-symbols-outlined" style="font-size:16px;color:var(--ug-text-dim);cursor:pointer;">edit</span>
+            </div>
+          </div>
+
+          <!-- Include tokens toggle -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem;border-radius:10px;background:rgba(255,255,255,0.02);">
+            <div>
+              <div style="font-size:calc(14px * var(--ug-font-scale, 1));font-weight:600;color:var(--ug-text-primary);">Include Design Tokens</div>
+              <div style="font-size:calc(12px * var(--ug-font-scale, 1));color:var(--ug-text-dim);">Attach token JSON to export</div>
+            </div>
+            <input type="checkbox" id="uigen-include-tokens" x-model="includeTokens"
+              style="accent-color:var(--ug-primary);width:18px;height:18px;cursor:pointer;">
+          </div>
+
+          <!-- Export button (full width, prominent) -->
+          <button class="ui-gen-btn ui-gen-btn-primary" :disabled="exporting"
+            style="padding:1rem;justify-content:center;border-radius:14px;font-size:calc(16px * var(--ug-font-scale, 1));box-shadow:0 0 25px var(--ug-primary-glow);"
+            @click="
+              exporting = true;
+              exportStatus = 'Exporting...';
+              $store.uiGenStore.exportFigma(format, scale, includeTokens).then(result => {
+                exporting = false;
+                if (result) {
+                  exportStatus = 'Export complete!';
+                  recentExports.unshift({format, time: new Date().toLocaleTimeString(), status: 'done'});
+                } else {
+                  exportStatus = 'Export failed.';
+                }
+              });
+            ">
+            <span class="material-symbols-outlined" :class="exporting ? 'spin' : ''" style="font-size:calc(22px * var(--ug-font-scale, 1));">download</span>
+            <span x-text="exporting ? 'Exporting...' : 'Generate Assets'"></span>
+          </button>
+
+          <!-- Status -->
+          <template x-if="exportStatus">
+            <div style="font-size:calc(14px * var(--ug-font-scale, 1));color:var(--ug-text-muted);text-align:center;" x-text="exportStatus"></div>
+          </template>
+        </div>
+      </div>
     </div>
+
+    <!-- Right: Frame Gallery + Recent Exports -->
+    <div style="flex:1;min-width:280px;display:flex;flex-direction:column;gap:1.25rem;">
+
+      <!-- Active UI Frames -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+          <span style="font-size:calc(14px * var(--ug-font-scale, 1));font-weight:700;color:var(--ug-text-secondary);text-transform:uppercase;letter-spacing:0.08em;">Active UI Frames</span>
+          <span class="ug-status-synced">SYNCED</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;">
+          <div class="ug-frame-card">
+            <div class="ug-frame-card-inner">
+              <div class="ug-frame-card-gradient" style="background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(168,85,247,0.2));">
+                <span class="material-symbols-outlined">dashboard</span>
+              </div>
+            </div>
+            <div class="ug-frame-card-check"><input type="checkbox" checked></div>
+            <div class="ug-frame-card-label"><p>Dashboard_V3</p></div>
+          </div>
+          <div class="ug-frame-card">
+            <div class="ug-frame-card-inner">
+              <div class="ug-frame-card-gradient" style="background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(6,182,212,0.2));">
+                <span class="material-symbols-outlined">person</span>
+              </div>
+            </div>
+            <div class="ug-frame-card-check"><input type="checkbox" checked></div>
+            <div class="ug-frame-card-label"><p>UserProfile_01</p></div>
+          </div>
+          <div class="ug-frame-card" style="opacity:0.5;">
+            <div class="ug-frame-card-inner">
+              <div class="ug-frame-card-gradient" style="background:linear-gradient(135deg,rgba(251,146,60,0.2),rgba(236,72,153,0.2));">
+                <span class="material-symbols-outlined">settings</span>
+              </div>
+            </div>
+            <div class="ug-frame-card-check"><input type="checkbox"></div>
+            <div class="ug-frame-card-label"><p>Settings_Pane</p></div>
+          </div>
+          <div class="ug-frame-card">
+            <div class="ug-frame-card-inner">
+              <div class="ug-frame-card-gradient" style="background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(100,116,139,0.2));">
+                <span class="material-symbols-outlined">notifications</span>
+              </div>
+            </div>
+            <div class="ug-frame-card-check"><input type="checkbox" checked></div>
+            <div class="ug-frame-card-label"><p>Notif_Overlay</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Exports -->
+      <div style="background:rgba(0,0,0,0.15);border:1px solid var(--ug-border-glass);border-radius:14px;padding:1rem;">
+        <div class="ui-gen-panel-header" style="margin-bottom:0.5rem;">
+          <span class="material-symbols-outlined">history</span>
+          Recent Exports
+        </div>
+        <template x-if="!recentExports.length">
+          <div style="text-align:center;padding:1rem;color:var(--ug-text-dim);font-size:calc(13px * var(--ug-font-scale, 1));">
+            No recent exports
+          </div>
+        </template>
+        <div style="display:flex;flex-direction:column;gap:0.25rem;">
+          <template x-for="(exp, i) in recentExports" :key="i">
+            <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.6rem;font-size:calc(14px * var(--ug-font-scale, 1));border-bottom:1px solid var(--ug-border-glass);">
+              <span class="material-symbols-outlined" style="font-size:16px;color:var(--ug-success);">check_circle</span>
+              <span style="font-weight:600;color:var(--ug-text-primary);" x-text="exp.format.toUpperCase()"></span>
+              <span style="margin-left:auto;color:var(--ug-text-dim);font-family:'JetBrains Mono',monospace;font-size:calc(12px * var(--ug-font-scale, 1));" x-text="exp.time"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>

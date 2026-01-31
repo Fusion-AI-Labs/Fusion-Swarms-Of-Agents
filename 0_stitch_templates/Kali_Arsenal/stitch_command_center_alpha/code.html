@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#37b0f6",
+                        "background-light": "#f5f7f8",
+                        "background-dark": "#0B0F19",
+                        "card-dark": "#161c27",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #37b0f6;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 bg-background-light dark:bg-background-dark border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center p-4 pb-2 justify-between max-w-7xl mx-auto">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-10 shrink-0 items-center justify-center bg-primary/10 rounded-lg" data-icon="terminal">
+<span class="material-symbols-outlined text-2xl">terminal</span>
+</div>
+<div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight font-display">Kali Linux Toolkit</h2>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs font-normal leading-none uppercase tracking-wider">600+ Security Tools</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex size-10 cursor-pointer items-center justify-center rounded-lg bg-transparent text-slate-500 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-2xl">search</span>
+</button>
+<button class="flex size-10 cursor-pointer items-center justify-center rounded-lg bg-transparent text-slate-500 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto">
+<!-- Stats Row -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4">
+<div class="flex flex-col gap-1 rounded-lg p-4 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+<p class="text-slate-500 dark:text-[#9cafba] text-xs font-medium uppercase tracking-wider">Total Tools</p>
+<p class="text-slate-900 dark:text-white text-2xl font-bold font-display">612</p>
+</div>
+<div class="flex flex-col gap-1 rounded-lg p-4 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+<p class="text-slate-500 dark:text-[#9cafba] text-xs font-medium uppercase tracking-wider">Categories</p>
+<p class="text-slate-900 dark:text-white text-2xl font-bold font-display">14</p>
+</div>
+<div class="flex flex-col gap-1 rounded-lg p-4 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+<p class="text-slate-500 dark:text-[#9cafba] text-xs font-medium uppercase tracking-wider">Installed</p>
+<p class="text-slate-900 dark:text-white text-2xl font-bold font-display">128</p>
+</div>
+<div class="flex flex-col gap-1 rounded-lg p-4 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+<p class="text-slate-500 dark:text-[#9cafba] text-xs font-medium uppercase tracking-wider">Repository</p>
+<div class="flex items-center gap-2">
+<span class="size-2 rounded-full bg-green-500 animate-pulse"></span>
+<p class="text-slate-900 dark:text-white text-lg font-bold font-display">Stable</p>
+</div>
+</div>
+</div>
+<!-- Tabs -->
+<div class="px-4">
+<div class="flex border-b border-slate-200 dark:border-slate-800 gap-6">
+<a class="flex items-center gap-2 border-b-2 border-primary text-primary pb-3 pt-4 transition-all" href="#">
+<span class="material-symbols-outlined text-sm">grid_view</span>
+<p class="text-sm font-bold tracking-tight">Categories</p>
+</a>
+<a class="flex items-center gap-2 border-b-2 border-transparent text-slate-500 dark:text-[#9cafba] pb-3 pt-4 hover:text-slate-700 dark:hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined text-sm">build</span>
+<p class="text-sm font-bold tracking-tight">Tools</p>
+</a>
+<a class="flex items-center gap-2 border-b-2 border-transparent text-slate-500 dark:text-[#9cafba] pb-3 pt-4 hover:text-slate-700 dark:hover:text-white transition-all" href="#">
+<span class="material-symbols-outlined text-sm">terminal</span>
+<p class="text-sm font-bold tracking-tight">Terminal</p>
+</a>
+</div>
+</div>
+<!-- SectionHeader -->
+<div class="flex items-center justify-between px-4 pt-6 pb-4">
+<h3 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight font-display">Security Categories</h3>
+<button class="text-primary text-xs font-bold uppercase tracking-widest hover:underline">View All</button>
+</div>
+<!-- Categories Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-4 pb-12">
+<!-- Category Card 1 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-[#37b0f6] border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-primary/10 rounded-lg text-primary">
+<span class="material-symbols-outlined text-2xl">manage_search</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Information Gathering</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">84 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 2 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-red-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-red-500/10 rounded-lg text-red-500">
+<span class="material-symbols-outlined text-2xl">security</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Vulnerability Analysis</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">42 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 3 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-green-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-green-500/10 rounded-lg text-green-500">
+<span class="material-symbols-outlined text-2xl">language</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Web Application Analysis</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">68 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 4 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-orange-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-orange-500/10 rounded-lg text-orange-500">
+<span class="material-symbols-outlined text-2xl">database</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Database Assessment</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">24 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 5 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-purple-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-purple-500/10 rounded-lg text-purple-500">
+<span class="material-symbols-outlined text-2xl">key</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Password Attacks</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">55 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 6 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-yellow-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-yellow-500/10 rounded-lg text-yellow-500">
+<span class="material-symbols-outlined text-2xl">wifi</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Wireless Attacks</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">38 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 7 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-cyan-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-cyan-500/10 rounded-lg text-cyan-500">
+<span class="material-symbols-outlined text-2xl">code_blocks</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Reverse Engineering</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">19 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 8 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-rose-600 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-rose-600/10 rounded-lg text-rose-600">
+<span class="material-symbols-outlined text-2xl">target</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Exploitation Tools</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">47 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 9 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-emerald-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-emerald-500/10 rounded-lg text-emerald-500">
+<span class="material-symbols-outlined text-2xl">router</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Sniffing &amp; Spoofing</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">31 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 10 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-indigo-500 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-indigo-500/10 rounded-lg text-indigo-500">
+<span class="material-symbols-outlined text-2xl">search_check</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Post Exploitation</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">22 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 11 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-amber-600 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-amber-600/10 rounded-lg text-amber-600">
+<span class="material-symbols-outlined text-2xl">fingerprint</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Forensics Tools</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">28 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+<!-- Category Card 12 -->
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-card-dark rounded-lg border-l-[3px] border-l-slate-400 border-y border-r border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors shadow-sm">
+<div class="flex size-12 items-center justify-center bg-slate-400/10 rounded-lg text-slate-400">
+<span class="material-symbols-outlined text-2xl">description</span>
+</div>
+<div class="flex-1">
+<h4 class="text-slate-900 dark:text-white font-bold text-sm">Reporting Tools</h4>
+<p class="text-slate-500 dark:text-[#9cafba] text-xs">12 tools available</p>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation (Mobile iOS Style) -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-background-dark/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 pb-safe z-50">
+<div class="flex justify-around items-center h-16 max-w-lg mx-auto">
+<button class="flex flex-col items-center justify-center gap-1 text-slate-400">
+<span class="material-symbols-outlined text-2xl">home</span>
+<span class="text-[10px] font-medium">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 text-primary">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1">grid_view</span>
+<span class="text-[10px] font-medium">Categories</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 text-slate-400">
+<span class="material-symbols-outlined text-2xl">search</span>
+<span class="text-[10px] font-medium">Search</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 text-slate-400">
+<span class="material-symbols-outlined text-2xl">settings</span>
+<span class="text-[10px] font-medium">Settings</span>
+</button>
+</div>
+</nav>
+<div class="h-20"></div><!-- Spacer for bottom nav -->
+</body></html>

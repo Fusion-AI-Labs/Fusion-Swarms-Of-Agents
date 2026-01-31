@@ -1,7 +1,7 @@
 <div>
   <template x-if="$store.workflowsStore.runHistory.length > 0">
-    <div class="wf-card" style="padding: 0; overflow: hidden;">
-      <table class="wf-table">
+    <div class="wfp-card" style="padding: 0; overflow: hidden;">
+      <table class="wfp-table">
         <thead>
           <tr>
             <th>Workflow Name</th>
@@ -14,9 +14,9 @@
         <tbody>
           <template x-for="wf in $store.workflowsStore.runHistory" :key="wf.id + '-' + wf.lastRun">
             <tr>
-              <td x-text="wf.name"></td>
+              <td x-text="wf.name" style="font-weight: 500;"></td>
               <td>
-                <span class="wf-badge" :class="wf.status" x-text="wf.status"></span>
+                <span class="wfp-badge" :class="wf.status" x-text="wf.status"></span>
               </td>
               <td x-text="wf.lastRun ? new Date(wf.lastRun).toLocaleString() : '-'"></td>
               <td x-text="wf.duration || '-'"></td>
@@ -29,7 +29,7 @@
   </template>
 
   <template x-if="!$store.workflowsStore.loading && $store.workflowsStore.runHistory.length === 0">
-    <div class="wf-empty">
+    <div class="wfp-empty">
       <span class="material-symbols-outlined">history</span>
       No workflow runs yet. Execute a workflow to see its run history here.
     </div>

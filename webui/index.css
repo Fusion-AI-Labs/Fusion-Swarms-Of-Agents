@@ -69,10 +69,10 @@
   --spacing-lg: 2rem;
 
   /* Font sizes */
-  --font-size-small: 0.8rem;
-  --font-size-smaller: 0.9rem;
+  --font-size-small: 0.9rem;
+  --font-size-smaller: 0.95rem;
   --font-size-normal: 1rem;
-  --font-size-large: 1.2rem;
+  --font-size-large: 1.25rem;
 
   /* Font families */
   --font-family-main: "Rubik", Arial, Helvetica, sans-serif;
@@ -179,7 +179,7 @@ body,
   background-color: var(--color-secondary);
   border-radius: 0.375rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 
 .tooltip .tooltip-arrow {
@@ -285,7 +285,7 @@ body,
   background-color: var(--color-secondary);
   border-radius: 0.375rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 
 .tooltip .tooltip-arrow {
@@ -390,6 +390,8 @@ img {
   width: 100%;
   flex-direction: column;
   flex-grow: 1;
+  position: relative;
+  overflow: hidden;
   -webkit-transition: margin-left var(--transition-speed) ease-in-out;
   transition: margin-left var(--transition-speed) ease-in-out;
 }
@@ -452,8 +454,8 @@ body:has(#right-sidebar.hidden) #time-date-container {
 }
 
 #user-date {
-  font-size: 0.7rem;
-  opacity: 0.5;
+  font-size: 0.8rem;
+  opacity: 0.6;
   font-weight: 400;
   display: block;
   margin-top: 2px;
@@ -490,6 +492,68 @@ body:has(#right-sidebar.hidden) #time-date-container {
 
 @media (max-width: 768px) {
   .right-sidebar-toggle {
+    display: none;
+  }
+}
+
+/* Standby Indicator */
+.standby-indicator {
+  display: flex;
+  align-items: center;
+  margin: 0 4px;
+}
+
+.standby-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--color-text);
+  opacity: 0.6;
+  transition: all 0.2s ease;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.standby-btn:hover {
+  opacity: 1;
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.standby-icon {
+  font-size: 16px;
+  color: #6366f1;
+  transition: color 0.3s ease;
+}
+
+.standby-icon.standby-warning {
+  color: #f59e0b;
+  animation: standby-pulse 1s ease-in-out infinite;
+}
+
+.standby-icon.standby-models-off {
+  color: #ef4444;
+}
+
+.standby-countdown {
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+  min-width: 22px;
+  text-align: right;
+}
+
+@keyframes standby-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .standby-indicator {
     display: none;
   }
 }
@@ -1647,7 +1711,7 @@ nav ul li a img {
 /* Dropdown header/label */
 .dropdown-header {
   padding: var(--spacing-xs) var(--spacing-md);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   color: var(--color-primary);
   text-transform: uppercase;
   letter-spacing: 0.05em;

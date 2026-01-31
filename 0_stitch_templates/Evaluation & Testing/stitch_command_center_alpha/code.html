@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Testing: Tiling A/B Comparison</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1592d1",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0a0c0e", // Deep charcoal/Arch dark
+                        "pane-dark": "#161c20",
+                        "border-dark": "#2d3a42"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-tab-glow {
+            box-shadow: inset 2px 0 0 0 #1592d1;
+        }
+        .terminal-text {
+            font-family: 'Space Grotesk', monospace;
+            text-transform: uppercase;
+        }
+        /* Custom scrollbar for high density tables */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<!-- Terminal Status Bar -->
+<header class="flex h-10 items-center justify-between border-b border-border-dark bg-[#0a0c0e] px-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-lg">terminal</span>
+<div class="terminal-text text-[10px] font-bold tracking-widest text-emerald-500">
+                [ PASS RATE: <span class="text-white">94.2%</span> ]
+            </div>
+</div>
+<div class="flex items-center gap-4 terminal-text text-[10px] font-bold">
+<div class="flex items-center gap-1">
+<span class="text-primary/70">CPU:</span>
+<span class="text-white">12%</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-primary/70">MEM:</span>
+<span class="text-white">1.2GB</span>
+</div>
+<div class="flex items-center gap-1 hidden sm:flex">
+<span class="text-primary/70">LAT:</span>
+<span class="text-white">14ms</span>
+</div>
+</div>
+</header>
+<div class="flex h-[calc(100vh-40px)] overflow-hidden">
+<!-- Sidebar Navigation (Condensed for Tiling aesthetic) -->
+<nav class="w-16 flex-shrink-0 border-r border-border-dark bg-[#0d1114] flex flex-col items-center py-4 gap-6">
+<div class="p-2">
+<span class="material-symbols-outlined text-primary/40">menu</span>
+</div>
+<ul class="flex flex-col gap-4 w-full">
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">dashboard</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer py-1 active-tab-glow bg-primary/10">
+<span class="material-symbols-outlined text-primary">compare_arrows</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">list_alt</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">settings_input_component</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">layers</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">database</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">code</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">show_chart</span>
+</li>
+<li class="flex justify-center group relative cursor-pointer">
+<span class="material-symbols-outlined text-gray-500 group-hover:text-white transition-colors">settings</span>
+</li>
+</ul>
+</nav>
+<!-- Main Tiling Workspace -->
+<main class="flex-1 flex flex-col p-1 gap-1 overflow-hidden">
+<!-- Workspace Header -->
+<div class="h-8 flex items-center justify-between px-2 bg-pane-dark/50 border border-border-dark rounded-sm">
+<h1 class="terminal-text text-[10px] font-bold tracking-wider text-primary/80">workspace_1: a/b_test_comparison</h1>
+<div class="flex gap-2">
+<div class="w-2 h-2 rounded-full bg-emerald-500/50"></div>
+<div class="w-2 h-2 rounded-full bg-primary/50"></div>
+</div>
+</div>
+<!-- Tiling Panes (Split View) -->
+<div class="flex-1 flex flex-row gap-1 overflow-hidden">
+<!-- Tile 1: Model A -->
+<section class="flex-1 flex flex-col bg-pane-dark border border-primary/40 rounded-sm overflow-hidden">
+<div class="bg-primary/10 px-2 py-1 flex justify-between items-center border-b border-primary/30">
+<span class="terminal-text text-[10px] font-bold text-primary">model_a_baseline</span>
+<span class="material-symbols-outlined text-[14px] text-primary/60">close_fullscreen</span>
+</div>
+<div class="flex-1 overflow-auto no-scrollbar p-2">
+<table class="w-full text-[11px] terminal-text">
+<thead class="text-primary/50 text-left border-b border-border-dark">
+<tr>
+<th class="pb-1 font-medium">metric</th>
+<th class="pb-1 font-medium text-right">val</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-dark/50">
+<tr>
+<td class="py-2 text-gray-400">acc</td>
+<td class="py-2 text-right">0.924</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">f1_sc</td>
+<td class="py-2 text-right">0.891</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">lat_p99</td>
+<td class="py-2 text-right">24ms</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">drp_rt</td>
+<td class="py-2 text-right">0.02%</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">thrpt</td>
+<td class="py-2 text-right">1.2k/s</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Tile 2: Model B -->
+<section class="flex-1 flex flex-col bg-pane-dark border border-border-dark rounded-sm overflow-hidden">
+<div class="bg-border-dark/30 px-2 py-1 flex justify-between items-center border-b border-border-dark">
+<span class="terminal-text text-[10px] font-bold text-gray-400">model_b_challenger</span>
+<span class="material-symbols-outlined text-[14px] text-gray-500">open_in_full</span>
+</div>
+<div class="flex-1 overflow-auto no-scrollbar p-2">
+<table class="w-full text-[11px] terminal-text">
+<thead class="text-gray-600 text-left border-b border-border-dark">
+<tr>
+<th class="pb-1 font-medium">metric</th>
+<th class="pb-1 font-medium text-right">delta</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-dark/50">
+<tr>
+<td class="py-2 text-gray-400">acc</td>
+<td class="py-2 text-right text-emerald-500">+1.8%</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">f1_sc</td>
+<td class="py-2 text-right text-emerald-500">+0.4%</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">lat_p99</td>
+<td class="py-2 text-right text-rose-500">-12%</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">drp_rt</td>
+<td class="py-2 text-right text-emerald-500">-0.01%</td>
+</tr>
+<tr>
+<td class="py-2 text-gray-400">thrpt</td>
+<td class="py-2 text-right text-rose-400">+0.2k</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<!-- Bottom Control Panel / Logs -->
+<div class="h-32 bg-[#0d1114] border border-border-dark rounded-sm flex flex-col overflow-hidden">
+<div class="bg-border-dark/20 px-2 py-1 flex items-center justify-between border-b border-border-dark">
+<span class="terminal-text text-[9px] font-bold text-gray-500">system_log_stdout</span>
+<span class="text-[9px] text-primary">12:44:02.049</span>
+</div>
+<div class="p-2 overflow-auto no-scrollbar font-mono text-[9px] leading-relaxed text-gray-500">
+<p><span class="text-emerald-500">[OK]</span> Model B baseline handshake established.</p>
+<p><span class="text-primary">[INF]</span> Routing 15% traffic to challenger...</p>
+<p><span class="text-amber-500">[WRN]</span> Latency deviation detected in Node 4.</p>
+<p><span class="text-primary">[INF]</span> Log collection active (Sway_Socket_0).</p>
+<p><span class="text-emerald-500">[OK]</span> Checksum verification complete.</p>
+<p><span class="text-gray-600">_ waiting for next interrupt signal...</span></p>
+</div>
+</div>
+</main>
+</div>
+<!-- Mobile Navigation Bar (Bottom Overlay for better iOS access) -->
+<div class="fixed bottom-0 left-0 w-full h-12 bg-[#0a0c0e]/95 backdrop-blur-md border-t border-border-dark flex items-center justify-around px-4 sm:hidden">
+<button class="flex flex-col items-center justify-center gap-0.5">
+<span class="material-symbols-outlined text-primary text-[20px]">swap_horiz</span>
+<span class="text-[8px] terminal-text font-bold text-primary">SWITCH</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-0.5">
+<span class="material-symbols-outlined text-gray-500 text-[20px]">fullscreen_exit</span>
+<span class="text-[8px] terminal-text font-bold text-gray-500">TILES</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-0.5">
+<span class="material-symbols-outlined text-gray-500 text-[20px]">add_box</span>
+<span class="text-[8px] terminal-text font-bold text-gray-500">NEW</span>
+</button>
+</div>
+</body></html>

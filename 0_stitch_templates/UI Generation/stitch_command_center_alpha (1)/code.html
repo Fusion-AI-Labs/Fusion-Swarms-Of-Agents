@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>UI Gen: Desktop Tiling Editor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "arch-blue": "#1793d1",
+                        "arch-dark": "#0a0a0c",
+                        "arch-charcoal": "#151619",
+                        "arch-border": "#1c1e23",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #0a0a0c;
+        }
+        .tiling-border {
+            @apply border border-arch-blue/40;
+        }
+        .monospaced {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-slate-300 min-h-screen flex flex-col">
+<header class="bg-arch-charcoal border-b-2 border-arch-blue/50 px-4 py-2 flex items-center justify-between sticky top-0 z-50">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-arch-blue">grid_view</span>
+<span class="monospaced text-[10px] font-bold tracking-tighter text-arch-blue uppercase">Arch_Tiling_v2</span>
+</div>
+<div class="flex items-center gap-4 monospaced text-[10px]">
+<div class="flex items-center gap-1.5">
+<span class="text-slate-500">COMP:</span>
+<span class="text-white">24</span>
+</div>
+<div class="hidden sm:flex items-center gap-1.5">
+<span class="text-slate-500">MEM:</span>
+<span class="text-white">4.2GiB</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="text-slate-500">THEME:</span>
+<span class="text-white">PLASMA_DARK</span>
+</div>
+</div>
+</header>
+<main class="flex-grow p-2 grid grid-cols-1 gap-2 bg-arch-dark overflow-y-auto">
+<section class="tiling-border bg-arch-charcoal rounded-sm flex flex-col min-h-[140px]">
+<div class="bg-arch-blue/10 border-b border-arch-blue/30 px-3 py-1.5 flex justify-between items-center">
+<span class="monospaced text-[10px] font-bold text-arch-blue uppercase">01: Navigation</span>
+<span class="material-symbols-outlined text-[14px] text-arch-blue/50">drag_pan</span>
+</div>
+<div class="p-3 grid grid-cols-3 gap-2">
+<button class="flex flex-col items-center justify-center p-3 rounded bg-arch-blue/5 border border-arch-blue/10 hover:border-arch-blue transition-colors group">
+<span class="material-symbols-outlined text-arch-blue group-hover:scale-110 transition-transform">visibility</span>
+<span class="monospaced text-[9px] mt-1 uppercase">Preview</span>
+</button>
+<button class="flex flex-col items-center justify-center p-3 rounded bg-arch-blue/5 border border-arch-blue/10 hover:border-arch-blue transition-colors group">
+<span class="material-symbols-outlined text-arch-blue group-hover:scale-110 transition-transform">export_notes</span>
+<span class="monospaced text-[9px] mt-1 uppercase">Export</span>
+</button>
+<button class="flex flex-col items-center justify-center p-3 rounded bg-arch-blue/5 border border-arch-blue/10 hover:border-arch-blue transition-colors group">
+<span class="material-symbols-outlined text-arch-blue group-hover:scale-110 transition-transform">palette</span>
+<span class="monospaced text-[9px] mt-1 uppercase">Themes</span>
+</button>
+</div>
+</section>
+<section class="tiling-border bg-[#0d0e11] rounded-sm flex flex-col min-h-[320px]">
+<div class="bg-arch-blue/10 border-b border-arch-blue/30 px-3 py-1.5 flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="monospaced text-[10px] font-bold text-arch-blue uppercase">02: Editor</span>
+<span class="text-[10px] monospaced text-slate-500">/src/App.tsx</span>
+</div>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-[14px] text-arch-blue">terminal</span>
+<span class="material-symbols-outlined text-[14px] text-arch-blue/50">close_fullscreen</span>
+</div>
+</div>
+<div class="flex-grow flex monospaced text-[12px] leading-relaxed overflow-hidden">
+<div class="w-10 bg-black/30 text-slate-600 text-right pr-2 py-4 select-none border-r border-white/5">
+                    1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11
+                </div>
+<div class="flex-grow p-4 overflow-x-auto whitespace-nowrap scrollbar-hide">
+<pre><span class="text-purple-400">import</span> { <span class="text-blue-300">Layout</span> } <span class="text-purple-400">from</span> <span class="text-emerald-300">"./ui"</span>;
+<span class="text-purple-400">export default function</span> <span class="text-yellow-200">App</span>() {
+  <span class="text-purple-400">return</span> (
+    &lt;<span class="text-blue-300">Layout</span> <span class="text-blue-100">variant</span>=<span class="text-emerald-300">"tiling"</span>&gt;
+      &lt;<span class="text-blue-300">View</span>&gt;
+        <span class="text-slate-400">// Rendering interface...</span>
+        <span class="text-blue-100">&lt;Content /&gt;</span>
+      &lt;/<span class="text-blue-300">View</span>&gt;
+    &lt;/<span class="text-blue-300">Layout</span>&gt;
+  );
+}</pre>
+</div>
+</div>
+</section>
+<section class="tiling-border bg-arch-charcoal rounded-sm flex flex-col min-h-[300px] relative overflow-hidden">
+<div class="bg-arch-blue/10 border-b border-arch-blue/30 px-3 py-1.5 flex justify-between items-center z-10 relative">
+<span class="monospaced text-[10px] font-bold text-arch-blue uppercase">03: Live Preview</span>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="monospaced text-[8px] text-emerald-500">HOT_RELOAD: ON</span>
+</div>
+</div>
+<div class="flex-grow relative flex items-center justify-center p-6 bg-slate-900/50">
+<div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: linear-gradient(#1793d1 1px, transparent 1px), linear-gradient(90deg, #1793d1 1px, transparent 1px); background-size: 20px 20px;"></div>
+<div class="w-full max-w-[260px] aspect-square rounded-lg border-2 border-arch-blue/20 bg-arch-dark/80 backdrop-blur-sm p-4 flex flex-col shadow-2xl">
+<div class="flex items-center justify-between mb-4">
+<div class="size-6 rounded bg-arch-blue/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-arch-blue text-sm">robot_2</span>
+</div>
+<span class="monospaced text-[10px] text-slate-500 uppercase">Sys_Kernel</span>
+</div>
+<div class="flex-grow border border-dashed border-arch-blue/20 rounded-sm mb-4 flex items-center justify-center text-center p-4">
+<p class="text-xs monospaced text-slate-400">Dynamic Component Injection Point</p>
+</div>
+<button class="w-full py-2 bg-arch-blue text-arch-dark font-black monospaced text-[10px] uppercase rounded-sm hover:brightness-110 transition-all">
+                        Execute Module
+                    </button>
+</div>
+<div class="absolute bottom-4 right-4 flex flex-col gap-2">
+<button class="size-8 rounded-full bg-arch-charcoal border border-arch-blue/40 flex items-center justify-center hover:bg-arch-blue/20 transition-colors">
+<span class="material-symbols-outlined text-sm">refresh</span>
+</button>
+<button class="size-8 rounded-full bg-arch-charcoal border border-arch-blue/40 flex items-center justify-center hover:bg-arch-blue/20 transition-colors">
+<span class="material-symbols-outlined text-sm">screenshot_region</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<footer class="bg-arch-dark border-t border-arch-blue/20 px-4 py-1 flex justify-between items-center monospaced text-[9px] text-slate-500">
+<div class="flex gap-4">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[10px] text-arch-blue">terminal</span> tty2</span>
+<span class="hidden sm:inline">Linux 6.6.1-arch1-1</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-arch-blue">UTF-8</span>
+<span class="bg-arch-blue/20 text-arch-blue px-2 py-0.5 rounded-sm">11:00:24</span>
+</div>
+</footer>
+
+</body></html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MCP Servers: Breeze Desktop Registry</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#eff0f1",
+                        "background-dark": "#1a1b1c", // Arch/Breeze Dark Gray
+                        "surface-dark": "#232629",
+                        "border-dark": "#31363b",
+                        "text-dim": "#9dabb9",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .breeze-card {
+            border: 1px solid #31363b;
+            background-color: #232629;
+            transition: border-color 0.2s;
+        }
+        .breeze-card:active {
+            border-color: #137fec;
+        }
+        .digital-badge {
+            background: rgba(19, 127, 236, 0.1);
+            border: 1px solid #137fec;
+            color: #137fec;
+            font-family: monospace;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen">
+<!-- TopAppBar -->
+<nav class="sticky top-0 z-50 bg-background-light dark:bg-background-dark border-b border-border-dark px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">terminal</span>
+<h1 class="text-base font-bold tracking-tight uppercase">MCP Registry</h1>
+</div>
+<div class="flex items-center gap-3">
+<div class="digital-badge px-2 py-0.5 rounded-sm text-xs font-bold">
+                [ 08 / 12 ]
+            </div>
+<button class="text-text-dim hover:text-white">
+<span class="material-symbols-outlined text-lg">settings</span>
+</button>
+</div>
+</nav>
+<!-- Tabs -->
+<div class="bg-background-light dark:bg-background-dark border-b border-border-dark sticky top-[53px] z-40">
+<div class="flex px-4 gap-6 overflow-x-auto">
+<a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-4 transition-all" href="#">
+<p class="text-xs font-bold leading-normal tracking-widest uppercase">Servers</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-text-dim pb-3 pt-4 hover:text-white transition-all" href="#">
+<p class="text-xs font-bold leading-normal tracking-widest uppercase">Tools</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-text-dim pb-3 pt-4 hover:text-white transition-all" href="#">
+<p class="text-xs font-bold leading-normal tracking-widest uppercase">Config</p>
+</a>
+</div>
+</div>
+<!-- Main Content -->
+<main class="p-4">
+<!-- Section Header Metrics -->
+<div class="mb-4">
+<h3 class="text-xs font-bold text-text-dim tracking-widest uppercase mb-3">System Health</h3>
+<div class="flex flex-wrap gap-3">
+<div class="flex-1 min-w-[140px] breeze-card p-4 rounded-sm">
+<div class="flex justify-between items-start mb-1">
+<p class="text-[10px] text-text-dim uppercase font-bold tracking-tighter">Throughput</p>
+<span class="material-symbols-outlined text-primary text-sm">speed</span>
+</div>
+<p class="text-xl font-bold leading-none">14.2k <span class="text-[10px] text-green-400 font-normal">+12%</span></p>
+</div>
+<div class="flex-1 min-w-[140px] breeze-card p-4 rounded-sm">
+<div class="flex justify-between items-start mb-1">
+<p class="text-[10px] text-text-dim uppercase font-bold tracking-tighter">Latency</p>
+<span class="material-symbols-outlined text-primary text-sm">timer</span>
+</div>
+<p class="text-xl font-bold leading-none">24ms <span class="text-[10px] text-orange-400 font-normal">-4ms</span></p>
+</div>
+</div>
+</div>
+<!-- Servers Grid Header -->
+<div class="flex items-center justify-between mb-3 mt-6">
+<h3 class="text-xs font-bold text-text-dim tracking-widest uppercase">Active Node Instances</h3>
+<button class="flex items-center gap-1 bg-primary hover:bg-primary/80 text-white text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-tighter">
+<span class="material-symbols-outlined text-xs">add</span>
+                Deploy
+            </button>
+</div>
+<!-- High-Density ImageGrid / Card Grid -->
+<div class="grid grid-cols-2 gap-3">
+<!-- Server Card 1 -->
+<div class="breeze-card rounded-sm flex flex-col group">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-black/40 border-b border-border-dark">
+<div class="absolute inset-0 bg-center bg-cover opacity-60 group-hover:opacity-100 transition-opacity" data-alt="Server rack with glowing blue led lights in a dark room" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuB9oBLYRvkvhCjju8-YGI8ObTTo9ejwAvmse5MhhFhhVu6RIJTRHiFWiOXCqe9HWM6SxSfQgoJWMrKVbD2QwaTwpEPsX-nVORVHYNKq_lH2bbrSKRIeSiLOfNlIS47l0s-Kw3EHODbbvqOEyG3Z8KH9DbG7PEX_f0wWZTemPn3grwyShdaf804ZaKl8lFpOK65ltOvFUv50IGeTh039PJizCbGhsULeDOFa_2rIjAJ_1rJ3txWJdsHqOA6HLRep05wTFU6Iemn0AfQ");'></div>
+<div class="absolute top-2 left-2 px-1.5 py-0.5 bg-green-500/20 text-green-400 border border-green-500/30 text-[8px] font-bold uppercase rounded-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                        Running
+                    </div>
+</div>
+<div class="p-3">
+<p class="text-white text-sm font-bold truncate mb-1">Localhost-LLM</p>
+<div class="space-y-1">
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Protocol</span>
+<span class="text-primary">v1.0.4</span>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Uptime</span>
+<span class="text-white">14h 22m</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Server Card 2 -->
+<div class="breeze-card rounded-sm flex flex-col group">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-black/40 border-b border-border-dark">
+<div class="absolute inset-0 bg-center bg-cover opacity-60 group-hover:opacity-100 transition-opacity" data-alt="Abstract blue digital network circuit patterns" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDD0oSzWEpMQ6GOFtQKdygccHPgRZbxAURG7j1CjFZVNVsOFdqkAH3sErWnJmFfO0mo_v-Eoz4oC3c8Iq9CTPrY7PpS6tLumakprLEegAZnyOUJlpHJhCIfaal7fFn6Est2K1M5QA-uvR21wt4WFWc4AChDMjbVBZbwqzigg6jbyYPxZyrKvMlsXjokaSoDkkkdy76M9k_jTJGzEWYtTy6z43rq_8S4cK61zjVULFt8HYJSKwxVFDqUFfR2vijo684hWpAck1pAzWY");'></div>
+<div class="absolute top-2 left-2 px-1.5 py-0.5 bg-primary/20 text-primary border border-primary/30 text-[8px] font-bold uppercase rounded-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+                        Active
+                    </div>
+</div>
+<div class="p-3">
+<p class="text-white text-sm font-bold truncate mb-1">Slack-Connector</p>
+<div class="space-y-1">
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Protocol</span>
+<span class="text-primary">v2.1.0</span>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Uptime</span>
+<span class="text-white">05h 11m</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Server Card 3 -->
+<div class="breeze-card rounded-sm flex flex-col group">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-black/40 border-b border-border-dark">
+<div class="absolute inset-0 bg-center bg-cover opacity-60 group-hover:opacity-100 transition-opacity" data-alt="Modern high speed server network cables in blue" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDBoMbDJ4tp95BYft6APM3Vr2Zz_AdtYO8VjeZ_wWYTDtmDwmvdREfnfUUfUtebgEsp18mN97r_tpWd4KLIAeTxf0GVINTr2-ZrdbIPctw_0ISslY7VpTE7Me2v3XbNyJTZUaYStn0hr3MUuqHtjNrrf2J-x6sZA8ED5AKXUjHIs0S5inXncm6vNC3Hjo8AlBD_vhXseNPXH7dWHXmkk8iu95CSlC1nXQOOzmLlVIFG1umO1V7TsYw3PJsA86uWzIg5wt_-2MCuu28");'></div>
+<div class="absolute top-2 left-2 px-1.5 py-0.5 bg-slate-500/20 text-slate-400 border border-slate-500/30 text-[8px] font-bold uppercase rounded-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span>
+                        Idle
+                    </div>
+</div>
+<div class="p-3">
+<p class="text-white text-sm font-bold truncate mb-1">GitHub-Registry</p>
+<div class="space-y-1">
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Protocol</span>
+<span class="text-primary">v1.2.0</span>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Uptime</span>
+<span class="text-white">72h 05m</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Server Card 4 -->
+<div class="breeze-card rounded-sm flex flex-col group">
+<div class="relative w-full aspect-[16/9] overflow-hidden bg-black/40 border-b border-border-dark">
+<div class="absolute inset-0 bg-center bg-cover opacity-60 group-hover:opacity-100 transition-opacity" data-alt="Digital database proxy visual abstract connections" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDrS9iNLmHVUK2tgVBwfPNxSLNkqnQ66HbzhbN08s2gEVFCLcRn-7WYyOZpUMZV5dGhI6DZ8CHrnZG7xxBPAL82HiUIzSy_Rm9kAnYOKUPNg2SSoIc_msy1mbB0uexdJA_vsY0RR41Qy8hDEB54Nf_6e5-9MyeWSMHne9Jw7rNnfd2pxQCioK_9cFFTm8zqftIMgUvAE8Rstjks6eoFq3Vp7z_cysDu-3GIlXKX5Hv42prGvCnnkG0MjE6msZ7zrHUe05YXQbZoyCc");'></div>
+<div class="absolute top-2 left-2 px-1.5 py-0.5 bg-green-500/20 text-green-400 border border-green-500/30 text-[8px] font-bold uppercase rounded-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                        Running
+                    </div>
+</div>
+<div class="p-3">
+<p class="text-white text-sm font-bold truncate mb-1">Database-Proxy</p>
+<div class="space-y-1">
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Protocol</span>
+<span class="text-primary">v0.9.4</span>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<span class="text-text-dim uppercase tracking-tighter font-medium">Uptime</span>
+<span class="text-white">01h 45m</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Info -->
+<div class="mt-8 border-t border-border-dark pt-4 pb-8 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 bg-green-500 rounded-full"></div>
+<p class="text-[10px] text-text-dim font-bold uppercase tracking-widest">System Master Node Stable</p>
+</div>
+<p class="text-[10px] text-text-dim font-bold uppercase tracking-widest">Plasma 6.1.0</p>
+</div>
+</main>
+<!-- Simple Bottom Nav for Mobile Desktop Feel -->
+<div class="fixed bottom-0 left-0 w-full bg-surface-dark border-t border-border-dark flex justify-around items-center h-14 md:hidden">
+<button class="flex flex-col items-center gap-0.5 text-primary">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[9px] uppercase font-bold tracking-tighter">Panel</span>
+</button>
+<button class="flex flex-col items-center gap-0.5 text-text-dim">
+<span class="material-symbols-outlined text-lg">view_list</span>
+<span class="text-[9px] uppercase font-bold tracking-tighter">Logs</span>
+</button>
+<button class="flex flex-col items-center gap-0.5 text-text-dim">
+<span class="material-symbols-outlined text-lg">monitoring</span>
+<span class="text-[9px] uppercase font-bold tracking-tighter">Monitor</span>
+</button>
+<button class="flex flex-col items-center gap-0.5 text-text-dim">
+<span class="material-symbols-outlined text-lg">notifications</span>
+<span class="text-[9px] uppercase font-bold tracking-tighter">Events</span>
+</button>
+</div>
+<!-- Space for Bottom Nav -->
+<div class="h-14"></div>
+</body></html>

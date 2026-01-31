@@ -104,9 +104,10 @@ def export_json_chat(context: AgentContext):
 
 
 def remove_chat(ctxid):
-    """Remove a chat or task context"""
+    """Archive a chat or task context (soft delete)"""
+    from python.helpers import chat_archive
     path = get_chat_folder_path(ctxid)
-    files.delete_dir(path)
+    chat_archive.archive_chat(ctxid, path)
 
 
 def remove_msg_files(ctxid):

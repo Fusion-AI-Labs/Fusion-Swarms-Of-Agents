@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Desktop Agent Registry Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "nord-0": "#2e3440",
+                        "nord-1": "#3b4252",
+                        "nord-2": "#434c5e",
+                        "nord-3": "#4c566a",
+                        "nord-4": "#d8dee9",
+                        "nord-5": "#e5e9f0",
+                        "nord-6": "#eceff4",
+                        "nord-7": "#8fbcbb",
+                        "nord-8": "#88c0d0",
+                        "nord-9": "#81a1c1",
+                        "nord-10": "#5e81ac",
+                        "nord-11": "#bf616a",
+                        "nord-12": "#d08770",
+                        "nord-13": "#ebcb8b",
+                        "nord-14": "#a3be8c",
+                        "nord-15": "#b48ead",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-nord-0 text-nord-4 overflow-hidden h-screen font-sans;
+            }
+        }
+        .acrylic-sidebar {
+            background: rgba(46, 52, 64, 0.7);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(129, 161, 193, 0.1);
+        }
+        .agent-card {
+            @apply bg-nord-1 border border-nord-2 hover:border-nord-9 transition-colors duration-200;
+        }
+        .terminal-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #4c566a;
+        }
+        .sparkline-container {
+            height: 24px;
+            display: flex;
+            align-items: flex-end;
+            gap: 1px;
+        }
+        .spark-bar {
+            width: 2px;
+            background: #88c0d0;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col">
+<header class="h-12 border-b border-nord-2 bg-nord-1 flex items-center justify-between px-4 z-50">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-nord-8 text-xl">grid_view</span>
+<span class="font-bold text-sm tracking-tight">AGENT REGISTRY <span class="text-nord-3">v4.0.1</span></span>
+</div>
+<div class="h-4 w-px bg-nord-3"></div>
+<div class="flex gap-4 text-[11px] font-mono">
+<div class="flex items-center gap-2">
+<span class="text-nord-3">STATUS:</span>
+<span class="text-nord-14">ACTIVE</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-nord-3">AGENTS:</span>
+<span class="text-nord-8 font-bold">12/15</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-nord-3">LOAD:</span>
+<span class="text-nord-13">24%</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="bg-nord-10 hover:bg-nord-9 text-nord-6 px-3 py-1.5 rounded text-xs font-bold flex items-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-sm">add</span>
+            NEW AGENT
+        </button>
+<div class="flex items-center gap-2 ml-4">
+<div class="size-2 rounded-full bg-nord-14"></div>
+<span class="text-[10px] font-mono text-nord-9">WAYLAND_SESSION_01</span>
+</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<aside class="w-64 acrylic-sidebar flex flex-col">
+<nav class="flex-1 py-4">
+<div class="px-4 mb-4">
+<span class="text-[10px] font-bold text-nord-3 uppercase tracking-widest">Workspace</span>
+</div>
+<a class="flex items-center gap-3 px-4 py-3 bg-nord-9/10 border-r-2 border-nord-9 text-nord-9 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">list_alt</span>
+<span class="text-sm font-semibold tracking-wide">List</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-nord-4 hover:bg-nord-2/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">info</span>
+<span class="text-sm font-semibold tracking-wide">Detail</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-nord-4 hover:bg-nord-2/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">settings_input_component</span>
+<span class="text-sm font-semibold tracking-wide">Config</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-nord-4 hover:bg-nord-2/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">alt_route</span>
+<span class="text-sm font-semibold tracking-wide">Routing</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-nord-4 hover:bg-nord-2/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">hub</span>
+<span class="text-sm font-semibold tracking-wide">Bus</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-nord-4 hover:bg-nord-2/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">security</span>
+<span class="text-sm font-semibold tracking-wide">Isolation</span>
+</a>
+</nav>
+<div class="p-4 border-t border-nord-2 text-[10px] font-mono text-nord-3">
+<div class="flex justify-between mb-1">
+<span>MEM_USAGE</span>
+<span>4.2GB / 32GB</span>
+</div>
+<div class="w-full h-1 bg-nord-2">
+<div class="h-full bg-nord-8 w-[15%]"></div>
+</div>
+</div>
+</aside>
+<main class="flex-1 flex flex-col bg-nord-0">
+<div class="flex-1 overflow-y-auto p-6">
+<div class="flex items-center justify-between mb-6">
+<h1 class="text-xl font-bold text-nord-6">Active Agents</h1>
+<div class="flex gap-2">
+<div class="flex bg-nord-1 rounded p-1 border border-nord-2">
+<button class="px-3 py-1 bg-nord-3 rounded text-[10px] font-bold">GRID</button>
+<button class="px-3 py-1 text-nord-3 text-[10px] font-bold">TABLE</button>
+</div>
+<div class="relative">
+<input class="bg-nord-1 border-nord-2 text-xs py-1.5 pl-8 rounded w-64 focus:ring-0 focus:border-nord-8 text-nord-4" placeholder="Filter agents..." type="text"/>
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-sm text-nord-3">search</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+<div class="agent-card p-3 rounded shadow-sm">
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="size-10 bg-nord-0 rounded overflow-hidden">
+<img alt="Agent" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvwUmWraRLmo0c5C6lF-EHHLv-oQrpwY588-HTmXC7HzwsdYNARquNBAkn8_OlvZ5xcqCgj73XLWTuSqKz30JqDAuhjvsmCr-7agWZA9aGeRmBD0fymOpA8N1XUG5DBA77RSVzgv5HS_WE_HIbAAkglXqhnpHg6jaMFNRCaS0uGfKe1E1F8L5uKN_D2bwQ7tyFdrdI1_Hy-Q22O4b-B4Vgq7SuPUYLHHMi8sd4CYBtyGZx4IK6xxTicj-qoa7Ky5KkCGr5GOZ0EcQ"/>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6 leading-none mb-1">Dev-Ops Pro</h3>
+<div class="flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-nord-14"></div>
+<span class="text-[9px] font-mono text-nord-3 uppercase">GPT-4 Turbo</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">more_vert</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mb-3">
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Uptime</p>
+<p class="text-[10px] font-mono text-nord-8">14d 02h</p>
+</div>
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Usage</p>
+<p class="text-[10px] font-mono text-nord-8">1.2M tkn</p>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="sparkline-container">
+<div class="spark-bar h-[40%]"></div>
+<div class="spark-bar h-[60%]"></div>
+<div class="spark-bar h-[50%]"></div>
+<div class="spark-bar h-[80%]"></div>
+<div class="spark-bar h-[40%]"></div>
+<div class="spark-bar h-[90%]"></div>
+<div class="spark-bar h-[100%]"></div>
+<div class="spark-bar h-[70%]"></div>
+</div>
+<span class="text-[9px] font-mono text-nord-14">99.9%</span>
+</div>
+</div>
+<div class="agent-card p-3 rounded shadow-sm">
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="size-10 bg-nord-0 rounded overflow-hidden">
+<img alt="Agent" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmXy1ImljxhH76hJk68YtsoZDiV-RVPDPfxSNB3GWcZS6s_em0bnWVoDyjjPOkmQLIO-zRxT18be1222O5nqnSXarbT60eEBlz-1q9WtX1o40fFFte-vXtM5LWm8DntOPAXKDjW_fDKKoONYm3k26ZkvC3o0hhpHKRSMUrSzP4hQxQRV3riYkraW6AuYOTLEhGd5A6gF7L5i3i0SjUUUg3s4JqSsEFqIXT7SR_FaTZbqJS4rME5U--tauI7puZTKWBeZ29RVkEa20"/>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6 leading-none mb-1">Security Auditor</h3>
+<div class="flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-nord-14"></div>
+<span class="text-[9px] font-mono text-nord-3 uppercase">Claude 3.5</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">more_vert</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mb-3">
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Uptime</p>
+<p class="text-[10px] font-mono text-nord-8">45m 12s</p>
+</div>
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Usage</p>
+<p class="text-[10px] font-mono text-nord-8">84k tkn</p>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="sparkline-container">
+<div class="spark-bar h-[20%]"></div>
+<div class="spark-bar h-[30%]"></div>
+<div class="spark-bar h-[25%]"></div>
+<div class="spark-bar h-[35%]"></div>
+<div class="spark-bar h-[40%]"></div>
+<div class="spark-bar h-[50%]"></div>
+<div class="spark-bar h-[45%]"></div>
+<div class="spark-bar h-[60%]"></div>
+</div>
+<span class="text-[9px] font-mono text-nord-14">HEALTHY</span>
+</div>
+</div>
+<div class="agent-card p-3 rounded shadow-sm">
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="size-10 bg-nord-0 rounded overflow-hidden">
+<img alt="Agent" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJ4bey-Hb6pqmgAi4tWRchfZnpBvDQ9ph3tbyO1U6O1kJ-JGHir0GegLP-fa1lAE7Y8XnjtqMuUbinY9eP9hvvxxNtNhKC9tNFKPP1QBAD0d0O92rEiFc46NUtww5sQIiWkd0tA65ERDDZRKKZzOCrHQrBhN4oT-fziUC-ftbuFatf98TiHz58x1r0Zf6uZcE_HBdn2Wjc3KhoQ8hl7mkSNz4QZ3TtZyv69P3o8X7eyFq26mJaXtSviKCupEe2eK-KeyEMW9NwwdQ"/>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6 leading-none mb-1">Router Node 7</h3>
+<div class="flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-nord-13"></div>
+<span class="text-[9px] font-mono text-nord-3 uppercase">Arch-RT</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">more_vert</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mb-3">
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Uptime</p>
+<p class="text-[10px] font-mono text-nord-8">12h 45m</p>
+</div>
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Usage</p>
+<p class="text-[10px] font-mono text-nord-8">2.4M tkn</p>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="sparkline-container">
+<div class="spark-bar h-[100%] bg-nord-13"></div>
+<div class="spark-bar h-[95%] bg-nord-13"></div>
+<div class="spark-bar h-[100%] bg-nord-13"></div>
+<div class="spark-bar h-[98%] bg-nord-13"></div>
+<div class="spark-bar h-[100%] bg-nord-13"></div>
+<div class="spark-bar h-[95%] bg-nord-13"></div>
+<div class="spark-bar h-[100%] bg-nord-13"></div>
+<div class="spark-bar h-[98%] bg-nord-13"></div>
+</div>
+<span class="text-[9px] font-mono text-nord-13">LATENCY</span>
+</div>
+</div>
+<div class="agent-card p-3 rounded shadow-sm">
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="size-10 bg-nord-0 rounded overflow-hidden">
+<img alt="Agent" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBJ6-HYCapIcFGAPLCbtJ6bfnBtKN5zFIEtyjC3o7K5lcZUE0PG9OfKyzGmG94hxyx36QQxSriDqrdfSdvqKC8VXmLQXavsSraJqoFdjMX_JdxetZBDpW1o3t9f5Dx3_7C4xSmPd3X_hyYFdu7Z486eJ4yUGXTJkXCeuDCKw7GKZHZaBEQFKG5BJNp2hZx_b8LV50V0qwvqfOmxe2J2G3PeB5oyGCOk8sNB2yU9c9trq57e0l8eTKfSDNKMySzsMsX6P_-i8lDz-w"/>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-6 leading-none mb-1">Synthesizer</h3>
+<div class="flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-nord-14"></div>
+<span class="text-[9px] font-mono text-nord-3 uppercase">Llama-3 70B</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">more_vert</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mb-3">
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Uptime</p>
+<p class="text-[10px] font-mono text-nord-8">2d 04h</p>
+</div>
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Usage</p>
+<p class="text-[10px] font-mono text-nord-8">18.2M tkn</p>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="sparkline-container">
+<div class="spark-bar h-[80%]"></div>
+<div class="spark-bar h-[82%]"></div>
+<div class="spark-bar h-[75%]"></div>
+<div class="spark-bar h-[88%]"></div>
+<div class="spark-bar h-[85%]"></div>
+<div class="spark-bar h-[90%]"></div>
+<div class="spark-bar h-[85%]"></div>
+<div class="spark-bar h-[92%]"></div>
+</div>
+<span class="text-[9px] font-mono text-nord-14">PEAK</span>
+</div>
+</div>
+<div class="agent-card p-3 rounded shadow-sm opacity-60">
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="size-10 bg-nord-0 rounded overflow-hidden grayscale">
+<img alt="Agent" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTUTnaXqGo-UBJrrjhIjZLso_ZZRzXzi4fS0tKaeptbXNHQEsC8yGqRYsCK_0Y7daF2v0QfxoQow2vZ_ysDsGpZDFCC6HIouCvgcz5b4TYafNAHbXHMQ2Mqi9zjrIGRO7dqqLxyV5JmBA5dqR7YdM4KtAyCjzHb3n7DJX03zfws3pYMOhQuMhCEQwsqUOLkw7ZoQblpTxB6g30t_yfvCI5kZ_KKmW9oKCQA5mHJ2Jp9G3tFvlne_9d1wW4C2R0g_1xVu-lyJkvpo0"/>
+</div>
+<div>
+<h3 class="text-xs font-bold text-nord-4 leading-none mb-1">Kernel Monitor</h3>
+<div class="flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-nord-3"></div>
+<span class="text-[9px] font-mono text-nord-3 uppercase">Rust-Core 1.2</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">more_vert</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mb-3">
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Uptime</p>
+<p class="text-[10px] font-mono text-nord-3">---</p>
+</div>
+<div class="bg-nord-0/50 p-1.5 rounded">
+<p class="text-[9px] text-nord-3 uppercase leading-none mb-1">Usage</p>
+<p class="text-[10px] font-mono text-nord-3">0 tkn</p>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="sparkline-container">
+<div class="spark-bar h-px bg-nord-3"></div>
+<div class="spark-bar h-px bg-nord-3"></div>
+<div class="spark-bar h-px bg-nord-3"></div>
+</div>
+<span class="text-[9px] font-mono text-nord-3">IDLE</span>
+</div>
+</div>
+<div class="agent-card p-3 rounded shadow-sm border-dashed border-nord-3 bg-transparent">
+<div class="h-24 flex flex-col items-center justify-center gap-2 opacity-50">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="text-[10px] font-bold">READY TO DEPLOY</span>
+</div>
+</div>
+</div>
+</div>
+<footer class="h-48 border-t border-nord-2 bg-nord-0 flex flex-col">
+<div class="flex items-center justify-between px-4 py-1.5 bg-nord-1 border-b border-nord-2">
+<div class="flex items-center gap-4">
+<span class="text-[10px] font-bold text-nord-9 tracking-widest flex items-center gap-2">
+<span class="size-1.5 bg-nord-9 rounded-full animate-pulse"></span>
+                        SYSTEM LOGS (REAL-TIME)
+                    </span>
+<span class="text-[10px] font-mono text-nord-3">LOG_LEVEL: DEBUG</span>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">terminal</span>
+<span class="material-symbols-outlined text-sm text-nord-3 cursor-pointer">close_fullscreen</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-4 font-mono text-[11px] leading-relaxed terminal-scroll">
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:22:01]</span>
+<span class="text-nord-14">INFO</span>
+<span class="text-nord-4">Agent "Dev-Ops Pro" completed task #882 in 1.4s</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:22:05]</span>
+<span class="text-nord-13">WARN</span>
+<span class="text-nord-4">Node 7 reporting high latency on bus channel A-1</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:22:08]</span>
+<span class="text-nord-14">INFO</span>
+<span class="text-nord-4">Load balancing routine started. Shifting load to Cluster_3</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:22:12]</span>
+<span class="text-nord-10">DEBUG</span>
+<span class="text-nord-3">GET /api/v1/agents/routing_table ... 200 OK</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:22:15]</span>
+<span class="text-nord-15">CRIT</span>
+<span class="text-nord-11">Isolation Breach Attempt: Blocked by Arch-Sentinel at IP 192.168.1.42</span>
+</div>
+<div class="flex gap-4 mb-1 text-nord-9">
+<span class="text-nord-3">[14:22:18]</span>
+<span>&gt;_ system_monitor --all-agents</span>
+</div>
+<div class="flex gap-4 mb-1">
+<span class="text-nord-3">[14:22:19]</span>
+<span class="text-nord-14">INFO</span>
+<span class="text-nord-4">Registry refresh successful. 12 active connections maintained.</span>
+</div>
+</div>
+</footer>
+</main>
+</div>
+
+</body></html>

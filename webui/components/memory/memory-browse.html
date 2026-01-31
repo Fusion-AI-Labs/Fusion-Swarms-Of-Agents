@@ -12,7 +12,7 @@
     <div class="mem-empty">
       <span class="material-symbols-outlined">folder_open</span>
       <div>No memories in this area</div>
-      <div style="font-size: 0.75rem;">Memories will appear as the agent stores information.</div>
+      <div style="font-size: var(--mem-fz-small); color: var(--mem-text-muted);">Memories will appear as the agent stores information.</div>
     </div>
   </template>
 
@@ -24,6 +24,10 @@
           <span class="mem-area-badge" :class="mem.area || $store.memoryStore.selectedArea"
             x-text="mem.area || $store.memoryStore.selectedArea"></span>
           <span x-text="mem.timestamp ? new Date(mem.timestamp).toLocaleString() : ''"></span>
+          <template x-if="mem.id">
+            <span style="font-family: 'JetBrains Mono', monospace; color: var(--mem-text-muted);"
+              x-text="'#' + (typeof mem.id === 'string' ? mem.id.substring(0, 8) : mem.id)"></span>
+          </template>
         </div>
         <div class="mem-entry-actions">
           <button class="mem-btn danger" @click="$store.memoryStore.deleteMemory(mem.id)">

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings: Acrylic Vector Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0a0f14",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .acrylic {
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background-color: rgba(16, 25, 34, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .bg-geometric {
+            background-color: #0a0f14;
+            background-image: 
+                linear-gradient(30deg, #111a24 12%, transparent 12.5%, transparent 87%, #111a24 87.5%, #111a24),
+                linear-gradient(150deg, #111a24 12%, transparent 12.5%, transparent 87%, #111a24 87.5%, #111a24),
+                linear-gradient(30deg, #111a24 12%, transparent 12.5%, transparent 87%, #111a24 87.5%, #111a24),
+                linear-gradient(150deg, #111a24 12%, transparent 12.5%, transparent 87%, #111a24 87.5%, #111a24),
+                linear-gradient(60deg, #16212c 25%, transparent 25.5%, transparent 75%, #16212c 75%, #16212c),
+                linear-gradient(60deg, #16212c 25%, transparent 25.5%, transparent 75%, #16212c 75%, #16212c);
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+        }
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<div class="relative min-h-screen w-full bg-geometric overflow-x-hidden flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 acrylic px-4 py-3 flex items-center justify-between border-b border-white/10">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-white/70">terminal</span>
+<h1 class="text-white text-base font-bold tracking-tight">Acrylic Vector Hub</h1>
+</div>
+<button class="bg-primary hover:bg-primary/90 text-white px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-sm">cleaning_services</span>
+                Flush Cache
+            </button>
+</header>
+<main class="flex-1 flex flex-col p-4 gap-6">
+<!-- Tabs (7-tab Navigation) -->
+<nav class="flex overflow-x-auto gap-2 pb-2 -mx-4 px-4 scrollbar-hide">
+<a class="flex flex-col items-center justify-center acrylic min-w-[70px] aspect-square rounded-xl opacity-60 border-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-lg mb-1">settings</span>
+<p class="text-[10px] font-bold uppercase tracking-tighter">Gen</p>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-white min-w-[70px] aspect-square rounded-xl border border-primary/50 shadow-lg shadow-primary/20 transition-all" href="#">
+<span class="material-symbols-outlined text-lg mb-1">monitoring</span>
+<p class="text-[10px] font-bold uppercase tracking-tighter">Vector</p>
+</a>
+<a class="flex flex-col items-center justify-center acrylic min-w-[70px] aspect-square rounded-xl opacity-60 border-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-lg mb-1">database</span>
+<p class="text-[10px] font-bold uppercase tracking-tighter">Storage</p>
+</a>
+<a class="flex flex-col items-center justify-center acrylic min-w-[70px] aspect-square rounded-xl opacity-60 border-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-lg mb-1">security</span>
+<p class="text-[10px] font-bold uppercase tracking-tighter">Security</p>
+</a>
+<a class="flex flex-col items-center justify-center acrylic min-w-[70px] aspect-square rounded-xl opacity-60 border-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-lg mb-1">language</span>
+<p class="text-[10px] font-bold uppercase tracking-tighter">Network</p>
+</a>
+<a class="flex flex-col items-center justify-center acrylic min-w-[70px] aspect-square rounded-xl opacity-60 border-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-lg mb-1">receipt_long</span>
+<p class="text-[10px] font-bold uppercase tracking-tighter">Logs</p>
+</a>
+<a class="flex flex-col items-center justify-center acrylic min-w-[70px] aspect-square rounded-xl opacity-60 border-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-lg mb-1">code</span>
+<p class="text-[10px] font-bold uppercase tracking-tighter">API</p>
+</a>
+</nav>
+<!-- HeadlineText -->
+<div class="flex flex-col">
+<h2 class="text-white text-2xl font-bold leading-tight tracking-tight">Vector Health Monitor</h2>
+<div class="flex items-center gap-2 mt-1">
+<span class="size-2 bg-emerald-500 rounded-full animate-pulse"></span>
+<p class="text-white/50 text-xs font-medium tracking-wide">Arch-KDE Cluster Status: Optimal</p>
+</div>
+</div>
+<!-- Stats -->
+<div class="grid grid-cols-2 gap-4">
+<div class="acrylic rounded-xl p-5 border-l-4 border-l-primary flex flex-col justify-between">
+<div>
+<p class="text-white/60 text-[10px] font-bold uppercase tracking-widest mb-1">Embedding Dims</p>
+<p class="text-white text-2xl font-bold leading-none tracking-tight">1536</p>
+</div>
+<div class="mt-4 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs text-emerald-400">check_circle</span>
+<p class="text-emerald-400 text-xs font-bold">Standard</p>
+</div>
+</div>
+<div class="acrylic rounded-xl p-5 border-l-4 border-l-primary flex flex-col justify-between">
+<div>
+<p class="text-white/60 text-[10px] font-bold uppercase tracking-widest mb-1">Avg Latency</p>
+<p class="text-white text-2xl font-bold leading-none tracking-tight">42ms</p>
+</div>
+<div class="mt-4 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs text-rose-400">trending_down</span>
+<p class="text-rose-400 text-xs font-bold">-4.2%</p>
+</div>
+</div>
+</div>
+<!-- Charts Section -->
+<div class="acrylic rounded-xl p-5 flex flex-col gap-4">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-white/60 text-[10px] font-bold uppercase tracking-widest mb-1">Latency (Last 24h)</p>
+<h3 class="text-white text-3xl font-bold leading-none tracking-tight">Search Trends</h3>
+</div>
+<div class="bg-white/5 px-2 py-1 rounded border border-white/10">
+<p class="text-[10px] font-bold text-primary">LIVE</p>
+</div>
+</div>
+<div class="relative h-44 w-full mt-2">
+<svg fill="none" height="100%" preserveaspectratio="none" viewbox="0 0 472 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#137fec" stop-opacity="0.4"></stop>
+<stop offset="100%" stop-color="#137fec" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0 109C18.1538 109 18.1538 21 36.3077 21C54.4615 21 54.4615 41 72.6154 41C90.7692 41 90.7692 93 108.923 93C127.077 93 127.077 33 145.231 33C163.385 33 163.385 101 181.538 101C199.692 101 199.692 61 217.846 61C236 61 236 45 254.154 45C272.308 45 272.308 121 290.462 121C308.615 121 308.615 149 326.769 149C344.923 149 344.923 1 363.077 1C381.231 1 381.231 81 399.385 81C417.538 81 417.538 129 435.692 129C453.846 129 453.846 25 472 25V150H0V109Z" fill="url(#chartGradient)"></path>
+<path d="M0 109C18.1538 109 18.1538 21 36.3077 21C54.4615 21 54.4615 41 72.6154 41C90.7692 41 90.7692 93 108.923 93C127.077 93 127.077 33 145.231 33C163.385 33 163.385 101 181.538 101C199.692 101 199.692 61 217.846 61C236 61 236 45 254.154 45C272.308 45 272.308 121 290.462 121C308.615 121 308.615 149 326.769 149C344.923 149 344.923 1 363.077 1C381.231 1 381.231 81 399.385 81C417.538 81 417.538 129 435.692 129C453.846 129 453.846 25 472 25" stroke="#137fec" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+</div>
+<div class="flex justify-between items-center text-white/40 text-[10px] font-bold uppercase px-2">
+<span>00:00</span>
+<span>08:00</span>
+<span>16:00</span>
+<span>NOW</span>
+</div>
+</div>
+<!-- Additional Density Content -->
+<div class="acrylic rounded-xl overflow-hidden divide-y divide-white/5">
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">memory</span>
+<p class="text-sm font-medium">Memory Usage</p>
+</div>
+<p class="text-sm font-bold text-white/80">4.2 / 16 GB</p>
+</div>
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">folder_open</span>
+<p class="text-sm font-medium">Index Size</p>
+</div>
+<p class="text-sm font-bold text-white/80">128.5 MB</p>
+</div>
+<div class="p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">speed</span>
+<p class="text-sm font-medium">Throughput</p>
+</div>
+<p class="text-sm font-bold text-white/80">850 req/s</p>
+</div>
+</div>
+</main>
+<!-- System Footer -->
+<footer class="p-4 pb-8 flex flex-col items-center gap-2">
+<div class="flex items-center gap-4 text-white/30 text-[9px] font-bold tracking-widest uppercase">
+<span>Kernel: 6.5.9-arch1-1</span>
+<span>Uptime: 14d 2h 12m</span>
+</div>
+<div class="h-1 w-24 bg-white/10 rounded-full"></div>
+</footer>
+</div>
+</body></html>

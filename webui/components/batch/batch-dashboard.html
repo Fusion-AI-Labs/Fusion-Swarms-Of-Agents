@@ -9,51 +9,82 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.batchStore.init()" x-destroy="$store.batchStore.destroy()">
-    <div class="batch-dashboard">
+  <div x-data="{ bpFontSize: localStorage.getItem('bp-font-size') || 'M' }"
+       x-init="$store.batchStore.init(); $watch('bpFontSize', v => { localStorage.setItem('bp-font-size', v); document.documentElement.style.setProperty('--bp-font-scale', v === 'S' ? '0.85' : v === 'L' ? '1.15' : v === 'XL' ? '1.3' : '1') }); document.documentElement.style.setProperty('--bp-font-scale', bpFontSize === 'S' ? '0.85' : bpFontSize === 'L' ? '1.15' : bpFontSize === 'XL' ? '1.3' : '1')"
+       x-destroy="$store.batchStore.destroy()">
+    <div class="bp-dashboard">
 
-      <!-- Header -->
-      <div class="batch-header">
-        <h2>
-          <span class="material-symbols-outlined">batch_prediction</span>
-          Batch Processing
-        </h2>
-        <div style="display: flex; align-items: center; gap: 1rem;">
-          <div class="batch-header-stats">
-            Active: <span x-text="$store.batchStore.activeCount"></span>
-            &middot;
-            Queued: <span x-text="$store.batchStore.queuedCount"></span>
-            &middot;
-            Completed: <span x-text="$store.batchStore.completedCount"></span>
+      <!-- Glassmorphic Header -->
+      <div class="bp-header">
+        <div class="bp-header-left">
+          <div class="bp-header-icon">
+            <span class="material-symbols-outlined">batch_prediction</span>
           </div>
-          <button class="batch-btn" @click="$store.batchStore.refresh()">
+          <div class="bp-header-titles">
+            <h2>Batch Processing</h2>
+            <span class="bp-header-sub">Pipeline Control Center</span>
+          </div>
+        </div>
+        <div class="bp-header-right">
+          <!-- Stats Badges -->
+          <div class="bp-stat-badges">
+            <div class="bp-stat-badge bp-stat-active">
+              <span class="bp-stat-dot bp-dot-active"></span>
+              <span class="bp-stat-label">Active</span>
+              <span class="bp-stat-value" x-text="$store.batchStore.activeCount">0</span>
+            </div>
+            <div class="bp-stat-badge bp-stat-queued">
+              <span class="bp-stat-dot bp-dot-queued"></span>
+              <span class="bp-stat-label">Queued</span>
+              <span class="bp-stat-value" x-text="$store.batchStore.queuedCount">0</span>
+            </div>
+            <div class="bp-stat-badge bp-stat-done">
+              <span class="bp-stat-dot bp-dot-done"></span>
+              <span class="bp-stat-label">Done</span>
+              <span class="bp-stat-value" x-text="$store.batchStore.completedCount">0</span>
+            </div>
+          </div>
+          <!-- Font Size Control -->
+          <div class="bp-font-ctrl">
+            <span class="bp-font-ctrl-label">Aa</span>
+            <template x-for="sz in ['S','M','L','XL']" :key="sz">
+              <button class="bp-font-btn"
+                      :class="bpFontSize === sz ? 'bp-font-btn-active' : ''"
+                      @click="bpFontSize = sz"
+                      x-text="sz"></button>
+            </template>
+          </div>
+          <!-- Refresh -->
+          <button class="bp-action-btn" @click="$store.batchStore.refresh()"
+                  :title="$store.batchStore.loading ? 'Refreshing...' : 'Refresh'">
             <span class="material-symbols-outlined" :class="$store.batchStore.loading ? 'spin' : ''">refresh</span>
-            Refresh
           </button>
         </div>
       </div>
 
-      <!-- Tabs -->
-      <div class="batch-tabs">
-        <button class="batch-tab" :class="$store.batchStore.activeTab === 'queue' ? 'active' : ''"
-          @click="$store.batchStore.setTab('queue')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">queue</span>
-          Queue
-        </button>
-        <button class="batch-tab" :class="$store.batchStore.activeTab === 'history' ? 'active' : ''"
-          @click="$store.batchStore.setTab('history')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">history</span>
-          History
-        </button>
-        <button class="batch-tab" :class="$store.batchStore.activeTab === 'config' ? 'active' : ''"
-          @click="$store.batchStore.setTab('config')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">settings</span>
-          Config
-        </button>
+      <!-- Acrylic Tab Bar -->
+      <div class="bp-tab-bar">
+        <div class="bp-tab-container">
+          <button class="bp-tab" :class="$store.batchStore.activeTab === 'queue' ? 'bp-tab-active' : ''"
+                  @click="$store.batchStore.setTab('queue')">
+            <span class="material-symbols-outlined">queue</span>
+            <span>Queue</span>
+          </button>
+          <button class="bp-tab" :class="$store.batchStore.activeTab === 'history' ? 'bp-tab-active' : ''"
+                  @click="$store.batchStore.setTab('history')">
+            <span class="material-symbols-outlined">history</span>
+            <span>History</span>
+          </button>
+          <button class="bp-tab" :class="$store.batchStore.activeTab === 'config' ? 'bp-tab-active' : ''"
+                  @click="$store.batchStore.setTab('config')">
+            <span class="material-symbols-outlined">settings</span>
+            <span>Config</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Content -->
-      <div class="batch-content">
+      <!-- Content Area -->
+      <div class="bp-content">
         <template x-if="$store.batchStore.activeTab === 'queue'">
           <x-component path="/components/batch/batch-queue.html"></x-component>
         </template>
@@ -67,9 +98,9 @@
 
       <!-- Error Display -->
       <template x-if="$store.batchStore.error">
-        <div class="batch-job-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+        <div class="bp-error-card">
+          <div class="bp-error-inner">
+            <span class="material-symbols-outlined">error</span>
             <span x-text="$store.batchStore.error"></span>
           </div>
         </div>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#eff0f1",
+                        "background-dark": "#1a1b1c",
+                        "breeze-dark": "#232629",
+                        "breeze-border": "#31363b",
+                        "breeze-text": "#eff0f1",
+                        "breeze-gray": "#7f8c8d"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .custom-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .custom-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-breeze-text antialiased">
+<div class="relative flex min-h-screen flex-col overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 flex items-center bg-background-light dark:bg-background-dark border-b border-breeze-border px-4 h-14 justify-between">
+<div class="flex items-center gap-2">
+<div class="material-symbols-outlined text-primary text-2xl">terminal</div>
+<h2 class="text-sm font-bold tracking-tight uppercase opacity-80">Breeze Desktop Lab</h2>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center rounded hover:bg-white/10 p-1.5 transition-colors">
+<span class="material-symbols-outlined text-lg">search</span>
+</button>
+<button class="flex items-center justify-center rounded hover:bg-white/10 p-1.5 transition-colors">
+<span class="material-symbols-outlined text-lg">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Tabs -->
+<nav class="sticky top-14 z-40 bg-background-light dark:bg-background-dark border-b border-breeze-border">
+<div class="flex overflow-x-auto custom-scrollbar px-2 gap-1">
+<a class="flex shrink-0 flex-col items-center justify-center border-b-2 border-primary text-primary px-4 py-3" href="#">
+<p class="text-[11px] font-bold uppercase tracking-wider">Rules</p>
+</a>
+<a class="flex shrink-0 flex-col items-center justify-center border-b-2 border-transparent text-breeze-gray px-4 py-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-wider">Hooks</p>
+</a>
+<a class="flex shrink-0 flex-col items-center justify-center border-b-2 border-transparent text-breeze-gray px-4 py-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-wider">Skills</p>
+</a>
+<a class="flex shrink-0 flex-col items-center justify-center border-b-2 border-transparent text-breeze-gray px-4 py-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-wider">Modes</p>
+</a>
+<a class="flex shrink-0 flex-col items-center justify-center border-b-2 border-transparent text-breeze-gray px-4 py-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-wider">Verification</p>
+</a>
+<a class="flex shrink-0 flex-col items-center justify-center border-b-2 border-transparent text-breeze-gray px-4 py-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-wider">Cache</p>
+</a>
+<a class="flex shrink-0 flex-col items-center justify-center border-b-2 border-transparent text-breeze-gray px-4 py-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-wider">Vector</p>
+</a>
+</div>
+</nav>
+<main class="flex-1 pb-10">
+<!-- SectionHeader -->
+<div class="px-4 py-4 flex items-center justify-between">
+<h3 class="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    System Behavioral Rules
+                </h3>
+<span class="text-[10px] text-breeze-gray font-mono">ENFORCED</span>
+</div>
+<!-- List of High-Density Rules -->
+<div class="flex flex-col gap-px bg-breeze-border">
+<!-- Rule Item 1 -->
+<div class="bg-background-light dark:bg-breeze-dark p-4 space-y-3">
+<div class="flex items-start justify-between">
+<div class="flex gap-3">
+<div class="flex items-center justify-center rounded-sm bg-primary/10 text-primary border border-primary/30 shrink-0 size-10">
+<span class="material-symbols-outlined text-xl">settings_input_component</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold tracking-tight text-white">Force Wayland Protocol</p>
+<p class="text-xs text-breeze-gray leading-tight mt-0.5">Strict enforcement of XDG-shell standards for all window surfaces.</p>
+</div>
+</div>
+<div class="shrink-0 pt-1">
+<label class="relative flex h-5 w-9 cursor-pointer items-center rounded-full bg-breeze-border border border-white/10 has-[:checked]:bg-primary transition-all p-0.5 has-[:checked]:justify-end">
+<div class="h-3.5 w-3.5 rounded-full bg-white shadow-sm"></div>
+<input checked="" class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<!-- Slider Component Integration -->
+<div class="pt-1">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[10px] uppercase font-bold text-breeze-gray tracking-tighter">Rule Priority</span>
+<span class="text-[10px] font-mono text-primary bg-primary/10 px-1 rounded">High (0.85)</span>
+</div>
+<div class="h-1 w-full bg-breeze-border rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 h-full w-[85%] bg-primary"></div>
+</div>
+</div>
+</div>
+<!-- Rule Item 2 -->
+<div class="bg-background-light dark:bg-breeze-dark p-4 space-y-3">
+<div class="flex items-start justify-between">
+<div class="flex gap-3">
+<div class="flex items-center justify-center rounded-sm bg-breeze-gray/10 text-breeze-gray border border-breeze-gray/30 shrink-0 size-10">
+<span class="material-symbols-outlined text-xl">layers</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold tracking-tight text-white">Breeze Blur Engine</p>
+<p class="text-xs text-breeze-gray leading-tight mt-0.5">Enable GPU-accelerated background blur on transparent windows.</p>
+</div>
+</div>
+<div class="shrink-0 pt-1">
+<label class="relative flex h-5 w-9 cursor-pointer items-center rounded-full bg-breeze-border border border-white/10 has-[:checked]:bg-primary transition-all p-0.5 has-[:checked]:justify-end">
+<div class="h-3.5 w-3.5 rounded-full bg-white shadow-sm"></div>
+<input class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<div class="pt-1">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[10px] uppercase font-bold text-breeze-gray tracking-tighter">Blur Intensity</span>
+<span class="text-[10px] font-mono text-breeze-gray bg-white/5 px-1 rounded">Medium (0.42)</span>
+</div>
+<div class="h-1 w-full bg-breeze-border rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 h-full w-[42%] bg-white/50"></div>
+</div>
+</div>
+</div>
+<!-- Rule Item 3 -->
+<div class="bg-background-light dark:bg-breeze-dark p-4 space-y-3">
+<div class="flex items-start justify-between">
+<div class="flex gap-3">
+<div class="flex items-center justify-center rounded-sm bg-primary/10 text-primary border border-primary/30 shrink-0 size-10">
+<span class="material-symbols-outlined text-xl">memory</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold tracking-tight text-white">Aggressive Invalidation</p>
+<p class="text-xs text-breeze-gray leading-tight mt-0.5">Flush KGlobalAccel cache on every TTY switch.</p>
+</div>
+</div>
+<div class="shrink-0 pt-1">
+<label class="relative flex h-5 w-9 cursor-pointer items-center rounded-full bg-breeze-border border border-white/10 has-[:checked]:bg-primary transition-all p-0.5 has-[:checked]:justify-end">
+<div class="h-3.5 w-3.5 rounded-full bg-white shadow-sm"></div>
+<input checked="" class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<div class="pt-1">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[10px] uppercase font-bold text-breeze-gray tracking-tighter">Memory Threshold</span>
+<span class="text-[10px] font-mono text-primary bg-primary/10 px-1 rounded">Critical (0.92)</span>
+</div>
+<div class="h-1 w-full bg-breeze-border rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 h-full w-[92%] bg-primary"></div>
+</div>
+</div>
+</div>
+<!-- Rule Item 4 -->
+<div class="bg-background-light dark:bg-breeze-dark p-4 space-y-3">
+<div class="flex items-start justify-between">
+<div class="flex gap-3">
+<div class="flex items-center justify-center rounded-sm bg-breeze-gray/10 text-breeze-gray border border-breeze-gray/30 shrink-0 size-10">
+<span class="material-symbols-outlined text-xl">auto_fix_high</span>
+</div>
+<div class="flex flex-col">
+<p class="text-sm font-bold tracking-tight text-white">Window Decoration Overrides</p>
+<p class="text-xs text-breeze-gray leading-tight mt-0.5">Force sharp corners on all GTK/Electron client-side decorations.</p>
+</div>
+</div>
+<div class="shrink-0 pt-1">
+<label class="relative flex h-5 w-9 cursor-pointer items-center rounded-full bg-breeze-border border border-white/10 has-[:checked]:bg-primary transition-all p-0.5 has-[:checked]:justify-end">
+<div class="h-3.5 w-3.5 rounded-full bg-white shadow-sm"></div>
+<input class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<div class="pt-1">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[10px] uppercase font-bold text-breeze-gray tracking-tighter">Priority</span>
+<span class="text-[10px] font-mono text-breeze-gray bg-white/5 px-1 rounded">Low (0.15)</span>
+</div>
+<div class="h-1 w-full bg-breeze-border rounded-full overflow-hidden relative">
+<div class="absolute left-0 top-0 h-full w-[15%] bg-white/50"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Verification Status Footer (Mobile variant) -->
+<div class="mt-8 px-6 py-4 mx-4 bg-primary/5 border border-primary/20 rounded-lg flex flex-col items-center text-center">
+<div class="material-symbols-outlined text-primary text-3xl mb-2">verified_user</div>
+<h4 class="text-xs font-bold uppercase tracking-widest text-white">Arch Kernel Verified</h4>
+<p class="text-[10px] text-breeze-gray mt-1 leading-relaxed">System parameters are currently operating within the stable Arch Linux Plasma workspace bounds.</p>
+<button class="mt-4 px-6 py-2 bg-primary text-white text-[10px] font-bold uppercase tracking-widest rounded-sm">Re-Validate System</button>
+</div>
+</main>
+<!-- System Footer -->
+<footer class="p-4 flex flex-col items-center gap-1 opacity-40">
+<p class="text-[9px] font-mono tracking-tight text-breeze-gray">LAB_ENV: PLASMA_BREEZE_DARK_V1</p>
+<p class="text-[9px] font-mono tracking-tight text-breeze-gray">VERSION: 2.4.0-arch-stable-wayland</p>
+</footer>
+<!-- IOS Indicator Bar -->
+<div class="flex justify-center p-2">
+<div class="h-1.5 w-32 rounded-full bg-white/20"></div>
+</div>
+</div>
+</body></html>

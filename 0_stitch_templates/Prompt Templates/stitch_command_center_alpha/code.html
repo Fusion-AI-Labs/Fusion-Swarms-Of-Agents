@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Prompt Versions: Acrylic Diff View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#101d22",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .acrylic {
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background-color: rgba(16, 29, 34, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .diff-added {
+            background-color: rgba(34, 197, 94, 0.15);
+            border-left: 2px solid #22c55e;
+        }
+        .diff-removed {
+            background-color: rgba(239, 68, 68, 0.15);
+            border-left: 2px solid #ef4444;
+        }
+        .wallpaper-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #1e293b 100%);
+            background-attachment: fixed;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white wallpaper-bg min-h-screen">
+<!-- Acrylic Top Navigation -->
+<div class="sticky top-0 z-50 p-4">
+<div class="acrylic rounded-xl p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">arrow_back_ios_new</span>
+<div>
+<h1 class="text-lg font-bold tracking-tight">Prompt Versions</h1>
+<p class="text-xs text-primary/80 font-mono uppercase tracking-widest">KDE Wayland Session</p>
+</div>
+</div>
+<button class="bg-primary/20 p-2 rounded-lg text-primary">
+<span class="material-symbols-outlined">rebase</span>
+</button>
+</div>
+</div>
+<!-- Floating Stats -->
+<div class="px-4 flex gap-3">
+<div class="acrylic flex-1 p-4 rounded-xl">
+<p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Total Commits</p>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold">12</span>
+<span class="text-[10px] text-primary">+3 today</span>
+</div>
+</div>
+<div class="acrylic flex-1 p-4 rounded-xl">
+<p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Last Sync</p>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold">2h</span>
+<span class="text-xs text-slate-400">ago</span>
+</div>
+</div>
+</div>
+<!-- Segmented Navigation (Acrylic Tabs) -->
+<div class="px-4 py-6">
+<div class="acrylic p-1 rounded-xl flex">
+<button class="flex-1 py-2 text-sm font-medium text-slate-400">Editor</button>
+<button class="flex-1 py-2 text-sm font-medium text-slate-400">Variables</button>
+<button class="flex-1 py-2 text-sm font-medium text-white bg-primary/30 rounded-lg border border-primary/40">Versions</button>
+<button class="flex-1 py-2 text-sm font-medium text-slate-400">Deploy</button>
+</div>
+</div>
+<!-- Section: Timeline & Diff -->
+<div class="px-4 space-y-6 pb-24">
+<!-- Timeline Section -->
+<div class="acrylic rounded-xl overflow-hidden">
+<div class="p-4 border-b border-white/5 flex justify-between items-center">
+<h3 class="text-sm font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">history</span>
+                    Recent Iterations
+                </h3>
+<span class="text-[10px] bg-white/10 px-2 py-0.5 rounded uppercase">Master</span>
+</div>
+<div class="p-4 space-y-0">
+<!-- Timeline Item Active -->
+<div class="grid grid-cols-[32px_1fr] group">
+<div class="flex flex-col items-center">
+<div class="size-6 rounded-full bg-primary flex items-center justify-center ring-4 ring-primary/20">
+<span class="material-symbols-outlined text-white text-xs">check</span>
+</div>
+<div class="w-[2px] h-12 bg-primary/30"></div>
+</div>
+<div class="pb-6 pl-2">
+<div class="flex justify-between items-start">
+<p class="text-sm font-medium">v1.2: Refined persona</p>
+<span class="text-[10px] text-slate-400">Current</span>
+</div>
+<p class="text-xs text-slate-500">5 mins ago by arch_user</p>
+</div>
+</div>
+<!-- Timeline Item -->
+<div class="grid grid-cols-[32px_1fr] group">
+<div class="flex flex-col items-center">
+<div class="size-6 rounded-full border-2 border-slate-600 flex items-center justify-center bg-background-dark">
+<div class="size-2 rounded-full bg-slate-600"></div>
+</div>
+<div class="w-[2px] h-12 bg-slate-700/50"></div>
+</div>
+<div class="pb-6 pl-2">
+<p class="text-sm font-medium text-slate-300">v1.1: Added constraints</p>
+<p class="text-xs text-slate-500">1 hour ago by arch_user</p>
+</div>
+</div>
+<!-- Timeline Item -->
+<div class="grid grid-cols-[32px_1fr] group">
+<div class="flex flex-col items-center">
+<div class="size-6 rounded-full border-2 border-slate-600 flex items-center justify-center bg-background-dark">
+<div class="size-2 rounded-full bg-slate-600"></div>
+</div>
+</div>
+<div class="pl-2">
+<p class="text-sm font-medium text-slate-400">v1.0: Initial prompt</p>
+<p class="text-xs text-slate-500">Yesterday</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Diff View -->
+<div>
+<div class="flex items-center justify-between mb-3 px-1">
+<h3 class="text-sm font-bold flex items-center gap-2 text-slate-200">
+<span class="material-symbols-outlined text-primary text-sm">difference</span>
+                    Diff View (v1.1 vs v1.2)
+                </h3>
+<div class="flex gap-1">
+<button class="p-1 px-2 rounded bg-white/5 text-[10px] font-bold border border-white/10 uppercase">Side-by-Side</button>
+</div>
+</div>
+<!-- Side by Side Diff for Mobile (Vertical Stack or Scroll) -->
+<div class="space-y-3">
+<div class="acrylic rounded-lg p-3 overflow-hidden border-l-2 border-red-500/50">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] text-red-400 font-bold uppercase tracking-widest">v1.1 Removal</span>
+<span class="material-symbols-outlined text-red-400 text-sm">remove_circle</span>
+</div>
+<div class="text-xs font-mono text-slate-300 leading-relaxed">
+                        Act as a <span class="bg-red-500/20 px-1 rounded text-red-200">generic</span> coding assistant. Answer <span class="bg-red-500/20 px-1 rounded text-red-200">any</span> questions clearly.
+                    </div>
+</div>
+<div class="acrylic rounded-lg p-3 overflow-hidden border-l-2 border-green-500/50">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] text-green-400 font-bold uppercase tracking-widest">v1.2 Addition</span>
+<span class="material-symbols-outlined text-green-400 text-sm">add_circle</span>
+</div>
+<div class="text-xs font-mono text-slate-300 leading-relaxed">
+                        Act as a <span class="bg-green-500/20 px-1 rounded text-green-200 font-bold italic">Senior Arch Linux System Admin</span>. Answer <span class="bg-green-500/20 px-1 rounded text-green-200 font-bold italic">technical</span> questions with terminal snippets.
+                    </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background-dark to-transparent pt-10">
+<div class="flex gap-3">
+<button class="acrylic flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 border border-white/10">
+<span class="material-symbols-outlined text-sm">settings_backup_restore</span>
+                Restore v1.1
+            </button>
+<button class="bg-primary flex-1 py-3 rounded-xl font-bold text-sm text-background-dark flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-sm">publish</span>
+                Deploy v1.2
+            </button>
+</div>
+</div>
+</body></html>

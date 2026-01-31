@@ -1,5 +1,4 @@
 <html>
-
 <head>
   <script type="module">
     import { store as tiersStore } from "/components/tiers/tiers-store.js";
@@ -9,42 +8,73 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.tiersStore.init()" x-destroy="$store.tiersStore.destroy()">
+  <div x-data="{ tiersFontSize: 'm' }" x-init="$store.tiersStore.init()" x-destroy="$store.tiersStore.destroy()"
+    :data-tiers-size="tiersFontSize">
     <div class="tiers-dashboard">
 
       <!-- Header -->
       <div class="tiers-header">
         <h2>
           <span class="material-symbols-outlined">toll</span>
-          Tiers &amp; Budget
+          Tiers & Budget
         </h2>
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="tiers-header-actions">
+          <!-- Font Size Control -->
+          <div class="tiers-font-control">
+            <template x-for="sz in [{id:'s',label:'S'},{id:'m',label:'M'},{id:'l',label:'L'},{id:'xl',label:'XL'}]"
+              :key="sz.id">
+              <button class="tiers-font-btn" :class="{'tiers-font-active': tiersFontSize === sz.id}"
+                @click="tiersFontSize = sz.id" x-text="sz.label"></button>
+            </template>
+          </div>
+
           <template x-if="$store.tiersStore.isOverBudget">
-            <span class="status-badge error" style="font-size: 0.7rem;">OVER BUDGET</span>
+            <span class="status-badge error">OVER BUDGET</span>
           </template>
+
           <button class="tiers-btn" @click="$store.tiersStore.refresh()">
             <span class="material-symbols-outlined" :class="$store.tiersStore.loading ? 'spin' : ''"
-              style="font-size: 16px;">refresh</span>
+              style="font-size: 18px;">refresh</span>
             Refresh
           </button>
         </div>
       </div>
 
-      <!-- Tabs -->
+      <!-- Over Budget Alert Banner (Nord Style) -->
+      <template x-if="$store.tiersStore.isOverBudget">
+        <div class="tiers-over-budget">
+          <div class="tiers-over-budget-text">
+            <div class="tiers-over-budget-title">
+              <span class="material-symbols-outlined">error</span>
+              Over Budget
+            </div>
+            <div class="tiers-over-budget-detail">
+              Daily: <span x-text="'$' + ($store.tiersStore.budget.daily_spent || 0).toFixed(2)"></span>
+              / $<span x-text="($store.tiersStore.budget.daily_limit || 0).toFixed(2)"></span>
+            </div>
+          </div>
+          <button class="tiers-btn" @click="$store.tiersStore.setTab('budget')">
+            <span class="material-symbols-outlined" style="font-size: 18px;">settings_suggest</span>
+            Adjust
+          </button>
+        </div>
+      </template>
+
+      <!-- Tabs (Segmented Control Style) -->
       <div class="tiers-tabs">
         <button class="tiers-tab" :class="$store.tiersStore.activeTab === 'config' ? 'tiers-tab-active' : ''"
           @click="$store.tiersStore.setTab('config')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
+          <span class="material-symbols-outlined">tune</span>
           Config
         </button>
         <button class="tiers-tab" :class="$store.tiersStore.activeTab === 'budget' ? 'tiers-tab-active' : ''"
           @click="$store.tiersStore.setTab('budget')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">account_balance</span>
+          <span class="material-symbols-outlined">account_balance</span>
           Budget
         </button>
         <button class="tiers-tab" :class="$store.tiersStore.activeTab === 'auto' ? 'tiers-tab-active' : ''"
           @click="$store.tiersStore.setTab('auto')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">auto_awesome</span>
+          <span class="material-symbols-outlined">auto_awesome</span>
           Auto-Tier
         </button>
       </div>
@@ -64,9 +94,9 @@
 
       <!-- Error Display -->
       <template x-if="$store.tiersStore.error">
-        <div class="tier-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+        <div class="tier-card" style="border-color: var(--tiers-danger); margin-top: 1rem;">
+          <div style="color: var(--tiers-danger); font-size: var(--tiers-label); display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
             <span x-text="$store.tiersStore.error"></span>
           </div>
         </div>
@@ -75,15 +105,4 @@
     </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-</style>
-
 </html>

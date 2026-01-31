@@ -1,51 +1,52 @@
-<div class="tools-browser-panel" x-data="{ navUrl: $store.toolsStore.browserState.url || '' }">
+<div class="tb-browser-panel" x-data="{ navUrl: $store.toolsStore.browserState.url || '' }">
 
-  <!-- URL Bar -->
-  <div class="tools-url-bar">
-    <input type="text" class="tools-url-input" x-model="navUrl" placeholder="https://example.com"
+  <!-- URL Bar (Breeze-style) -->
+  <div class="tb-url-bar">
+    <input type="text" class="tb-url-input" x-model="navUrl" placeholder="https://example.com"
       @keydown.enter="$store.toolsStore.navigateTo(navUrl)">
-    <button class="tools-url-go" @click="$store.toolsStore.navigateTo(navUrl)">
+    <button class="tb-url-go" @click="$store.toolsStore.navigateTo(navUrl)">
       <span class="material-symbols-outlined">arrow_forward</span>
+      Go
     </button>
   </div>
 
   <!-- Controls Row -->
-  <div class="tools-browser-controls">
-    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_back', {})">
+  <div class="tb-browser-controls">
+    <button class="tb-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_back', {})">
       <span class="material-symbols-outlined">arrow_back</span>
     </button>
-    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_forward', {})">
+    <button class="tb-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_forward', {})">
       <span class="material-symbols-outlined">arrow_forward</span>
     </button>
-    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.refreshBrowser()">
+    <button class="tb-browser-ctrl-btn" @click="$store.toolsStore.refreshBrowser()">
       <span class="material-symbols-outlined">refresh</span>
     </button>
-    <button class="tools-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_screenshot', {})">
+    <button class="tb-browser-ctrl-btn" @click="$store.toolsStore.executeTool('browser_screenshot', {})">
       <span class="material-symbols-outlined">screenshot_monitor</span>
     </button>
-    <span class="tools-browser-url-display" x-text="$store.toolsStore.browserState.url || 'No page loaded'"></span>
+    <span class="tb-browser-url-display" x-text="$store.toolsStore.browserState.url || 'No page loaded'"></span>
   </div>
 
-  <!-- Tab Bar -->
-  <div class="tools-browser-tabs">
+  <!-- Browser Tab Bar -->
+  <div class="tb-browser-tabs">
     <template x-for="tab in ($store.toolsStore.browserState.tabs || [])" :key="tab.id">
-      <button class="tools-browser-tab" :class="tab.active ? 'active' : ''"
+      <button class="tb-browser-tab" :class="tab.active ? 'active' : ''"
         @click="$store.toolsStore.selectTab(tab.id)">
-        <span class="tools-browser-tab-title" x-text="tab.title || 'New Tab'"></span>
+        <span class="tb-browser-tab-title" x-text="tab.title || 'New Tab'"></span>
       </button>
     </template>
     <template x-if="!$store.toolsStore.browserState.tabs || $store.toolsStore.browserState.tabs.length === 0">
-      <span class="tools-browser-no-tabs">No open tabs</span>
+      <span class="tb-browser-no-tabs">No open tabs</span>
     </template>
   </div>
 
   <!-- Screenshot / Preview Area -->
-  <div class="tools-browser-preview">
+  <div class="tb-browser-preview">
     <template x-if="$store.toolsStore.browserState.screenshot">
-      <img :src="$store.toolsStore.browserState.screenshot" alt="Browser screenshot" class="tools-browser-screenshot">
+      <img :src="$store.toolsStore.browserState.screenshot" alt="Browser screenshot" class="tb-browser-screenshot">
     </template>
     <template x-if="!$store.toolsStore.browserState.screenshot">
-      <div class="tools-browser-placeholder">
+      <div class="tb-browser-placeholder">
         <span class="material-symbols-outlined">web</span>
         <p>No screenshot available. Navigate to a URL or take a screenshot.</p>
       </div>
@@ -53,17 +54,20 @@
   </div>
 
   <!-- Console Output -->
-  <div class="tools-browser-console-section">
-    <h4 class="tools-section-title">Console Output</h4>
-    <div class="tools-browser-console">
+  <div class="tb-browser-console-section">
+    <h4 class="tb-section-title">
+      <span class="material-symbols-outlined" style="font-size: 18px;">terminal</span>
+      Console Output
+    </h4>
+    <div class="tb-browser-console">
       <template x-for="(line, i) in ($store.toolsStore.browserState.console || [])" :key="i">
-        <div class="tools-console-line" :class="'tools-console-' + (line.level || 'log')">
-          <span class="tools-console-level" x-text="(line.level || 'log').toUpperCase()"></span>
-          <span class="tools-console-text" x-text="line.text || line"></span>
+        <div class="tb-console-line" :class="'tb-console-' + (line.level || 'log')">
+          <span class="tb-console-level" x-text="(line.level || 'log').toUpperCase()"></span>
+          <span class="tb-console-text" x-text="line.text || line"></span>
         </div>
       </template>
       <template x-if="!$store.toolsStore.browserState.console || $store.toolsStore.browserState.console.length === 0">
-        <div class="tools-console-empty">Console is empty.</div>
+        <div class="tb-console-empty">Console is empty.</div>
       </template>
     </div>
   </div>

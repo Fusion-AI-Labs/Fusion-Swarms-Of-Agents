@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tools &amp; Browser: Breeze Desktop Lab</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "breeze-dark": "#232629",
+                        "breeze-window": "#31363b",
+                        "breeze-blue": "#3daee9",
+                        "breeze-hover": "#474e54",
+                        "breeze-border": "#4d5656",
+                        "breeze-text": "#eff0f1",
+                        "breeze-dim": "#bdc3c7",
+                        "plasma-blue": "#1d99f3"
+                    },
+                    fontFamily: {
+                        "sans": ["Noto Sans", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-breeze-dark text-breeze-text overflow-hidden h-screen font-sans antialiased;
+            }
+        }
+        .breeze-shadow {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        .breeze-tab-active {
+            @apply bg-breeze-window border-t-2 border-t-plasma-blue text-white;
+        }
+        .breeze-tab-inactive {
+            @apply bg-breeze-dark text-breeze-dim hover:bg-breeze-hover border-t-2 border-t-transparent transition-colors;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            @apply bg-breeze-dark;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            @apply bg-breeze-border hover:bg-breeze-dim rounded-full border-2 border-breeze-dark;
+        }
+        .browser-sidebar-section {
+            @apply mb-4 border-b border-breeze-border/30 pb-4;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col">
+<header class="h-9 bg-breeze-dark border-b border-breeze-border flex items-center justify-between px-2 z-50 text-xs">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1 hover:bg-breeze-hover px-2 py-1 rounded cursor-default">
+<span class="material-symbols-outlined text-base text-plasma-blue">dashboard</span>
+<span class="font-semibold tracking-tight uppercase">Breeze Desktop Lab</span>
+</div>
+<div class="h-4 w-px bg-breeze-border"></div>
+<div class="flex gap-3">
+<div class="flex items-center gap-1.5 bg-breeze-window/50 px-2 py-0.5 border border-breeze-border rounded">
+<span class="text-[10px] text-breeze-dim">Tools:</span>
+<span class="font-bold text-plasma-blue">42</span>
+</div>
+<div class="flex items-center gap-1.5 bg-breeze-window/50 px-2 py-0.5 border border-breeze-border rounded">
+<span class="text-[10px] text-breeze-dim">Browser:</span>
+<span class="flex items-center gap-1">
+<span class="size-1.5 bg-green-500 rounded-full"></span>
+<span class="font-bold text-white uppercase text-[9px]">Active</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 font-mono text-[10px] text-breeze-dim">
+<span>CPU: 12%</span>
+<span>RAM: 4.2GB</span>
+</div>
+<div class="h-4 w-px bg-breeze-border mx-1"></div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-base">wifi</span>
+<span class="material-symbols-outlined text-base">volume_up</span>
+<span class="text-[11px] font-medium">14:22</span>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col overflow-hidden bg-breeze-dark">
+<nav class="flex h-10 border-b border-breeze-border">
+<button class="breeze-tab-active px-6 flex items-center gap-2 text-sm font-medium">
+<span class="material-symbols-outlined text-lg">language</span>
+                Browser
+            </button>
+<button class="breeze-tab-inactive px-6 flex items-center gap-2 text-sm font-medium border-x border-breeze-border/20">
+<span class="material-symbols-outlined text-lg">construction</span>
+                Tools
+            </button>
+<button class="breeze-tab-inactive px-6 flex items-center gap-2 text-sm font-medium border-r border-breeze-border/20">
+<span class="material-symbols-outlined text-lg">folder</span>
+                Files
+            </button>
+<button class="breeze-tab-inactive px-6 flex items-center gap-2 text-sm font-medium border-r border-breeze-border/20">
+<span class="material-symbols-outlined text-lg">account_tree</span>
+                Git
+            </button>
+<button class="breeze-tab-inactive px-6 flex items-center gap-2 text-sm font-medium">
+<span class="material-symbols-outlined text-lg">shield</span>
+                URL Allowlist
+            </button>
+<div class="flex-1 bg-breeze-dark"></div>
+</nav>
+<div class="flex-1 flex overflow-hidden">
+<aside class="w-72 bg-breeze-window border-r border-breeze-border flex flex-col">
+<div class="p-4 bg-breeze-dark/20 border-b border-breeze-border">
+<h2 class="text-[10px] font-bold text-plasma-blue uppercase tracking-widest mb-3">Session Management</h2>
+<div class="space-y-2">
+<button class="w-full text-left px-3 py-2 bg-breeze-hover rounded text-xs flex items-center justify-between border border-breeze-border">
+<span>Chrome/92.0.4515</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</button>
+<button class="w-full text-left px-3 py-2 bg-breeze-dark/40 rounded text-xs flex items-center gap-2 border border-breeze-border/50 hover:bg-breeze-hover">
+<span class="material-symbols-outlined text-sm">vpn_key</span>
+                            Auth Tokens
+                        </button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar p-4 text-sm">
+<div class="browser-sidebar-section">
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-xs font-semibold">Active Cookies</h3>
+<span class="text-[10px] bg-plasma-blue/20 text-plasma-blue px-1.5 py-0.5 rounded font-mono">14</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center justify-between p-1.5 hover:bg-breeze-hover rounded cursor-pointer group">
+<span class="text-xs font-mono text-breeze-dim">session_id</span>
+<span class="material-symbols-outlined text-xs opacity-0 group-hover:opacity-100">delete</span>
+</div>
+<div class="flex items-center justify-between p-1.5 hover:bg-breeze-hover rounded cursor-pointer group">
+<span class="text-xs font-mono text-breeze-dim">_ga_analytics</span>
+<span class="material-symbols-outlined text-xs opacity-0 group-hover:opacity-100">delete</span>
+</div>
+<div class="flex items-center justify-between p-1.5 hover:bg-breeze-hover rounded cursor-pointer group">
+<span class="text-xs font-mono text-breeze-dim">csrf_token</span>
+<span class="material-symbols-outlined text-xs opacity-0 group-hover:opacity-100">delete</span>
+</div>
+</div>
+</div>
+<div class="browser-sidebar-section">
+<h3 class="text-xs font-semibold mb-3">Header Injection</h3>
+<div class="space-y-2">
+<div class="bg-breeze-dark p-2 rounded border border-breeze-border">
+<p class="text-[10px] text-breeze-dim mb-1 font-mono uppercase">X-API-KEY</p>
+<p class="text-[11px] font-mono truncate">sh_08219x821...</p>
+</div>
+<button class="w-full py-1.5 border border-dashed border-breeze-border rounded text-[10px] text-breeze-dim hover:text-white transition-colors">
+                                + ADD HEADER
+                            </button>
+</div>
+</div>
+<div class="browser-sidebar-section border-none">
+<h3 class="text-xs font-semibold mb-3">User Agent</h3>
+<div class="text-[11px] font-mono bg-breeze-dark/50 p-2 rounded text-breeze-dim break-all leading-relaxed">
+                            Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.0.0 Safari/537.36
+                        </div>
+</div>
+</div>
+<div class="p-4 border-t border-breeze-border bg-breeze-dark/20">
+<button class="w-full bg-plasma-blue hover:bg-blue-500 text-white py-2 rounded text-xs font-bold transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">refresh</span>
+                        RELOAD SESSION
+                    </button>
+</div>
+</aside>
+<section class="flex-1 flex flex-col bg-white overflow-hidden">
+<div class="h-10 bg-breeze-window border-b border-breeze-border flex items-center px-2 gap-2">
+<div class="flex gap-1">
+<button class="size-7 flex items-center justify-center hover:bg-breeze-hover rounded text-breeze-text">
+<span class="material-symbols-outlined text-lg">arrow_back</span>
+</button>
+<button class="size-7 flex items-center justify-center hover:bg-breeze-hover rounded text-breeze-text">
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+<button class="size-7 flex items-center justify-center hover:bg-breeze-hover rounded text-breeze-text">
+<span class="material-symbols-outlined text-lg">refresh</span>
+</button>
+</div>
+<div class="flex-1 bg-breeze-dark/50 border border-breeze-border rounded px-3 py-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-green-500">lock</span>
+<span class="text-xs text-breeze-text truncate">https://console.cloud.archlinux.internal/nodes/monitor/cluster-01</span>
+</div>
+<button class="size-7 flex items-center justify-center hover:bg-breeze-hover rounded text-breeze-text">
+<span class="material-symbols-outlined text-lg">star</span>
+</button>
+</div>
+<div class="flex-1 bg-neutral-100 flex flex-col relative">
+<div class="absolute inset-0 p-8 overflow-y-auto custom-scrollbar">
+<div class="max-w-5xl mx-auto">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h1 class="text-3xl font-bold text-neutral-800 tracking-tight">Cluster Overview</h1>
+<p class="text-neutral-500">Monitoring real-time performance of distributed nodes.</p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-white shadow-sm border border-neutral-200 rounded text-sm text-neutral-600 font-semibold">Reports</button>
+<button class="px-4 py-2 bg-blue-600 shadow-sm text-white rounded text-sm font-semibold">Settings</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<div class="bg-white p-6 rounded-lg border border-neutral-200 shadow-sm">
+<p class="text-neutral-500 text-sm font-medium mb-1">Total Throughput</p>
+<p class="text-2xl font-bold text-neutral-800">428.4 GB/s</p>
+<div class="mt-4 h-1 w-full bg-neutral-100 rounded">
+<div class="h-full bg-blue-500 w-3/4 rounded"></div>
+</div>
+</div>
+<div class="bg-white p-6 rounded-lg border border-neutral-200 shadow-sm">
+<p class="text-neutral-500 text-sm font-medium mb-1">Error Rate</p>
+<p class="text-2xl font-bold text-neutral-800">0.002%</p>
+<div class="mt-4 h-1 w-full bg-neutral-100 rounded">
+<div class="h-full bg-green-500 w-1/4 rounded"></div>
+</div>
+</div>
+<div class="bg-white p-6 rounded-lg border border-neutral-200 shadow-sm">
+<p class="text-neutral-500 text-sm font-medium mb-1">Active Containers</p>
+<p class="text-2xl font-bold text-neutral-800">1,240</p>
+<div class="mt-4 h-1 w-full bg-neutral-100 rounded">
+<div class="h-full bg-orange-500 w-2/3 rounded"></div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
+<div class="px-6 py-4 border-b border-neutral-100 bg-neutral-50/50">
+<h3 class="font-bold text-neutral-800">Node Activity Matrix</h3>
+</div>
+<div class="p-6 h-64 flex items-end gap-1">
+<div class="flex-1 bg-blue-100 h-24 rounded-t"></div>
+<div class="flex-1 bg-blue-200 h-32 rounded-t"></div>
+<div class="flex-1 bg-blue-300 h-48 rounded-t"></div>
+<div class="flex-1 bg-blue-500 h-40 rounded-t"></div>
+<div class="flex-1 bg-blue-600 h-56 rounded-t"></div>
+<div class="flex-1 bg-blue-400 h-36 rounded-t"></div>
+<div class="flex-1 bg-blue-500 h-52 rounded-t"></div>
+<div class="flex-1 bg-blue-700 h-60 rounded-t"></div>
+<div class="flex-1 bg-blue-400 h-44 rounded-t"></div>
+<div class="flex-1 bg-blue-200 h-28 rounded-t"></div>
+<div class="flex-1 bg-blue-300 h-36 rounded-t"></div>
+<div class="flex-1 bg-blue-500 h-50 rounded-t"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<footer class="h-32 bg-breeze-dark border-t border-breeze-border flex flex-col font-mono">
+<div class="flex items-center justify-between px-3 py-1 bg-breeze-window border-b border-breeze-border">
+<div class="flex items-center gap-4 text-[10px]">
+<span class="text-plasma-blue font-bold flex items-center gap-1.5">
+<span class="size-2 bg-plasma-blue rounded-full"></span>
+                        TERMINAL: LAB_PROCESS_VIEW
+                    </span>
+<span class="text-breeze-dim">SHELL: zsh</span>
+</div>
+<div class="flex gap-3">
+<span class="material-symbols-outlined text-sm text-breeze-dim cursor-pointer hover:text-white">expand_less</span>
+<span class="material-symbols-outlined text-sm text-breeze-dim cursor-pointer hover:text-white">close</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-3 text-[11px] custom-scrollbar text-breeze-text/80">
+<div class="flex gap-2">
+<span class="text-breeze-dim">[lab@arch-desktop ~]$</span>
+<span>breeze-lab --active-tools</span>
+</div>
+<div class="text-plasma-blue mt-1">
+                    &gt; Identified 42 tools. Syncing environment...
+                </div>
+<div class="flex gap-2 text-green-400 mt-1">
+<span>[SUCCESS]</span>
+<span>Virtual Browser Session established on TTY7</span>
+</div>
+<div class="mt-1 text-breeze-dim">
+                    [14:22:01] Listening on loopback interface 127.0.0.1:8080...
+                </div>
+<div class="mt-1 text-breeze-dim">
+                    [14:22:05] User Agent spoofing enabled. Target: Chromium/Linux
+                </div>
+<div class="flex gap-2 mt-1">
+<span class="text-breeze-dim">[lab@arch-desktop ~]$</span>
+<span class="animate-pulse">_</span>
+</div>
+</div>
+</footer>
+</main>
+
+</body></html>

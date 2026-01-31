@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voice Companion: Tiled Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#197fe6",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111921",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .monospaced-data {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 flex items-center bg-background-light dark:bg-background-dark/95 backdrop-blur-md p-4 pb-2 justify-between border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-8 shrink-0 items-center justify-center">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-sm font-bold leading-tight tracking-tight monospaced-data">user@voice-companion:~</h2>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<div class="size-2 rounded-full bg-green-500 animate-pulse"></div>
+<span class="text-[10px] font-mono text-slate-500 uppercase tracking-widest">System Live</span>
+</div>
+<button class="flex items-center justify-center rounded-lg size-10 bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white">
+<span class="material-symbols-outlined text-[20px]">settings_input_component</span>
+</button>
+</div>
+</header>
+<!-- Stats Bar (System Ticker Style) -->
+<div class="flex items-center gap-4 overflow-x-auto px-4 py-3 bg-slate-100 dark:bg-slate-900/50 no-scrollbar border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-2 shrink-0">
+<span class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter monospaced-data">CPU</span>
+<span class="text-xs font-mono text-primary font-bold">12.4%</span>
+</div>
+<div class="flex items-center gap-2 shrink-0 border-l border-slate-300 dark:border-slate-700 pl-4">
+<span class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter monospaced-data">MEM</span>
+<span class="text-xs font-mono text-primary font-bold">2.4G/16G</span>
+</div>
+<div class="flex items-center gap-2 shrink-0 border-l border-slate-300 dark:border-slate-700 pl-4">
+<span class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter monospaced-data">UPTIME</span>
+<span class="text-xs font-mono text-primary font-bold">4d 12h</span>
+</div>
+<div class="flex items-center gap-2 shrink-0 border-l border-slate-300 dark:border-slate-700 pl-4">
+<span class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter monospaced-data">TEMP</span>
+<span class="text-xs font-mono text-orange-500 font-bold">42°C</span>
+</div>
+</div>
+<main class="p-3">
+<!-- SectionHeader -->
+<div class="flex items-center justify-between px-1 py-2">
+<h4 class="text-slate-500 dark:text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">Tiling Workspace / 01</h4>
+<span class="text-[10px] font-mono bg-primary/10 text-primary px-2 py-0.5 rounded">WAYLAND ACTIVE</span>
+</div>
+<!-- 3x3 Tiling Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+<!-- Tile 1: Camera (Active Preview) -->
+<div class="relative flex flex-col gap-2 rounded-xl p-3 bg-white dark:bg-slate-800/50 border-2 border-primary ring-4 ring-primary/10">
+<div class="flex items-center justify-between mb-1">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Camera</span>
+<span class="flex size-2 rounded-full bg-primary shadow-[0_0_8px_rgba(25,127,230,0.8)]"></span>
+</div>
+<div class="aspect-video w-full bg-slate-200 dark:bg-slate-900 rounded-lg overflow-hidden relative group">
+<div class="absolute inset-0 bg-cover bg-center opacity-80" data-alt="live camera feed showing indoor room" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB3dQJU0OhR7Fd_1IVtrCDE2uCcisFLF75w5_diZJdnbklG1amKX9B4_sPZjxKDIvtNhT4oDP0r4hlPtgYm0Tc7J4HAkIJ3v2ToQK6oSAwJzXexZcpIc3Yp1odnP5RA3f5omXjfGye-K1WHY42SJEpe0AFdwETdZ5VNot1iwFbLwawVxpoP_dQADIgKOFhq3Gztm9ujs1C2724N_FLhB1SI9R7QlCHfpzhzpGrM-EoyA5V1G3mKtp6ZJAcTtBxNzr-PbvS4o6rQ7kY');"></div>
+<div class="absolute top-1 left-1 bg-black/60 backdrop-blur-sm px-1.5 py-0.5 rounded text-[8px] text-white font-mono">1080p @ 60fps</div>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="text-[10px] font-mono text-slate-500 uppercase">Privacy</span>
+<label class="relative flex h-[18px] w-[34px] cursor-pointer items-center rounded-full bg-slate-300 dark:bg-slate-700 p-0.5 has-[:checked]:justify-end has-[:checked]:bg-primary">
+<div class="h-full aspect-square rounded-full bg-white shadow-sm"></div>
+<input checked="" class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+<!-- Tile 2: Audio / Gain -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Audio</span>
+<span class="material-symbols-outlined text-slate-400 text-sm">graphic_eq</span>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="text-xl font-mono font-bold text-slate-900 dark:text-white">-12.4<span class="text-xs ml-1 text-slate-500">dB</span></div>
+<div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-primary h-full w-[65%]"></div>
+</div>
+</div>
+<p class="text-[10px] text-slate-500 monospaced-data">Gain: +4.0dB</p>
+</div>
+<!-- Tile 3: Voice / STT -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Voice</span>
+<span class="material-symbols-outlined text-slate-400 text-sm">record_voice_over</span>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="flex items-end gap-0.5 h-8">
+<div class="w-1 bg-primary/40 h-2 rounded-full"></div>
+<div class="w-1 bg-primary/60 h-4 rounded-full"></div>
+<div class="w-1 bg-primary h-8 rounded-full"></div>
+<div class="w-1 bg-primary/80 h-5 rounded-full"></div>
+<div class="w-1 bg-primary/50 h-3 rounded-full"></div>
+</div>
+<p class="text-[10px] font-mono text-primary mt-2 uppercase tracking-tighter">Recognizing...</p>
+</div>
+</div>
+<!-- Tile 4: Network -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Network</span>
+<span class="material-symbols-outlined text-green-500 text-sm">wifi</span>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="text-sm font-mono text-slate-900 dark:text-white">192.168.1.42</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-[10px] font-mono text-slate-500">Ping:</span>
+<span class="text-[10px] font-mono text-green-500">24ms</span>
+</div>
+</div>
+<span class="text-[9px] font-mono bg-slate-100 dark:bg-slate-900 p-1 rounded text-center text-slate-500">tun0: connected</span>
+</div>
+<!-- Tile 5: Storage -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Storage</span>
+<span class="material-symbols-outlined text-slate-400 text-sm">database</span>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="text-xl font-mono font-bold text-slate-900 dark:text-white">82<span class="text-xs ml-1 text-slate-500">%</span></div>
+<p class="text-[10px] text-slate-500 monospaced-data">/dev/nvme0n1p3</p>
+</div>
+<div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
+<div class="bg-orange-500 h-full w-[82%]"></div>
+</div>
+</div>
+<!-- Tile 6: Logs -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">System Logs</span>
+<span class="material-symbols-outlined text-slate-400 text-sm">list_alt</span>
+</div>
+<div class="flex-1 font-mono text-[8px] leading-tight text-slate-400 space-y-1">
+<p><span class="text-primary">[OK]</span> Init Audio...</p>
+<p><span class="text-primary">[OK]</span> VPN Up</p>
+<p><span class="text-orange-400">[WRN]</span> Low Disk</p>
+</div>
+</div>
+<!-- Tile 7: Security -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Security</span>
+<span class="material-symbols-outlined text-blue-400 text-sm">shield</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center">
+<span class="material-symbols-outlined text-3xl text-slate-900 dark:text-white">lock_open</span>
+<p class="text-[10px] font-mono text-slate-500 mt-1">SUDO REQUIRED</p>
+</div>
+</div>
+<!-- Tile 8: Display -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Display</span>
+<span class="material-symbols-outlined text-slate-400 text-sm">desktop_windows</span>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="text-xs font-mono text-slate-900 dark:text-white uppercase">Wayland</div>
+<div class="text-xs font-mono text-slate-500">1170x2532</div>
+<div class="text-[10px] font-mono text-primary mt-1">@120Hz</div>
+</div>
+</div>
+<!-- Tile 9: API Gateway -->
+<div class="flex flex-col gap-2 rounded-xl p-4 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase monospaced-data">Gateway</span>
+<span class="material-symbols-outlined text-slate-400 text-sm">api</span>
+</div>
+<div class="flex-1 flex flex-col justify-center">
+<div class="flex items-center gap-2">
+<div class="size-1.5 rounded-full bg-green-500"></div>
+<span class="text-xs font-mono text-slate-900 dark:text-white uppercase tracking-tighter">Socket v2</span>
+</div>
+<p class="text-[9px] text-slate-500 mt-2 italic line-clamp-1">ws://localhost:8080</p>
+</div>
+</div>
+</div>
+<!-- Privacy Section / Detailed Toggle -->
+<div class="mt-6 mb-4">
+<div class="flex items-center gap-4 bg-white dark:bg-slate-800/30 px-4 min-h-[72px] py-2 justify-between rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-12">
+<span class="material-symbols-outlined">verified_user</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-slate-900 dark:text-white text-sm font-bold leading-normal">Encryption Override</p>
+<p class="text-slate-500 dark:text-slate-400 text-[11px] font-normal leading-normal">Force AES-256 for all local voice data</p>
+</div>
+</div>
+<div class="shrink-0">
+<label class="relative flex h-[28px] w-[48px] cursor-pointer items-center rounded-full border-none bg-slate-300 dark:bg-slate-700 p-0.5 has-[:checked]:justify-end has-[:checked]:bg-primary">
+<div class="h-full aspect-square rounded-full bg-white shadow-md"></div>
+<input checked="" class="invisible absolute" type="checkbox"/>
+</label>
+</div>
+</div>
+</div>
+<!-- System Actions Footer -->
+<div class="grid grid-cols-2 gap-3 mb-8">
+<button class="flex items-center justify-center gap-2 bg-slate-200 dark:bg-slate-800 p-4 rounded-xl font-bold text-sm text-slate-900 dark:text-white">
+<span class="material-symbols-outlined text-lg">restart_alt</span>
+                Reboot Session
+            </button>
+<button class="flex items-center justify-center gap-2 bg-red-500/10 dark:bg-red-500/20 p-4 rounded-xl font-bold text-sm text-red-600 dark:text-red-400">
+<span class="material-symbols-outlined text-lg">power_settings_new</span>
+                Kill Process
+            </button>
+</div>
+</main>
+<!-- OS Style Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-3 pb-6 flex justify-around items-center">
+<button class="text-primary">
+<span class="material-symbols-outlined text-[28px]">grid_view</span>
+</button>
+<button class="text-slate-400">
+<span class="material-symbols-outlined text-[28px]">code</span>
+</button>
+<button class="text-slate-400">
+<span class="material-symbols-outlined text-[28px]">monitoring</span>
+</button>
+<button class="text-slate-400">
+<span class="material-symbols-outlined text-[28px]">person_outline</span>
+</button>
+</nav>
+<!-- Padding for Fixed Nav -->
+<div class="h-20"></div>
+</body></html>

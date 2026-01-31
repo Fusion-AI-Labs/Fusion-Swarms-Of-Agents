@@ -6,22 +6,36 @@
   <link rel="stylesheet" href="/css/image-gen.css">
 </head>
 <body>
-  <div x-data x-init="$store.imageGenStore.init()" x-destroy="$store.imageGenStore.destroy()">
+  <div x-data="{ igFontSize: 'm' }" x-init="$store.imageGenStore.init()" x-destroy="$store.imageGenStore.destroy()">
     <template x-if="$store.imageGenStore">
-      <div class="image-gen-dashboard">
+      <div class="image-gen-dashboard" :class="'ig-font-' + igFontSize">
 
-        <!-- Header -->
+        <!-- Header with glassmorphism -->
         <div class="image-gen-header">
           <h2>
-            <span class="material-symbols-outlined">auto_awesome</span>
+            <span class="material-symbols-outlined">auto_fix_high</span>
             Image Generation
           </h2>
-          <div style="display:flex;align-items:center;gap:0.75rem;">
-            <span style="font-size:0.78rem;color:var(--color-text-secondary);">
-              <span x-text="$store.imageGenStore.imageCount"></span> images
-              &middot;
-              <span x-text="$store.imageGenStore.availableModels.length"></span> models
-            </span>
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <!-- Stats badges -->
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span class="ig-status-badge ig-status-online">
+                <span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>
+                <span x-text="$store.imageGenStore.availableModels.length"></span> models
+              </span>
+              <span class="ig-status-badge ig-status-generating" x-show="$store.imageGenStore.generating">
+                <span style="width:6px;height:6px;border-radius:50%;background:currentColor;animation:ig-blink 1s infinite;"></span>
+                Generating
+              </span>
+            </div>
+            <!-- Font size control -->
+            <div class="ig-font-controls">
+              <button :class="{'ig-font-active': igFontSize === 's'}" @click="igFontSize = 's'" title="Small">S</button>
+              <button :class="{'ig-font-active': igFontSize === 'm'}" @click="igFontSize = 'm'" title="Medium">M</button>
+              <button :class="{'ig-font-active': igFontSize === 'l'}" @click="igFontSize = 'l'" title="Large">L</button>
+              <button :class="{'ig-font-active': igFontSize === 'xl'}" @click="igFontSize = 'xl'" title="Extra Large">XL</button>
+            </div>
+            <!-- Refresh -->
             <button class="image-gen-btn" @click="$store.imageGenStore.refresh()">
               <span class="material-symbols-outlined" :class="$store.imageGenStore.loading ? 'spin' : ''">refresh</span>
               Refresh
@@ -29,7 +43,7 @@
           </div>
         </div>
 
-        <!-- Tabs -->
+        <!-- Tabs with glassmorphism -->
         <div class="image-gen-tabs">
           <template x-for="tab in [
             {id: 'generate', icon: 'auto_awesome', label: 'Generate'},
@@ -42,6 +56,12 @@
               <span x-text="tab.label"></span>
             </button>
           </template>
+          <!-- Image count indicator -->
+          <div style="margin-left:auto;display:flex;align-items:center;gap:0.4rem;padding:0 0.75rem;">
+            <span style="font-size:calc(12px * var(--ig-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ig-text-muted);">
+              <span x-text="$store.imageGenStore.imageCount"></span> images
+            </span>
+          </div>
         </div>
 
         <!-- Tab Content -->
@@ -59,8 +79,8 @@
 
         <!-- Error Display -->
         <template x-if="$store.imageGenStore.error">
-          <div class="image-gen-panel" style="border-color:#ef4444;margin-top:1rem;">
-            <div style="display:flex;align-items:center;gap:0.4rem;color:#ef4444;font-size:0.85rem;">
+          <div class="image-gen-panel" style="border-color:var(--ig-error);margin-top:1rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;color:var(--ig-error);font-size:calc(14px * var(--ig-font-scale, 1));">
               <span class="material-symbols-outlined">error</span>
               <span x-text="$store.imageGenStore.error"></span>
             </div>
@@ -78,6 +98,11 @@
     to { transform: rotate(360deg); }
   }
   .spin { animation: spin 1s linear infinite; }
+
+  @keyframes ig-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
 </style>
 
 </html>

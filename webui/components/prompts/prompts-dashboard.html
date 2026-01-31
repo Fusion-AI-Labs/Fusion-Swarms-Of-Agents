@@ -5,56 +5,75 @@
     import { store as promptsStore } from "/components/prompts/prompts-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/prompts.css" />
+  <link rel="stylesheet" href="/css/prompts.css">
 </head>
 
 <body>
-  <div x-data x-init="$store.promptsStore.init()" x-destroy="$store.promptsStore.destroy()">
-    <div class="prompts-dashboard">
+  <div x-data="{ ptFontSize: 'M' }" x-init="$store.promptsStore.init()" x-destroy="$store.promptsStore.destroy()"
+    :class="'pt-font-' + ptFontSize.toLowerCase()">
+    <div class="pt-dashboard">
+
+      <!-- Ambient Background Glow -->
+      <div class="pt-ambient-glow"></div>
 
       <!-- Header -->
-      <div class="prompts-header">
-        <h2>
-          <span class="material-symbols-outlined">description</span>
-          Prompt Templates
-        </h2>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <span style="font-size: 0.75rem; color: var(--color-text-secondary, #888);"
-            x-text="$store.promptsStore.templateCount + ' templates'"></span>
-          <button class="prompts-btn" @click="$store.promptsStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.promptsStore.loading ? 'spin' : ''"
-              style="font-size: 16px;">refresh</span>
+      <div class="pt-header">
+        <div class="pt-header-left">
+          <div class="pt-header-icon">
+            <span class="material-symbols-outlined">description</span>
+          </div>
+          <div>
+            <h2 class="pt-title">Prompt Templates</h2>
+            <p class="pt-subtitle">Template Editor & Library</p>
+          </div>
+        </div>
+        <div class="pt-header-right">
+          <!-- Font Size Control -->
+          <div class="pt-font-control">
+            <template x-for="sz in ['S','M','L','XL']" :key="sz">
+              <button class="pt-font-btn" :class="ptFontSize === sz ? 'pt-font-btn-active' : ''"
+                @click="ptFontSize = sz" x-text="sz"></button>
+            </template>
+          </div>
+          <div class="pt-template-count">
+            <span class="material-symbols-outlined">inventory_2</span>
+            <span x-text="$store.promptsStore.templateCount + ' templates'">0 templates</span>
+          </div>
+          <button class="pt-action-btn" @click="$store.promptsStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.promptsStore.loading ? 'pt-spin' : ''">refresh</span>
             Refresh
           </button>
         </div>
       </div>
 
-      <!-- Tabs -->
-      <div class="prompts-tabs">
-        <button class="prompts-tab" :class="$store.promptsStore.activeTab === 'registry' ? 'prompts-tab-active' : ''"
-          @click="$store.promptsStore.setTab('registry')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">list</span>
-          Registry
-        </button>
-        <button class="prompts-tab" :class="$store.promptsStore.activeTab === 'editor' ? 'prompts-tab-active' : ''"
-          @click="$store.promptsStore.setTab('editor')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">edit_note</span>
-          Editor
-        </button>
-        <button class="prompts-tab" :class="$store.promptsStore.activeTab === 'versions' ? 'prompts-tab-active' : ''"
-          @click="$store.promptsStore.setTab('versions')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">history</span>
-          Versions
-        </button>
-        <button class="prompts-tab" :class="$store.promptsStore.activeTab === 'library' ? 'prompts-tab-active' : ''"
-          @click="$store.promptsStore.setTab('library')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">local_library</span>
-          Library
-        </button>
-      </div>
+      <!-- Tab Navigation -->
+      <nav class="pt-tab-nav">
+        <div class="pt-tab-scroll">
+          <button class="pt-tab" :class="$store.promptsStore.activeTab === 'registry' ? 'pt-tab-active' : ''"
+            @click="$store.promptsStore.setTab('registry')">
+            <span class="material-symbols-outlined">inventory_2</span>
+            <span class="pt-tab-label">Registry</span>
+          </button>
+          <button class="pt-tab" :class="$store.promptsStore.activeTab === 'editor' ? 'pt-tab-active' : ''"
+            @click="$store.promptsStore.setTab('editor')">
+            <span class="material-symbols-outlined">edit_square</span>
+            <span class="pt-tab-label">Editor</span>
+          </button>
+          <button class="pt-tab" :class="$store.promptsStore.activeTab === 'versions' ? 'pt-tab-active' : ''"
+            @click="$store.promptsStore.setTab('versions')">
+            <span class="material-symbols-outlined">history</span>
+            <span class="pt-tab-label">Versions</span>
+          </button>
+          <button class="pt-tab" :class="$store.promptsStore.activeTab === 'library' ? 'pt-tab-active' : ''"
+            @click="$store.promptsStore.setTab('library')">
+            <span class="material-symbols-outlined">auto_stories</span>
+            <span class="pt-tab-label">Library</span>
+          </button>
+        </div>
+      </nav>
 
       <!-- Tab Content -->
-      <div class="prompts-content">
+      <div class="pt-content">
         <template x-if="$store.promptsStore.activeTab === 'registry'">
           <x-component path="prompts/template-list.html"></x-component>
         </template>
@@ -69,13 +88,18 @@
         </template>
       </div>
 
+      <!-- Loading Bar -->
+      <template x-if="$store.promptsStore.loading">
+        <div class="pt-loading-bar">
+          <div class="pt-loading-bar-fill"></div>
+        </div>
+      </template>
+
       <!-- Error Display -->
       <template x-if="$store.promptsStore.error">
-        <div style="margin-top: 1rem; padding: 0.75rem 1rem; background: var(--color-panel, #111); border: 1px solid #ef4444; border-radius: 8px;">
-          <div style="color: #ef4444; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
-            <span x-text="$store.promptsStore.error"></span>
-          </div>
+        <div class="pt-error-card">
+          <span class="material-symbols-outlined">error</span>
+          <span x-text="$store.promptsStore.error"></span>
         </div>
       </template>
 
@@ -84,13 +108,11 @@
 </body>
 
 <style>
-  @keyframes spin {
+  @keyframes pt-spin-anim {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
+  .pt-spin { animation: pt-spin-anim 1s linear infinite; }
 </style>
 
 </html>

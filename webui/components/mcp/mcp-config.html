@@ -45,12 +45,12 @@
 
     <div class="mcp-form-row">
       <label>Request Timeout (seconds)</label>
-      <input type="number" x-model.number="timeout" min="5" max="300" style="max-width: 120px;">
+      <input type="number" x-model.number="timeout" min="5" max="300" style="max-width: 140px;">
     </div>
 
     <div class="mcp-form-row">
       <label>Max Retries</label>
-      <input type="number" x-model.number="retries" min="0" max="10" style="max-width: 120px;">
+      <input type="number" x-model.number="retries" min="0" max="10" style="max-width: 140px;">
     </div>
 
     <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0;">
@@ -58,7 +58,7 @@
         <input type="checkbox" x-model="parallelCalls">
         <span class="mcp-toggle-slider"></span>
       </label>
-      <span style="font-size: 0.8rem;">Enable Parallel Tool Calls</span>
+      <span style="font-size: var(--mcp-fz-label); color: var(--mcp-text-primary);">Enable Parallel Tool Calls</span>
     </div>
 
     <div class="mcp-form-actions">

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voice Companion: Breeze Dark Edition</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3daee9", // Classic KDE Breeze Blue
+                        "background-light": "#eff0f1",
+                        "background-dark": "#232629", // KDE Breeze Dark Grey
+                        "surface-dark": "#31363b",
+                        "success": "#27ae60",
+                        "danger": "#da4453",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .breeze-border {
+            border: 1px solid #4d545d;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .custom-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .pulse-listening {
+            box-shadow: 0 0 0 0 rgba(61, 174, 233, 0.7);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(61, 174, 233, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(61, 174, 233, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(61, 174, 233, 0); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white antialiased">
+<!-- Top Navigation Bar -->
+<div class="sticky top-0 z-50 flex items-center bg-background-light dark:bg-background-dark p-4 border-b border-[#4d545d] justify-between h-16">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary cursor-pointer">arrow_back</span>
+<div>
+<h1 class="text-sm font-bold leading-none tracking-tight">Voice &amp; Companion</h1>
+<p class="text-[10px] text-primary font-mono mt-1 opacity-80">v2.4.1-ARCH_STABLE</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="size-10 flex items-center justify-center rounded border border-[#4d545d] bg-surface-dark/50">
+<span class="material-symbols-outlined text-sm">settings</span>
+</button>
+<button class="size-10 flex items-center justify-center rounded border border-[#4d545d] bg-surface-dark/50">
+<span class="material-symbols-outlined text-sm">terminal</span>
+</button>
+</div>
+</div>
+<!-- Status Badges Area -->
+<div class="p-4 bg-background-light dark:bg-background-dark">
+<div class="flex gap-3">
+<div class="flex-1 flex items-center gap-3 bg-success/20 border border-success/40 p-3 rounded-lg">
+<div class="size-8 rounded-full bg-success flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-white text-[18px]">check_circle</span>
+</div>
+<div>
+<p class="text-[10px] uppercase font-bold text-success">System State</p>
+<p class="text-sm font-semibold">Voice Ready</p>
+</div>
+</div>
+<div class="flex-1 flex items-center gap-3 bg-primary/20 border border-primary/40 p-3 rounded-lg pulse-listening">
+<div class="size-8 rounded-full bg-primary flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-white text-[18px]">mic</span>
+</div>
+<div>
+<p class="text-[10px] uppercase font-bold text-primary">Audio Input</p>
+<p class="text-sm font-semibold">Listening...</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Horizontal Tabs -->
+<div class="border-y border-[#4d545d] bg-surface-dark/30 overflow-x-auto custom-scrollbar">
+<div class="flex px-4 min-w-max">
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">account_circle</span>
+<span>Profiles</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-primary text-primary text-xs font-bold flex flex-col items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[18px]">record_voice_over</span>
+<span>Wake Word</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">graphic_eq</span>
+<span>STT</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">volume_up</span>
+<span>TTS</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>Realtime</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">videocam</span>
+<span>Camera</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">screen_share</span>
+<span>Screen</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+<span>Location</span>
+</a>
+<a class="px-4 py-4 border-b-2 border-transparent text-gray-400 text-xs font-bold flex flex-col items-center gap-1 opacity-60" href="#">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span>Push</span>
+</a>
+</div>
+</div>
+<!-- Configuration Content -->
+<main class="p-4 space-y-6 pb-32">
+<section>
+<div class="flex items-center gap-2 mb-4">
+<div class="h-[1px] flex-1 bg-[#4d545d]"></div>
+<h3 class="text-[10px] uppercase font-bold tracking-widest text-gray-500">Wake Word Engine</h3>
+<div class="h-[1px] flex-1 bg-[#4d545d]"></div>
+</div>
+<!-- TextField - Model Selection -->
+<div class="bg-surface-dark border border-[#4d545d] rounded-lg p-4 space-y-4">
+<label class="block">
+<span class="text-xs font-semibold text-gray-300 mb-2 block">Detection Model</span>
+<div class="relative">
+<select class="w-full bg-background-dark border border-[#4d545d] rounded-lg p-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
+<option>Porcupine (Recommended)</option>
+<option>Snowboy</option>
+<option>PocketSphinx (Legacy)</option>
+<option>Custom WASM Engine</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">expand_more</span>
+</div>
+</label>
+<label class="block">
+<span class="text-xs font-semibold text-gray-300 mb-2 block">Wake Phrase</span>
+<input class="w-full bg-background-dark border border-[#4d545d] rounded-lg p-3 text-sm focus:ring-1 focus:ring-primary focus:border-primary placeholder-gray-600" placeholder="e.g. computer" type="text" value="Hey Companion"/>
+</label>
+</div>
+</section>
+<section>
+<div class="flex items-center gap-2 mb-4">
+<div class="h-[1px] flex-1 bg-[#4d545d]"></div>
+<h3 class="text-[10px] uppercase font-bold tracking-widest text-gray-500">Sensitivity &amp; Calibration</h3>
+<div class="h-[1px] flex-1 bg-[#4d545d]"></div>
+</div>
+<!-- Sensitivity Sliders Card -->
+<div class="bg-surface-dark border border-[#4d545d] rounded-lg p-4 space-y-6">
+<div>
+<div class="flex justify-between items-center mb-3">
+<span class="text-xs font-semibold text-gray-300">Detection Sensitivity</span>
+<span class="text-xs font-mono text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border border-primary/20">0.85</span>
+</div>
+<div class="relative h-6 flex items-center">
+<div class="absolute w-full h-1 bg-background-dark rounded"></div>
+<div class="absolute w-[85%] h-1 bg-primary rounded"></div>
+<div class="absolute left-[85%] size-4 bg-white border-2 border-primary rounded-full -ml-2 shadow-lg"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-3">
+<span class="text-xs font-semibold text-gray-300">Background Noise Filter</span>
+<span class="text-xs font-mono text-primary font-bold bg-primary/10 px-2 py-0.5 rounded border border-primary/20">0.42</span>
+</div>
+<div class="relative h-6 flex items-center">
+<div class="absolute w-full h-1 bg-background-dark rounded"></div>
+<div class="absolute w-[42%] h-1 bg-primary rounded"></div>
+<div class="absolute left-[42%] size-4 bg-white border-2 border-primary rounded-full -ml-2 shadow-lg"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Technical Visualizer -->
+<section>
+<div class="bg-black border border-primary/30 rounded-lg p-3 overflow-hidden">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[9px] uppercase font-bold text-primary flex items-center gap-1">
+<span class="size-1.5 bg-primary rounded-full animate-pulse"></span>
+                        Real-time Audio Spectrum
+                    </span>
+<span class="text-[9px] font-mono text-gray-500">44.1kHz / 16-bit</span>
+</div>
+<div class="flex items-end gap-[2px] h-12">
+<div class="flex-1 bg-primary/20 h-[20%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/40 h-[40%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/60 h-[70%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/80 h-[90%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary h-[60%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/70 h-[45%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/40 h-[25%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/80 h-[80%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary h-[100%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/50 h-[30%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/30 h-[15%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/40 h-[40%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/60 h-[70%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/80 h-[90%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary h-[60%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary/70 h-[45%] rounded-t-sm"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Action Bar (Pinned) -->
+<div class="fixed bottom-0 left-0 right-0 bg-background-dark/95 backdrop-blur-md border-t border-[#4d545d] p-4 pb-8 flex gap-3 z-50">
+<button class="flex-1 h-12 bg-surface-dark border border-[#4d545d] rounded-lg flex items-center justify-center gap-2 font-bold text-sm text-gray-300 active:bg-surface-dark/50">
+<span class="material-symbols-outlined text-sm">undo</span>
+            Discard
+        </button>
+<button class="flex-[2] h-12 bg-primary hover:bg-primary/90 rounded-lg flex items-center justify-center gap-2 font-bold text-sm text-white shadow-xl active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-sm">save</span>
+            Apply Changes
+        </button>
+</div>
+</body></html>

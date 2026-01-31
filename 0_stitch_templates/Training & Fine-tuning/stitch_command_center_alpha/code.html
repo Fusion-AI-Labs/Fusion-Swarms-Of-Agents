@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nord Config Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#0b0f11",
+                        "nord-editor": "#161e21",
+                        "nord-border": "#283539",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .code-syntax-key { color: #13b6ec; }
+        .code-syntax-val { color: #a3be8c; }
+        .code-syntax-num { color: #b48ead; }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #283539;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-nord-border">
+<div class="flex items-center p-4 justify-between">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-8 shrink-0 items-center justify-center bg-primary/10 rounded-lg">
+<span class="material-symbols-outlined text-xl">terminal</span>
+</div>
+<div>
+<h2 class="text-slate-900 dark:text-white text-sm font-bold leading-tight tracking-tight">Nord Config Console</h2>
+<p class="text-[10px] text-slate-500 dark:text-primary uppercase tracking-widest font-bold">Variant 4: Tech Edition</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-nord-border/50 text-slate-400">
+<span class="material-symbols-outlined text-lg">settings_input_component</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Stats Badges Bar -->
+<div class="flex flex-nowrap gap-2 p-4 overflow-x-auto no-scrollbar border-b border-nord-border/30 bg-background-light dark:bg-[#0e1417]">
+<div class="flex min-w-[100px] items-center gap-2 rounded-lg py-2 px-3 bg-nord-border/20 border border-nord-border/50">
+<span class="text-[10px] uppercase font-bold text-slate-500">Runs</span>
+<span class="text-sm font-mono font-bold text-primary">02</span>
+</div>
+<div class="flex min-w-[100px] items-center gap-2 rounded-lg py-2 px-3 bg-nord-border/20 border border-nord-border/50">
+<span class="text-[10px] uppercase font-bold text-slate-500">Sets</span>
+<span class="text-sm font-mono font-bold text-primary">14</span>
+</div>
+<div class="flex min-w-[120px] items-center gap-2 rounded-lg py-2 px-3 bg-nord-border/20 border border-nord-border/50">
+<span class="text-[10px] uppercase font-bold text-slate-500">Uptime</span>
+<span class="text-sm font-mono font-bold text-primary">4d 12h</span>
+</div>
+</div>
+<!-- Main Navigation Tabs -->
+<div class="px-4 py-2">
+<div class="flex h-11 items-center justify-center rounded-xl bg-nord-border/30 p-1">
+<button class="flex h-full grow items-center justify-center rounded-lg px-2 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                Console
+            </button>
+<button class="flex h-full grow items-center justify-center rounded-lg px-2 bg-primary text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-primary/20">
+                Config
+            </button>
+<button class="flex h-full grow items-center justify-center rounded-lg px-2 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                Logs
+            </button>
+</div>
+</div>
+<!-- Main Content: Vertical Split-Pane View -->
+<main class="flex-1 flex flex-col px-4 pb-24 overflow-hidden">
+<!-- Section Header -->
+<div class="flex items-center justify-between py-2">
+<h4 class="text-slate-500 text-[11px] font-bold tracking-widest uppercase">YAML Editor v4.0.2</h4>
+<div class="flex gap-2">
+<span class="flex items-center gap-1 text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                    SYNCED
+                </span>
+</div>
+</div>
+<!-- Editor Pane -->
+<div class="flex-1 min-h-[320px] bg-nord-editor border border-nord-border rounded-xl flex flex-col overflow-hidden shadow-2xl relative">
+<div class="flex items-center px-4 py-2 bg-nord-border/30 border-b border-nord-border justify-between">
+<span class="text-[11px] font-mono text-slate-400">training_config.yaml</span>
+<span class="material-symbols-outlined text-sm text-slate-500">fullscreen</span>
+</div>
+<div class="flex flex-1 font-mono text-xs leading-relaxed p-4 overflow-y-auto custom-scrollbar">
+<div class="text-slate-600 pr-4 text-right select-none border-r border-nord-border/30 mr-4">
+                    1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11<br/>12
+                </div>
+<div class="flex-1 text-slate-300 whitespace-pre overflow-x-auto no-scrollbar">
+<span class="code-syntax-key">version:</span> <span class="code-syntax-num">4.0</span>
+<span class="code-syntax-key">model:</span>
+<span class="code-syntax-key">type:</span> <span class="code-syntax-val">"Llama-3-FineTune"</span>
+<span class="code-syntax-key">learning_rate:</span> <span class="code-syntax-num">2e-5</span>
+<span class="code-syntax-key">batch_size:</span> <span class="code-syntax-num">64</span>
+<span class="code-syntax-key">epochs:</span> <span class="code-syntax-num">3</span>
+<span class="code-syntax-key">dataset:</span>
+<span class="code-syntax-key">path:</span> <span class="code-syntax-val">"./data/nord_v4/"</span>
+<span class="code-syntax-key">format:</span> <span class="code-syntax-val">"jsonl"</span>
+<span class="code-syntax-key">shuffle:</span> <span class="code-syntax-val">true</span>
+<span class="code-syntax-key">optimization:</span>
+<span class="code-syntax-key">weight_decay:</span> <span class="code-syntax-num">0.01</span>
+<span class="code-syntax-key">warmup_steps:</span> <span class="code-syntax-num">500</span></div>
+</div>
+<!-- Quick Access Toolbar for Mobile -->
+<div class="p-2 border-t border-nord-border bg-nord-border/20 flex gap-2 justify-center">
+<button class="bg-nord-border h-8 w-8 rounded flex items-center justify-center text-slate-300 font-mono text-sm border border-white/5">:</button>
+<button class="bg-nord-border h-8 w-8 rounded flex items-center justify-center text-slate-300 font-mono text-sm border border-white/5">-</button>
+<button class="bg-nord-border h-8 w-8 rounded flex items-center justify-center text-slate-300 font-mono text-sm border border-white/5">"</button>
+<button class="bg-nord-border h-8 w-8 rounded flex items-center justify-center text-slate-300 font-mono text-sm border border-white/5">#</button>
+<button class="bg-nord-border px-3 h-8 rounded flex items-center justify-center text-slate-300 font-mono text-xs border border-white/5">INDENT</button>
+</div>
+</div>
+<!-- Validation Checklist Pane -->
+<div class="mt-4 flex flex-col gap-2">
+<h4 class="text-slate-500 text-[11px] font-bold tracking-widest uppercase mb-1">Validation</h4>
+<div class="grid grid-cols-1 gap-2">
+<div class="flex items-center justify-between p-3 rounded-lg bg-primary/5 border border-primary/20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl">check_circle</span>
+<span class="text-sm font-medium text-slate-200">YAML Syntax Check</span>
+</div>
+<span class="text-[10px] font-bold text-primary uppercase">Passed</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded-lg bg-primary/5 border border-primary/20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl">database</span>
+<span class="text-sm font-medium text-slate-200">Dataset Path Resolution</span>
+</div>
+<span class="text-[10px] font-bold text-primary uppercase">Verified</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded-lg bg-amber-500/5 border border-amber-500/20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-amber-500 text-xl">warning</span>
+<span class="text-sm font-medium text-slate-200">Hardware Allocation</span>
+</div>
+<span class="text-[10px] font-bold text-amber-500 uppercase">Warning</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Terminal Feedback & Action -->
+<div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background-dark via-background-dark to-transparent">
+<div class="max-w-md mx-auto flex flex-col gap-3">
+<!-- Terminal Output Strip -->
+<div class="flex items-center gap-3 px-3 py-2 bg-[#05080a] border border-nord-border rounded-lg">
+<span class="text-primary font-mono text-xs font-bold">[system]:</span>
+<span class="text-slate-400 font-mono text-[10px] truncate">configuration_v4_loaded successfully. Ready for deployment.</span>
+</div>
+<!-- Deployment Button -->
+<button class="w-full h-14 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(19,182,236,0.3)] active:scale-95 transition-transform">
+<span class="material-symbols-outlined">rocket_launch</span>
+<span>SAVE &amp; DEPLOY CONFIG</span>
+</button>
+</div>
+</div>
+</body></html>

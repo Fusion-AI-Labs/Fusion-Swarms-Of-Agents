@@ -1,0 +1,13 @@
+{
+  "projectId": null,
+  "projectName": "Fusion Swarms Of Agents",
+  "description": "Multi-agent AI orchestration platform with KDE-style windowed dashboard",
+  "defaultDevice": "DESKTOP",
+  "designSystem": "DESIGN.md",
+  "sitemap": "SITE.md",
+  "rules": "STITCH_RULES.md",
+  "queue": "queue/",
+  "createdAt": null,
+  "lastRunAt": null,
+  "screens": {}
+}

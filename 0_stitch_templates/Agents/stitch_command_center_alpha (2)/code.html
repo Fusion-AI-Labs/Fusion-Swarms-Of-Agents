@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nord Event Bus - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "nord-dark": "#111418",
+                        "nord-card": "#1a222c",
+                        "nord-accent": "#88c0d0",
+                        "nord-success": "#a3be8c",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .glow-text {
+            text-shadow: 0 0 8px rgba(19, 127, 236, 0.6);
+        }
+        .bus-line {
+            background: linear-gradient(90deg, transparent 0%, #137fec 50%, transparent 100%);
+            height: 1px;
+            opacity: 0.3;
+        }
+        .terminal-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #3b4754;
+            border-radius: 2px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<div class="relative flex h-screen w-full flex-col overflow-hidden">
+<!-- TopAppBar Component -->
+<header class="flex items-center bg-nord-dark p-4 pb-2 justify-between border-b border-white/5">
+<div class="text-primary flex size-10 shrink-0 items-center justify-center bg-primary/10 rounded-lg">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<div class="flex flex-col items-center">
+<h2 class="text-white text-md font-bold leading-tight tracking-[-0.015em]">Nord Tech Event Bus</h2>
+<div class="flex items-center gap-1">
+<div class="size-1.5 rounded-full bg-nord-success animate-pulse"></div>
+<span class="text-[10px] text-nord-success uppercase font-bold tracking-widest">System Live</span>
+</div>
+</div>
+<div class="flex w-10 items-center justify-end">
+<button class="flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 bg-nord-card text-white hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-[20px]">settings_input_component</span>
+</button>
+</div>
+</header>
+<!-- Tabs Component -->
+<nav class="bg-nord-dark px-2">
+<div class="flex border-b border-white/5 justify-between">
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-primary text-primary pb-[13px] pt-4 flex-1 transition-all" href="#">
+<p class="text-sm font-bold leading-normal tracking-wide">Bus</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-transparent text-[#9dabb9] pb-[13px] pt-4 flex-1 hover:text-white" href="#">
+<p class="text-sm font-medium leading-normal">Config</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-transparent text-[#9dabb9] pb-[13px] pt-4 flex-1 hover:text-white" href="#">
+<p class="text-sm font-medium leading-normal">Agents</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-[3px] border-b-transparent text-[#9dabb9] pb-[13px] pt-4 flex-1 hover:text-white" href="#">
+<p class="text-sm font-medium leading-normal">Logs</p>
+</a>
+</div>
+</nav>
+<main class="flex-1 flex flex-col overflow-y-auto bg-nord-dark">
+<!-- HeadlineText Component -->
+<div class="pt-6 px-4">
+<h3 class="text-white tracking-tight text-xl font-bold leading-tight text-center">Live Bus Visualization</h3>
+<p class="text-gray-500 text-xs text-center mt-1 font-mono uppercase tracking-tighter">Cluster: arch-wayland-01</p>
+</div>
+<!-- Visualization Area (Custom Agent Grid/Bus) -->
+<div class="relative p-6 mt-4 flex-1 min-h-[320px]">
+<!-- Background decorative grid -->
+<div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(#137fec 1px, transparent 1px); background-size: 20px 20px;"></div>
+<div class="relative z-10 grid grid-cols-2 gap-8 h-full items-center">
+<!-- Agent Node Left -->
+<div class="flex flex-col items-center gap-2 group">
+<div class="size-16 rounded-xl bg-nord-card border border-primary/30 flex items-center justify-center shadow-[0_0_15px_rgba(19,127,236,0.15)] group-hover:border-primary transition-all">
+<span class="material-symbols-outlined text-primary text-3xl">memory</span>
+</div>
+<p class="text-[10px] font-mono text-primary bg-primary/10 px-2 py-0.5 rounded">AGENT_ALPHA</p>
+</div>
+<!-- Agent Node Right -->
+<div class="flex flex-col items-center gap-2 group">
+<div class="size-16 rounded-xl bg-nord-card border border-white/10 flex items-center justify-center group-hover:border-primary/50 transition-all">
+<span class="material-symbols-outlined text-gray-400 text-3xl">dns</span>
+</div>
+<p class="text-[10px] font-mono text-gray-400 bg-white/5 px-2 py-0.5 rounded">AGENT_BETA</p>
+</div>
+<!-- Horizontal Bus Line with Data Packet -->
+<div class="absolute top-1/2 left-1/4 right-1/4 -translate-y-1/2">
+<div class="bus-line w-full relative">
+<div class="absolute top-1/2 left-1/3 -translate-y-1/2 size-2 bg-primary rounded-full shadow-[0_0_8px_#137fec]"></div>
+<div class="absolute top-1/2 left-2/3 -translate-y-1/2 size-1.5 bg-nord-accent rounded-full shadow-[0_0_8px_#88c0d0] opacity-60"></div>
+</div>
+</div>
+<!-- Agent Node Bottom Left -->
+<div class="flex flex-col items-center gap-2 group">
+<div class="size-16 rounded-xl bg-nord-card border border-white/10 flex items-center justify-center group-hover:border-primary/50 transition-all">
+<span class="material-symbols-outlined text-gray-400 text-3xl">hub</span>
+</div>
+<p class="text-[10px] font-mono text-gray-400 bg-white/5 px-2 py-0.5 rounded">NODE_ROUTER</p>
+</div>
+<!-- Agent Node Bottom Right -->
+<div class="flex flex-col items-center gap-2 group">
+<div class="size-16 rounded-xl bg-nord-card border border-white/10 flex items-center justify-center group-hover:border-primary/50 transition-all">
+<span class="material-symbols-outlined text-gray-400 text-3xl">database</span>
+</div>
+<p class="text-[10px] font-mono text-gray-400 bg-white/5 px-2 py-0.5 rounded">STORAGE_04</p>
+</div>
+</div>
+</div>
+<!-- Stats Component (Mobile Adapted) -->
+<div class="grid grid-cols-2 gap-3 p-4 pt-0">
+<div class="flex flex-col gap-1 rounded-lg p-4 bg-nord-card border border-white/5">
+<p class="text-gray-400 text-[11px] font-bold uppercase tracking-wider">Throughput</p>
+<p class="text-white tracking-light text-xl font-bold glow-text">4.2k <span class="text-xs font-normal text-gray-500">PPS</span></p>
+<p class="text-nord-success text-[10px] font-bold">+12% vs last hr</p>
+</div>
+<div class="flex flex-col gap-1 rounded-lg p-4 bg-nord-card border border-white/5">
+<p class="text-gray-400 text-[11px] font-bold uppercase tracking-wider">Latency</p>
+<p class="text-white tracking-light text-xl font-bold glow-text">12<span class="text-xs font-normal text-gray-500">ms</span></p>
+<p class="text-[#fa6238] text-[10px] font-bold">-2.4% avg</p>
+</div>
+</div>
+<!-- Terminal Section -->
+<div class="mx-4 mb-6 rounded-xl bg-[#0a0c10] border border-white/10 flex flex-col h-48 shadow-2xl">
+<div class="flex items-center justify-between px-3 py-2 border-b border-white/5 bg-[#14181e] rounded-t-xl">
+<div class="flex items-center gap-2">
+<div class="flex gap-1.5">
+<div class="size-2 rounded-full bg-[#ff5f56]"></div>
+<div class="size-2 rounded-full bg-[#ffbd2e]"></div>
+<div class="size-2 rounded-full bg-[#27c93f]"></div>
+</div>
+<span class="text-[10px] font-mono text-gray-400 ml-2">live_stream.log</span>
+</div>
+<span class="material-symbols-outlined text-gray-500 text-sm">content_copy</span>
+</div>
+<div class="flex-1 p-3 font-mono text-[11px] terminal-scroll overflow-y-auto leading-relaxed">
+<p class="text-gray-500">[14:20:01] <span class="text-primary">INFO</span> Connected to 127.0.0.1:8080</p>
+<p class="text-gray-500">[14:20:02] <span class="text-nord-success">EVNT</span> Packet 0x4F2 received from AGENT_A</p>
+<p class="text-gray-500">[14:20:02] <span class="text-nord-accent">PROC</span> Re-routing to STORAGE_04 (latency 4ms)</p>
+<p class="text-gray-500">[14:20:03] <span class="text-nord-success">EVNT</span> Health check OK for NODE_ROUTER</p>
+<p class="text-gray-500">[14:20:04] <span class="text-yellow-500">WARN</span> Slight buffer increase on AGENT_B</p>
+<p class="text-gray-500">[14:20:05] <span class="text-nord-success">EVNT</span> Handshake established with REMOTE_C</p>
+<p class="text-gray-500">[14:20:06] <span class="text-primary">INFO</span> Heartbeat pulse emitted (0.1ms)</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="text-primary">$</span>
+<div class="w-1.5 h-3 bg-primary/80"></div>
+</div>
+</div>
+</div>
+</main>
+<!-- Fixed Bottom Action Bar -->
+<footer class="bg-nord-dark p-4 border-t border-white/5 flex items-center justify-around pb-8">
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined">play_circle</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Run</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-500">
+<span class="material-symbols-outlined">pause_circle</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Pause</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-500">
+<span class="material-symbols-outlined">delete_sweep</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Clear</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-500">
+<span class="material-symbols-outlined">share</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Export</span>
+</button>
+</footer>
+</div>
+</body></html>

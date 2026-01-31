@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Router: Failover Node Flow</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#197fe6",
+                        "nord-bg": "#111921",
+                        "nord-card": "#1a242f",
+                        "nord-accent": "#88c0d0",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#111921",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .terminal-header {
+            border-bottom: 1px solid rgba(25, 127, 230, 0.2);
+        }
+        .node-line {
+            position: relative;
+        }
+        .node-line::after {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            bottom: -20px;
+            width: 2px;
+            background: linear-gradient(180deg, #197fe6 0%, #1a242f 100%);
+            z-index: 0;
+        }
+        .node-line-end::after {
+            display: none;
+        }
+        .glass-pane {
+            background: rgba(26, 36, 47, 0.8);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<!-- Main Container -->
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+<!-- Terminal-Style Header -->
+<header class="flex flex-col gap-2 bg-nord-bg p-4 pb-4 terminal-header">
+<div class="flex items-center h-10 justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">terminal</span>
+<span class="text-xs font-mono text-nord-accent opacity-70">arch@wayland:~</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-primary/10 text-primary border border-primary/20">
+<span class="material-symbols-outlined">settings_input_component</span>
+</button>
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-nord-card text-white border border-white/5">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<div class="mt-2">
+<p class="text-white tracking-tight text-2xl font-bold leading-tight">~/router/failover</p>
+<p class="text-nord-accent/60 text-xs font-mono mt-1">Status: Operational • Version 4.0.4-LTS</p>
+</div>
+</header>
+<!-- Stats Bar (Integrated) -->
+<div class="flex flex-wrap gap-3 p-4 bg-nord-bg/50">
+<div class="flex min-w-[100px] flex-1 flex-col gap-1 rounded-lg p-3 bg-nord-card border border-white/5">
+<p class="text-nord-accent/70 text-[10px] uppercase font-bold tracking-wider">Latency</p>
+<p class="text-white text-lg font-bold">124ms</p>
+</div>
+<div class="flex min-w-[100px] flex-1 flex-col gap-1 rounded-lg p-3 bg-nord-card border border-white/5">
+<p class="text-nord-accent/70 text-[10px] uppercase font-bold tracking-wider">Uptime</p>
+<p class="text-primary text-lg font-bold">99.9%</p>
+</div>
+<div class="flex min-w-[100px] flex-1 flex-col gap-1 rounded-lg p-3 bg-nord-card border border-white/5">
+<p class="text-nord-accent/70 text-[10px] uppercase font-bold tracking-wider">Throughput</p>
+<p class="text-white text-lg font-bold">1.2k/s</p>
+</div>
+</div>
+<!-- Main Workspace -->
+<main class="flex-1 p-4 pb-24 relative">
+<h3 class="text-nord-accent text-xs font-bold leading-tight tracking-[0.1em] mb-6 flex items-center gap-2">
+<span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+                ACTIVE ROUTING NODES
+            </h3>
+<!-- Timeline / Node Flow -->
+<div class="space-y-6">
+<!-- Node 1: Input -->
+<div class="grid grid-cols-[40px_1fr] gap-x-4 node-line">
+<div class="flex flex-col items-center z-10">
+<div class="flex items-center justify-center rounded-full bg-primary p-2 shadow-[0_0_15px_rgba(25,127,230,0.4)]">
+<span class="material-symbols-outlined text-white text-xl">login</span>
+</div>
+</div>
+<div class="flex flex-col bg-nord-card p-4 rounded-xl border border-white/10 shadow-lg">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-white text-base font-bold leading-none">Global Gateway</p>
+<p class="text-nord-accent/60 text-xs mt-1">Input Stream • JSON/REST</p>
+</div>
+<span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded uppercase font-bold tracking-tighter">Active</span>
+</div>
+</div>
+</div>
+<!-- Node 2: Router Logic -->
+<div class="grid grid-cols-[40px_1fr] gap-x-4 node-line">
+<div class="flex flex-col items-center z-10">
+<div class="flex items-center justify-center rounded-full bg-nord-card border-2 border-primary p-2">
+<span class="material-symbols-outlined text-primary text-xl">alt_route</span>
+</div>
+</div>
+<div class="flex flex-col bg-nord-card p-4 rounded-xl border border-primary/30 shadow-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 p-1">
+<span class="material-symbols-outlined text-white/10 text-4xl">dynamic_form</span>
+</div>
+<p class="text-white text-base font-bold">Logic: Smart Load Balance</p>
+<div class="flex gap-2 mt-3">
+<div class="h-1.5 flex-1 bg-primary rounded-full"></div>
+<div class="h-1.5 w-1/3 bg-white/10 rounded-full"></div>
+</div>
+<p class="text-nord-accent/60 text-xs mt-2 italic">Routing by Token Affinity...</p>
+</div>
+</div>
+<!-- Node 3: Primary Model -->
+<div class="grid grid-cols-[40px_1fr] gap-x-4 node-line">
+<div class="flex flex-col items-center z-10">
+<div class="flex items-center justify-center rounded-full bg-nord-card border border-white/20 p-2">
+<span class="material-symbols-outlined text-white text-xl">memory</span>
+</div>
+</div>
+<div class="flex flex-col bg-nord-card p-4 rounded-xl border border-white/10 shadow-lg">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover mix-blend-overlay" data-alt="Abstract neural network visualization" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlH4pcWS6zEhsXUpq-5L8NB7KDF-s5qi6Q4BpxaM0SVwVSEt0hdeFuGWKk0J1RTRAr2R8jIAVb0CXMRTuCO1S2ht9vUG2U9rkqsCZwffBImddZRfNWgTbNMTw201RIYKslndNKLhPG9Ug18lwpz2KS53x0enmvTUE_hK7YtKRC_0fVaCCzAMT1xosyKP1NFxJ6RtPw8tSO72By8Nj3LP_rnHaOlvL-uVuMlVJnnaqoF9lOcGoYl6DhzegYORVGtRRcbos6Pkahu0c"/>
+</div>
+<div>
+<p class="text-white text-base font-bold">GPT-4o (Primary)</p>
+<p class="text-nord-accent/60 text-xs">Load: 45% • Peak: 82%</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Node 4: Output -->
+<div class="grid grid-cols-[40px_1fr] gap-x-4 node-line-end">
+<div class="flex flex-col items-center z-10">
+<div class="flex items-center justify-center rounded-full bg-nord-card border border-white/20 p-2">
+<span class="material-symbols-outlined text-nord-accent text-xl">output</span>
+</div>
+</div>
+<div class="flex flex-col bg-nord-card p-4 rounded-xl border border-white/10 shadow-lg">
+<p class="text-white text-base font-bold">Client Response</p>
+<div class="flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-nord-accent/40 text-sm">code</span>
+<p class="text-nord-accent/60 text-xs">application/json</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Failover Hierarchy Pane (Section Header style) -->
+<div class="mt-12 mb-4 flex justify-between items-end">
+<h3 class="text-nord-accent text-xs font-bold leading-tight tracking-[0.1em]">FAILOVER HIERARCHY</h3>
+<span class="text-[10px] text-white/30 uppercase">Drag to Reorder</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-4 bg-nord-card/40 border border-white/5 rounded-xl group active:scale-[0.98] transition-transform">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-white/20 cursor-grab">drag_indicator</span>
+<div class="w-8 h-8 rounded bg-primary/20 flex items-center justify-center">
+<p class="text-primary font-bold text-xs">1</p>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Anthropic Claude 3.5</p>
+<p class="text-[10px] text-nord-accent/50">AWS US-East-1 • Low Latency</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+<span class="material-symbols-outlined text-white/40 text-lg">chevron_right</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-4 bg-nord-card/40 border border-white/5 rounded-xl group active:scale-[0.98] transition-transform">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-white/20 cursor-grab">drag_indicator</span>
+<div class="w-8 h-8 rounded bg-white/5 flex items-center justify-center">
+<p class="text-white/40 font-bold text-xs">2</p>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Local Llama 3 (Ollama)</p>
+<p class="text-[10px] text-nord-accent/50">Internal Cluster • Secure</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-amber-500"></div>
+<span class="material-symbols-outlined text-white/40 text-lg">chevron_right</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 p-4 glass-pane border-t border-white/10 z-50">
+<div class="flex gap-3 max-w-md mx-auto">
+<button class="flex-1 flex items-center justify-center gap-2 bg-nord-card hover:bg-white/10 text-white font-bold py-3 px-4 rounded-xl border border-white/10">
+<span class="material-symbols-outlined">play_circle</span>
+                    Test Flow
+                </button>
+<button class="flex-[1.5] flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold py-3 px-4 rounded-xl shadow-[0_4px_20px_rgba(25,127,230,0.4)]">
+<span class="material-symbols-outlined text-white">rocket_launch</span>
+                    Deploy to Prod
+                </button>
+</div>
+</div>
+</div>
+<!-- Hidden Map/Location context if needed for the theme -->
+<div data-location="Reykjavik, Iceland" style="display:none"></div>
+</body></html>

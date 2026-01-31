@@ -9,62 +9,340 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.deployStore.init()">
-    <div class="deploy-dashboard">
+  <div x-data="{
+    fontScale: 'M',
+    get fsVars() {
+      const scales = {
+        S:  { base: '14px', h1: '20px', h2: '18px', label: '12px', xs: '10px', mono: '11px' },
+        M:  { base: '16px', h1: '24px', h2: '20px', label: '14px', xs: '12px', mono: '12px' },
+        L:  { base: '18px', h1: '26px', h2: '22px', label: '15px', xs: '13px', mono: '13px' },
+        XL: { base: '20px', h1: '28px', h2: '24px', label: '16px', xs: '14px', mono: '14px' }
+      };
+      return scales[this.fontScale] || scales.M;
+    }
+  }" x-init="$store.deployStore.init()"
+     :style="'--fs-base:' + fsVars.base + ';--fs-h1:' + fsVars.h1 + ';--fs-h2:' + fsVars.h2 + ';--fs-label:' + fsVars.label + ';--fs-xs:' + fsVars.xs + ';--fs-mono:' + fsVars.mono">
 
-      <!-- Header -->
-      <div class="deploy-header">
-        <h2>
-          <span class="material-symbols-outlined">rocket_launch</span>
-          Deployments
-          <span class="deploy-count" x-text="$store.deployStore.activeCount + ' active'"></span>
-        </h2>
-        <button class="deploy-btn" @click="$store.deployStore.refresh()">
-          <span class="material-symbols-outlined" :class="$store.deployStore.loading ? 'spin' : ''">refresh</span>
-          Refresh
-        </button>
+    <div class="deploy-dashboard" style="font-size: var(--fs-base, 16px);">
+
+      <!-- ========== HEADER BAR ========== -->
+      <div class="dd-header">
+        <div class="dd-header-left">
+          <div class="dd-header-icon">
+            <span class="material-symbols-outlined" style="font-size: 28px; color: #3daee9;">rocket_launch</span>
+          </div>
+          <div>
+            <h1 class="dd-title" style="font-size: var(--fs-h1, 24px);">Deployments</h1>
+            <div class="dd-subtitle">
+              <span class="dd-active-badge" x-text="$store.deployStore.activeCount + ' active'"></span>
+              <span class="dd-uptime-label" style="font-size: var(--fs-xs, 12px);">
+                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                Auto-refresh: 30s
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="dd-header-right">
+          <!-- Font Size Control -->
+          <div class="dd-font-control">
+            <span style="font-size: var(--fs-xs, 12px); color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">Size</span>
+            <template x-for="s in ['S','M','L','XL']" :key="s">
+              <button class="dd-font-btn"
+                :class="fontScale === s ? 'active' : ''"
+                @click="fontScale = s"
+                x-text="s"
+                style="font-size: var(--fs-xs, 12px);"></button>
+            </template>
+          </div>
+          <button class="dd-refresh-btn" @click="$store.deployStore.refresh()"
+            :disabled="$store.deployStore.loading">
+            <span class="material-symbols-outlined"
+              :class="$store.deployStore.loading ? 'spin' : ''"
+              style="font-size: 20px;">refresh</span>
+            <span style="font-size: var(--fs-label, 14px);">Refresh</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Tabs -->
-      <div class="deploy-tabs">
-        <button class="deploy-tab" :class="$store.deployStore.activeTab === 'overview' ? 'active' : ''"
-          @click="$store.deployStore.setTab('overview')">
-          <span class="material-symbols-outlined">grid_view</span>
+      <!-- ========== STATUS CHIPS ========== -->
+      <div class="dd-status-row">
+        <div class="dd-chip dd-chip-blue">
+          <span class="material-symbols-outlined" style="font-size: 18px;">cloud_sync</span>
+          <span style="font-size: var(--fs-label, 14px); font-weight: 600;">Pipeline</span>
+          <span class="dd-chip-value" style="font-size: var(--fs-xs, 12px);">Ready</span>
+        </div>
+        <div class="dd-chip dd-chip-green">
+          <span class="material-symbols-outlined" style="font-size: 18px;">shield_with_heart</span>
+          <span style="font-size: var(--fs-label, 14px); font-weight: 600;">Health</span>
+          <span class="dd-chip-value" style="font-size: var(--fs-xs, 12px);">OK</span>
+        </div>
+        <div class="dd-chip dd-chip-amber">
+          <span class="material-symbols-outlined" style="font-size: 18px;">dns</span>
+          <span style="font-size: var(--fs-label, 14px); font-weight: 600;">Envs</span>
+          <span class="dd-chip-value" style="font-size: var(--fs-xs, 12px);"
+            x-text="$store.deployStore.environments.length || '0'"></span>
+        </div>
+      </div>
+
+      <!-- ========== TABS ========== -->
+      <div class="dd-tabs">
+        <button class="dd-tab"
+          :class="$store.deployStore.activeTab === 'overview' ? 'active' : ''"
+          @click="$store.deployStore.setTab('overview')"
+          style="font-size: var(--fs-label, 14px);">
+          <span class="material-symbols-outlined" style="font-size: 18px;">grid_view</span>
           Overview
         </button>
-        <button class="deploy-tab" :class="$store.deployStore.activeTab === 'environments' ? 'active' : ''"
-          @click="$store.deployStore.setTab('environments')">
-          <span class="material-symbols-outlined">dns</span>
+        <button class="dd-tab"
+          :class="$store.deployStore.activeTab === 'environments' ? 'active' : ''"
+          @click="$store.deployStore.setTab('environments')"
+          style="font-size: var(--fs-label, 14px);">
+          <span class="material-symbols-outlined" style="font-size: 18px;">dns</span>
           Environments
         </button>
-        <button class="deploy-tab" :class="$store.deployStore.activeTab === 'logs' ? 'active' : ''"
-          @click="$store.deployStore.setTab('logs')">
-          <span class="material-symbols-outlined">terminal</span>
+        <button class="dd-tab"
+          :class="$store.deployStore.activeTab === 'logs' ? 'active' : ''"
+          @click="$store.deployStore.setTab('logs')"
+          style="font-size: var(--fs-label, 14px);">
+          <span class="material-symbols-outlined" style="font-size: 18px;">terminal</span>
           Logs
         </button>
       </div>
 
-      <!-- Content -->
-      <div class="deploy-content">
+      <!-- ========== CONTENT AREA ========== -->
+      <div class="dd-content">
+
+        <!-- ===== OVERVIEW TAB ===== -->
         <template x-if="$store.deployStore.activeTab === 'overview'">
-          <x-component path="/components/deployment/deploy-overview.html"></x-component>
+          <div>
+            <!-- Loading State -->
+            <template x-if="$store.deployStore.loading && $store.deployStore.deployments.length === 0">
+              <div class="dd-empty">
+                <span class="material-symbols-outlined spin" style="font-size: 48px; color: #3daee9;">progress_activity</span>
+                <div style="font-size: var(--fs-label, 14px); color: #cbd5e1;">Loading deployments...</div>
+              </div>
+            </template>
+
+            <!-- Empty State -->
+            <template x-if="$store.deployStore.deployments.length === 0 && !$store.deployStore.loading">
+              <div class="dd-empty">
+                <span class="material-symbols-outlined" style="font-size: 56px; color: #334155;">rocket_launch</span>
+                <div style="font-size: var(--fs-h2, 20px); color: #f1f5f9; font-weight: 600;">No Deployments Found</div>
+                <div style="font-size: var(--fs-label, 14px); color: #94a3b8;">Deploy your first service to get started.</div>
+              </div>
+            </template>
+
+            <!-- Deployment Cards Grid -->
+            <div class="dd-card-grid">
+              <template x-for="dep in $store.deployStore.deployments" :key="dep.id">
+                <div class="dd-deploy-card" @click="$store.deployStore.selectDeployment(dep)">
+                  <!-- Card Header -->
+                  <div class="dd-deploy-card-header">
+                    <div>
+                      <div class="dd-deploy-name" x-text="dep.name" style="font-size: var(--fs-h2, 20px);"></div>
+                      <div class="dd-deploy-id" x-text="'ID: ' + dep.id" style="font-size: var(--fs-xs, 12px);"></div>
+                    </div>
+                    <div class="dd-deploy-status-badge"
+                      :class="dep.status === 'running' || dep.status === 'active' ? 'healthy' : (dep.status === 'failed' ? 'failed' : 'stopped')">
+                      <span class="dd-status-dot"
+                        :class="dep.status === 'running' || dep.status === 'active' ? 'online' : (dep.status === 'failed' ? 'error' : 'offline')"></span>
+                      <span x-text="dep.status ? dep.status.toUpperCase() : 'UNKNOWN'" style="font-size: var(--fs-xs, 12px);"></span>
+                    </div>
+                  </div>
+
+                  <!-- Card Metrics -->
+                  <div class="dd-deploy-metrics">
+                    <div class="dd-metric-box">
+                      <span class="dd-metric-label" style="font-size: var(--fs-xs, 12px);">Environment</span>
+                      <span class="dd-metric-value" x-text="dep.environment || 'N/A'" style="font-size: var(--fs-label, 14px);">
+                      </span>
+                    </div>
+                    <div class="dd-metric-box">
+                      <span class="dd-metric-label" style="font-size: var(--fs-xs, 12px);">Version</span>
+                      <span class="dd-metric-value" x-text="dep.version ? 'v' + dep.version : 'N/A'" style="font-size: var(--fs-label, 14px);"></span>
+                    </div>
+                  </div>
+
+                  <!-- URL -->
+                  <template x-if="dep.url">
+                    <a class="dd-deploy-url" :href="dep.url" target="_blank" rel="noopener" x-text="dep.url"
+                      @click.stop style="font-size: var(--fs-xs, 12px);"></a>
+                  </template>
+
+                  <!-- Deployed time -->
+                  <div class="dd-deploy-time" style="font-size: var(--fs-xs, 12px);">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                    <span x-text="dep.deployedAt ? new Date(dep.deployedAt).toLocaleString() : 'N/A'"></span>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="dd-deploy-actions">
+                    <button class="dd-action-btn dd-action-deploy"
+                      @click.stop="$store.deployStore.deploy(dep.name, dep.environment)"
+                      style="font-size: var(--fs-xs, 12px);">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
+                      REDEPLOY
+                    </button>
+                    <button class="dd-action-btn dd-action-rollback"
+                      @click.stop="$store.deployStore.rollback(dep.id)"
+                      style="font-size: var(--fs-xs, 12px);">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">undo</span>
+                      ROLLBACK
+                    </button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
         </template>
+
+        <!-- ===== ENVIRONMENTS TAB ===== -->
         <template x-if="$store.deployStore.activeTab === 'environments'">
-          <x-component path="/components/deployment/deploy-environments.html"></x-component>
+          <div>
+            <template x-if="$store.deployStore.environments.length === 0 && !$store.deployStore.loading">
+              <div class="dd-empty">
+                <span class="material-symbols-outlined" style="font-size: 56px; color: #334155;">dns</span>
+                <div style="font-size: var(--fs-h2, 20px); color: #f1f5f9; font-weight: 600;">No Environments</div>
+                <div style="font-size: var(--fs-label, 14px); color: #94a3b8;">Set up dev, staging, and production environments.</div>
+              </div>
+            </template>
+
+            <!-- Cluster Inventory Style -->
+            <div class="dd-env-grid">
+              <template x-for="env in $store.deployStore.environments" :key="env.name">
+                <div class="dd-env-card">
+                  <div class="dd-env-card-header">
+                    <div class="dd-env-icon"
+                      :class="env.name === 'production' ? 'prod' : (env.name === 'staging' ? 'staging' : 'dev')">
+                      <span class="material-symbols-outlined" style="font-size: 20px;"
+                        x-text="env.name === 'production' ? 'shield_with_heart' : (env.name === 'staging' ? 'science' : 'terminal')"></span>
+                    </div>
+                    <div style="flex: 1;">
+                      <div class="dd-env-name" x-text="env.name" style="font-size: var(--fs-h2, 20px);"></div>
+                      <div class="dd-env-url" style="font-size: var(--fs-xs, 12px);">
+                        <span class="material-symbols-outlined" style="font-size: 13px;">link</span>
+                        <span x-text="env.url || 'No URL configured'"></span>
+                      </div>
+                    </div>
+                    <div class="dd-env-health-badge"
+                      :class="env.health === 'healthy' || env.health === 'ok' ? 'healthy' : (env.health === 'degraded' ? 'degraded' : 'unknown')">
+                      <span class="dd-status-dot"
+                        :class="env.health === 'healthy' || env.health === 'ok' ? 'online' : (env.health === 'degraded' ? 'warning' : 'offline')"></span>
+                      <span x-text="(env.health || 'Unknown').toUpperCase()" style="font-size: var(--fs-xs, 12px);"></span>
+                    </div>
+                  </div>
+
+                  <!-- Env Details -->
+                  <div class="dd-env-details">
+                    <div class="dd-env-detail-item">
+                      <span class="dd-env-detail-label" style="font-size: var(--fs-xs, 12px);">VERSION</span>
+                      <span class="dd-env-detail-value" x-text="env.currentVersion ? 'v' + env.currentVersion : 'Not deployed'"
+                        style="font-size: var(--fs-label, 14px);"></span>
+                    </div>
+                    <div class="dd-env-detail-item">
+                      <span class="dd-env-detail-label" style="font-size: var(--fs-xs, 12px);">STATUS</span>
+                      <span class="dd-env-detail-value" x-text="env.health || 'Unknown'"
+                        style="font-size: var(--fs-label, 14px);"></span>
+                    </div>
+                  </div>
+
+                  <div class="dd-env-actions">
+                    <button class="dd-action-btn dd-action-configure" style="font-size: var(--fs-xs, 12px);">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">settings</span>
+                      CONFIGURE
+                    </button>
+                    <button class="dd-action-btn dd-action-deploy"
+                      @click="$store.deployStore.deploy('', env.name)"
+                      style="font-size: var(--fs-xs, 12px);">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
+                      DEPLOY
+                    </button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
         </template>
+
+        <!-- ===== LOGS TAB ===== -->
         <template x-if="$store.deployStore.activeTab === 'logs'">
-          <x-component path="/components/deployment/deploy-logs.html"></x-component>
+          <div x-data="{ filterDeploy: '', filterEnv: '', autoScroll: true }">
+            <div class="dd-log-panel">
+              <!-- Log Header -->
+              <div class="dd-log-header">
+                <div class="dd-log-header-left">
+                  <span class="dd-log-live-dot"></span>
+                  <span style="font-size: var(--fs-label, 14px); font-weight: 700; color: #3daee9; text-transform: uppercase; letter-spacing: 0.15em;">
+                    Live Output
+                  </span>
+                  <span style="font-size: var(--fs-xs, 12px); color: #475569; font-family: 'JetBrains Mono', monospace;">
+                    CHANNEL: deploy_stdout
+                  </span>
+                </div>
+                <div class="dd-log-header-right">
+                  <div class="dd-log-dots">
+                    <span class="dd-dot dd-dot-red"></span>
+                    <span class="dd-dot dd-dot-yellow"></span>
+                    <span class="dd-dot dd-dot-green"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Log Controls -->
+              <div class="dd-log-controls">
+                <select x-model="filterDeploy" class="dd-log-select" style="font-size: var(--fs-xs, 12px);">
+                  <option value="">All Deployments</option>
+                  <template x-for="dep in $store.deployStore.deployments" :key="dep.id">
+                    <option :value="dep.name" x-text="dep.name"></option>
+                  </template>
+                </select>
+
+                <select x-model="filterEnv" class="dd-log-select" style="font-size: var(--fs-xs, 12px);">
+                  <option value="">All Environments</option>
+                  <template x-for="env in $store.deployStore.environments" :key="env.name">
+                    <option :value="env.name" x-text="env.name"></option>
+                  </template>
+                </select>
+
+                <label class="dd-log-autoscroll" style="font-size: var(--fs-xs, 12px);">
+                  <input type="checkbox" x-model="autoScroll">
+                  Auto-scroll
+                </label>
+              </div>
+
+              <!-- Log Output -->
+              <div class="dd-log-output"
+                x-ref="logOutput"
+                x-effect="if (autoScroll && $refs.logOutput) $refs.logOutput.scrollTop = $refs.logOutput.scrollHeight"
+                style="font-size: var(--fs-mono, 12px);">
+                <template x-if="$store.deployStore.deployLogs.length === 0">
+                  <div style="color: #94a3b8; font-style: italic; padding: 1rem;">No deployment logs available.</div>
+                </template>
+                <template x-for="(log, idx) in $store.deployStore.deployLogs.filter(l =>
+                  (!filterDeploy || l.deployment === filterDeploy) &&
+                  (!filterEnv || l.environment === filterEnv)
+                )" :key="idx">
+                  <div class="dd-log-line">
+                    <span class="dd-log-ts" x-text="log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : ''"></span>
+                    <span class="dd-log-deploy" x-text="'[' + (log.deployment || '') + ']'"></span>
+                    <span class="dd-log-env" x-text="'[' + (log.environment || '') + ']'"></span>
+                    <span class="dd-log-msg" x-text="log.message || log.text || ''"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
         </template>
       </div>
 
-      <!-- Error Display -->
+      <!-- ========== ERROR DISPLAY ========== -->
       <template x-if="$store.deployStore.error">
-        <div class="deploy-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div class="deploy-card-name" style="color: #ef4444;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+        <div class="dd-error-card">
+          <div class="dd-error-header" style="font-size: var(--fs-label, 14px);">
+            <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
             Error loading deployment data
           </div>
-          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.deployStore.error"></div>
+          <div class="dd-error-msg" x-text="$store.deployStore.error" style="font-size: var(--fs-xs, 12px);"></div>
         </div>
       </template>
 
@@ -73,12 +351,771 @@
 </body>
 
 <style>
+  /* ===== ANIMATIONS ===== */
   @keyframes spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
-  .spin {
-    animation: spin 1s linear infinite;
+  .spin { animation: spin 1s linear infinite; }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(61, 174, 233, 0.6); }
+    50% { opacity: 0.6; box-shadow: 0 0 12px rgba(61, 174, 233, 0.9); }
+  }
+
+  /* ===== GLASSMORPHISM BASE ===== */
+  .dd-glass {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(15, 20, 30, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ===== HEADER ===== */
+  .dd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(61, 174, 233, 0.2);
+  }
+
+  .dd-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .dd-header-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(61, 174, 233, 0.12);
+    border: 1px solid rgba(61, 174, 233, 0.25);
+    border-radius: 12px;
+  }
+
+  .dd-title {
+    margin: 0;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .dd-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .dd-active-badge {
+    font-size: 12px;
+    background: rgba(61, 174, 233, 0.15);
+    color: #3daee9;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid rgba(61, 174, 233, 0.3);
+  }
+
+  .dd-uptime-label {
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .dd-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Font Size Control */
+  .dd-font-control {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.5rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+  }
+
+  .dd-font-btn {
+    width: 28px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    color: #64748b;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .dd-font-btn:hover {
+    color: #cbd5e1;
+    border-color: rgba(61, 174, 233, 0.3);
+  }
+
+  .dd-font-btn.active {
+    background: rgba(61, 174, 233, 0.2);
+    color: #3daee9;
+    border-color: rgba(61, 174, 233, 0.5);
+  }
+
+  .dd-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid rgba(61, 174, 233, 0.3);
+    background: rgba(61, 174, 233, 0.1);
+    color: #3daee9;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .dd-refresh-btn:hover {
+    background: rgba(61, 174, 233, 0.2);
+    border-color: #3daee9;
+  }
+
+  .dd-refresh-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ===== STATUS CHIPS ===== */
+  .dd-status-row {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .dd-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 10px;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(30, 35, 45, 0.7);
+    transition: all 0.2s ease;
+  }
+
+  .dd-chip:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .dd-chip-blue { border-left: 3px solid #3daee9; }
+  .dd-chip-green { border-left: 3px solid #27ae60; }
+  .dd-chip-amber { border-left: 3px solid #d08770; }
+
+  .dd-chip-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  /* ===== TABS ===== */
+  .dd-tabs {
+    display: flex;
+    gap: 0.15rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 0;
+  }
+
+  .dd-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.1rem;
+    font-weight: 600;
+    color: #64748b;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .dd-tab:hover {
+    color: #cbd5e1;
+  }
+
+  .dd-tab.active {
+    color: #3daee9;
+    border-bottom-color: #3daee9;
+  }
+
+  /* ===== CONTENT ===== */
+  .dd-content {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .dd-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3.5rem 1rem;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  /* ===== DEPLOYMENT CARDS ===== */
+  .dd-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+  }
+
+  .dd-deploy-card {
+    background: rgba(23, 29, 35, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(61, 174, 233, 0.15);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .dd-deploy-card:hover {
+    border-color: #3daee9;
+    box-shadow: 0 0 20px rgba(61, 174, 233, 0.08);
+  }
+
+  .dd-deploy-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .dd-deploy-name {
+    font-weight: 700;
+    color: #f1f5f9;
+    line-height: 1.3;
+  }
+
+  .dd-deploy-id {
+    color: #475569;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 0.15rem;
+  }
+
+  .dd-deploy-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .dd-deploy-status-badge.healthy {
+    background: rgba(39, 174, 96, 0.1);
+    border: 1px solid rgba(39, 174, 96, 0.3);
+    color: #27ae60;
+  }
+
+  .dd-deploy-status-badge.failed {
+    background: rgba(218, 68, 83, 0.1);
+    border: 1px solid rgba(218, 68, 83, 0.3);
+    color: #da4453;
+  }
+
+  .dd-deploy-status-badge.stopped {
+    background: rgba(100, 116, 139, 0.1);
+    border: 1px solid rgba(100, 116, 139, 0.3);
+    color: #64748b;
+  }
+
+  .dd-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dd-status-dot.online {
+    background: #27ae60;
+    box-shadow: 0 0 8px rgba(39, 174, 96, 0.6);
+  }
+
+  .dd-status-dot.error {
+    background: #da4453;
+    box-shadow: 0 0 8px rgba(218, 68, 83, 0.6);
+  }
+
+  .dd-status-dot.warning {
+    background: #d08770;
+    box-shadow: 0 0 8px rgba(208, 135, 112, 0.6);
+  }
+
+  .dd-status-dot.offline {
+    background: #475569;
+  }
+
+  /* Card Metrics */
+  .dd-deploy-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .dd-metric-box {
+    background: rgba(15, 20, 25, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .dd-metric-label {
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .dd-metric-value {
+    color: #f1f5f9;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+
+  .dd-deploy-url {
+    color: #3daee9;
+    text-decoration: none;
+    word-break: break-all;
+    font-family: 'JetBrains Mono', monospace;
+    transition: color 0.15s ease;
+  }
+
+  .dd-deploy-url:hover {
+    color: #88c0d0;
+    text-decoration: underline;
+  }
+
+  .dd-deploy-time {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Card Actions */
+  .dd-deploy-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .dd-action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 6px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid;
+    text-transform: uppercase;
+  }
+
+  .dd-action-deploy {
+    background: rgba(61, 174, 233, 0.08);
+    border-color: rgba(61, 174, 233, 0.3);
+    color: #3daee9;
+  }
+
+  .dd-action-deploy:hover {
+    background: rgba(61, 174, 233, 0.2);
+    border-color: #3daee9;
+  }
+
+  .dd-action-rollback {
+    background: rgba(218, 68, 83, 0.06);
+    border-color: rgba(218, 68, 83, 0.3);
+    color: #da4453;
+  }
+
+  .dd-action-rollback:hover {
+    background: rgba(218, 68, 83, 0.15);
+    border-color: #da4453;
+  }
+
+  .dd-action-configure {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+  }
+
+  .dd-action-configure:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  /* ===== ENVIRONMENT CARDS ===== */
+  .dd-env-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+  }
+
+  .dd-env-card {
+    background: rgba(23, 29, 35, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: all 0.2s ease;
+  }
+
+  .dd-env-card:hover {
+    border-color: #3daee9;
+    box-shadow: 0 0 20px rgba(61, 174, 233, 0.08);
+  }
+
+  .dd-env-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .dd-env-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .dd-env-icon.prod {
+    background: rgba(39, 174, 96, 0.12);
+    color: #27ae60;
+  }
+
+  .dd-env-icon.staging {
+    background: rgba(208, 135, 112, 0.12);
+    color: #d08770;
+  }
+
+  .dd-env-icon.dev {
+    background: rgba(61, 174, 233, 0.12);
+    color: #3daee9;
+  }
+
+  .dd-env-name {
+    font-weight: 700;
+    color: #f1f5f9;
+    text-transform: capitalize;
+    line-height: 1.3;
+  }
+
+  .dd-env-url {
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .dd-env-health-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .dd-env-health-badge.healthy {
+    background: rgba(39, 174, 96, 0.1);
+    border: 1px solid rgba(39, 174, 96, 0.3);
+    color: #27ae60;
+  }
+
+  .dd-env-health-badge.degraded {
+    background: rgba(208, 135, 112, 0.1);
+    border: 1px solid rgba(208, 135, 112, 0.3);
+    color: #d08770;
+  }
+
+  .dd-env-health-badge.unknown {
+    background: rgba(100, 116, 139, 0.1);
+    border: 1px solid rgba(100, 116, 139, 0.3);
+    color: #64748b;
+  }
+
+  .dd-env-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .dd-env-detail-item {
+    background: rgba(15, 20, 25, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .dd-env-detail-label {
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .dd-env-detail-value {
+    color: #cbd5e1;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+
+  .dd-env-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* ===== LOG PANEL ===== */
+  .dd-log-panel {
+    background: rgba(15, 20, 25, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(61, 174, 233, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dd-log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1rem;
+    background: rgba(23, 29, 35, 0.9);
+    border-bottom: 1px solid rgba(61, 174, 233, 0.15);
+  }
+
+  .dd-log-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .dd-log-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dd-log-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3daee9;
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .dd-log-dots {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .dd-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dd-dot-red { background: rgba(218, 68, 83, 0.6); }
+  .dd-dot-yellow { background: rgba(235, 203, 139, 0.6); }
+  .dd-dot-green { background: rgba(39, 174, 96, 0.6); }
+
+  .dd-log-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    flex-wrap: wrap;
+  }
+
+  .dd-log-select {
+    background: rgba(15, 20, 25, 0.8);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 0.4rem 0.65rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+
+  .dd-log-select:focus {
+    outline: none;
+    border-color: #3daee9;
+  }
+
+  .dd-log-autoscroll {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #94a3b8;
+    cursor: pointer;
+  }
+
+  .dd-log-autoscroll input {
+    accent-color: #3daee9;
+  }
+
+  .dd-log-output {
+    padding: 0.85rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.65;
+    max-height: 420px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    background: rgba(0, 0, 0, 0.3);
+    color: #a1efd3;
+  }
+
+  .dd-log-output::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .dd-log-output::-webkit-scrollbar-thumb {
+    background: #3daee9;
+    border-radius: 2px;
+  }
+
+  .dd-log-line {
+    padding: 0.1rem 0;
+  }
+
+  .dd-log-ts {
+    color: #475569;
+  }
+
+  .dd-log-deploy {
+    color: #3daee9;
+    font-weight: 600;
+  }
+
+  .dd-log-env {
+    color: #d08770;
+    font-weight: 500;
+  }
+
+  .dd-log-msg {
+    color: #cbd5e1;
+  }
+
+  /* ===== ERROR CARD ===== */
+  .dd-error-card {
+    background: rgba(218, 68, 83, 0.06);
+    border: 1px solid rgba(218, 68, 83, 0.35);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .dd-error-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #da4453;
+    font-weight: 700;
+  }
+
+  .dd-error-msg {
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .dd-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .dd-header-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .dd-card-grid,
+    .dd-env-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .dd-tabs {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .dd-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dd-deploy-metrics {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 

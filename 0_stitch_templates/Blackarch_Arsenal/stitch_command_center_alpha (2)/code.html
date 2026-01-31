@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BlackArch Arsenal: Categories</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f43e5c",
+                        "background-light": "#f8f5f6",
+                        "background-dark": "#0f1117",
+                        "card-dark": "#161b22",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .terminal-grid {
+            background-image: radial-gradient(rgba(244, 62, 92, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #39282b;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen terminal-grid">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-primary/20">
+<div class="flex items-center p-4 justify-between gap-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl">shield_lock</span>
+<div>
+<h2 class="text-lg font-bold leading-none tracking-tight">BlackArch Arsenal</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">2,850+ Security Tools</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex items-center justify-center p-2 rounded bg-primary text-white hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+</button>
+</div>
+</div>
+<!-- Action Buttons Bar -->
+<div class="flex px-4 pb-4 gap-2">
+<button class="flex-1 flex items-center justify-center gap-2 bg-primary text-white text-xs font-bold uppercase tracking-wider py-2.5 rounded">
+<span class="material-symbols-outlined text-sm">system_update_alt</span>
+                Update Repo
+            </button>
+<button class="flex-1 flex items-center justify-center gap-2 bg-slate-200 dark:bg-card-dark text-slate-700 dark:text-slate-300 text-xs font-bold uppercase tracking-wider py-2.5 rounded border border-slate-300 dark:border-white/10">
+<span class="material-symbols-outlined text-sm">refresh</span>
+                Refresh
+            </button>
+</div>
+<!-- Tabs Navigation -->
+<nav class="flex border-b border-slate-200 dark:border-white/10 px-4 gap-6 overflow-x-auto custom-scrollbar">
+<a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-2 pt-1 shrink-0" href="#">
+<p class="text-xs font-bold uppercase tracking-widest">Categories</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 pb-2 pt-1 shrink-0" href="#">
+<p class="text-xs font-bold uppercase tracking-widest">All Tools</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 pb-2 pt-1 shrink-0" href="#">
+<p class="text-xs font-bold uppercase tracking-widest">Installed</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 pb-2 pt-1 shrink-0" href="#">
+<p class="text-xs font-bold uppercase tracking-widest">Settings</p>
+</a>
+</nav>
+</header>
+<main class="p-4 space-y-6">
+<!-- Stats Row (Horizontal Scroll) -->
+<section class="flex gap-3 overflow-x-auto pb-2 custom-scrollbar">
+<div class="min-w-[140px] flex-1 flex flex-col gap-1 rounded p-4 bg-slate-100 dark:bg-card-dark border border-slate-200 dark:border-white/5">
+<p class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-tighter">Total Tools</p>
+<p class="text-xl font-bold text-primary">2,850+</p>
+</div>
+<div class="min-w-[140px] flex-1 flex flex-col gap-1 rounded p-4 bg-slate-100 dark:bg-card-dark border border-slate-200 dark:border-white/5">
+<p class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-tighter">Categories</p>
+<p class="text-xl font-bold text-white">39</p>
+</div>
+<div class="min-w-[140px] flex-1 flex flex-col gap-1 rounded p-4 bg-slate-100 dark:bg-card-dark border border-slate-200 dark:border-white/5">
+<p class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-tighter">Installed</p>
+<p class="text-xl font-bold text-white">142</p>
+</div>
+<div class="min-w-[140px] flex-1 flex flex-col gap-1 rounded p-4 bg-slate-100 dark:bg-card-dark border border-slate-200 dark:border-white/5">
+<p class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-tighter">Repo Status</p>
+<p class="text-xl font-bold text-emerald-500 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+                    OK
+                </p>
+</div>
+</section>
+<!-- Search Bar Component -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg">search</span>
+<input class="w-full bg-slate-100 dark:bg-card-dark border-none rounded-lg pl-10 pr-4 py-3 text-sm focus:ring-1 focus:ring-primary placeholder:text-slate-500" placeholder="Search categories..." type="text"/>
+</div>
+<!-- Categories Grid -->
+<section class="grid grid-cols-2 gap-3">
+<!-- Category Card: Webapp -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary p-4 rounded-lg flex flex-col justify-between group active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">language</span>
+<span class="bg-primary/20 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded">245</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Webapp</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">Web application security assessment &amp; exploitation.</p>
+</div>
+</div>
+<!-- Category Card: Scanner -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary/60 p-4 rounded-lg flex flex-col justify-between active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">biotech</span>
+<span class="bg-slate-200 dark:bg-white/10 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded">182</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Scanner</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">Network scanners, port scanners &amp; vulnerability detection.</p>
+</div>
+</div>
+<!-- Category Card: Wireless -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary/60 p-4 rounded-lg flex flex-col justify-between active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">wifi_tethering</span>
+<span class="bg-slate-200 dark:bg-white/10 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded">115</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Wireless</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">Tools for 802.11, Bluetooth, and RFID analysis.</p>
+</div>
+</div>
+<!-- Category Card: Forensic -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary/60 p-4 rounded-lg flex flex-col justify-between active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">policy</span>
+<span class="bg-slate-200 dark:bg-white/10 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded">98</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Forensic</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">Digital forensics, data recovery &amp; image analysis.</p>
+</div>
+</div>
+<!-- Category Card: Cracker -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary/60 p-4 rounded-lg flex flex-col justify-between active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">key</span>
+<span class="bg-slate-200 dark:bg-white/10 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded">154</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Cracker</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">Password crackers, hash identifiers &amp; brute force tools.</p>
+</div>
+</div>
+<!-- Category Card: Exploit -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary/60 p-4 rounded-lg flex flex-col justify-between active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">terminal</span>
+<span class="bg-slate-200 dark:bg-white/10 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded">210</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Exploit</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">Exploitation frameworks, payloads &amp; shellcode generators.</p>
+</div>
+</div>
+<!-- Category Card: Recon -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary/60 p-4 rounded-lg flex flex-col justify-between active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">visibility</span>
+<span class="bg-slate-200 dark:bg-white/10 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded">137</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Recon</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">OSINT, footprinting, and information gathering tools.</p>
+</div>
+</div>
+<!-- Category Card: Crypto -->
+<div class="bg-slate-100 dark:bg-card-dark border-l-4 border-primary/60 p-4 rounded-lg flex flex-col justify-between active:scale-95 transition-transform">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-2xl">lock</span>
+<span class="bg-slate-200 dark:bg-white/10 text-slate-400 text-[10px] font-bold px-1.5 py-0.5 rounded">62</span>
+</div>
+<div>
+<h3 class="text-sm font-bold uppercase tracking-wide">Crypto</h3>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-1 line-clamp-2">Cryptography analysis, decryption and signature verification.</p>
+</div>
+</div>
+</section>
+<!-- Footer Terminal View -->
+<div class="mt-8 bg-black border border-white/5 rounded p-3 font-mono text-[10px]">
+<div class="flex gap-2">
+<span class="text-primary font-bold">blackarch@root:</span>
+<span class="text-slate-400">repo --list-categories</span>
+</div>
+<div class="text-slate-500 mt-1">
+                [+] Total of 39 categories found in official repository.<br/>
+                [+] Syncing metadata... Complete.<br/>
+                [!] 12 tools pending update.
+            </div>
+</div>
+</main>
+<!-- Floating Action for Mobile Navigation -->
+<div class="fixed bottom-6 right-6">
+<button class="bg-primary size-14 rounded-full shadow-lg shadow-primary/40 flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+</div>
+</body></html>

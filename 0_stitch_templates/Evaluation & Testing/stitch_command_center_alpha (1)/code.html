@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nord Benchmark Leaderboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#101d22",
+                        "nord-slate": "#283539",
+                        "nord-gray": "#3b4d54",
+                        "nord-text": "#9db2b9"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .krunner-shadow {
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3b4d54;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-nord-gray">
+<div class="flex items-center p-4 justify-between max-w-lg mx-auto">
+<div class="flex items-center gap-3">
+<div class="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined">terminal</span>
+</div>
+<div>
+<h2 class="text-lg font-bold leading-tight tracking-tight">Nord Benchmark</h2>
+<p class="text-[10px] uppercase tracking-widest text-nord-text font-bold">Variant 4 // Tech Mode</p>
+</div>
+</div>
+<button class="flex size-10 items-center justify-center rounded-lg hover:bg-slate-200 dark:hover:bg-nord-slate transition-colors">
+<span class="material-symbols-outlined text-nord-text">developer_board</span>
+</button>
+</div>
+</header>
+<main class="max-w-lg mx-auto pb-24">
+<!-- KRunner Style Search Bar -->
+<div class="px-4 py-4">
+<div class="relative flex w-full items-center">
+<div class="absolute left-4 text-nord-text pointer-events-none">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="w-full h-12 pl-12 pr-4 rounded-xl border-none bg-slate-200 dark:bg-nord-slate focus:ring-2 focus:ring-primary/50 text-base font-normal placeholder:text-nord-text transition-all krunner-shadow" placeholder="Run filter (KRunner style...)" type="text"/>
+<div class="absolute right-3 px-2 py-1 rounded bg-slate-300 dark:bg-nord-gray text-[10px] font-mono text-nord-text border border-slate-400 dark:border-white/10">
+                    ALT+SPACE
+                </div>
+</div>
+</div>
+<!-- Minimalist Stat Badges (Horizontal Scroll) -->
+<div class="flex gap-2 px-4 pb-4 overflow-x-auto custom-scrollbar no-scrollbar">
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded-full bg-slate-100 dark:bg-nord-slate/50 border border-slate-200 dark:border-nord-gray px-3">
+<span class="material-symbols-outlined text-primary text-[16px]">schedule</span>
+<p class="text-[11px] font-medium uppercase tracking-wider">Avg Latency: 24ms</p>
+</div>
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded-full bg-slate-100 dark:bg-nord-slate/50 border border-slate-200 dark:border-nord-gray px-3">
+<span class="material-symbols-outlined text-primary text-[16px]">play_arrow</span>
+<p class="text-[11px] font-medium uppercase tracking-wider">Total Runs: 1.2k</p>
+</div>
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded-full bg-slate-100 dark:bg-nord-slate/50 border border-slate-200 dark:border-nord-gray px-3">
+<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+<p class="text-[11px] font-medium uppercase tracking-wider">Pass Rate: 98%</p>
+</div>
+<div class="flex h-7 shrink-0 items-center justify-center gap-x-1.5 rounded-full bg-slate-100 dark:bg-nord-slate/50 border border-slate-200 dark:border-nord-gray px-3">
+<span class="material-symbols-outlined text-primary text-[16px]">memory</span>
+<p class="text-[11px] font-medium uppercase tracking-wider">Mem: 12GB</p>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<div class="px-4">
+<div class="flex border-b border-slate-200 dark:border-nord-gray gap-6">
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-nord-text pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-wide">Models</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-wide">Benchmark</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-nord-text pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-wide">Logs</p>
+</a>
+</div>
+</div>
+<!-- Section Header -->
+<div class="flex items-center justify-between px-4 pt-6 pb-2">
+<h3 class="text-white text-base font-bold tracking-tight">Leaderboard <span class="text-nord-text font-normal opacity-60">/ Standardized Test Suite</span></h3>
+<span class="material-symbols-outlined text-nord-text text-lg">filter_list</span>
+</div>
+<!-- Leaderboard Rows -->
+<div class="space-y-1 px-2">
+<!-- Row 1 (Winner) -->
+<div class="group bg-slate-100 dark:bg-nord-slate/20 hover:bg-slate-200 dark:hover:bg-nord-slate/40 rounded-xl transition-all border border-transparent hover:border-primary/30 overflow-hidden">
+<div class="flex items-center p-3 gap-3">
+<div class="w-8 text-center font-mono font-bold text-primary">01</div>
+<div class="flex-1">
+<h4 class="text-sm font-bold">Nord-Large-v2</h4>
+<div class="w-full bg-slate-300 dark:bg-nord-gray h-1 mt-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[94%]"></div>
+</div>
+</div>
+<div class="text-right mr-2">
+<span class="text-sm font-mono font-bold text-primary">94.2%</span>
+</div>
+<button class="size-8 flex items-center justify-center rounded-lg bg-nord-gray/20 text-nord-text group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Expanded Log Example (Visual Mockup of the "Expand" behavior) -->
+<div class="bg-slate-100 dark:bg-nord-slate/10 rounded-xl border border-primary/20 overflow-hidden mx-1">
+<div class="flex items-center p-3 gap-3 border-b border-primary/10">
+<div class="w-8 text-center font-mono font-bold text-primary">02</div>
+<div class="flex-1">
+<h4 class="text-sm font-bold">Arch-Vision-Mini</h4>
+<div class="w-full bg-slate-300 dark:bg-nord-gray h-1 mt-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[89%]"></div>
+</div>
+</div>
+<div class="text-right mr-2">
+<span class="text-sm font-mono font-bold text-primary">89.5%</span>
+</div>
+<button class="size-8 flex items-center justify-center rounded-lg bg-primary text-white">
+<span class="material-symbols-outlined text-[20px]">expand_less</span>
+</button>
+</div>
+<!-- Log Detail Drawer Content -->
+<div class="p-3 bg-black/20 font-mono text-[11px] leading-relaxed text-nord-text border-t border-white/5">
+<div class="flex justify-between items-center mb-2">
+<span class="text-primary font-bold uppercase tracking-widest text-[9px]">Runtime Logs</span>
+<span class="text-[9px] text-green-500/80 uppercase font-bold">Status: Passed</span>
+</div>
+<div class="space-y-1">
+<p><span class="opacity-40">09:12:01</span> [INFO] Loading weights... <span class="text-primary">OK</span></p>
+<p><span class="opacity-40">09:12:04</span> [EXEC] Running Logic-Eval-v4 Suite</p>
+<p><span class="opacity-40">09:12:15</span> [DONE] T-Sec: 144.2 | Mem: 4.2GB</p>
+</div>
+<div class="mt-3 pt-3 border-t border-white/5 italic">
+<span class="font-bold text-white not-italic">Grader Note:</span> Exceptional reasoning performance in edge-case spatial queries. Latency spike detected during initialization.
+                    </div>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="group bg-slate-100 dark:bg-nord-slate/20 hover:bg-slate-200 dark:hover:bg-nord-slate/40 rounded-xl transition-all border border-transparent hover:border-primary/30 overflow-hidden">
+<div class="flex items-center p-3 gap-3">
+<div class="w-8 text-center font-mono font-bold text-nord-text">03</div>
+<div class="flex-1">
+<h4 class="text-sm font-bold text-white/80">KDE-Plasma-LM</h4>
+<div class="w-full bg-slate-300 dark:bg-nord-gray h-1 mt-1.5 rounded-full overflow-hidden">
+<div class="bg-primary/50 h-full w-[81%]"></div>
+</div>
+</div>
+<div class="text-right mr-2">
+<span class="text-sm font-mono font-bold text-nord-text">81.1%</span>
+</div>
+<button class="size-8 flex items-center justify-center rounded-lg bg-nord-gray/20 text-nord-text group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="group bg-slate-100 dark:bg-nord-slate/20 hover:bg-slate-200 dark:hover:bg-nord-slate/40 rounded-xl transition-all border border-transparent hover:border-primary/30 overflow-hidden">
+<div class="flex items-center p-3 gap-3">
+<div class="w-8 text-center font-mono font-bold text-nord-text">04</div>
+<div class="flex-1">
+<h4 class="text-sm font-bold text-white/80">Wayland-6B-v2</h4>
+<div class="w-full bg-slate-300 dark:bg-nord-gray h-1 mt-1.5 rounded-full overflow-hidden">
+<div class="bg-primary/50 h-full w-[76%]"></div>
+</div>
+</div>
+<div class="text-right mr-2">
+<span class="text-sm font-mono font-bold text-nord-text">76.4%</span>
+</div>
+<button class="size-8 flex items-center justify-center rounded-lg bg-nord-gray/20 text-nord-text group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Row 5 -->
+<div class="group bg-slate-100 dark:bg-nord-slate/20 hover:bg-slate-200 dark:hover:bg-nord-slate/40 rounded-xl transition-all border border-transparent hover:border-primary/30 overflow-hidden">
+<div class="flex items-center p-3 gap-3">
+<div class="w-8 text-center font-mono font-bold text-nord-text">05</div>
+<div class="flex-1">
+<h4 class="text-sm font-bold text-white/80">Pacman-Base-Instruct</h4>
+<div class="w-full bg-slate-300 dark:bg-nord-gray h-1 mt-1.5 rounded-full overflow-hidden">
+<div class="bg-primary/50 h-full w-[72%]"></div>
+</div>
+</div>
+<div class="text-right mr-2">
+<span class="text-sm font-mono font-bold text-nord-text">72.0%</span>
+</div>
+<button class="size-8 flex items-center justify-center rounded-lg bg-nord-gray/20 text-nord-text group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation (iOS Style) -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-xl border-t border-slate-200 dark:border-nord-gray pb-8 pt-2">
+<div class="max-w-lg mx-auto flex items-center justify-around">
+<button class="flex flex-col items-center gap-1 text-nord-text">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">Overview</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">Benchmark</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-nord-text">
+<span class="material-symbols-outlined">history</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">History</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-nord-text">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">Config</span>
+</button>
+</div>
+</nav>
+<!-- Background Pattern/Accents -->
+<div class="fixed inset-0 pointer-events-none -z-10 opacity-20 overflow-hidden">
+<div class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/20 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
+<div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/10 blur-[100px] rounded-full translate-y-1/2 -translate-x-1/2"></div>
+</div>
+</body></html>

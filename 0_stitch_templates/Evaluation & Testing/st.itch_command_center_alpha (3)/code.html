@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Batch Processing: Breeze Task Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "breeze-bg": "#232629",
+                        "breeze-header": "#31363b",
+                        "breeze-blue": "#3daee9",
+                        "breeze-text": "#eff0f1",
+                        "breeze-muted": "#bdc3c7",
+                        "breeze-border": "#4d5052",
+                        "breeze-active": "#2980b9",
+                        "breeze-progress": "#27ae60",
+                    },
+                    fontFamily: {
+                        "sans": ["Noto Sans", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-breeze-bg text-breeze-text antialiased;
+            }
+        }
+        .breeze-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #232629;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4d5052;
+            border-radius: 0px;
+        }
+        .tab-active {
+            @apply border-b-2 border-breeze-blue bg-breeze-blue/10 text-breeze-blue;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-sans">
+<div class="relative min-h-screen flex flex-col bg-breeze-bg max-w-md mx-auto border-x border-breeze-border">
+<header class="bg-breeze-header border-b border-breeze-border px-4 py-3 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-5 bg-breeze-blue flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] text-white">layers</span>
+</div>
+<h1 class="text-sm font-bold tracking-tight text-breeze-text">Breeze Task Manager</h1>
+</div>
+<div class="flex gap-1">
+<span class="material-symbols-outlined text-sm text-breeze-muted cursor-pointer">minimize</span>
+<span class="material-symbols-outlined text-sm text-breeze-muted cursor-pointer">check_box_outline_blank</span>
+<span class="material-symbols-outlined text-sm text-red-400 cursor-pointer">close</span>
+</div>
+</div>
+<div class="flex gap-2">
+<div class="px-2 py-0.5 bg-breeze-bg/50 border border-breeze-border rounded-sm flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-breeze-blue"></div>
+<span class="text-[10px] font-mono text-breeze-muted uppercase">Active: 2</span>
+</div>
+<div class="px-2 py-0.5 bg-breeze-bg/50 border border-breeze-border rounded-sm flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-yellow-500"></div>
+<span class="text-[10px] font-mono text-breeze-muted uppercase">Queued: 45</span>
+</div>
+<div class="px-2 py-0.5 bg-breeze-bg/50 border border-breeze-border rounded-sm flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-breeze-progress"></div>
+<span class="text-[10px] font-mono text-breeze-muted uppercase">Done: 1,200</span>
+</div>
+</div>
+</header>
+<nav class="flex bg-breeze-header/50 border-b border-breeze-border">
+<button class="flex-1 py-2.5 text-xs font-semibold tab-active">Queue</button>
+<button class="flex-1 py-2.5 text-xs font-semibold text-breeze-muted border-b-2 border-transparent hover:bg-white/5">History</button>
+<button class="flex-1 py-2.5 text-xs font-semibold text-breeze-muted border-b-2 border-transparent hover:bg-white/5">Config</button>
+</nav>
+<main class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-3">
+<div class="bg-breeze-header/30 border border-breeze-border p-3 space-y-3 relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-[11px] font-bold text-breeze-blue uppercase tracking-wider">Task #4392</span>
+<span class="text-xs text-breeze-text">Batch_Upscale_A12.png</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] text-breeze-muted font-mono">PRIORITY</span>
+<div class="w-8 h-4 bg-breeze-blue/30 border border-breeze-border rounded-full relative cursor-pointer">
+<div class="absolute right-0.5 top-0.5 size-[10px] bg-breeze-blue rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-mono">
+<span class="text-breeze-progress">Processing...</span>
+<span>74%</span>
+</div>
+<div class="w-full h-1 bg-breeze-border overflow-hidden">
+<div class="h-full bg-breeze-progress" style="width: 74%"></div>
+</div>
+</div>
+</div>
+<div class="bg-breeze-header/30 border border-breeze-border p-3 space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-[11px] font-bold text-breeze-blue uppercase tracking-wider">Task #4393</span>
+<span class="text-xs text-breeze-text">Data_Export_Final.csv</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] text-breeze-muted font-mono">PRIORITY</span>
+<div class="w-8 h-4 bg-breeze-bg border border-breeze-border rounded-full relative cursor-pointer">
+<div class="absolute left-0.5 top-0.5 size-[10px] bg-breeze-muted rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-mono text-breeze-muted">
+<span>In Queue</span>
+<span>12%</span>
+</div>
+<div class="w-full h-1 bg-breeze-border overflow-hidden">
+<div class="h-full bg-breeze-blue/50" style="width: 12%"></div>
+</div>
+</div>
+</div>
+<div class="bg-breeze-header/10 border border-breeze-border/50 p-3 space-y-3 opacity-60">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-[11px] font-bold text-breeze-muted uppercase tracking-wider">Task #4394</span>
+<span class="text-xs text-breeze-muted">Batch_Render_03.obj</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-[10px] text-breeze-muted font-mono">PRIORITY</span>
+<div class="w-8 h-4 bg-breeze-bg border border-breeze-border rounded-full relative cursor-pointer">
+<div class="absolute left-0.5 top-0.5 size-[10px] bg-breeze-muted/50 rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="w-full h-1 bg-breeze-border/30"></div>
+</div>
+<button class="w-full py-2 bg-breeze-active hover:bg-breeze-blue text-white text-xs font-bold uppercase tracking-widest border-b-2 border-black/20 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">add</span>
+            Add New Batch Task
+        </button>
+</main>
+<footer class="bg-black/40 border-t border-breeze-border">
+<div class="flex items-center justify-between px-3 py-1 bg-breeze-header border-b border-breeze-border">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-breeze-muted">terminal</span>
+<span class="text-[9px] font-bold text-breeze-muted uppercase tracking-tighter">Breeze Terminal Log</span>
+</div>
+<span class="material-symbols-outlined text-[14px] text-breeze-muted cursor-pointer">expand_less</span>
+</div>
+<div class="h-24 overflow-y-auto p-2 font-mono text-[9px] leading-tight text-breeze-muted custom-scrollbar">
+<div class="flex gap-2">
+<span class="text-breeze-blue shrink-0">[14:22:01]</span>
+<span>System initialized. Kernal version: 6.2.0-arch1-1</span>
+</div>
+<div class="flex gap-2 mt-0.5">
+<span class="text-breeze-progress shrink-0">[14:22:05]</span>
+<span>Queue manager thread started on CPU 0-7.</span>
+</div>
+<div class="flex gap-2 mt-0.5">
+<span class="text-breeze-blue shrink-0">[14:25:10]</span>
+<span>Task #4392 assigned to GPU_NODE_01.</span>
+</div>
+<div class="flex gap-2 mt-0.5">
+<span class="text-yellow-500 shrink-0">[14:26:44]</span>
+<span class="italic">Warning: Memory threshold reached 85%.</span>
+</div>
+<div class="flex gap-2 mt-0.5">
+<span class="text-breeze-blue shrink-0">[14:27:01]</span>
+<span class="animate-pulse">_</span>
+</div>
+</div>
+<div class="h-6 flex items-center justify-center">
+<div class="w-32 h-1.5 bg-white/20 rounded-full"></div>
+</div>
+</footer>
+</div>
+
+</body></html>

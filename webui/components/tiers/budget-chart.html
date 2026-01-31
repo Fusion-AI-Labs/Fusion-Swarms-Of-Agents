@@ -1,16 +1,103 @@
-<div x-data>
+<div x-data="{
+  get gaugeGradient() {
+    const pct = Math.min(100, $store.tiersStore.monthlyBudgetPercent);
+    const deg = (pct / 100) * 360;
+    const color = pct >= 90 ? '#ef4444' : pct >= 75 ? '#f59e0b' : '#3b82f6';
+    return 'conic-gradient(from 180deg at 50% 50%, ' + color + ' 0%, ' + color + ' ' + deg + 'deg, rgba(148,163,184,0.12) ' + deg + 'deg, rgba(148,163,184,0.12) 360deg)';
+  },
+  get gaugeColor() {
+    const pct = $store.tiersStore.monthlyBudgetPercent;
+    return pct >= 90 ? 'var(--tiers-danger)' : pct >= 75 ? 'var(--tiers-warn)' : 'var(--tiers-accent)';
+  },
+  get projectedSpend() {
+    const spent = $store.tiersStore.budget.monthly_spent || 0;
+    const day = new Date().getDate();
+    const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+    if (day === 0) return spent;
+    return (spent / day) * daysInMonth;
+  },
+  get daysRemaining() {
+    const now = new Date();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return daysInMonth - now.getDate();
+  }
+}">
   <div class="budget-section">
+
+    <!-- Radial Gauge (KDE Plasma Style) -->
+    <div class="tiers-gauge-container">
+      <div class="tiers-gauge" :style="'background: ' + gaugeGradient">
+        <div class="tiers-gauge-inner">
+          <span class="tiers-gauge-label">Spent</span>
+          <span class="tiers-gauge-value"
+            x-text="'$' + ($store.tiersStore.budget.monthly_spent || 0).toFixed(0)"></span>
+          <span class="tiers-gauge-sub" :style="'color: ' + gaugeColor"
+            x-text="$store.tiersStore.isOverBudget ? 'OVER LIMIT' : $store.tiersStore.monthlyBudgetPercent + '%'"></span>
+        </div>
+      </div>
+      <div class="tiers-gauge-legend">
+        <div class="tiers-gauge-legend-dot"></div>
+        <span class="tiers-gauge-legend-text"
+          x-text="'Goal: $' + ($store.tiersStore.budget.monthly_limit || 0).toFixed(2)"></span>
+      </div>
+    </div>
+
+    <!-- Summary Bar -->
+    <div class="tiers-summary-card">
+      <div class="tiers-summary-header">
+        <div class="tiers-summary-left">
+          <span class="tiers-summary-sublabel">Total Monthly Burn</span>
+          <span class="tiers-summary-value"
+            x-text="$store.tiersStore.monthlyBudgetPercent + '% Usage'"></span>
+        </div>
+        <div class="tiers-summary-right">
+          <span class="tiers-summary-amount"
+            x-text="'$' + ($store.tiersStore.budget.monthly_spent || 0).toFixed(2)"></span>
+          <div class="tiers-summary-remaining"
+            x-text="'REMAINING: $' + Math.max(0, ($store.tiersStore.budget.monthly_limit || 0) - ($store.tiersStore.budget.monthly_spent || 0)).toFixed(2)"></div>
+        </div>
+      </div>
+      <div class="budget-bar" style="height: 8px;">
+        <div class="budget-bar-fill"
+          :class="{
+            'budget-bar-warning': $store.tiersStore.monthlyBudgetLevel === 'warn',
+            'budget-bar-danger': $store.tiersStore.monthlyBudgetLevel === 'danger'
+          }"
+          :style="'width: ' + Math.min(100, $store.tiersStore.monthlyBudgetPercent) + '%'">
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="tiers-stats-grid">
+      <div class="tiers-stat-card">
+        <div class="tiers-stat-label">Projection</div>
+        <div class="tiers-stat-value" x-text="'$' + projectedSpend.toFixed(0)"></div>
+        <div class="tiers-stat-sub"
+          :style="projectedSpend > ($store.tiersStore.budget.monthly_limit || 0) ? 'color: var(--tiers-danger)' : 'color: var(--tiers-accent)'"
+          x-text="projectedSpend > ($store.tiersStore.budget.monthly_limit || 0)
+            ? '+' + (((projectedSpend / ($store.tiersStore.budget.monthly_limit || 1)) - 1) * 100).toFixed(1) + '% vs Plan'
+            : 'On Track'"></div>
+      </div>
+      <div class="tiers-stat-card">
+        <div class="tiers-stat-label">Days Remaining</div>
+        <div class="tiers-stat-value" x-text="String(daysRemaining).padStart(2, '0')"></div>
+        <div class="tiers-stat-sub" style="color: var(--tiers-accent);">Billing Cycle</div>
+      </div>
+    </div>
 
     <!-- Daily Budget -->
     <div class="tier-card">
       <div class="tier-card-header">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span class="material-symbols-outlined" style="font-size: 20px; color: #3b82f6;">today</span>
-          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Daily Spend</h3>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span class="material-symbols-outlined"
+            style="font-size: var(--tiers-icon-lg); color: #3b82f6;">today</span>
+          <h3 style="margin: 0; font-size: var(--tiers-body); font-weight: 700; color: var(--tiers-text-primary);">
+            Daily Spend</h3>
         </div>
       </div>
       <div class="tier-card-body">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
           <span class="budget-label">Spent today</span>
           <span class="budget-value"
             x-text="'$' + ($store.tiersStore.budget.daily_spent || 0).toFixed(2) + ' / $' + ($store.tiersStore.budget.daily_limit || 0).toFixed(2)">
@@ -25,7 +112,7 @@
             :style="'width: ' + $store.tiersStore.budgetPercent + '%'">
           </div>
         </div>
-        <div style="font-size: 0.7rem; color: var(--color-text-secondary, #888); margin-top: 0.3rem;"
+        <div style="font-size: var(--tiers-small); color: var(--tiers-text-muted); margin-top: 0.4rem;"
           x-text="$store.tiersStore.budgetPercent + '% of daily limit'"></div>
       </div>
     </div>
@@ -33,13 +120,15 @@
     <!-- Monthly Budget -->
     <div class="tier-card">
       <div class="tier-card-header">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span class="material-symbols-outlined" style="font-size: 20px; color: #a855f7;">calendar_month</span>
-          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Monthly Spend</h3>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span class="material-symbols-outlined"
+            style="font-size: var(--tiers-icon-lg); color: #a855f7;">calendar_month</span>
+          <h3 style="margin: 0; font-size: var(--tiers-body); font-weight: 700; color: var(--tiers-text-primary);">
+            Monthly Spend</h3>
         </div>
       </div>
       <div class="tier-card-body">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
           <span class="budget-label">Spent this month</span>
           <span class="budget-value"
             x-text="'$' + ($store.tiersStore.budget.monthly_spent || 0).toFixed(2) + ' / $' + ($store.tiersStore.budget.monthly_limit || 0).toFixed(2)">
@@ -51,67 +140,155 @@
               'budget-bar-warning': $store.tiersStore.monthlyBudgetLevel === 'warn',
               'budget-bar-danger': $store.tiersStore.monthlyBudgetLevel === 'danger'
             }"
-            :style="'width: ' + $store.tiersStore.monthlyBudgetPercent + '%'">
+            :style="'width: ' + Math.min(100, $store.tiersStore.monthlyBudgetPercent) + '%'">
           </div>
         </div>
-        <div style="font-size: 0.7rem; color: var(--color-text-secondary, #888); margin-top: 0.3rem;"
+        <div style="font-size: var(--tiers-small); color: var(--tiers-text-muted); margin-top: 0.4rem;"
           x-text="$store.tiersStore.monthlyBudgetPercent + '% of monthly limit'"></div>
       </div>
     </div>
 
-    <!-- Cost Breakdown by Provider -->
-    <div class="tier-card">
-      <div class="tier-card-header">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span class="material-symbols-outlined" style="font-size: 20px; color: #22c55e;">pie_chart</span>
-          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Cost Breakdown by Provider</h3>
+    <!-- Budget Controls (Nord Console Style) -->
+    <div class="tiers-controls">
+      <div class="tiers-controls-title">
+        <span class="material-symbols-outlined">settings_input_component</span>
+        Control Console
+      </div>
+
+      <!-- Hard Cap Slider -->
+      <div class="tiers-slider-group">
+        <div class="tiers-slider-header">
+          <span class="tiers-slider-label">HARD BUDGET CAP (Monthly)</span>
+          <span class="tiers-slider-value"
+            x-text="'$' + ($store.tiersStore.budget.monthly_limit || 0).toFixed(2)"></span>
+        </div>
+        <input type="range" min="50" max="2000" step="10"
+          :value="$store.tiersStore.budget.monthly_limit || 200"
+          @input="$store.tiersStore.budget.monthly_limit = parseFloat($event.target.value)">
+        <div class="tiers-slider-range">
+          <span>$50</span>
+          <span>$2,000</span>
         </div>
       </div>
-      <div class="tier-card-body">
+
+      <!-- Soft Cap Slider -->
+      <div class="tiers-slider-group">
+        <div class="tiers-slider-header">
+          <span class="tiers-slider-label">DAILY WARNING CAP</span>
+          <span class="tiers-slider-value"
+            x-text="'$' + ($store.tiersStore.budget.daily_limit || 0).toFixed(2)"></span>
+        </div>
+        <input type="range" min="1" max="100" step="1"
+          :value="$store.tiersStore.budget.daily_limit || 10"
+          @input="$store.tiersStore.budget.daily_limit = parseFloat($event.target.value)">
+        <div class="tiers-slider-range">
+          <span>$1</span>
+          <span>$100</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 0.75rem; padding-top: 0.5rem;">
+        <button class="tiers-btn tiers-btn-primary" style="flex: 1; justify-content: center; padding: 0.75rem;">
+          Commit Changes
+        </button>
+        <button class="tiers-btn tiers-btn-outline" style="padding: 0.75rem 1rem;">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Cost Breakdown by Provider (KDE Style) -->
+    <div class="tier-card">
+      <div class="tier-card-header">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span class="material-symbols-outlined"
+            style="font-size: var(--tiers-icon-lg); color: var(--tiers-ok);">pie_chart</span>
+          <h3 style="margin: 0; font-size: var(--tiers-body); font-weight: 700; color: var(--tiers-text-primary);">
+            Cost Breakdown by Provider</h3>
+        </div>
+      </div>
+      <div class="tier-card-body" style="padding: 0;">
         <!-- Ollama / Local -->
-        <div style="margin-bottom: 0.6rem;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
-            <span class="budget-label">Ollama (Local)</span>
-            <span class="budget-value" style="color: #22c55e;">$0.00</span>
+        <div class="tiers-provider-row">
+          <div class="tiers-provider-icon">
+            <span class="material-symbols-outlined">laptop</span>
           </div>
-          <div class="budget-bar">
-            <div class="budget-bar-fill" style="width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div>
+          <div class="tiers-provider-info">
+            <div class="tiers-provider-name">Ollama (Local)</div>
+            <div class="tiers-provider-cost">$0.00 / Unlimited</div>
+          </div>
+          <div class="tiers-provider-bar-group">
+            <div class="tiers-provider-bar-row">
+              <div class="tiers-provider-bar">
+                <div class="tiers-provider-bar-fill" style="width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div>
+              </div>
+              <span class="tiers-provider-pct" style="color: var(--tiers-ok);">0%</span>
+            </div>
+            <span class="tiers-provider-status" style="color: var(--tiers-ok);">Free Tier</span>
           </div>
         </div>
+
         <!-- OpenAI -->
-        <div style="margin-bottom: 0.6rem;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
-            <span class="budget-label">OpenAI</span>
-            <span class="budget-value"
-              x-text="'$' + (($store.tiersStore.budget.daily_spent || 0) * 0.4).toFixed(2)"></span>
+        <div class="tiers-provider-row">
+          <div class="tiers-provider-icon">
+            <span class="material-symbols-outlined">cloud</span>
           </div>
-          <div class="budget-bar">
-            <div class="budget-bar-fill" style="background: linear-gradient(90deg, #3b82f6, #60a5fa);"
-              :style="'width: 40%'"></div>
+          <div class="tiers-provider-info">
+            <div class="tiers-provider-name">OpenAI</div>
+            <div class="tiers-provider-cost"
+              x-text="'$' + (($store.tiersStore.budget.monthly_spent || 0) * 0.4).toFixed(2)"></div>
+          </div>
+          <div class="tiers-provider-bar-group">
+            <div class="tiers-provider-bar-row">
+              <div class="tiers-provider-bar">
+                <div class="tiers-provider-bar-fill" style="width: 40%; background: linear-gradient(90deg, #3b82f6, #60a5fa);"></div>
+              </div>
+              <span class="tiers-provider-pct" style="color: var(--tiers-text-primary);">40%</span>
+            </div>
+            <span class="tiers-provider-status" style="color: var(--tiers-accent);">Within Limit</span>
           </div>
         </div>
+
         <!-- Anthropic -->
-        <div style="margin-bottom: 0.6rem;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
-            <span class="budget-label">Anthropic</span>
-            <span class="budget-value"
-              x-text="'$' + (($store.tiersStore.budget.daily_spent || 0) * 0.35).toFixed(2)"></span>
+        <div class="tiers-provider-row">
+          <div class="tiers-provider-icon">
+            <span class="material-symbols-outlined">psychology</span>
           </div>
-          <div class="budget-bar">
-            <div class="budget-bar-fill" style="background: linear-gradient(90deg, #a855f7, #c084fc);"
-              :style="'width: 35%'"></div>
+          <div class="tiers-provider-info">
+            <div class="tiers-provider-name">Anthropic</div>
+            <div class="tiers-provider-cost"
+              x-text="'$' + (($store.tiersStore.budget.monthly_spent || 0) * 0.35).toFixed(2)"></div>
+          </div>
+          <div class="tiers-provider-bar-group">
+            <div class="tiers-provider-bar-row">
+              <div class="tiers-provider-bar">
+                <div class="tiers-provider-bar-fill" style="width: 35%; background: linear-gradient(90deg, #a855f7, #c084fc);"></div>
+              </div>
+              <span class="tiers-provider-pct" style="color: var(--tiers-text-primary);">35%</span>
+            </div>
+            <span class="tiers-provider-status" style="color: var(--tiers-accent);">Within Limit</span>
           </div>
         </div>
+
         <!-- Google -->
-        <div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 0.2rem;">
-            <span class="budget-label">Google</span>
-            <span class="budget-value"
-              x-text="'$' + (($store.tiersStore.budget.daily_spent || 0) * 0.25).toFixed(2)"></span>
+        <div class="tiers-provider-row">
+          <div class="tiers-provider-icon">
+            <span class="material-symbols-outlined">public</span>
           </div>
-          <div class="budget-bar">
-            <div class="budget-bar-fill" style="background: linear-gradient(90deg, #f59e0b, #fbbf24);"
-              :style="'width: 25%'"></div>
+          <div class="tiers-provider-info">
+            <div class="tiers-provider-name">Google</div>
+            <div class="tiers-provider-cost"
+              x-text="'$' + (($store.tiersStore.budget.monthly_spent || 0) * 0.25).toFixed(2)"></div>
+          </div>
+          <div class="tiers-provider-bar-group">
+            <div class="tiers-provider-bar-row">
+              <div class="tiers-provider-bar">
+                <div class="tiers-provider-bar-fill" style="width: 25%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+              </div>
+              <span class="tiers-provider-pct" style="color: var(--tiers-text-primary);">25%</span>
+            </div>
+            <span class="tiers-provider-status" style="color: var(--tiers-ok);">Stable</span>
           </div>
         </div>
       </div>

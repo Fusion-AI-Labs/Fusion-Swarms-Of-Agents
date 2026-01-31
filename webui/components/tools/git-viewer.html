@@ -1,4 +1,4 @@
-<div class="tools-git-panel" x-data="{
+<div class="tb-git-panel" x-data="{
   selectedCheckpoint: null,
   restoring: false,
 
@@ -27,26 +27,29 @@
 }">
 
   <!-- Current Branch -->
-  <div class="tools-git-branch">
+  <div class="tb-git-branch">
     <span class="material-symbols-outlined">commit</span>
     <span>Branch:</span>
     <strong x-text="$store.toolsStore.gitCheckpoints.branch || 'unknown'"></strong>
   </div>
 
   <!-- Checkpoints List -->
-  <div class="tools-git-section">
-    <h4 class="tools-section-title">Checkpoints</h4>
-    <div class="tools-git-checkpoint-list">
+  <div class="tb-git-section">
+    <h4 class="tb-section-title">
+      <span class="material-symbols-outlined" style="font-size: 20px;">history</span>
+      Checkpoints
+    </h4>
+    <div class="tb-git-checkpoint-list">
       <template x-for="cp in ($store.toolsStore.gitCheckpoints.checkpoints || [])" :key="cp.hash">
-        <div class="tools-git-checkpoint" :class="selectedCheckpoint && selectedCheckpoint.hash === cp.hash ? 'selected' : ''"
+        <div class="tb-git-checkpoint" :class="selectedCheckpoint && selectedCheckpoint.hash === cp.hash ? 'selected' : ''"
           @click="selectCheckpoint(cp)">
-          <div class="tools-git-cp-header">
-            <code class="tools-git-hash" x-text="(cp.hash || '').substring(0, 8)"></code>
-            <span class="tools-git-cp-time" x-text="new Date(cp.timestamp).toLocaleString()"></span>
+          <div class="tb-git-cp-header">
+            <code class="tb-git-hash" x-text="(cp.hash || '').substring(0, 8)"></code>
+            <span class="tb-git-cp-time" x-text="new Date(cp.timestamp).toLocaleString()"></span>
           </div>
-          <div class="tools-git-cp-message" x-text="cp.message || 'No message'"></div>
-          <div class="tools-git-cp-actions">
-            <button class="tools-git-restore-btn" @click.stop="restore(cp)" :disabled="restoring">
+          <div class="tb-git-cp-message" x-text="cp.message || 'No message'"></div>
+          <div class="tb-git-cp-actions">
+            <button class="tb-git-restore-btn" @click.stop="restore(cp)" :disabled="restoring">
               <span class="material-symbols-outlined">restore</span>
               <span x-text="restoring ? 'Restoring...' : 'Restore'"></span>
             </button>
@@ -54,22 +57,25 @@
         </div>
       </template>
       <template x-if="!$store.toolsStore.gitCheckpoints.checkpoints || $store.toolsStore.gitCheckpoints.checkpoints.length === 0">
-        <div class="tools-empty-inline">No checkpoints available.</div>
+        <div class="tb-empty-inline">No checkpoints available.</div>
       </template>
     </div>
   </div>
 
   <!-- Diff Viewer -->
-  <div class="tools-git-section" style="margin-top: 1rem;">
-    <h4 class="tools-section-title">Diff Viewer</h4>
+  <div class="tb-git-section" style="margin-top: 1.25rem;">
+    <h4 class="tb-section-title">
+      <span class="material-symbols-outlined" style="font-size: 20px;">difference</span>
+      Diff Viewer
+    </h4>
     <template x-if="selectedCheckpoint && selectedCheckpoint.diff">
-      <pre class="tools-git-diff" x-text="selectedCheckpoint.diff"></pre>
+      <pre class="tb-git-diff" x-text="selectedCheckpoint.diff"></pre>
     </template>
     <template x-if="$store.toolsStore.gitCheckpoints.diff && !selectedCheckpoint">
-      <pre class="tools-git-diff" x-text="$store.toolsStore.gitCheckpoints.diff"></pre>
+      <pre class="tb-git-diff" x-text="$store.toolsStore.gitCheckpoints.diff"></pre>
     </template>
     <template x-if="!$store.toolsStore.gitCheckpoints.diff && (!selectedCheckpoint || !selectedCheckpoint.diff)">
-      <div class="tools-empty-inline">Select a checkpoint to view its diff.</div>
+      <div class="tb-empty-inline">Select a checkpoint to view its diff.</div>
     </template>
   </div>
 </div>

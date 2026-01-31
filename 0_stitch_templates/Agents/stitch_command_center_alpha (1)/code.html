@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agents: Acrylic Isolation Desktop</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .acrylic {
+            backdrop-filter: blur(20px);
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .geometric-bg {
+            background-color: #101922;
+            background-image: linear-gradient(30deg, #0c1218 12%, transparent 12.5%, transparent 87%, #0c1218 87.5%, #0c1218),
+            linear-gradient(150deg, #0c1218 12%, transparent 12.5%, transparent 87%, #0c1218 87.5%, #0c1218),
+            linear-gradient(30deg, #0c1218 12%, transparent 12.5%, transparent 87%, #0c1218 87.5%, #0c1218),
+            linear-gradient(150deg, #0c1218 12%, transparent 12.5%, transparent 87%, #0c1218 87.5%, #0c1218),
+            linear-gradient(60deg, #151d26 25%, transparent 25.5%, transparent 75%, #151d26 75%, #151d26),
+            linear-gradient(60deg, #151d26 25%, transparent 25.5%, transparent 75%, #151d26 75%, #151d26);
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<!-- Main Container -->
+<div class="relative flex h-screen w-full flex-col overflow-hidden geometric-bg">
+<!-- Top App Bar (Acrylic) -->
+<div class="acrylic sticky top-0 z-50 flex items-center p-4 justify-between">
+<div class="flex items-center gap-3">
+<div class="bg-primary/20 p-2 rounded-lg border border-primary/30">
+<span class="material-symbols-outlined text-primary" style="font-size: 24px;">terminal</span>
+</div>
+<div>
+<h2 class="text-white text-lg font-bold leading-tight tracking-tight">Isolation Hub</h2>
+<p class="text-[10px] text-primary font-medium tracking-widest uppercase">KDE Wayland Session</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="acrylic size-10 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-white" style="font-size: 20px;">search</span>
+</button>
+<button class="acrylic size-10 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-white" style="font-size: 20px;">settings</span>
+</button>
+</div>
+</div>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto pb-32">
+<!-- Floating Stats Section -->
+<div class="flex gap-3 p-4">
+<div class="acrylic flex-1 flex flex-col gap-1 rounded-xl p-4 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-primary/10 rounded-full -mr-8 -mt-8 blur-2xl"></div>
+<p class="text-[#9dabb9] text-xs font-medium uppercase tracking-wider">Active Containers</p>
+<div class="flex items-baseline gap-2">
+<p class="text-white text-3xl font-bold">7/12</p>
+<span class="text-[#0bda5b] text-xs font-bold">+2.4%</span>
+</div>
+</div>
+<div class="acrylic flex-1 flex flex-col gap-1 rounded-xl p-4 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-purple-500/10 rounded-full -mr-8 -mt-8 blur-2xl"></div>
+<p class="text-[#9dabb9] text-xs font-medium uppercase tracking-wider">System Load</p>
+<div class="flex items-baseline gap-2">
+<p class="text-white text-3xl font-bold">42%</p>
+<span class="text-primary text-xs font-bold">Stable</span>
+</div>
+</div>
+</div>
+<!-- Isolation Map Section -->
+<div class="px-4 py-2">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-white text-sm font-bold uppercase tracking-[0.2em]">Sandbox Grid</h3>
+<span class="px-2 py-0.5 rounded bg-primary/20 border border-primary/40 text-[10px] font-bold text-primary">LIVE MAP</span>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<!-- Map Visual Placeholder -->
+<div class="acrylic w-full aspect-video rounded-xl overflow-hidden relative border border-white/5">
+<div class="absolute inset-0 opacity-40 bg-center bg-cover" data-alt="Abstract node connectivity map with glowing blue lines" data-location="Global Cluster" style='background-image: url("https://placeholder.pics/svg/300");'></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="size-20 rounded-full bg-primary/20 animate-pulse border border-primary/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-size: 32px;">hub</span>
+</div>
+</div>
+<div class="absolute bottom-3 left-3 flex gap-2">
+<div class="acrylic px-2 py-1 rounded-md text-[10px] font-mono">X: 192.168.1.1</div>
+<div class="acrylic px-2 py-1 rounded-md text-[10px] font-mono text-primary">ENCRYPTED</div>
+</div>
+</div>
+<!-- Agent Node 1 -->
+<div class="acrylic rounded-xl p-4 border-l-4 border-l-primary">
+<div class="flex justify-between items-start mb-4">
+<div class="flex gap-3">
+<div class="size-10 rounded-lg bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-size: 20px;">token</span>
+</div>
+<div>
+<p class="text-white text-sm font-bold">Agent-04-Secure</p>
+<p class="text-[#9dabb9] text-[10px] font-mono">UID: f8a3-22b1-094d</p>
+</div>
+</div>
+<span class="flex items-center gap-1.5 text-[#0bda5b] text-[10px] font-bold uppercase">
+<span class="size-1.5 rounded-full bg-[#0bda5b] animate-pulse"></span> Running
+                            </span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<button class="flex items-center justify-center gap-2 rounded-lg bg-white/5 border border-white/10 py-2 hover:bg-white/10 transition-all">
+<span class="material-symbols-outlined text-primary" style="font-size: 18px;">refresh</span>
+<span class="text-xs font-bold uppercase tracking-wider">Reboot</span>
+</button>
+<button class="flex items-center justify-center gap-2 rounded-lg bg-red-500/10 border border-red-500/20 py-2 hover:bg-red-500/20 transition-all group">
+<span class="material-symbols-outlined text-red-500 group-hover:scale-110 transition-transform" style="font-size: 18px;">power_settings_new</span>
+<span class="text-xs font-bold uppercase tracking-wider text-red-500">Kill</span>
+</button>
+</div>
+</div>
+<!-- Agent Node 2 -->
+<div class="acrylic rounded-xl p-4 border-l-4 border-l-gray-600">
+<div class="flex justify-between items-start mb-4">
+<div class="flex gap-3">
+<div class="size-10 rounded-lg bg-white/10 flex items-center justify-center opacity-50">
+<span class="material-symbols-outlined text-white" style="font-size: 20px;">psychology</span>
+</div>
+<div>
+<p class="text-white text-sm font-bold opacity-70">Agent-09-Idle</p>
+<p class="text-[#9dabb9] text-[10px] font-mono">UID: a114-66c5-220b</p>
+</div>
+</div>
+<span class="flex items-center gap-1.5 text-gray-500 text-[10px] font-bold uppercase">
+<span class="size-1.5 rounded-full bg-gray-500"></span> Standby
+                            </span>
+</div>
+<div class="grid grid-cols-2 gap-3 opacity-50">
+<button class="flex items-center justify-center gap-2 rounded-lg bg-white/5 border border-white/10 py-2">
+<span class="material-symbols-outlined" style="font-size: 18px;">play_arrow</span>
+<span class="text-xs font-bold uppercase tracking-wider">Wake</span>
+</button>
+<button class="flex items-center justify-center gap-2 rounded-lg bg-white/5 border border-white/10 py-2">
+<span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+<span class="text-xs font-bold uppercase tracking-wider">Purge</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Acrylic Tab Navigation (iOS Style Bottom Bar) -->
+<div class="absolute bottom-0 left-0 right-0 p-4 pb-8 bg-gradient-to-t from-background-dark via-background-dark/80 to-transparent pointer-events-none">
+<div class="acrylic flex items-center justify-between px-2 py-2 rounded-2xl pointer-events-auto max-w-md mx-auto">
+<a class="flex flex-col items-center justify-center p-2 rounded-xl transition-all text-[#9dabb9]" href="#">
+<span class="material-symbols-outlined" style="font-size: 22px;">dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center p-2 rounded-xl transition-all bg-primary/20 text-primary border border-primary/30 shadow-[0_0_15px_rgba(19,127,236,0.3)]" href="#">
+<span class="material-symbols-outlined" style="font-size: 22px;">shield</span>
+</a>
+<a class="flex flex-col items-center justify-center p-2 rounded-xl transition-all text-[#9dabb9]" href="#">
+<span class="material-symbols-outlined" style="font-size: 22px;">lan</span>
+</a>
+<a class="flex flex-col items-center justify-center p-2 rounded-xl transition-all text-[#9dabb9]" href="#">
+<span class="material-symbols-outlined" style="font-size: 22px;">list_alt</span>
+</a>
+<a class="flex flex-col items-center justify-center p-2 rounded-xl transition-all text-[#9dabb9]" href="#">
+<span class="material-symbols-outlined" style="font-size: 22px;">lock</span>
+</a>
+<a class="flex flex-col items-center justify-center p-2 rounded-xl transition-all text-[#9dabb9]" href="#">
+<span class="material-symbols-outlined" style="font-size: 22px;">settings_ethernet</span>
+</a>
+</div>
+</div>
+<!-- System Tray Overlays -->
+<div class="fixed bottom-24 right-4 flex flex-col gap-2">
+<div class="acrylic px-3 py-1.5 rounded-full flex items-center gap-2 border-primary/20">
+<span class="size-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#137fec]"></span>
+<span class="text-[10px] font-bold text-white uppercase tracking-tighter">Wayland 60FPS</span>
+</div>
+</div>
+</div>
+</body></html>

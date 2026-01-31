@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agents: Desktop Routing Logic</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#138aec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0a0a0a",
+                        "terminal-gray": "#1a1b1c",
+                        "border-gray": "#323232",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .mono-stat {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar for high-density tables */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #323232;
+        }
+        .tiling-border-active {
+            border: 1px solid #138aec;
+            box-shadow: 0 0 8px rgba(19, 138, 236, 0.3);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white overflow-hidden h-screen flex flex-col">
+<!-- TopAppBar: Terminal Style -->
+<header class="flex items-center bg-[#111518] dark:bg-background-dark p-2 border-b border-border-gray justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">terminal</span>
+<h2 class="mono-stat text-[10px] md:text-xs text-white leading-tight tracking-tight uppercase">
+                SYS: <span class="text-green-400">OK</span> | LAT: 12ms | UP: 99.9% | KRNL: 6.1.arch1-1
+            </h2>
+</div>
+<div class="flex items-center gap-3">
+<span class="mono-stat text-[10px] text-primary">09:41:22</span>
+<button class="flex items-center justify-center p-1 hover:bg-white/10 rounded">
+<span class="material-symbols-outlined text-white text-lg">memory</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- NavigationDrawer: Sidebar Style -->
+<nav class="w-16 flex flex-col items-center py-4 bg-[#111518] dark:bg-background-dark border-r border-border-gray">
+<ul class="flex flex-col gap-6">
+<li class="group cursor-pointer">
+<div class="flex flex-col items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-xl">grid_view</span>
+</div>
+</li>
+<li class="group cursor-pointer">
+<div class="flex flex-col items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-xl">smart_toy</span>
+</div>
+</li>
+<li class="group cursor-pointer">
+<!-- Active State -->
+<div class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-xl fill-1">alt_route</span>
+<div class="w-1 h-1 rounded-full bg-primary mt-1"></div>
+</div>
+</li>
+<li class="group cursor-pointer">
+<div class="flex flex-col items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-xl">security</span>
+</div>
+</li>
+<li class="group cursor-pointer">
+<div class="flex flex-col items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-xl">description</span>
+</div>
+</li>
+<li class="group cursor-pointer mt-auto">
+<div class="flex flex-col items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-xl">settings</span>
+</div>
+</li>
+</ul>
+</nav>
+<!-- Main Workspace (Tiling Layout) -->
+<main class="flex-1 flex flex-col p-2 gap-2 bg-[#050505] overflow-y-auto">
+<!-- Window 1: Stats Header -->
+<div class="flex flex-col border border-border-gray bg-background-dark rounded overflow-hidden">
+<div class="bg-border-gray/30 px-3 py-1 flex items-center justify-between">
+<h3 class="mono-stat text-[10px] font-bold text-white uppercase tracking-wider">[0: Global_Health]</h3>
+<span class="material-symbols-outlined text-[10px] opacity-50">close</span>
+</div>
+<!-- Stats Row -->
+<div class="flex divide-x divide-border-gray border-b border-border-gray">
+<div class="flex-1 p-3 flex flex-col gap-1">
+<p class="text-[9px] text-white/50 uppercase font-bold mono-stat">Active Rules</p>
+<p class="text-xl font-bold mono-stat">142</p>
+<p class="text-green-500 text-[10px] mono-stat">+12.4%</p>
+</div>
+<div class="flex-1 p-3 flex flex-col gap-1">
+<p class="text-[9px] text-white/50 uppercase font-bold mono-stat">Avg Latency</p>
+<p class="text-xl font-bold mono-stat">4.2ms</p>
+<p class="text-orange-500 text-[10px] mono-stat">-2.1ms</p>
+</div>
+<div class="flex-1 p-3 flex flex-col gap-1">
+<p class="text-[9px] text-white/50 uppercase font-bold mono-stat">Throttled</p>
+<p class="text-xl font-bold mono-stat">0.03%</p>
+<p class="text-red-500 text-[10px] mono-stat">STABLE</p>
+</div>
+</div>
+</div>
+<!-- Window 2: Routing Table (Active Focus) -->
+<div class="flex flex-col tiling-border-active bg-background-dark rounded flex-1 min-h-[400px]">
+<div class="bg-primary/20 px-3 py-1 flex items-center justify-between border-b border-primary/30">
+<h3 class="mono-stat text-[10px] font-bold text-primary uppercase tracking-wider">[1: Routing_Logic]</h3>
+<div class="flex items-center gap-2">
+<span class="text-[9px] mono-stat text-primary">Swaywm_Mode: Tiled</span>
+<span class="material-symbols-outlined text-[10px] text-primary">fullscreen</span>
+</div>
+</div>
+<!-- Tabs Internal to Window -->
+<div class="border-b border-border-gray flex px-2 gap-4">
+<a class="border-b border-primary text-primary py-2 text-[10px] font-bold uppercase mono-stat tracking-widest" href="#">Active_Rules</a>
+<a class="text-white/40 py-2 text-[10px] font-bold uppercase mono-stat tracking-widest" href="#">Protocols</a>
+<a class="text-white/40 py-2 text-[10px] font-bold uppercase mono-stat tracking-widest" href="#">Traffic_Map</a>
+</div>
+<!-- High Density Table -->
+<div class="flex-1 overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-white/5">
+<tr class="mono-stat text-[9px] text-white/50 uppercase">
+<th class="p-3 border-r border-border-gray">ID</th>
+<th class="p-3 border-r border-border-gray">Source_Agent</th>
+<th class="p-3 border-r border-border-gray">Destination</th>
+<th class="p-3 border-r border-border-gray">Logic</th>
+<th class="p-3">State</th>
+</tr>
+</thead>
+<tbody class="mono-stat text-[10px]">
+<tr class="border-b border-border-gray hover:bg-white/5">
+<td class="p-3 border-r border-border-gray text-white/40">#042</td>
+<td class="p-3 border-r border-border-gray text-primary font-bold">Agnt-042-Core</td>
+<td class="p-3 border-r border-border-gray">Vector-DB-US1</td>
+<td class="p-3 border-r border-border-gray">Passthrough</td>
+<td class="p-3 flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_4px_#22c55e]"></span>
+<span class="text-green-500 uppercase">Established</span>
+</td>
+</tr>
+<tr class="border-b border-border-gray bg-white/[0.02] hover:bg-white/5">
+<td class="p-3 border-r border-border-gray text-white/40">#043</td>
+<td class="p-3 border-r border-border-gray text-primary font-bold">Agnt-089-Edge</td>
+<td class="p-3 border-r border-border-gray">Cache_Layer</td>
+<td class="p-3 border-r border-border-gray font-mono">Filtered (X-Header)</td>
+<td class="p-3 flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_4px_#138aec]"></span>
+<span class="text-primary uppercase">Routing</span>
+</td>
+</tr>
+<tr class="border-b border-border-gray hover:bg-white/5">
+<td class="p-3 border-r border-border-gray text-white/40">#044</td>
+<td class="p-3 border-r border-border-gray text-primary font-bold">Scraper-Main</td>
+<td class="p-3 border-r border-border-gray">Buffer_01</td>
+<td class="p-3 border-r border-border-gray uppercase">Mirror</td>
+<td class="p-3 flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-[0_0_4px_#f97316]"></span>
+<span class="text-orange-500 uppercase">Wait_Lock</span>
+</td>
+</tr>
+<tr class="border-b border-border-gray bg-white/[0.02] hover:bg-white/5">
+<td class="p-3 border-r border-border-gray text-white/40">#045</td>
+<td class="p-3 border-r border-border-gray text-primary font-bold">UI-Proxy</td>
+<td class="p-3 border-r border-border-gray">API-Gateway</td>
+<td class="p-3 border-r border-border-gray font-mono">Rate_Limit: 5k</td>
+<td class="p-3 flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_4px_#22c55e]"></span>
+<span class="text-green-500 uppercase">Established</span>
+</td>
+</tr>
+<tr class="border-b border-border-gray hover:bg-white/5">
+<td class="p-3 border-r border-border-gray text-white/40">#046</td>
+<td class="p-3 border-r border-border-gray text-primary font-bold">Auth-Svc</td>
+<td class="p-3 border-r border-border-gray">Redis_Store</td>
+<td class="p-3 border-r border-border-gray italic">Direct_Tunnel</td>
+<td class="p-3 flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-red-600 shadow-[0_0_4px_#dc2626]"></span>
+<span class="text-red-600 uppercase">Timed_Out</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Window 3: Small Footer Log Tile -->
+<div class="flex flex-col border border-border-gray bg-background-dark rounded max-h-[120px]">
+<div class="bg-border-gray/30 px-3 py-1 flex items-center justify-between">
+<h3 class="mono-stat text-[10px] font-bold text-white uppercase tracking-wider">[2: System_Logs]</h3>
+<span class="material-symbols-outlined text-[10px] opacity-50">expand_less</span>
+</div>
+<div class="p-2 overflow-y-auto bg-black font-mono text-[9px] text-green-400/80 leading-relaxed">
+<p><span class="text-white/30">[09:41:20]</span> INFO: Agent-042 establishing handshake...</p>
+<p><span class="text-white/30">[09:41:21]</span> SUCCESS: Routing rule #042 established via Arch-Krn-6.1</p>
+<p><span class="text-white/30">[09:41:22]</span> WARN: Latency spike detected in Vector-DB-US1</p>
+</div>
+</div>
+</main>
+</div>
+<!-- Mobile Navigation Bar (Bottom) - To simulate iOS feel for mobile navigation while keeping desktop layout -->
+<footer class="md:hidden bg-[#111518] border-t border-border-gray flex items-center justify-between px-6 py-3">
+<span class="material-symbols-outlined text-white/50">menu</span>
+<div class="w-32 h-1 bg-white/20 rounded-full"></div>
+<span class="material-symbols-outlined text-white/50">search</span>
+</footer>
+</body></html>

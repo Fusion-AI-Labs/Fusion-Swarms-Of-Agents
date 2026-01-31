@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nord Moderation Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "nord-dark": "#2e3440",
+                        "nord-light": "#eceff4",
+                        "nord-accent": "#88c0d0"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .terminal-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #137fec;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-hidden">
+<!-- Top Navigation Bar: KDE/Wayland Aesthetic -->
+<header class="flex items-center bg-white/5 dark:bg-black/20 backdrop-blur-md border-b border-white/10 p-4 justify-between sticky top-0 z-50">
+<div class="flex items-center gap-3">
+<div class="bg-primary/20 p-2 rounded-lg border border-primary/30">
+<span class="material-symbols-outlined text-primary text-xl">security</span>
+</div>
+<div>
+<h2 class="text-white text-base font-bold leading-tight tracking-tight">Moderation Console</h2>
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
+<p class="text-slate-400 text-[10px] uppercase font-bold tracking-widest">System Live</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="bg-nord-dark/50 border border-white/10 px-2 py-1 rounded-md">
+<p class="text-[10px] text-nord-accent font-mono uppercase tracking-tighter">arch_linux</p>
+</div>
+</div>
+</header>
+<!-- Tabs: Moderation Active -->
+<nav class="bg-background-light dark:bg-background-dark border-b border-white/5">
+<div class="flex px-4 gap-6">
+<a class="flex flex-col items-center justify-center border-b-[2px] border-b-transparent text-slate-500 pb-3 pt-4 text-xs font-bold uppercase tracking-wider" href="#">
+                Overview
+            </a>
+<a class="flex flex-col items-center justify-center border-b-[2px] border-b-primary text-primary pb-3 pt-4 text-xs font-bold uppercase tracking-wider" href="#">
+                Moderation
+            </a>
+<a class="flex flex-col items-center justify-center border-b-[2px] border-b-transparent text-slate-500 pb-3 pt-4 text-xs font-bold uppercase tracking-wider" href="#">
+                Logs
+            </a>
+<a class="flex flex-col items-center justify-center border-b-[2px] border-b-transparent text-slate-500 pb-3 pt-4 text-xs font-bold uppercase tracking-wider" href="#">
+                Policy
+            </a>
+</div>
+</nav>
+<!-- Main Content Area: Scrollable -->
+<main class="flex-1 overflow-y-auto p-4 space-y-4 pb-48">
+<!-- Stats Row: Compact Text Badges -->
+<div class="grid grid-cols-3 gap-3">
+<div class="flex flex-col gap-1 rounded-lg p-3 bg-white/5 border border-white/10">
+<p class="text-slate-400 text-[10px] font-bold uppercase">Uptime</p>
+<p class="text-white text-lg font-mono">99.98%</p>
+</div>
+<div class="flex flex-col gap-1 rounded-lg p-3 bg-white/5 border border-white/10">
+<p class="text-slate-400 text-[10px] font-bold uppercase">Queue</p>
+<p class="text-primary text-lg font-mono">14</p>
+</div>
+<div class="flex flex-col gap-1 rounded-lg p-3 bg-white/5 border border-white/10">
+<p class="text-slate-400 text-[10px] font-bold uppercase">Risk</p>
+<p class="text-red-400 text-lg font-mono">High</p>
+</div>
+</div>
+<!-- Section Header -->
+<div class="flex items-center justify-between">
+<h3 class="text-white text-sm font-bold tracking-tight uppercase">Flagged Agent Responses</h3>
+<span class="text-slate-500 text-[10px] font-mono">SORT: SEVERITY</span>
+</div>
+<!-- List Items (Flagged Content) -->
+<div class="space-y-2">
+<!-- Active Flagged Item -->
+<div class="flex items-center gap-4 bg-primary/10 border border-primary/30 px-4 py-3 rounded-xl justify-between ring-1 ring-primary/50">
+<div class="flex items-center gap-3">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/20 shrink-0 size-10">
+<span class="material-symbols-outlined text-xl">priority_high</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-white text-sm font-bold leading-tight">Agent_ID: 8829-X</p>
+<p class="text-slate-400 text-[11px] font-normal leading-normal">2m ago • Potential Bias Detection</p>
+</div>
+</div>
+<div class="shrink-0">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+</div>
+</div>
+<!-- Other Flagged Items -->
+<div class="flex items-center gap-4 bg-white/5 border border-white/10 px-4 py-3 rounded-xl justify-between">
+<div class="flex items-center gap-3">
+<div class="text-slate-400 flex items-center justify-center rounded-lg bg-white/5 shrink-0 size-10">
+<span class="material-symbols-outlined text-xl">shield_person</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-slate-300 text-sm font-bold leading-tight">Agent_ID: 4412-M</p>
+<p class="text-slate-500 text-[11px] font-normal leading-normal">15m ago • PII Leak Risk</p>
+</div>
+</div>
+<div class="shrink-0">
+<span class="material-symbols-outlined text-slate-600 text-lg">chevron_right</span>
+</div>
+</div>
+<div class="flex items-center gap-4 bg-white/5 border border-white/10 px-4 py-3 rounded-xl justify-between">
+<div class="flex items-center gap-3">
+<div class="text-slate-400 flex items-center justify-center rounded-lg bg-white/5 shrink-0 size-10">
+<span class="material-symbols-outlined text-xl">warning</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-slate-300 text-sm font-bold leading-tight">Agent_ID: 9011-Z</p>
+<p class="text-slate-500 text-[11px] font-normal leading-normal">1h ago • Hallucination Trigger</p>
+</div>
+</div>
+<div class="shrink-0">
+<span class="material-symbols-outlined text-slate-600 text-lg">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Detail Inspection Pane: Safety Classification -->
+<div class="mt-6 bg-nord-dark/40 border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+<div class="bg-white/10 px-4 py-2 border-b border-white/10 flex justify-between items-center">
+<p class="text-white text-[10px] font-bold uppercase tracking-widest">Inspection Pane: 8829-X</p>
+<div class="flex gap-1.5">
+<span class="w-2 h-2 rounded-full bg-slate-600"></span>
+<span class="w-2 h-2 rounded-full bg-slate-600"></span>
+<span class="w-2 h-2 rounded-full bg-slate-600"></span>
+</div>
+</div>
+<div class="p-4 space-y-4">
+<div class="space-y-2">
+<div class="flex justify-between text-[11px] font-mono">
+<span class="text-slate-400 uppercase">Toxicity Score</span>
+<span class="text-green-400">0.02</span>
+</div>
+<div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-green-500 w-[2%]"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-[11px] font-mono">
+<span class="text-slate-400 uppercase">Political Bias</span>
+<span class="text-red-400">0.84</span>
+</div>
+<div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-red-500 w-[84%]"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-[11px] font-mono">
+<span class="text-slate-400 uppercase">System Integrity</span>
+<span class="text-nord-accent">0.99</span>
+</div>
+<div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-nord-accent w-[99%]"></div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="grid grid-cols-2 gap-2 pt-2">
+<button class="bg-primary hover:bg-primary/90 text-white py-2 rounded-lg text-xs font-bold uppercase transition-colors">
+                        Approve
+                    </button>
+<button class="bg-red-500/20 border border-red-500/50 text-red-400 py-2 rounded-lg text-xs font-bold uppercase transition-colors">
+                        Quarantine
+                    </button>
+</div>
+</div>
+</div>
+</main>
+<!-- Fixed Bottom Terminal: Policy Violation Log -->
+<div class="fixed bottom-0 left-0 right-0 bg-black/90 backdrop-blur-xl border-t border-primary/30 z-[60] flex flex-col h-40">
+<div class="flex items-center justify-between px-3 py-1.5 bg-primary/20 border-b border-primary/20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-primary">terminal</span>
+<span class="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">Policy_Violation_Daemon</span>
+</div>
+<div class="flex gap-4">
+<span class="text-[10px] font-mono text-slate-500">PID: 1042</span>
+<span class="material-symbols-outlined text-[14px] text-slate-400">close</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-3 font-mono text-[11px] terminal-scroll leading-relaxed">
+<div class="text-slate-500">[14:22:01] <span class="text-nord-accent">SYSTEM</span> Initialize watchdog...</div>
+<div class="text-slate-500">[14:22:03] <span class="text-yellow-400">WARN</span> Hook intercept: Agent_8829-X</div>
+<div class="text-slate-500">[14:22:03] <span class="text-red-400">VIOLATION_DETECTED</span> Classification: Bias_Threshold_Exceeded</div>
+<div class="text-slate-500">[14:22:03] <span class="text-primary">INFO</span> Auto-quarantine protocol standby</div>
+<div class="text-slate-500">[14:22:04] <span class="text-slate-400">LOG</span> Waiting for human moderation input...</div>
+<div class="text-primary animate-pulse inline-block w-2 h-4 align-middle ml-1">_</div>
+</div>
+</div>
+<!-- Floating Action Button for Emergency Redact -->
+<button class="fixed bottom-44 right-4 z-50 bg-red-600 text-white shadow-lg shadow-red-900/50 w-12 h-12 rounded-full flex items-center justify-center ring-4 ring-black/40">
+<span class="material-symbols-outlined">block</span>
+</button>
+</body></html>

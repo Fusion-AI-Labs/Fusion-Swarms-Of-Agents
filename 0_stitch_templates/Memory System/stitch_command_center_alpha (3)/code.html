@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Memory System: Nord Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "nord-bg": "#1a232e",
+                        "nord-surface": "#242e3a",
+                        "nord-border": "#3b4754",
+                        "nord-accent": "#88c0d0"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .scanline {
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            position: absolute;
+        }
+        .glow-text {
+            text-shadow: 0 0 8px rgba(19, 127, 236, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #101922;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3b4754;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30 overflow-hidden h-screen flex flex-col">
+<!-- Desktop Background Wrapper -->
+<div class="relative flex h-full w-full flex-col bg-background-dark overflow-hidden">
+<div class="scanline"></div>
+<!-- Top Bar (KDE Style) -->
+<div class="flex items-center bg-nord-bg/80 backdrop-blur-md border-b border-nord-border px-4 py-1.5 justify-between z-20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">terminal</span>
+<span class="text-xs font-bold tracking-wider opacity-80">NORD_OS // MEMORY_SYSTEM</span>
+</div>
+<div class="flex-1 px-6">
+<div class="bg-black/20 rounded px-3 py-0.5 inline-flex items-center gap-2 border border-nord-border/50">
+<span class="material-symbols-outlined text-[14px] text-primary">folder_open</span>
+<span class="text-[10px] font-mono text-nord-accent">/mnt/memory/browse</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-[10px] font-mono opacity-60">WLAN0: CONNECTED</span>
+<span class="text-[10px] font-mono font-bold">14:55:02</span>
+</div>
+</div>
+<!-- Tabs Navigation -->
+<div class="bg-nord-bg px-4 z-20">
+<div class="flex gap-6">
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-[#9dabb9] pb-2 pt-3 hover:text-white transition-colors group" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest">Dashboard</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-primary text-white pb-2 pt-3" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest glow-text">Browse</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-[#9dabb9] pb-2 pt-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest">Logs</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-[#9dabb9] pb-2 pt-3 hover:text-white transition-colors" href="#">
+<p class="text-[11px] font-bold uppercase tracking-widest">Config</p>
+</a>
+</div>
+</div>
+<!-- Main Workspace: Split Pane -->
+<div class="flex-1 flex overflow-hidden p-2 gap-2">
+<!-- Left Sidebar: Chronological Index -->
+<div class="w-1/2 flex flex-col bg-nord-surface/50 rounded-lg border border-nord-border overflow-hidden">
+<div class="p-3 border-b border-nord-border bg-nord-bg/50 flex justify-between items-center">
+<h3 class="text-[10px] uppercase font-bold tracking-tighter opacity-70">Chronological Index</h3>
+<span class="material-symbols-outlined text-[16px] opacity-50">filter_list</span>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar">
+<!-- List Items -->
+<div class="flex items-center gap-3 bg-primary/10 px-3 py-3 border-l-2 border-primary group cursor-pointer">
+<div class="text-primary flex items-center justify-center rounded bg-primary/20 shrink-0 size-10">
+<span class="material-symbols-outlined text-[20px]">description</span>
+</div>
+<div class="flex flex-col justify-center min-w-0">
+<p class="text-xs font-bold leading-none mb-1 truncate">MEM_2023_10_24.log</p>
+<p class="text-[10px] font-mono text-nord-accent opacity-80">OCT 24 • 1.2MB • VERIFIED</p>
+</div>
+</div>
+<div class="flex items-center gap-3 px-3 py-3 border-l-2 border-transparent hover:bg-white/5 cursor-pointer transition-colors border-b border-nord-border/30">
+<div class="text-[#9dabb9] flex items-center justify-center rounded bg-nord-border/30 shrink-0 size-10">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</div>
+<div class="flex flex-col justify-center min-w-0">
+<p class="text-xs font-medium leading-none mb-1 truncate">VOICE_RECOVERY_01.wav</p>
+<p class="text-[10px] font-mono text-[#9dabb9] opacity-80">OCT 22 • 4.5MB • ENCRYPTED</p>
+</div>
+</div>
+<div class="flex items-center gap-3 px-3 py-3 border-l-2 border-transparent hover:bg-white/5 cursor-pointer transition-colors border-b border-nord-border/30">
+<div class="text-[#9dabb9] flex items-center justify-center rounded bg-nord-border/30 shrink-0 size-10">
+<span class="material-symbols-outlined text-[20px]">biotech</span>
+</div>
+<div class="flex flex-col justify-center min-w-0">
+<p class="text-xs font-medium leading-none mb-1 truncate">RECURRING_DREAM_ID.enc</p>
+<p class="text-[10px] font-mono text-[#9dabb9] opacity-80">OCT 21 • 0.8MB • VERIFIED</p>
+</div>
+</div>
+<div class="flex items-center gap-3 px-3 py-3 border-l-2 border-transparent hover:bg-white/5 cursor-pointer transition-colors border-b border-nord-border/30">
+<div class="text-[#9dabb9] flex items-center justify-center rounded bg-nord-border/30 shrink-0 size-10">
+<span class="material-symbols-outlined text-[20px]">photo_library</span>
+</div>
+<div class="flex flex-col justify-center min-w-0">
+<p class="text-xs font-medium leading-none mb-1 truncate">VISUAL_CACHE_DELTA.raw</p>
+<p class="text-[10px] font-mono text-[#9dabb9] opacity-80">OCT 19 • 15.2MB • PENDING</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Inspector -->
+<div class="w-1/2 flex flex-col bg-nord-surface/50 rounded-lg border border-nord-border overflow-hidden">
+<div class="p-3 border-b border-nord-border bg-nord-bg/50 flex justify-between items-center">
+<h3 class="text-[10px] uppercase font-bold tracking-tighter opacity-70">Content Inspector</h3>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">save</span>
+<span class="material-symbols-outlined text-[16px] opacity-50">more_vert</span>
+</div>
+</div>
+<div class="flex-1 p-4 overflow-y-auto custom-scrollbar">
+<div class="mb-6">
+<p class="text-[9px] font-mono text-primary mb-2 uppercase tracking-widest">Metadata</p>
+<div class="space-y-1.5 font-mono text-[10px]">
+<div class="flex justify-between border-b border-nord-border/30 pb-1">
+<span class="opacity-50 uppercase">UUID:</span>
+<span class="text-nord-accent">8f2-d41-99c-x01</span>
+</div>
+<div class="flex justify-between border-b border-nord-border/30 pb-1">
+<span class="opacity-50 uppercase">Sync:</span>
+<span class="text-primary glow-text">COMPLETE</span>
+</div>
+<div class="flex justify-between border-b border-nord-border/30 pb-1">
+<span class="opacity-50 uppercase">Privacy:</span>
+<span class="bg-red-500/20 text-red-400 px-1 rounded text-[9px]">LEVEL 5</span>
+</div>
+</div>
+</div>
+<div>
+<p class="text-[9px] font-mono text-primary mb-2 uppercase tracking-widest">Decrypted Raw Content</p>
+<div class="bg-black/40 p-3 rounded border border-nord-border/50 text-[10px] font-mono leading-relaxed text-[#d8dee9]">
+<span class="text-primary font-bold">14:22:01</span> [ENTRY] Sequence initiated. Memory fragments localized in sector 7-G. <br/><br/>
+<span class="text-primary font-bold">14:22:05</span> [CORE] Applying heuristic reconstruction algorithm v4.1... <br/><br/>
+<span class="text-primary font-bold">14:22:12</span> [STATUS] High emotional resonance detected. Data integrity: 98.4%. <br/><br/>
+<span class="text-primary font-bold">14:22:30</span> [ACTION] Writing block 0xF3A1 to archive.
+                        </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Stats Bar -->
+<div class="px-4 py-2 flex gap-4 overflow-x-auto custom-scrollbar shrink-0">
+<div class="flex items-center gap-2 px-3 py-1 bg-nord-surface rounded-full border border-nord-border whitespace-nowrap">
+<div class="size-1.5 rounded-full bg-primary animate-pulse"></div>
+<p class="text-[9px] font-mono uppercase tracking-tighter">RAM: <span class="text-primary font-bold glow-text">14.2GB</span></p>
+</div>
+<div class="flex items-center gap-2 px-3 py-1 bg-nord-surface rounded-full border border-nord-border whitespace-nowrap">
+<div class="size-1.5 rounded-full bg-nord-accent"></div>
+<p class="text-[9px] font-mono uppercase tracking-tighter">INDEXED: <span class="text-nord-accent font-bold">4,209</span></p>
+</div>
+<div class="flex items-center gap-2 px-3 py-1 bg-nord-surface rounded-full border border-nord-border whitespace-nowrap">
+<div class="size-1.5 rounded-full bg-green-400"></div>
+<p class="text-[9px] font-mono uppercase tracking-tighter">STATUS: <span class="text-green-400 font-bold">SYNCED</span></p>
+</div>
+<div class="flex items-center gap-2 px-3 py-1 bg-nord-surface rounded-full border border-nord-border whitespace-nowrap">
+<div class="size-1.5 rounded-full bg-primary/40"></div>
+<p class="text-[9px] font-mono uppercase tracking-tighter">SWAP: <span class="text-white/60 font-bold">0.4GB</span></p>
+</div>
+</div>
+<!-- Terminal Panel -->
+<div class="h-32 bg-black border-t border-nord-border p-3 font-mono overflow-hidden flex flex-col relative">
+<div class="flex justify-between items-center mb-1">
+<p class="text-[10px] text-primary/80 flex items-center gap-2">
+<span class="material-symbols-outlined text-[12px]">terminal</span> console.log
+                </p>
+<div class="flex gap-2">
+<div class="w-2 h-2 rounded-full bg-nord-border"></div>
+<div class="w-2 h-2 rounded-full bg-nord-border"></div>
+</div>
+</div>
+<div class="flex-1 text-[10px] text-[#81a1c1] leading-tight space-y-0.5 overflow-hidden">
+<p>[INFO] Scanning /dev/mem0 ...</p>
+<p>[INFO] Found 14 unindexed fragments in cache_cluster_beta</p>
+<p>[SUCCESS] Checksum verified: 0x8F2D4199</p>
+<p>[INFO] Re-indexing cluster 7... [34%]</p>
+<p>[INFO] Background sync daemon active (PID: 1024)</p>
+<div class="flex gap-1.5 mt-1">
+<span class="text-primary font-bold">root@nord_console:~$</span>
+<span class="w-2 h-4 bg-primary animate-pulse inline-block align-middle"></span>
+</div>
+</div>
+</div>
+</div>
+</body></html>

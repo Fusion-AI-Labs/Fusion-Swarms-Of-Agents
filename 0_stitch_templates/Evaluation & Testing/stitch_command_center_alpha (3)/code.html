@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Breeze Monitoring - Evaluation Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Noto+Sans:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#eff0f1",
+                        "background-dark": "#232629",
+                        "plasma-card": "#31363b",
+                        "plasma-border": "#4d5052",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .breeze-glass {
+            background: rgba(49, 54, 59, 0.8);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-800 dark:text-slate-200 min-h-screen">
+<!-- Top AppBar (System Title Bar Style) -->
+<header class="sticky top-0 z-50 bg-[#1b1e20] border-b border-plasma-border">
+<div class="flex items-center p-4 justify-between">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-8 items-center justify-center bg-primary/10 rounded-lg">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+<div>
+<h1 class="text-white text-base font-bold leading-tight tracking-tight">Breeze Monitoring</h1>
+<p class="text-[10px] text-primary/80 uppercase tracking-widest font-medium">Evaluation Engine v1.4</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="size-10 flex items-center justify-center rounded text-slate-400 hover:bg-plasma-card transition-colors">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="size-10 flex items-center justify-center rounded text-slate-400 hover:bg-plasma-card transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Header Stats (Hero Digital Readouts) -->
+<section class="p-4 grid grid-cols-2 gap-3">
+<div class="flex flex-col gap-1 rounded bg-plasma-card border border-plasma-border p-5 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2 opacity-10">
+<span class="material-symbols-outlined text-4xl">folder_zip</span>
+</div>
+<p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider">Suites Count</p>
+<div class="flex items-baseline gap-2">
+<p class="text-white text-3xl font-bold font-mono">124</p>
+<p class="text-primary text-xs font-medium">+5%</p>
+</div>
+<div class="w-full bg-slate-700 h-1 mt-3 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[65%]"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1 rounded bg-plasma-card border border-plasma-border p-5 relative overflow-hidden">
+<p class="text-slate-400 text-[11px] font-bold uppercase tracking-wider">Pass Rate</p>
+<div class="flex items-baseline gap-2">
+<p class="text-white text-3xl font-bold font-mono">94.2%</p>
+<p class="text-red-400 text-xs font-medium">-0.2%</p>
+</div>
+<!-- Simple Gauge Representation -->
+<div class="flex gap-1 mt-3">
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary rounded-full"></div>
+<div class="h-1 flex-1 bg-primary/20 rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- Horizontal Tabs (KDE Tab Bar) -->
+<nav class="border-y border-plasma-border bg-[#1b1e20]">
+<div class="flex overflow-x-auto no-scrollbar px-2 gap-2">
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">layers</span> Suites
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">checklist</span> Results
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-bold text-primary border-b-2 border-primary bg-primary/5" href="#">
+<span class="material-symbols-outlined text-[18px]">insights</span> Metrics
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">grade</span> Grader
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">compare</span> A/B Test
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">database</span> Datasets
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">speed</span> Benchmark
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">notifications_active</span> Alerts
+            </a>
+<a class="whitespace-nowrap flex items-center gap-2 px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent" href="#">
+<span class="material-symbols-outlined text-[18px]">bar_chart</span> Charts
+            </a>
+</div>
+</nav>
+<!-- Content Area: Metrics Tab Active -->
+<main class="p-4 space-y-4">
+<header class="flex items-center justify-between pb-2">
+<h3 class="text-white text-lg font-bold tracking-tight flex items-center gap-2">
+<span class="size-2 rounded-full bg-primary animate-pulse"></span>
+                Performance Metrics
+            </h3>
+<div class="flex bg-plasma-card rounded p-0.5 border border-plasma-border">
+<button class="px-3 py-1 text-[10px] font-bold bg-[#1b1e20] text-primary rounded-sm shadow-sm">LIVE</button>
+<button class="px-3 py-1 text-[10px] font-bold text-slate-500">HISTORICAL</button>
+</div>
+</header>
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 gap-4">
+<!-- Latency Chart Card -->
+<div class="flex flex-col gap-2 rounded border border-plasma-border bg-plasma-card p-5">
+<div class="flex justify-between items-start mb-2">
+<div>
+<p class="text-slate-400 text-xs font-medium leading-normal">Mean Latency</p>
+<p class="text-white text-2xl font-bold font-mono tracking-tight">45.8 <span class="text-sm font-normal text-slate-500">ms</span></p>
+</div>
+<div class="flex flex-col items-end">
+<p class="text-red-400 text-xs font-bold">-2.4%</p>
+<p class="text-slate-500 text-[10px]">Last 24h</p>
+</div>
+</div>
+<div class="h-[140px] w-full mt-2">
+<svg fill="none" height="100%" preserveaspectratio="none" viewbox="0 0 400 120" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 80C20 80 30 20 50 20C70 20 80 45 100 45C120 45 130 90 150 90C170 90 180 30 200 30C220 30 230 100 250 100C270 100 280 60 300 60C320 60 330 40 350 40C370 40 380 110 400 110V120H0V80Z" fill="url(#latencyGradient)"></path>
+<path d="M0 80C20 80 30 20 50 20C70 20 80 45 100 45C120 45 130 90 150 90C170 90 180 30 200 30C220 30 230 100 250 100C270 100 280 60 300 60C320 60 330 40 350 40C370 40 380 110 400 110" stroke="#13b6ec" stroke-linecap="round" stroke-width="2"></path>
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="latencyGradient" x1="200" x2="200" y1="20" y2="120">
+<stop stop-color="#13b6ec" stop-opacity="0.2"></stop>
+<stop offset="1" stop-color="#13b6ec" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+<div class="flex justify-between mt-1 px-1">
+<p class="text-slate-500 text-[10px] font-bold">00:00</p>
+<p class="text-slate-500 text-[10px] font-bold">08:00</p>
+<p class="text-slate-500 text-[10px] font-bold">16:00</p>
+<p class="text-slate-500 text-[10px] font-bold">NOW</p>
+</div>
+</div>
+<!-- Accuracy Comparison Card -->
+<div class="flex flex-col gap-2 rounded border border-plasma-border bg-plasma-card p-5">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="text-slate-400 text-xs font-medium leading-normal">System Accuracy</p>
+<p class="text-white text-2xl font-bold font-mono tracking-tight">98.4<span class="text-sm font-normal text-slate-500">%</span></p>
+</div>
+<div class="bg-primary/10 px-2 py-1 rounded">
+<p class="text-primary text-[10px] font-bold">+1.5% VS PREV</p>
+</div>
+</div>
+<div class="flex items-end justify-between h-32 gap-3 px-2">
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-700/50 border-t-2 border-slate-500 rounded-t-sm transition-all" style="height: 65%;"></div>
+<p class="text-slate-500 text-[10px] font-bold">v1.1</p>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-700/50 border-t-2 border-slate-500 rounded-t-sm transition-all" style="height: 78%;"></div>
+<p class="text-slate-500 text-[10px] font-bold">v1.2</p>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-primary/20 border-t-2 border-primary rounded-t-sm transition-all" style="height: 95%;"></div>
+<p class="text-primary text-[10px] font-bold">v1.3</p>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2">
+<div class="w-full bg-slate-700/50 border-t-2 border-slate-500 rounded-t-sm transition-all" style="height: 40%;"></div>
+<p class="text-slate-500 text-[10px] font-bold">DEV</p>
+</div>
+</div>
+</div>
+<!-- Cost & Efficiency -->
+<div class="grid grid-cols-2 gap-4">
+<div class="rounded border border-plasma-border bg-plasma-card p-4">
+<p class="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">Compute Cost</p>
+<p class="text-white text-xl font-bold font-mono">$0.042</p>
+<p class="text-slate-500 text-[10px] mt-1">per 1k tokens</p>
+</div>
+<div class="rounded border border-plasma-border bg-plasma-card p-4">
+<p class="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-1">Memory Load</p>
+<p class="text-white text-xl font-bold font-mono">14.2<span class="text-xs text-slate-500 ml-1">GB</span></p>
+<div class="w-full bg-slate-800 h-1.5 mt-2 rounded-full">
+<div class="bg-yellow-500 h-full w-[82%]"></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- KDE Style System Tray / Footer -->
+<footer class="mt-8 border-t border-plasma-border bg-[#1b1e20] p-4">
+<div class="flex items-center justify-between text-[10px] font-bold text-slate-500 tracking-wider">
+<div class="flex gap-4">
+<div class="flex items-center gap-1.5">
+<span class="size-2 rounded-full bg-green-500"></span>
+                    KERNEL: STABLE
+                </div>
+<div>UPTIME: 14D 02H 11M</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">sync</span>
+                REFRESHED: 10S AGO
+            </div>
+</div>
+</footer>
+<!-- Floating Action Button (iOS Pattern with Plasma Style) -->
+<div class="fixed bottom-6 right-6">
+<button class="size-14 bg-primary text-white rounded-xl shadow-lg shadow-primary/30 flex items-center justify-center hover:scale-105 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+</div>
+</body></html>

@@ -1,0 +1,1152 @@
+/* ============================================================
+   Dashboard Pages — BOLD Visual Design for All 19 Pages
+
+   Real colors. Real gradients. Visible cards. Glowing accents.
+   ============================================================ */
+
+/* ===== MASTER OVERRIDE — All 19 Dashboard Root Classes ===== */
+
+.dash-window-content .dashboard-page,
+.dash-window-content .msg-dashboard,
+.dash-window-content .voice-dashboard,
+.dash-window-content .prov-dashboard,
+.dash-window-content .tiers-dashboard,
+.dash-window-content .prompts-dashboard,
+.dash-window-content .eval-dashboard,
+.dash-window-content .image-gen-dashboard,
+.dash-window-content .batch-dashboard,
+.dash-window-content .train-dashboard,
+.dash-window-content .ui-gen-dashboard,
+.dash-window-content .wf-dashboard,
+.dash-window-content .deploy-dashboard,
+.dash-window-content .sec-dashboard,
+.dash-window-content .mcp-dashboard,
+.dash-window-content .mem-dashboard,
+.dash-window-content .sdash-dashboard {
+  height: auto !important;
+  min-height: 0;
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1.25rem 1.5rem;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(91, 138, 245, 0.3) transparent;
+}
+
+.dash-window-content .dashboard-page::-webkit-scrollbar,
+.dash-window-content [class$="-dashboard"]::-webkit-scrollbar {
+  width: 6px;
+}
+.dash-window-content .dashboard-page::-webkit-scrollbar-track,
+.dash-window-content [class$="-dashboard"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dash-window-content .dashboard-page::-webkit-scrollbar-thumb,
+.dash-window-content [class$="-dashboard"]::-webkit-scrollbar-thumb {
+  background: rgba(91, 138, 245, 0.25);
+  border-radius: 4px;
+}
+.dash-window-content .dashboard-page::-webkit-scrollbar-thumb:hover,
+.dash-window-content [class$="-dashboard"]::-webkit-scrollbar-thumb:hover {
+  background: rgba(91, 138, 245, 0.45);
+}
+
+/* ===== Page Headers — Bold with accent color ===== */
+
+.dash-window-content .dashboard-page-header,
+.dash-window-content [class$="-header"] {
+  flex-shrink: 0;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 2px solid rgba(91, 138, 245, 0.15);
+}
+
+.dash-window-content .dashboard-page-header h2,
+.dash-window-content [class$="-header"] h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.dash-window-content .dashboard-page-header h2 .material-symbols-outlined,
+.dash-window-content [class$="-header"] h2 .material-symbols-outlined {
+  color: #5b8af5;
+  filter: drop-shadow(0 0 4px rgba(91, 138, 245, 0.3));
+}
+
+/* ===== UNIFIED TAB STYLING for ALL per-page tab bars ===== */
+
+.dash-window-content .msg-tabs,
+.dash-window-content .voice-tabs,
+.dash-window-content .prov-tabs,
+.dash-window-content .tiers-tabs,
+.dash-window-content .prompts-tabs,
+.dash-window-content .eval-tabs,
+.dash-window-content .image-gen-tabs,
+.dash-window-content .batch-tabs,
+.dash-window-content .train-tabs,
+.dash-window-content .ui-gen-tabs,
+.dash-window-content .wf-tabs,
+.dash-window-content .deploy-tabs,
+.dash-window-content .sec-tabs,
+.dash-window-content .mcp-tabs,
+.dash-window-content .mem-tabs,
+.dash-window-content .sdash-tabs,
+.dash-window-content .agents-tab-bar,
+.dash-window-content .tools-tab-bar {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  margin-bottom: 1.25rem;
+  background: linear-gradient(135deg,
+    rgba(30, 38, 62, 0.6) 0%,
+    rgba(22, 26, 44, 0.4) 100%);
+  border: 1px solid rgba(91, 138, 245, 0.12);
+  border-radius: 12px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.dash-window-content .msg-tabs::-webkit-scrollbar,
+.dash-window-content .voice-tabs::-webkit-scrollbar,
+.dash-window-content .prov-tabs::-webkit-scrollbar,
+.dash-window-content .tiers-tabs::-webkit-scrollbar,
+.dash-window-content .prompts-tabs::-webkit-scrollbar,
+.dash-window-content .eval-tabs::-webkit-scrollbar,
+.dash-window-content .image-gen-tabs::-webkit-scrollbar,
+.dash-window-content .batch-tabs::-webkit-scrollbar,
+.dash-window-content .train-tabs::-webkit-scrollbar,
+.dash-window-content .ui-gen-tabs::-webkit-scrollbar,
+.dash-window-content .wf-tabs::-webkit-scrollbar,
+.dash-window-content .deploy-tabs::-webkit-scrollbar,
+.dash-window-content .sec-tabs::-webkit-scrollbar,
+.dash-window-content .mcp-tabs::-webkit-scrollbar,
+.dash-window-content .mem-tabs::-webkit-scrollbar,
+.dash-window-content .sdash-tabs::-webkit-scrollbar,
+.dash-window-content .agents-tab-bar::-webkit-scrollbar,
+.dash-window-content .tools-tab-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Individual tab buttons — ALL prefixed variants */
+
+.dash-window-content .msg-tab,
+.dash-window-content .voice-tab,
+.dash-window-content .prov-tab,
+.dash-window-content .tiers-tab,
+.dash-window-content .prompts-tab,
+.dash-window-content .eval-tab,
+.dash-window-content .image-gen-tab,
+.dash-window-content .batch-tab,
+.dash-window-content .train-tab,
+.dash-window-content .ui-gen-tab,
+.dash-window-content .wf-tab,
+.dash-window-content .deploy-tab,
+.dash-window-content .sec-tab,
+.dash-window-content .mcp-tab,
+.dash-window-content .mem-tab,
+.dash-window-content .sdash-tab,
+.dash-window-content .agents-tab-btn,
+.dash-window-content .tools-tab-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.12rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dash-window-content .msg-tab .material-symbols-outlined,
+.dash-window-content .voice-tab .material-symbols-outlined,
+.dash-window-content .prov-tab .material-symbols-outlined,
+.dash-window-content .tiers-tab .material-symbols-outlined,
+.dash-window-content .prompts-tab .material-symbols-outlined,
+.dash-window-content .eval-tab .material-symbols-outlined,
+.dash-window-content .image-gen-tab .material-symbols-outlined,
+.dash-window-content .batch-tab .material-symbols-outlined,
+.dash-window-content .train-tab .material-symbols-outlined,
+.dash-window-content .ui-gen-tab .material-symbols-outlined,
+.dash-window-content .wf-tab .material-symbols-outlined,
+.dash-window-content .deploy-tab .material-symbols-outlined,
+.dash-window-content .sec-tab .material-symbols-outlined,
+.dash-window-content .mcp-tab .material-symbols-outlined,
+.dash-window-content .mem-tab .material-symbols-outlined,
+.dash-window-content .sdash-tab .material-symbols-outlined,
+.dash-window-content .agents-tab-btn .material-symbols-outlined,
+.dash-window-content .tools-tab-btn .material-symbols-outlined {
+  font-size: 21px;
+}
+
+/* Hover state for all tab variants */
+
+.dash-window-content .msg-tab:hover,
+.dash-window-content .voice-tab:hover,
+.dash-window-content .prov-tab:hover,
+.dash-window-content .tiers-tab:hover,
+.dash-window-content .prompts-tab:hover,
+.dash-window-content .eval-tab:hover,
+.dash-window-content .image-gen-tab:hover,
+.dash-window-content .batch-tab:hover,
+.dash-window-content .train-tab:hover,
+.dash-window-content .ui-gen-tab:hover,
+.dash-window-content .wf-tab:hover,
+.dash-window-content .deploy-tab:hover,
+.dash-window-content .sec-tab:hover,
+.dash-window-content .mcp-tab:hover,
+.dash-window-content .mem-tab:hover,
+.dash-window-content .sdash-tab:hover,
+.dash-window-content .agents-tab-btn:hover,
+.dash-window-content .tools-tab-btn:hover {
+  color: #fff !important;
+  background: rgba(91, 138, 245, 0.1) !important;
+  border-color: rgba(91, 138, 245, 0.15) !important;
+}
+
+/* Active state — all variants including both naming patterns */
+
+.dash-window-content .msg-tab-active,
+.dash-window-content .msg-tab.active,
+.dash-window-content .voice-tab-active,
+.dash-window-content .voice-tab.active,
+.dash-window-content .prov-tab-active,
+.dash-window-content .prov-tab.active,
+.dash-window-content .tiers-tab-active,
+.dash-window-content .tiers-tab.active,
+.dash-window-content .prompts-tab-active,
+.dash-window-content .prompts-tab.active,
+.dash-window-content .eval-tab-active,
+.dash-window-content .eval-tab.active,
+.dash-window-content .image-gen-tab-active,
+.dash-window-content .image-gen-tab.active,
+.dash-window-content .batch-tab-active,
+.dash-window-content .batch-tab.active,
+.dash-window-content .train-tab-active,
+.dash-window-content .train-tab.active,
+.dash-window-content .ui-gen-tab-active,
+.dash-window-content .ui-gen-tab.active,
+.dash-window-content .wf-tab-active,
+.dash-window-content .wf-tab.active,
+.dash-window-content .deploy-tab-active,
+.dash-window-content .deploy-tab.active,
+.dash-window-content .sec-tab-active,
+.dash-window-content .sec-tab.active,
+.dash-window-content .mcp-tab-active,
+.dash-window-content .mcp-tab.active,
+.dash-window-content .mem-tab-active,
+.dash-window-content .mem-tab.active,
+.dash-window-content .sdash-tab-active,
+.dash-window-content .sdash-tab.active,
+.dash-window-content .agents-tab-btn.active,
+.dash-window-content .tools-tab-btn.active {
+  color: #fff !important;
+  background: linear-gradient(135deg,
+    rgba(91, 138, 245, 0.35),
+    rgba(139, 92, 246, 0.25)) !important;
+  border-color: rgba(91, 138, 245, 0.45) !important;
+  box-shadow:
+    0 2px 12px rgba(91, 138, 245, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ===== Per-page content areas — fill remaining space ===== */
+
+.dash-window-content [class$="-content"],
+.dash-window-content .agents-tab-content,
+.dash-window-content .tools-tab-content {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ===== Widget Cards — REAL glassmorphism with color ===== */
+
+.dash-window-content .widget-card,
+.dash-window-content .cmd-card {
+  background: linear-gradient(145deg,
+    rgba(30, 38, 62, 0.7) 0%,
+    rgba(22, 28, 48, 0.5) 100%) !important;
+  border: 1px solid rgba(91, 138, 245, 0.15) !important;
+  border-radius: 14px !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 1.1rem 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle top gradient accent on cards */
+.dash-window-content .widget-card::before,
+.dash-window-content .cmd-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+    rgba(91, 138, 245, 0.4),
+    rgba(139, 92, 246, 0.4),
+    rgba(59, 180, 230, 0.4));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.dash-window-content .widget-card:hover,
+.dash-window-content .cmd-card:hover {
+  border-color: rgba(91, 138, 245, 0.35) !important;
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(91, 138, 245, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dash-window-content .widget-card:hover::before,
+.dash-window-content .cmd-card:hover::before {
+  opacity: 1;
+}
+
+/* Card titles */
+.dash-window-content .widget-card-title,
+.dash-window-content .cmd-card-title,
+.dash-window-content .widget-card h3,
+.dash-window-content .cmd-card h3 {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-weight: 600;
+  font-size: 1.19rem;
+}
+
+.dash-window-content .widget-card-title .material-symbols-outlined,
+.dash-window-content .cmd-card-title .material-symbols-outlined {
+  color: #5b8af5 !important;
+}
+
+/* Card values — big colorful numbers */
+.dash-window-content .widget-card-value,
+.dash-window-content .cmd-stat-value {
+  color: #fff !important;
+  font-weight: 800;
+  font-size: 2rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Card subtitles / descriptions */
+.dash-window-content .widget-card-subtitle,
+.dash-window-content .cmd-card-desc {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 1.06rem;
+}
+
+/* ===== Widget Grid — Responsive ===== */
+
+.dash-window-content .widget-grid,
+.dash-window-content .cmd-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.dash-window-content .widget-grid-2 {
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+}
+
+/* ===== Generic cards inside pages ===== */
+
+.dash-window-content [class$="-card"],
+.dash-window-content [class$="-panel"] {
+  border-radius: 12px;
+  border: 1px solid rgba(91, 138, 245, 0.1);
+  background: rgba(24, 28, 46, 0.5);
+}
+
+/* ===== Quick Action Buttons — Colored ===== */
+
+.dash-window-content .quick-action-btn {
+  background: linear-gradient(135deg,
+    rgba(30, 38, 62, 0.6) 0%,
+    rgba(22, 28, 48, 0.4) 100%) !important;
+  border: 1px solid rgba(91, 138, 245, 0.15) !important;
+  border-radius: 10px !important;
+  padding: 0.65rem 1rem;
+  transition: all 0.2s ease;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.dash-window-content .quick-action-btn:hover {
+  background: linear-gradient(135deg,
+    rgba(91, 138, 245, 0.2) 0%,
+    rgba(139, 92, 246, 0.15) 100%) !important;
+  border-color: rgba(91, 138, 245, 0.4) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 16px rgba(91, 138, 245, 0.15);
+  transform: translateY(-1px);
+}
+
+.dash-window-content .quick-action-btn .material-symbols-outlined {
+  color: #5b8af5;
+}
+
+/* ===== Status Indicators — Colored ===== */
+
+.dash-window-content .status-online,
+.dash-window-content [class*="status-success"] {
+  color: #34d399 !important;
+}
+
+.dash-window-content .status-error,
+.dash-window-content [class*="status-error"] {
+  color: #f87171 !important;
+}
+
+.dash-window-content .status-warning,
+.dash-window-content [class*="status-warn"] {
+  color: #fbbf24 !important;
+}
+
+/* ===== Buttons — All page-specific ===== */
+
+.dash-window-content button[class$="-btn"],
+.dash-window-content .agents-refresh-btn,
+.dash-window-content .tools-refresh-btn {
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+/* Refresh / primary buttons */
+.dash-window-content .cmd-refresh-btn,
+.dash-window-content .agents-refresh-btn,
+.dash-window-content .tools-refresh-btn {
+  background: linear-gradient(135deg,
+    rgba(91, 138, 245, 0.2),
+    rgba(91, 138, 245, 0.1)) !important;
+  border: 1px solid rgba(91, 138, 245, 0.3) !important;
+  color: #5b8af5 !important;
+  padding: 0.45rem 1rem;
+}
+
+.dash-window-content .cmd-refresh-btn:hover,
+.dash-window-content .agents-refresh-btn:hover,
+.dash-window-content .tools-refresh-btn:hover {
+  background: linear-gradient(135deg,
+    rgba(91, 138, 245, 0.3),
+    rgba(91, 138, 245, 0.2)) !important;
+  border-color: rgba(91, 138, 245, 0.5) !important;
+  color: #fff !important;
+  box-shadow: 0 0 16px rgba(91, 138, 245, 0.2);
+}
+
+/* ===== View All links ===== */
+
+.dash-window-content a,
+.dash-window-content [class$="-link"] {
+  color: #5b8af5;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.dash-window-content a:hover,
+.dash-window-content [class$="-link"]:hover {
+  color: #93b4ff;
+  text-shadow: 0 0 8px rgba(91, 138, 245, 0.3);
+}
+
+/* ===== Form Elements ===== */
+
+.dash-window-content input[type="text"],
+.dash-window-content input[type="number"],
+.dash-window-content input[type="url"],
+.dash-window-content input[type="email"],
+.dash-window-content input[type="password"],
+.dash-window-content input[type="search"],
+.dash-window-content textarea,
+.dash-window-content select {
+  background: rgba(18, 22, 38, 0.6);
+  border: 1px solid rgba(91, 138, 245, 0.15);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  color: var(--color-text, #e0e0e0);
+  font-size: 1.15rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dash-window-content input:focus,
+.dash-window-content textarea:focus,
+.dash-window-content select:focus {
+  border-color: #5b8af5;
+  box-shadow: 0 0 0 3px rgba(91, 138, 245, 0.15), 0 0 12px rgba(91, 138, 245, 0.1);
+}
+
+/* ===== Tables ===== */
+
+.dash-window-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.12rem;
+}
+
+.dash-window-content thead th {
+  text-align: left;
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5b8af5;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 2px solid rgba(91, 138, 245, 0.15);
+  position: sticky;
+  top: 0;
+  background: rgba(14, 16, 26, 0.98);
+  z-index: 1;
+}
+
+.dash-window-content tbody tr {
+  transition: background 0.15s ease;
+}
+
+.dash-window-content tbody tr:nth-child(even) {
+  background: rgba(91, 138, 245, 0.03);
+}
+
+.dash-window-content tbody tr:hover {
+  background: rgba(91, 138, 245, 0.08);
+}
+
+.dash-window-content tbody td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid rgba(91, 138, 245, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ===== Status badges — Colored pills ===== */
+
+.dash-window-content .status-badge {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
+/* ===== Budget bar ===== */
+
+.dash-window-content .budget-bar {
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(30, 38, 62, 0.6);
+  height: 8px;
+}
+
+.dash-window-content .budget-bar-fill {
+  background: linear-gradient(90deg, #5b8af5, #8b5cf6) !important;
+  border-radius: 8px;
+  transition: width 0.3s ease;
+}
+
+/* ===== Empty state ===== */
+
+.dash-window-content .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.35);
+  flex: 1;
+}
+
+.dash-window-content .empty-state .material-symbols-outlined {
+  font-size: 52px;
+  margin-bottom: 0.85rem;
+  color: rgba(91, 138, 245, 0.3);
+}
+
+/* ===== Loading skeleton ===== */
+
+.dash-window-content .skeleton {
+  background: linear-gradient(90deg,
+    rgba(91, 138, 245, 0.05) 25%,
+    rgba(91, 138, 245, 0.12) 50%,
+    rgba(91, 138, 245, 0.05) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ===== Activity feed ===== */
+
+.dash-window-content .activity-feed {
+  max-height: 240px;
+}
+
+.dash-window-content .activity-item {
+  border-bottom: 1px solid rgba(91, 138, 245, 0.06);
+  padding: 0.5rem 0;
+}
+
+/* ===== Per-page stat badges ===== */
+
+.dash-window-content [class$="-stat"],
+.dash-window-content [class$="-header-stats"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ===== LIGHT MODE ===== */
+
+.light-mode .dash-window-content .widget-card,
+.light-mode .dash-window-content .cmd-card {
+  background: linear-gradient(145deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(248, 250, 255, 0.85) 100%) !important;
+  border-color: rgba(43, 90, 185, 0.15) !important;
+  backdrop-filter: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.light-mode .dash-window-content .widget-card:hover,
+.light-mode .dash-window-content .cmd-card:hover {
+  border-color: rgba(43, 90, 185, 0.3) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 0 16px rgba(43, 90, 185, 0.05);
+}
+
+.light-mode .dash-window-content .widget-card-value,
+.light-mode .dash-window-content .cmd-stat-value {
+  color: #111 !important;
+  text-shadow: none;
+}
+
+/* Light mode tab bars */
+.light-mode .dash-window-content .msg-tabs,
+.light-mode .dash-window-content .voice-tabs,
+.light-mode .dash-window-content .prov-tabs,
+.light-mode .dash-window-content .tiers-tabs,
+.light-mode .dash-window-content .prompts-tabs,
+.light-mode .dash-window-content .eval-tabs,
+.light-mode .dash-window-content .image-gen-tabs,
+.light-mode .dash-window-content .batch-tabs,
+.light-mode .dash-window-content .train-tabs,
+.light-mode .dash-window-content .ui-gen-tabs,
+.light-mode .dash-window-content .wf-tabs,
+.light-mode .dash-window-content .deploy-tabs,
+.light-mode .dash-window-content .sec-tabs,
+.light-mode .dash-window-content .mcp-tabs,
+.light-mode .dash-window-content .mem-tabs,
+.light-mode .dash-window-content .sdash-tabs,
+.light-mode .dash-window-content .agents-tab-bar,
+.light-mode .dash-window-content .tools-tab-bar {
+  background: linear-gradient(135deg,
+    rgba(240, 242, 252, 0.8) 0%,
+    rgba(232, 236, 248, 0.6) 100%);
+  border-color: rgba(43, 90, 185, 0.1);
+}
+
+/* Light mode tab buttons */
+.light-mode .dash-window-content .msg-tab,
+.light-mode .dash-window-content .voice-tab,
+.light-mode .dash-window-content .prov-tab,
+.light-mode .dash-window-content .tiers-tab,
+.light-mode .dash-window-content .prompts-tab,
+.light-mode .dash-window-content .eval-tab,
+.light-mode .dash-window-content .image-gen-tab,
+.light-mode .dash-window-content .batch-tab,
+.light-mode .dash-window-content .train-tab,
+.light-mode .dash-window-content .ui-gen-tab,
+.light-mode .dash-window-content .wf-tab,
+.light-mode .dash-window-content .deploy-tab,
+.light-mode .dash-window-content .sec-tab,
+.light-mode .dash-window-content .mcp-tab,
+.light-mode .dash-window-content .mem-tab,
+.light-mode .dash-window-content .sdash-tab,
+.light-mode .dash-window-content .agents-tab-btn,
+.light-mode .dash-window-content .tools-tab-btn {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.light-mode .dash-window-content [class$="-tab-active"],
+.light-mode .dash-window-content [class$="-tab"].active,
+.light-mode .dash-window-content .agents-tab-btn.active,
+.light-mode .dash-window-content .tools-tab-btn.active {
+  color: #111 !important;
+  background: linear-gradient(135deg,
+    rgba(43, 90, 185, 0.12),
+    rgba(139, 92, 246, 0.06)) !important;
+  border-color: rgba(43, 90, 185, 0.25) !important;
+}
+
+.light-mode .dash-window-content input[type="text"],
+.light-mode .dash-window-content input[type="number"],
+.light-mode .dash-window-content textarea,
+.light-mode .dash-window-content select {
+  background: rgba(245, 247, 252, 0.8);
+  border-color: rgba(43, 90, 185, 0.12);
+  color: #333;
+}
+
+.light-mode .dash-window-content thead th {
+  color: #2b5ab9;
+  background: rgba(248, 250, 255, 0.98);
+  border-bottom-color: rgba(43, 90, 185, 0.12);
+}
+
+.light-mode .dash-window-content tbody td {
+  border-bottom-color: rgba(43, 90, 185, 0.06);
+  color: #444;
+}
+
+.light-mode .dash-window-content .dashboard-page-header,
+.light-mode .dash-window-content [class$="-header"] {
+  border-bottom-color: rgba(43, 90, 185, 0.12);
+}
+
+.light-mode .dash-window-content .dashboard-page-header h2,
+.light-mode .dash-window-content [class$="-header"] h2 {
+  color: #111;
+}
+
+.light-mode .dash-window-content .empty-state {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.light-mode .dash-window-content .quick-action-btn {
+  background: rgba(240, 242, 252, 0.8) !important;
+  border-color: rgba(43, 90, 185, 0.12) !important;
+}
+
+.light-mode .dash-window-content .quick-action-btn:hover {
+  background: rgba(43, 90, 185, 0.08) !important;
+  border-color: rgba(43, 90, 185, 0.25) !important;
+}
+
+/* ============================================================
+   PER-GROUP ACCENT COLORS — Branded Fusion Swarms Palette
+   Each dashboard group gets its own vibrant accent color
+   ============================================================ */
+
+/* --- Core (Dashboard, Messaging, Voice) — Electric Blue #3B82F6 --- */
+.dash-window-content .dashboard-page .widget-card::before,
+.dash-window-content .msg-dashboard .widget-card::before,
+.dash-window-content .msg-dashboard [class$="-card"]::before,
+.dash-window-content .voice-dashboard .widget-card::before,
+.dash-window-content .voice-dashboard [class$="-card"]::before {
+  background: linear-gradient(90deg, #3B82F6, #60A5FA, #3B82F6) !important;
+}
+
+/* --- AI & Models (Providers, Tiers, Prompts, Evaluation) — Violet #8B5CF6 --- */
+.dash-window-content .prov-dashboard [class$="-card"]::before,
+.dash-window-content .tiers-dashboard [class$="-card"]::before,
+.dash-window-content .prompts-dashboard [class$="-card"]::before,
+.dash-window-content .eval-dashboard [class$="-card"]::before {
+  background: linear-gradient(90deg, #8B5CF6, #A78BFA, #8B5CF6) !important;
+}
+.dash-window-content .prov-dashboard [class$="-card"]:hover,
+.dash-window-content .tiers-dashboard [class$="-card"]:hover,
+.dash-window-content .prompts-dashboard [class$="-card"]:hover,
+.dash-window-content .eval-dashboard [class$="-card"]:hover {
+  border-color: rgba(139, 92, 246, 0.35) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(139, 92, 246, 0.08);
+}
+
+/* --- Generation (Image Gen, Batch, Training, UI Gen) — Emerald #10B981 --- */
+.dash-window-content .image-gen-dashboard [class$="-card"]::before,
+.dash-window-content .image-gen-dashboard [class$="-panel"]::before,
+.dash-window-content .batch-dashboard [class$="-card"]::before,
+.dash-window-content .train-dashboard [class$="-card"]::before,
+.dash-window-content .ui-gen-dashboard [class$="-card"]::before,
+.dash-window-content .ui-gen-dashboard [class$="-panel"]::before {
+  background: linear-gradient(90deg, #10B981, #34D399, #10B981) !important;
+}
+.dash-window-content .image-gen-dashboard [class$="-card"]:hover,
+.dash-window-content .image-gen-dashboard [class$="-panel"]:hover,
+.dash-window-content .batch-dashboard [class$="-card"]:hover,
+.dash-window-content .train-dashboard [class$="-card"]:hover,
+.dash-window-content .ui-gen-dashboard [class$="-card"]:hover,
+.dash-window-content .ui-gen-dashboard [class$="-panel"]:hover {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(16, 185, 129, 0.08);
+}
+
+/* --- Automation (Workflows, Agents, Tools) — Amber #F59E0B --- */
+.dash-window-content .wf-dashboard [class$="-card"]::before,
+.dash-window-content .dashboard-page.agents-page [class$="-card"]::before {
+  background: linear-gradient(90deg, #F59E0B, #FBBF24, #F59E0B) !important;
+}
+.dash-window-content .wf-dashboard [class$="-card"]:hover {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(245, 158, 11, 0.08);
+}
+
+/* --- Infrastructure (Deploy, Security, MCP, Memory, Settings) — Rose #F43F5E --- */
+.dash-window-content .deploy-dashboard [class$="-card"]::before,
+.dash-window-content .sec-dashboard [class$="-card"]::before,
+.dash-window-content .sec-dashboard [class$="-panel"]::before,
+.dash-window-content .mcp-dashboard [class$="-card"]::before,
+.dash-window-content .mem-dashboard [class$="-card"]::before,
+.dash-window-content .sdash-dashboard [class$="-card"]::before {
+  background: linear-gradient(90deg, #F43F5E, #FB7185, #F43F5E) !important;
+}
+.dash-window-content .deploy-dashboard [class$="-card"]:hover,
+.dash-window-content .sec-dashboard [class$="-card"]:hover,
+.dash-window-content .sec-dashboard [class$="-panel"]:hover,
+.dash-window-content .mcp-dashboard [class$="-card"]:hover,
+.dash-window-content .mem-dashboard [class$="-card"]:hover,
+.dash-window-content .sdash-dashboard [class$="-card"]:hover {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 20px rgba(244, 63, 94, 0.08);
+}
+
+/* ===== Per-group header icon colors ===== */
+.dash-window-content .prov-header h2 .material-symbols-outlined,
+.dash-window-content .tiers-header h2 .material-symbols-outlined,
+.dash-window-content .prompts-header h2 .material-symbols-outlined,
+.dash-window-content .eval-header h2 .material-symbols-outlined {
+  color: #A78BFA !important;
+  filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.3));
+}
+
+.dash-window-content .image-gen-header h2 .material-symbols-outlined,
+.dash-window-content .batch-header h2 .material-symbols-outlined,
+.dash-window-content .train-header h2 .material-symbols-outlined,
+.dash-window-content .ui-gen-header h2 .material-symbols-outlined {
+  color: #34D399 !important;
+  filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.3));
+}
+
+.dash-window-content .wf-header h2 .material-symbols-outlined {
+  color: #FBBF24 !important;
+  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.3));
+}
+
+.dash-window-content .deploy-header h2 .material-symbols-outlined,
+.dash-window-content .sec-header h2 .material-symbols-outlined,
+.dash-window-content .mcp-header h2 .material-symbols-outlined,
+.dash-window-content .mem-header h2 .material-symbols-outlined,
+.dash-window-content .sdash-header h2 .material-symbols-outlined {
+  color: #FB7185 !important;
+  filter: drop-shadow(0 0 4px rgba(244, 63, 94, 0.3));
+}
+
+/* ===== Per-group active tab accents ===== */
+.dash-window-content .prov-tab.active,
+.dash-window-content .tiers-tab.active,
+.dash-window-content .prompts-tab.active,
+.dash-window-content .eval-tab.active {
+  background: linear-gradient(135deg,
+    rgba(139, 92, 246, 0.35),
+    rgba(167, 139, 250, 0.25)) !important;
+  border-color: rgba(139, 92, 246, 0.45) !important;
+  box-shadow: 0 2px 12px rgba(139, 92, 246, 0.2);
+}
+
+.dash-window-content .image-gen-tab.active,
+.dash-window-content .batch-tab.active,
+.dash-window-content .train-tab.active,
+.dash-window-content .ui-gen-tab.active {
+  background: linear-gradient(135deg,
+    rgba(16, 185, 129, 0.35),
+    rgba(52, 211, 153, 0.25)) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  box-shadow: 0 2px 12px rgba(16, 185, 129, 0.2);
+}
+
+.dash-window-content .wf-tab.active {
+  background: linear-gradient(135deg,
+    rgba(245, 158, 11, 0.35),
+    rgba(251, 191, 36, 0.25)) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.2);
+}
+
+.dash-window-content .deploy-tab.active,
+.dash-window-content .sec-tab.active,
+.dash-window-content .mcp-tab.active,
+.dash-window-content .mem-tab.active,
+.dash-window-content .sdash-tab.active {
+  background: linear-gradient(135deg,
+    rgba(244, 63, 94, 0.35),
+    rgba(251, 113, 133, 0.25)) !important;
+  border-color: rgba(244, 63, 94, 0.45) !important;
+  box-shadow: 0 2px 12px rgba(244, 63, 94, 0.2);
+}
+
+/* ============================================================
+   STAT VALUE COLOR GRADIENTS — Vivid numbers per group
+   ============================================================ */
+
+.dash-window-content .prov-dashboard .widget-card-value,
+.dash-window-content .tiers-dashboard .widget-card-value,
+.dash-window-content .eval-dashboard .widget-card-value {
+  background: linear-gradient(135deg, #8B5CF6, #C4B5FD);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dash-window-content .image-gen-dashboard .widget-card-value,
+.dash-window-content .batch-dashboard .widget-card-value,
+.dash-window-content .train-dashboard .widget-card-value {
+  background: linear-gradient(135deg, #10B981, #6EE7B7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dash-window-content .wf-dashboard .widget-card-value {
+  background: linear-gradient(135deg, #F59E0B, #FDE68A);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dash-window-content .deploy-dashboard .widget-card-value,
+.dash-window-content .sec-dashboard .widget-card-value,
+.dash-window-content .mcp-dashboard .widget-card-value,
+.dash-window-content .mem-dashboard .widget-card-value {
+  background: linear-gradient(135deg, #F43F5E, #FCA5A5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============================================================
+   TOGGLE / SWITCH — Universal styled toggle for all dashboards
+   ============================================================ */
+
+.dash-window-content .toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.dash-window-content .toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.dash-window-content .toggle-switch .toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 38, 62, 0.8);
+  border: 1px solid rgba(91, 138, 245, 0.15);
+  border-radius: 22px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.dash-window-content .toggle-switch .toggle-slider::before {
+  content: "";
+  position: absolute;
+  height: 16px;
+  width: 16px;
+  left: 2px;
+  bottom: 2px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  transition: all 0.25s ease;
+}
+
+.dash-window-content .toggle-switch input:checked + .toggle-slider {
+  background: linear-gradient(135deg, rgba(91, 138, 245, 0.6), rgba(139, 92, 246, 0.4));
+  border-color: rgba(91, 138, 245, 0.5);
+  box-shadow: 0 0 12px rgba(91, 138, 245, 0.2);
+}
+
+.dash-window-content .toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(18px);
+  background: #fff;
+  box-shadow: 0 0 6px rgba(91, 138, 245, 0.3);
+}
+
+/* ============================================================
+   PROGRESS BARS — Animated gradient fills
+   ============================================================ */
+
+.dash-window-content .progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(30, 38, 62, 0.6);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dash-window-content .progress-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #5b8af5, #8b5cf6, #5b8af5);
+  background-size: 200% 100%;
+  animation: progress-shimmer 2s linear infinite;
+  transition: width 0.5s ease;
+}
+
+@keyframes progress-shimmer {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+/* ============================================================
+   TOOLTIP — Hover info for icon buttons
+   ============================================================ */
+
+.dash-window-content [data-tooltip] {
+  position: relative;
+}
+
+.dash-window-content [data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: rgba(14, 16, 26, 0.95);
+  border: 1px solid rgba(91, 138, 245, 0.2);
+  border-radius: 6px;
+  font-size: 1.0rem;
+  color: #fff;
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================
+   ANIMATED PULSE DOT — For live status indicators
+   ============================================================ */
+
+.dash-window-content .pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex-shrink: 0;
+}
+
+.dash-window-content .pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #22c55e;
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+.dash-window-content .pulse-dot.error {
+  background: #ef4444;
+}
+.dash-window-content .pulse-dot.error::after {
+  border-color: #ef4444;
+}
+.dash-window-content .pulse-dot.warning {
+  background: #f59e0b;
+}
+.dash-window-content .pulse-dot.warning::after {
+  border-color: #f59e0b;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* ============================================================
+   FUSION SWARMS BRANDING — Logo accent + page watermarks
+   ============================================================ */
+
+.dash-window-content .dashboard-page::after,
+.dash-window-content [class$="-dashboard"]::after {
+  content: "FUSION SWARMS";
+  position: fixed;
+  bottom: 16px;
+  right: 24px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(91, 138, 245, 0.06);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== Responsive: Large Monitor (>1440px) ===== */
+
+@media (min-width: 1440px) {
+  .dash-window-content .widget-grid,
+  .dash-window-content .cmd-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .dash-window-content .widget-grid-2 {
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  }
+}
+
+/* ===== Responsive: Tablet (768-1024px) ===== */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .dash-window-content .dashboard-page,
+  .dash-window-content [class$="-dashboard"] {
+    padding: 0.85rem 1rem;
+  }
+
+  .dash-window-content .widget-grid,
+  .dash-window-content .cmd-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.7rem;
+  }
+}
+
+/* ===== Responsive: Mobile (<768px) ===== */
+
+@media (max-width: 767px) {
+  .dash-window-content .dashboard-page,
+  .dash-window-content [class$="-dashboard"] {
+    padding: 0.6rem 0.7rem;
+  }
+
+  .dash-window-content .widget-grid,
+  .dash-window-content .widget-grid-2,
+  .dash-window-content .cmd-grid {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .dash-window-content .dashboard-page-header h2,
+  .dash-window-content [class$="-header"] h2 {
+    font-size: 1.44rem;
+  }
+}

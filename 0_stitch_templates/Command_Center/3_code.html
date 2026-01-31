@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Command Center Beta</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#136dec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0f141a",
+                        "arch-grey": "#282f39",
+                        "status-green": "#0bda5e",
+                        "status-red": "#fa6238",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .arch-gradient-border {
+            border: 1px solid rgba(19, 109, 236, 0.3);
+        }
+        .circular-gauge {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+        .terminal-text {
+            font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+            font-size: 0.75rem;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 bg-background-dark/95 backdrop-blur-md border-b border-primary/20">
+<div class="flex items-center p-4 justify-between">
+<div class="flex items-center gap-3">
+<div class="text-primary flex size-8 items-center justify-center border border-primary/40 rounded" data-icon="terminal">
+<span class="material-symbols-outlined text-xl">terminal</span>
+</div>
+<div>
+<h2 class="text-white text-xs font-bold leading-tight tracking-[0.1em] font-display">COMMAND CENTER // BETA</h2>
+<p class="text-primary text-[10px] font-mono uppercase tracking-widest">Host: Arch-Wayland-01</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-status-green text-sm" title="Wake Word Active">mic</span>
+<span class="material-symbols-outlined text-primary text-sm" title="STT Ready">settings_voice</span>
+<span class="material-symbols-outlined text-primary text-sm" title="TTS Ready">volume_up</span>
+</div>
+<p class="text-[#9da8b9] text-[10px] font-bold font-mono">v0.8.2</p>
+</div>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto pb-8">
+<!-- System Health Stats -->
+<div class="flex flex-wrap gap-2 p-4">
+<div class="flex min-w-[100px] flex-1 flex-col gap-1 rounded bg-arch-grey p-3 border-l-2 border-primary">
+<p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">CPU</p>
+<div class="flex items-end justify-between">
+<p class="text-white text-xl font-bold font-mono">42%</p>
+<p class="text-status-red text-[10px] font-medium">-2%</p>
+</div>
+</div>
+<div class="flex min-w-[100px] flex-1 flex-col gap-1 rounded bg-arch-grey p-3 border-l-2 border-status-green">
+<p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">RAM</p>
+<div class="flex items-end justify-between">
+<p class="text-white text-xl font-bold font-mono">5.8G</p>
+<p class="text-status-green text-[10px] font-medium">+5%</p>
+</div>
+</div>
+<div class="flex min-w-[100px] flex-1 flex-col gap-1 rounded bg-arch-grey p-3 border-l-2 border-cyan-400">
+<p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">TEMP</p>
+<div class="flex items-end justify-between">
+<p class="text-white text-xl font-bold font-mono">54°C</p>
+<p class="text-status-green text-[10px] font-medium">+1%</p>
+</div>
+</div>
+</div>
+<!-- Section: Daily Budget Circular Gauge -->
+<div class="px-4 py-2">
+<div class="bg-arch-grey rounded-lg p-6 flex flex-col items-center gap-4 border border-primary/10">
+<div class="flex justify-between w-full items-center">
+<h3 class="text-white text-[10px] font-bold tracking-[0.2em] uppercase">Daily API Budget</h3>
+<span class="material-symbols-outlined text-primary text-sm">monetization_on</span>
+</div>
+<div class="circular-gauge">
+<svg class="gauge-svg w-full h-full" viewbox="0 0 36 36">
+<path class="text-gray-700 stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="2.5"></path>
+<path class="text-primary stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="64, 100" stroke-linecap="butt" stroke-width="2.5"></path>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-2xl font-bold font-mono">64%</span>
+<span class="text-[8px] text-gray-400 uppercase">Consumed</span>
+</div>
+</div>
+<div class="w-full flex flex-col gap-2">
+<div class="flex justify-between items-center text-[10px] font-mono text-gray-400">
+<span>$12.80 USED</span>
+<span>LIMIT: $20.00</span>
+</div>
+<div class="h-1 w-full bg-gray-700 rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 64%;"></div>
+</div>
+<p class="text-primary/70 text-[9px] font-mono text-center mt-1 uppercase tracking-tighter">Cycle resets in 04h 22m 11s</p>
+</div>
+</div>
+</div>
+<!-- Quick Actions Grid 2x3 -->
+<div class="px-4 pt-6">
+<h3 class="text-white text-[10px] font-bold tracking-[0.2em] uppercase mb-3 px-1">Quick Actions</h3>
+<div class="grid grid-cols-3 gap-2">
+<button class="flex flex-col items-center justify-center gap-2 bg-arch-grey border border-primary/20 p-4 rounded active:bg-primary/40 active:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary">bolt</span>
+<span class="text-[9px] font-bold uppercase tracking-tight">Deploy</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-2 bg-arch-grey border border-primary/20 p-4 rounded active:bg-primary/40 active:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary">security</span>
+<span class="text-[9px] font-bold uppercase tracking-tight">Secure</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-2 bg-arch-grey border border-primary/20 p-4 rounded active:bg-primary/40 active:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary">sync</span>
+<span class="text-[9px] font-bold uppercase tracking-tight">Sync</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-2 bg-arch-grey border border-primary/20 p-4 rounded active:bg-primary/40 active:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary">restart_alt</span>
+<span class="text-[9px] font-bold uppercase tracking-tight">Reboot</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-2 bg-arch-grey border border-primary/20 p-4 rounded active:bg-primary/40 active:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary">cleaning_services</span>
+<span class="text-[9px] font-bold uppercase tracking-tight">Clear</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-2 bg-arch-grey border border-primary/20 p-4 rounded active:bg-primary/40 active:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary">terminal</span>
+<span class="text-[9px] font-bold uppercase tracking-tight">Shell</span>
+</button>
+</div>
+</div>
+<!-- Active Agents / Providers -->
+<div class="px-4 pt-6">
+<h3 class="text-white text-[10px] font-bold tracking-[0.2em] uppercase mb-3 px-1">Active Providers</h3>
+<div class="space-y-2">
+<div class="flex items-center justify-between bg-arch-grey p-3 rounded border-l-2 border-primary">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-status-green"></div>
+<p class="text-xs font-bold font-mono">OpenAI-GPT-4o</p>
+</div>
+<p class="text-[10px] font-mono text-gray-500">Latency: 142ms</p>
+</div>
+<div class="flex items-center justify-between bg-arch-grey p-3 rounded border-l-2 border-primary">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-status-green"></div>
+<p class="text-xs font-bold font-mono">Local-Llama-3</p>
+</div>
+<p class="text-[10px] font-mono text-gray-500">Latency: 12ms</p>
+</div>
+<div class="flex items-center justify-between bg-arch-grey p-3 rounded border-l-2 border-gray-600 opacity-60">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-gray-600"></div>
+<p class="text-xs font-bold font-mono text-gray-400">Anthropic-Claude</p>
+</div>
+<p class="text-[10px] font-mono text-gray-600">Disconnected</p>
+</div>
+</div>
+</div>
+<!-- Messaging Console Fragment -->
+<div class="px-4 pt-6 pb-2">
+<div class="bg-black/40 border border-primary/20 rounded p-3">
+<div class="flex justify-between items-center mb-2 border-b border-primary/10 pb-1">
+<span class="text-[9px] font-mono text-primary uppercase">System Logs</span>
+<div class="flex gap-1">
+<div class="w-1.5 h-1.5 rounded-full bg-status-red/50"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-yellow-500/50"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-status-green/50"></div>
+</div>
+</div>
+<div class="terminal-text space-y-1 overflow-hidden h-24">
+<p class="text-gray-500">[14:20:01] <span class="text-primary">INFO</span>: Connection established to Local-Llama-3</p>
+<p class="text-gray-500">[14:20:05] <span class="text-status-green">SUCCESS</span>: Task "Analyze Logs" completed by Agent-01</p>
+<p class="text-gray-500">[14:21:12] <span class="text-primary">INFO</span>: Budget updated - current usage 64%</p>
+<p class="text-gray-500">[14:22:15] <span class="text-yellow-500">WARN</span>: Anthropic endpoint unreachable</p>
+<p class="text-gray-300 animate-pulse">[14:22:18] <span class="text-primary">WAITING</span>: Listening for wake word...</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar (iOS Style but KDE aesthetics) -->
+<nav class="bg-background-dark border-t border-primary/20 px-6 py-2">
+<div class="flex justify-between items-center max-w-md mx-auto">
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-2xl">dashboard</span>
+<span class="text-[8px] font-bold uppercase tracking-widest">Main</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-500 active:text-primary">
+<span class="material-symbols-outlined text-2xl">smart_toy</span>
+<span class="text-[8px] font-bold uppercase tracking-widest">Agents</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-500 active:text-primary">
+<span class="material-symbols-outlined text-2xl">monitoring</span>
+<span class="text-[8px] font-bold uppercase tracking-widest">Metrics</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-500 active:text-primary">
+<span class="material-symbols-outlined text-2xl">settings_applications</span>
+<span class="text-[8px] font-bold uppercase tracking-widest">Config</span>
+</button>
+</div>
+</nav>
+</body></html>

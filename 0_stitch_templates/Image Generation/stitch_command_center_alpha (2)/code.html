@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Image Gen: Nord Tech Lab</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "nord0": "#2e3440",
+                        "nord1": "#3b4252",
+                        "nord2": "#434c5e",
+                        "nord3": "#4c566a",
+                        "nord4": "#d8dee9",
+                        "nord5": "#e5e9f0",
+                        "nord6": "#eceff4",
+                        "nord7": "#8fbcbb",
+                        "nord8": "#88c0d0",
+                        "nord9": "#81a1c1",
+                        "nord10": "#5e81ac",
+                        "nord11": "#bf616a",
+                        "nord12": "#d08770",
+                        "nord13": "#ebcb8b",
+                        "nord14": "#a3be8c",
+                        "nord15": "#b48ead",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-nord0 text-nord4 antialiased;
+                font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #2e3440;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4c566a;
+            border-radius: 2px;
+        }
+        .nord-glass {
+            background: rgba(46, 52, 64, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(216, 222, 233, 0.1);
+        }
+        .toggle-checkbox:checked {
+            @apply right-0 bg-nord8;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            @apply bg-nord3;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-sans">
+<div class="relative min-h-screen flex flex-col bg-nord0">
+<header class="flex items-center justify-between px-4 py-3 border-b border-nord2 bg-nord1/50 sticky top-0 z-50">
+<div class="flex items-center gap-2">
+<div class="size-6 bg-nord8 rounded-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-nord0 text-sm">filter_hdr</span>
+</div>
+<h1 class="text-sm font-semibold tracking-tight text-nord6 uppercase">Nord Tech Lab</h1>
+</div>
+<div class="flex gap-2">
+<div class="px-2 py-0.5 rounded border border-nord3 bg-nord2/30 flex items-center gap-1.5">
+<div class="size-1.5 rounded-full bg-nord14 animate-pulse"></div>
+<span class="text-[10px] font-mono text-nord4 uppercase">Active: 4</span>
+</div>
+<div class="px-2 py-0.5 rounded border border-nord3 bg-nord2/30 flex items-center gap-1.5">
+<span class="text-[10px] font-mono text-nord4 uppercase tracking-tighter">IMG_GEN: 1,429</span>
+</div>
+</div>
+</header>
+<nav class="flex border-b border-nord2 bg-nord1/30 px-2 overflow-x-auto custom-scrollbar">
+<button class="px-4 py-3 text-xs font-medium text-nord3 border-b-2 border-transparent hover:text-nord5 transition-colors whitespace-nowrap">Generation</button>
+<button class="px-4 py-3 text-xs font-medium text-nord3 border-b-2 border-transparent hover:text-nord5 transition-colors whitespace-nowrap">Canvas</button>
+<button class="px-4 py-3 text-xs font-medium text-nord3 border-b-2 border-transparent hover:text-nord5 transition-colors whitespace-nowrap">Gallery</button>
+<button class="px-4 py-3 text-xs font-medium text-nord8 border-b-2 border-nord8 bg-nord2/20 whitespace-nowrap">Settings</button>
+<button class="px-4 py-3 text-xs font-medium text-nord3 border-b-2 border-transparent hover:text-nord5 transition-colors whitespace-nowrap">Models</button>
+</nav>
+<main class="flex-1 overflow-y-auto p-4 space-y-6">
+<section>
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-nord9 text-lg">memory</span>
+<h2 class="text-xs font-bold text-nord9 uppercase tracking-widest">Model Configuration</h2>
+</div>
+<div class="space-y-4 bg-nord1/40 rounded-lg p-4 border border-nord2">
+<div class="space-y-2">
+<label class="text-[10px] uppercase font-bold text-nord3">Active Base Model</label>
+<div class="relative">
+<select class="w-full bg-nord2 border-nord3 text-nord5 text-sm rounded px-3 py-2 appearance-none focus:ring-1 focus:ring-nord8 outline-none">
+<option>Stable Diffusion XL v1.0 [Official]</option>
+<option>Nordic Diffusion v4.2</option>
+<option>Minimalist Abstract v2</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-nord3 pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="space-y-4 pt-2">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-sm font-medium text-nord5">Enable Xformers</p>
+<p class="text-[10px] text-nord3">Optimize memory usage for faster generation</p>
+</div>
+<div class="relative inline-block w-10 h-5 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-nord4 border-2 border-transparent appearance-none cursor-pointer checked:right-0 right-5 transition-all duration-200 ease-in-out" id="toggle1" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-nord2 cursor-pointer transition-colors" for="toggle1"></label>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between">
+<p class="text-[10px] uppercase font-bold text-nord3">Inference Steps</p>
+<p class="text-[10px] font-mono text-nord8">25</p>
+</div>
+<input class="w-full h-1.5 bg-nord2 rounded-lg appearance-none cursor-pointer accent-nord8" max="100" min="1" type="range" value="25"/>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-nord9 text-lg">key</span>
+<h2 class="text-xs font-bold text-nord9 uppercase tracking-widest">API &amp; Integration</h2>
+</div>
+<div class="space-y-4 bg-nord1/40 rounded-lg p-4 border border-nord2">
+<div class="space-y-2">
+<label class="text-[10px] uppercase font-bold text-nord3">NordTech Cloud Key</label>
+<div class="flex gap-2">
+<input class="flex-1 bg-nord2 border-nord3 text-nord5 text-sm rounded px-3 py-2 focus:ring-1 focus:ring-nord8 outline-none" readonly="" type="password" value="••••••••••••••••"/>
+<button class="bg-nord3 hover:bg-nord10 text-nord6 px-3 rounded transition-colors flex items-center">
+<span class="material-symbols-outlined text-lg">visibility</span>
+</button>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-[10px] uppercase font-bold text-nord3">Image Hosting Endpoint</label>
+<input class="w-full bg-nord2 border-nord3 text-nord5 text-sm rounded px-3 py-2 focus:ring-1 focus:ring-nord8 outline-none" placeholder="https://api.nordtech.io/v1/storage" type="text"/>
+</div>
+</div>
+</section>
+<section>
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-nord9 text-lg">folder_open</span>
+<h2 class="text-xs font-bold text-nord9 uppercase tracking-widest">Storage Paths</h2>
+</div>
+<div class="space-y-3 bg-nord1/40 rounded-lg p-4 border border-nord2">
+<div class="flex items-center justify-between p-2 rounded bg-nord0/50 border border-nord2">
+<div class="flex items-center gap-2 overflow-hidden">
+<span class="material-symbols-outlined text-nord3 text-sm">home</span>
+<span class="text-xs font-mono text-nord4 truncate">/home/arch/gen/output</span>
+</div>
+<span class="material-symbols-outlined text-nord3 text-sm cursor-pointer">edit</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-nord0/50 border border-nord2">
+<div class="flex items-center gap-2 overflow-hidden">
+<span class="material-symbols-outlined text-nord3 text-sm">database</span>
+<span class="text-xs font-mono text-nord4 truncate">/mnt/models/checkpoints</span>
+</div>
+<span class="material-symbols-outlined text-nord3 text-sm cursor-pointer">edit</span>
+</div>
+</div>
+</section>
+</main>
+<footer class="bg-nord0 border-t border-nord2">
+<div class="flex items-center justify-between px-3 py-1.5 bg-nord1/80 border-b border-nord2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-nord8 text-sm">terminal</span>
+<span class="text-[10px] font-bold text-nord5 uppercase tracking-wider">Console Log</span>
+</div>
+<div class="flex gap-1.5">
+<div class="size-2 rounded-full bg-nord11/50"></div>
+<div class="size-2 rounded-full bg-nord13/50"></div>
+<div class="size-2 rounded-full bg-nord14/50"></div>
+</div>
+</div>
+<div class="h-28 overflow-y-auto p-3 font-mono text-[10px] leading-relaxed text-nord4/80 bg-black/20">
+<p><span class="text-nord14">[08:42:01]</span> <span class="text-nord9">INFO:</span> Successfully loaded model 'SDXL_v1.0'</p>
+<p><span class="text-nord14">[08:42:04]</span> <span class="text-nord9">INFO:</span> VAE weights initialized (402MB)</p>
+<p><span class="text-nord14">[08:45:12]</span> <span class="text-nord13">WARN:</span> Low memory detected. Purging cache...</p>
+<p><span class="text-nord14">[09:01:22]</span> <span class="text-nord10">GEN:</span> Image batch #1428 completed in 12.4s</p>
+<p><span class="text-nord14">[09:02:45]</span> <span class="text-nord10">GEN:</span> Starting generation #1429 (512x512, 35 steps)...</p>
+<p class="animate-pulse"><span class="text-nord4">&gt; </span><span class="inline-block w-1.5 h-3 bg-nord4 ml-1"></span></p>
+</div>
+<div class="h-5 flex justify-center items-end pb-2">
+<div class="w-24 h-1 bg-nord3/40 rounded-full"></div>
+</div>
+</footer>
+</div>
+
+</body></html>

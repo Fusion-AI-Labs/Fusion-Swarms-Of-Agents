@@ -246,7 +246,7 @@ some classes like modal-header are shared between the old and the new system */
   border-radius: 0.25rem;
   cursor: pointer;
   border: none;
-  font-size: 0.875rem;
+  font-size: 1.05rem;
   font-family: "Rubik", Arial, Helvetica, sans-serif;
 }
 .btn.slim {

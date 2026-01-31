@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Batch Queue: Nord Tech Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "nord0": "#2e3440",
+                        "nord1": "#3b4252",
+                        "nord2": "#434c5e",
+                        "nord3": "#4c566a",
+                        "nord4": "#d8dee9",
+                        "nord5": "#e5e9f0",
+                        "nord6": "#eceff4",
+                        "nord7": "#8fbcbb",
+                        "nord8": "#88c0d0",
+                        "nord9": "#81a1c1",
+                        "nord10": "#5e81ac",
+                        "nord11": "#bf616a",
+                        "nord12": "#d08770",
+                        "nord13": "#ebcb8b",
+                        "nord14": "#a3be8c",
+                        "nord15": "#b48ead",
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-nord0 text-nord4 antialiased overflow-hidden h-screen;
+                font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #2e3440;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4c566a;
+            border-radius: 2px;
+        }
+        .terminal-text {
+            @apply font-mono text-[11px] leading-relaxed;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-sans">
+<div class="relative flex flex-col h-screen bg-nord0">
+<header class="flex items-center justify-between px-4 py-3 border-b border-nord2 bg-nord1/50 flex-none">
+<div class="flex items-center gap-2">
+<div class="size-6 bg-nord10 rounded-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-nord4 text-sm">terminal</span>
+</div>
+<h1 class="text-sm font-semibold tracking-tight text-nord6 uppercase">Nord Tech Console</h1>
+</div>
+<div class="flex gap-2">
+<div class="px-2 py-0.5 rounded border border-nord3 bg-nord2/30">
+<span class="text-[10px] font-mono text-nord14 uppercase">Active: 3</span>
+</div>
+<div class="px-2 py-0.5 rounded border border-nord3 bg-nord2/30">
+<span class="text-[10px] font-mono text-nord13 uppercase">Queued: 12</span>
+</div>
+</div>
+</header>
+<nav class="flex border-b border-nord2 bg-nord1/30 px-2 overflow-x-auto custom-scrollbar flex-none">
+<button class="px-4 py-3 text-xs font-medium text-nord3 border-b-2 border-transparent hover:text-nord5 transition-colors whitespace-nowrap">Overview</button>
+<button class="px-4 py-3 text-xs font-medium text-nord8 border-b-2 border-nord8 bg-nord2/20 whitespace-nowrap">Queue</button>
+<button class="px-4 py-3 text-xs font-medium text-nord3 border-b-2 border-transparent hover:text-nord5 transition-colors whitespace-nowrap">History</button>
+<button class="px-4 py-3 text-xs font-medium text-nord3 border-b-2 border-transparent hover:text-nord5 transition-colors whitespace-nowrap">Workers</button>
+</nav>
+<main class="flex flex-1 min-h-0 overflow-hidden">
+<div class="w-2/5 border-r border-nord2 bg-nord1/20 flex flex-col">
+<div class="px-3 py-2 bg-nord2/20 border-b border-nord2 flex items-center justify-between">
+<span class="text-[10px] font-bold text-nord9 uppercase tracking-widest">Active Jobs</span>
+<span class="material-symbols-outlined text-xs text-nord3">sync</span>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar">
+<div class="p-3 border-b border-nord2 bg-nord2/40 border-l-2 border-l-nord8">
+<div class="flex items-center justify-between mb-1">
+<span class="text-[10px] font-mono text-nord8">#B-8821</span>
+<span class="text-[9px] font-mono text-nord14">84%</span>
+</div>
+<div class="h-1 w-full bg-nord1 rounded-full overflow-hidden">
+<div class="h-full bg-nord8 w-[84%]"></div>
+</div>
+</div>
+<div class="p-3 border-b border-nord2 hover:bg-nord2/20 transition-colors">
+<div class="flex items-center justify-between mb-1">
+<span class="text-[10px] font-mono text-nord4/60">#B-8822</span>
+<span class="text-[9px] font-mono text-nord10">12%</span>
+</div>
+<div class="h-1 w-full bg-nord1 rounded-full overflow-hidden">
+<div class="h-full bg-nord10 w-[12%]"></div>
+</div>
+</div>
+<div class="p-3 border-b border-nord2 hover:bg-nord2/20 transition-colors">
+<div class="flex items-center justify-between mb-1">
+<span class="text-[10px] font-mono text-nord4/60">#B-8823</span>
+<span class="text-[9px] font-mono text-nord13">PEND</span>
+</div>
+<div class="h-1 w-full bg-nord1 rounded-full overflow-hidden">
+<div class="h-full bg-nord3 w-0"></div>
+</div>
+</div>
+<div class="p-3 border-b border-nord2 hover:bg-nord2/20 transition-colors">
+<div class="flex items-center justify-between mb-1">
+<span class="text-[10px] font-mono text-nord4/60">#B-8824</span>
+<span class="text-[9px] font-mono text-nord3">QUEUED</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex-1 flex flex-col bg-black/10">
+<div class="px-3 py-2 bg-nord2/20 border-b border-nord2 flex items-center justify-between">
+<span class="text-[10px] font-bold text-nord9 uppercase tracking-widest">Live Log: #B-8821</span>
+<div class="flex gap-2">
+<div class="px-1.5 py-0.5 rounded border border-nord11/30 bg-nord11/10">
+<span class="text-[9px] font-mono text-nord11 uppercase">ERR: 0</span>
+</div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-3 terminal-text custom-scrollbar">
+<div class="space-y-1">
+<p><span class="text-nord3">12:04:01</span> <span class="text-nord14">[INIT]</span> Initializing worker v4.2...</p>
+<p><span class="text-nord3">12:04:02</span> <span class="text-nord14">[INIT]</span> GPU Context established (RTX_4090)</p>
+<p><span class="text-nord3">12:04:02</span> <span class="text-nord9">[JOB]</span> Fetching parameters for #B-8821</p>
+<p><span class="text-nord3">12:04:03</span> <span class="text-nord9">[JOB]</span> Resource allocation: 14.2GB VRAM</p>
+<p><span class="text-nord3">12:04:05</span> <span class="text-nord10">[PROC]</span> Starting iteration block 1/12</p>
+<p><span class="text-nord3">12:04:12</span> <span class="text-nord10">[PROC]</span> Checkpoint saved at stage 4</p>
+<p><span class="text-nord3">12:04:45</span> <span class="text-nord10">[PROC]</span> Starting iteration block 8/12</p>
+<p><span class="text-nord3">12:05:12</span> <span class="text-nord10">[PROC]</span> Optimizing tensors for final pass...</p>
+<p><span class="text-nord3">12:05:28</span> <span class="text-nord13">[WARN]</span> Thermal throttling at 78°C</p>
+<p><span class="text-nord3">12:05:30</span> <span class="text-nord10">[PROC]</span> Completed block 10/12</p>
+<p><span class="text-nord3">12:05:34</span> <span class="text-nord10">[PROC]</span> Starting final pass...</p>
+<p class="flex items-center">
+<span class="text-nord3">12:05:36</span>
+<span class="text-nord4 ml-2">&gt;</span>
+<span class="w-2 h-4 bg-nord4 ml-1 animate-pulse"></span>
+</p>
+</div>
+</div>
+</div>
+</main>
+<footer class="bg-nord1 border-t border-nord2 px-4 py-3 flex-none">
+<div class="grid grid-cols-3 gap-2">
+<div class="flex flex-col">
+<span class="text-[9px] text-nord3 uppercase font-bold tracking-tighter">System Load</span>
+<span class="text-xs font-mono text-nord7">LOW - 12%</span>
+</div>
+<div class="flex flex-col border-l border-nord2 pl-2">
+<span class="text-[9px] text-nord3 uppercase font-bold tracking-tighter">Throughput</span>
+<span class="text-xs font-mono text-nord5">14.2 GB/s</span>
+</div>
+<div class="flex flex-col border-l border-nord2 pl-2">
+<span class="text-[9px] text-nord3 uppercase font-bold tracking-tighter">Completed</span>
+<span class="text-xs font-mono text-nord14">1,842</span>
+</div>
+</div>
+<div class="h-4 flex justify-center items-end pt-4">
+<div class="w-32 h-1 bg-nord3/20 rounded-full"></div>
+</div>
+</footer>
+</div>
+
+</body></html>

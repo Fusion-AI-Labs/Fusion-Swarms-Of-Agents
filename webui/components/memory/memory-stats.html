@@ -15,8 +15,8 @@
 
   <!-- Bar Chart -->
   <div class="mem-stat-bars"
-    style="background: var(--color-panel, #111); border: 1px solid var(--color-border, #222); border-radius: 10px; padding: 1.25rem;">
-    <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.75rem;">Distribution by Area</div>
+    style="background: var(--mem-panel); border: 1px solid var(--mem-border); border-radius: 6px; padding: 1.25rem;">
+    <div style="font-size: var(--mem-fz-h3); font-weight: 700; margin-bottom: 0.85rem; color: var(--mem-text-primary);">Distribution by Area</div>
     <template x-for="area in $store.memoryStore.areas" :key="'bar-' + area">
       <div class="mem-stat-bar-row">
         <div class="mem-stat-bar-label" x-text="area"></div>
@@ -33,18 +33,18 @@
   </div>
 
   <!-- Recent Insertions -->
-  <div style="background: var(--color-panel, #111); border: 1px solid var(--color-border, #222); border-radius: 10px; padding: 1.25rem; margin-top: 1rem;">
-    <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.75rem;">Recent Insertions</div>
+  <div style="background: var(--mem-panel); border: 1px solid var(--mem-border); border-radius: 6px; padding: 1.25rem; margin-top: 1rem;">
+    <div style="font-size: var(--mem-fz-h3); font-weight: 700; margin-bottom: 0.85rem; color: var(--mem-text-primary);">Recent Insertions</div>
 
     <template x-if="$store.memoryStore.recentInsertions.length === 0">
-      <div style="font-size: 0.75rem; color: var(--color-text-secondary); padding: 0.5rem 0;">
+      <div style="font-size: var(--mem-fz-small); color: var(--mem-text-muted); padding: 0.5rem 0;">
         No recent insertions.
       </div>
     </template>
 
     <div class="mem-entry-list">
       <template x-for="item in $store.memoryStore.recentInsertions.slice(0, 10)" :key="item.id">
-        <div class="mem-entry" style="padding: 0.6rem 0.75rem;">
+        <div class="mem-entry" style="padding: 0.65rem 0.85rem;">
           <div class="mem-entry-content" style="-webkit-line-clamp: 2;"
             x-text="item.content || item.text || ''"></div>
           <div class="mem-entry-meta">

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Models: Tiling Data View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#197fe6",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0b0e14",
+                        "window-border": "#3c4753",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["'JetBrains Mono'", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .mono-text { font-family: 'JetBrains Mono', monospace; }
+        /* Custom scrollbar for terminal look */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0b0e14; }
+        ::-webkit-scrollbar-thumb { background: #3c4753; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #197fe6; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white overflow-hidden h-screen flex flex-col">
+<!-- Top Status Bar (System Style) -->
+<header class="flex items-center justify-between h-8 bg-background-dark border-b border-window-border px-3 text-[10px] mono-text uppercase tracking-widest text-[#9dabb8]">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<span class="text-primary font-bold">[WS:01]</span>
+<span class="opacity-50">MODELS: 24</span>
+</div>
+<div class="flex items-center gap-1.5 border-l border-window-border pl-4">
+<span class="text-green-500">CPU: 12%</span>
+<span class="text-amber-500">MEM: 4.2GB</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-primary">12:45:08</span>
+<span class="material-symbols-outlined text-[14px]">wifi</span>
+</div>
+</header>
+<!-- Main Tiling Layout -->
+<main class="flex flex-1 p-1 gap-1 overflow-hidden">
+<!-- Left Navigation Sidebar (Window Pane) -->
+<nav class="flex flex-col w-16 bg-background-dark border border-window-border rounded-sm">
+<div class="flex flex-col items-center py-4 gap-6">
+<a class="group flex flex-col items-center gap-1 text-[#9dabb8] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">globe</span>
+</a>
+<!-- Active Tab: Models -->
+<a class="flex flex-col items-center gap-1 text-primary relative" href="#">
+<div class="absolute -left-1.5 top-0 bottom-0 w-1 bg-primary rounded-full"></div>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">memory</span>
+</a>
+<a class="group flex flex-col items-center gap-1 text-[#9dabb8] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">database</span>
+</a>
+<a class="group flex flex-col items-center gap-1 text-[#9dabb8] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">terminal</span>
+</a>
+<a class="group flex flex-col items-center gap-1 text-[#9dabb8] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+</a>
+</div>
+<div class="mt-auto flex flex-col items-center pb-4 opacity-30">
+<span class="material-symbols-outlined text-[20px]">info</span>
+</div>
+</nav>
+<!-- Right Data Pane (Window Pane) -->
+<section class="flex-1 flex flex-col bg-background-dark border border-primary/50 rounded-sm overflow-hidden">
+<!-- Window Header -->
+<div class="flex items-center justify-between px-3 py-2 bg-primary/10 border-b border-primary/30">
+<h2 class="text-[11px] mono-text font-bold text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]">table_chart</span>
+                    ACTIVE_MODELS_INVENTORY
+                </h2>
+<div class="flex gap-2">
+<div class="size-2 rounded-full bg-primary/40"></div>
+<div class="size-2 rounded-full bg-primary/40"></div>
+<div class="size-2 rounded-full bg-primary"></div>
+</div>
+</div>
+<!-- Table Controls -->
+<div class="flex items-center gap-2 p-2 border-b border-window-border bg-background-dark/50">
+<div class="flex-1 flex items-center bg-[#1a2128] border border-window-border rounded px-2 py-1">
+<span class="material-symbols-outlined text-[16px] text-[#9dabb8]">search</span>
+<input class="bg-transparent border-none text-[10px] mono-text focus:ring-0 text-white w-full placeholder-[#4a5568]" placeholder="FILTER_MODELS..." type="text"/>
+</div>
+<button class="bg-primary/20 text-primary border border-primary/30 px-2 py-1 rounded text-[10px] mono-text hover:bg-primary hover:text-white transition-colors">
+                    RELOAD
+                </button>
+</div>
+<!-- Data Table Container -->
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse min-w-[500px]">
+<thead class="sticky top-0 bg-background-dark border-b border-window-border z-10">
+<tr class="text-[10px] mono-text text-[#9dabb8] font-bold">
+<th class="px-3 py-2 border-r border-window-border">ID</th>
+<th class="px-3 py-2 border-r border-window-border">STATUS</th>
+<th class="px-3 py-2 border-r border-window-border">LTN_MS</th>
+<th class="px-3 py-2">TOK_S</th>
+</tr>
+</thead>
+<tbody class="text-[11px] mono-text">
+<!-- Row 1 -->
+<tr class="border-b border-window-border hover:bg-primary/5 group cursor-pointer">
+<td class="px-3 py-3 border-r border-window-border text-white group-hover:text-primary transition-colors">LLAMA-3-70B</td>
+<td class="px-3 py-3 border-r border-window-border">
+<span class="flex items-center gap-1.5 text-green-500">
+<span class="size-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                                    99.8%
+                                </span>
+</td>
+<td class="px-3 py-3 border-r border-window-border text-[#9dabb8]">42.2</td>
+<td class="px-3 py-3 text-[#9dabb8]">12.5</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-window-border hover:bg-primary/5 group cursor-pointer bg-primary/5 border-l-2 border-l-primary">
+<td class="px-3 py-3 border-r border-window-border text-primary font-bold">GPT-4O-MINI</td>
+<td class="px-3 py-3 border-r border-window-border">
+<span class="flex items-center gap-1.5 text-green-500">
+<span class="size-1.5 bg-green-500 rounded-full"></span>
+                                    100.0%
+                                </span>
+</td>
+<td class="px-3 py-3 border-r border-window-border text-[#9dabb8]">28.1</td>
+<td class="px-3 py-3 text-[#9dabb8]">45.0</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-window-border hover:bg-primary/5 group cursor-pointer">
+<td class="px-3 py-3 border-r border-window-border text-white group-hover:text-primary">CLAUDE-3.5-S</td>
+<td class="px-3 py-3 border-r border-window-border">
+<span class="flex items-center gap-1.5 text-green-500">
+<span class="size-1.5 bg-green-500 rounded-full"></span>
+                                    99.1%
+                                </span>
+</td>
+<td class="px-3 py-3 border-r border-window-border text-[#9dabb8]">35.4</td>
+<td class="px-3 py-3 text-[#9dabb8]">22.1</td>
+</tr>
+<!-- Row 4 -->
+<tr class="border-b border-window-border hover:bg-primary/5 group cursor-pointer">
+<td class="px-3 py-3 border-r border-window-border text-white group-hover:text-primary">MISTRAL-7B-V3</td>
+<td class="px-3 py-3 border-r border-window-border">
+<span class="flex items-center gap-1.5 text-amber-500">
+<span class="size-1.5 bg-amber-500 rounded-full"></span>
+                                    82.4%
+                                </span>
+</td>
+<td class="px-3 py-3 border-r border-window-border text-[#9dabb8]">18.5</td>
+<td class="px-3 py-3 text-[#9dabb8]">58.2</td>
+</tr>
+<!-- Row 5 -->
+<tr class="border-b border-window-border hover:bg-primary/5 group cursor-pointer">
+<td class="px-3 py-3 border-r border-window-border text-[#4a5568]">DEEPSEEK-V2</td>
+<td class="px-3 py-3 border-r border-window-border">
+<span class="flex items-center gap-1.5 text-red-500">
+<span class="size-1.5 bg-red-500 rounded-full"></span>
+                                    OFFLINE
+                                </span>
+</td>
+<td class="px-3 py-3 border-r border-window-border text-[#4a5568]">---</td>
+<td class="px-3 py-3 text-[#4a5568]">0.0</td>
+</tr>
+<!-- Repeat filler rows to emphasize tiling look -->
+<tr class="border-b border-window-border hover:bg-primary/5 group cursor-pointer">
+<td class="px-3 py-3 border-r border-window-border text-white group-hover:text-primary">PHI-3-MEDIUM</td>
+<td class="px-3 py-3 border-r border-window-border">
+<span class="flex items-center gap-1.5 text-green-500">
+<span class="size-1.5 bg-green-500 rounded-full"></span>
+                                    99.9%
+                                </span>
+</td>
+<td class="px-3 py-3 border-r border-window-border text-[#9dabb8]">12.4</td>
+<td class="px-3 py-3 text-[#9dabb8]">85.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Status Footer -->
+<div class="px-3 py-1.5 bg-[#1a2128] border-t border-window-border text-[9px] mono-text flex justify-between items-center text-[#9dabb8]">
+<div class="flex gap-4">
+<span>ROWS: 24</span>
+<span>SELECTION: GPT-4O-MINI</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="size-2 rounded-full bg-green-500"></span>
+<span>SYSTEM_OK</span>
+</div>
+</div>
+</section>
+</main>
+<!-- OS Interaction Layer (Faux Keyboard/Gestures) -->
+<div class="h-6 bg-background-dark flex items-center justify-center border-t border-window-border">
+<div class="w-32 h-1 bg-[#3c4753] rounded-full"></div>
+</div>
+</body></html>

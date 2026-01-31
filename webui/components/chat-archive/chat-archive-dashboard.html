@@ -1,0 +1,117 @@
+<div class="ca-dashboard" x-data x-init="$store.chatArchive.init()">
+
+  <!-- Header -->
+  <div class="ca-header">
+    <div class="ca-header-left">
+      <span class="material-symbols-outlined ca-header-icon">inventory_2</span>
+      <h2 class="ca-title">Chat Archive</h2>
+    </div>
+    <div class="ca-stats">
+      <span class="ca-stat">
+        <span class="material-symbols-outlined">archive</span>
+        <span x-text="$store.chatArchive.stats.archive_count"></span> archived
+        (<span x-text="$store.chatArchive.formatSize($store.chatArchive.stats.archive_size_bytes)"></span>)
+      </span>
+      <span class="ca-stat">
+        <span class="material-symbols-outlined">delete</span>
+        <span x-text="$store.chatArchive.stats.trash_count"></span> trashed
+        (<span x-text="$store.chatArchive.formatSize($store.chatArchive.stats.trash_size_bytes)"></span>)
+      </span>
+    </div>
+  </div>
+
+  <!-- Tabs + Search -->
+  <div class="ca-toolbar">
+    <div class="ca-tabs">
+      <button class="ca-tab" :class="{'active': $store.chatArchive.activeTab === 'archive'}"
+              @click="$store.chatArchive.switchTab('archive')">
+        <span class="material-symbols-outlined">archive</span> Archive
+      </button>
+      <button class="ca-tab" :class="{'active': $store.chatArchive.activeTab === 'trash'}"
+              @click="$store.chatArchive.switchTab('trash')">
+        <span class="material-symbols-outlined">delete</span> Trash
+      </button>
+    </div>
+    <div class="ca-search-wrap">
+      <span class="material-symbols-outlined ca-search-icon">search</span>
+      <input type="text" class="ca-search" placeholder="Search chats..."
+             x-model="$store.chatArchive.search"
+             @keyup.enter="$store.chatArchive.doSearch()"
+             @input.debounce.400ms="$store.chatArchive.doSearch()">
+    </div>
+    <button class="ca-refresh-btn" @click="$store.chatArchive.load()" title="Refresh">
+      <span class="material-symbols-outlined">refresh</span>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <template x-if="$store.chatArchive.loading">
+    <div class="ca-loading">
+      <span class="material-symbols-outlined ca-spin">progress_activity</span>
+      Loading...
+    </div>
+  </template>
+
+  <!-- Empty state -->
+  <template x-if="!$store.chatArchive.loading && $store.chatArchive.items.length === 0">
+    <div class="ca-empty">
+      <span class="material-symbols-outlined ca-empty-icon">
+        <template x-if="$store.chatArchive.activeTab === 'archive'">inventory_2</template>
+        <template x-if="$store.chatArchive.activeTab === 'trash'">delete_forever</template>
+      </span>
+      <p x-text="$store.chatArchive.activeTab === 'archive'
+        ? 'No archived chats. Deleted chats will appear here.'
+        : 'Trash is empty.'"></p>
+    </div>
+  </template>
+
+  <!-- Table -->
+  <template x-if="!$store.chatArchive.loading && $store.chatArchive.items.length > 0">
+    <div class="ca-table-wrap">
+      <table class="ca-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Created</th>
+            <th x-text="$store.chatArchive.activeTab === 'archive' ? 'Archived' : 'Trashed'"></th>
+            <th>Size</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="item in $store.chatArchive.items" :key="item.ctxid">
+            <tr>
+              <td class="ca-cell-name">
+                <span x-text="item.name || 'Untitled Chat'"></span>
+                <span class="ca-ctxid" x-text="item.ctxid.substring(0,8) + '...'"></span>
+              </td>
+              <td x-text="$store.chatArchive.formatDate(item.created_at)"></td>
+              <td x-text="$store.chatArchive.formatDate(
+                $store.chatArchive.activeTab === 'archive' ? item.archived_at : item.trashed_at
+              )"></td>
+              <td x-text="$store.chatArchive.formatSize(item.size_bytes)"></td>
+              <td class="ca-cell-actions">
+                <button class="ca-btn ca-btn-restore" @click="$store.chatArchive.restoreChat(item.ctxid)" title="Restore">
+                  <span class="material-symbols-outlined">restore</span> Restore
+                </button>
+                <template x-if="$store.chatArchive.activeTab === 'trash'">
+                  <button class="ca-btn ca-btn-delete" @click="$store.chatArchive.permanentDelete(item.ctxid)" title="Delete Forever">
+                    <span class="material-symbols-outlined">delete_forever</span> Delete
+                  </button>
+                </template>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </template>
+
+  <!-- Lifecycle info -->
+  <div class="ca-footer">
+    <span class="material-symbols-outlined">info</span>
+    Deleted chats are archived for 30 days, then moved to trash for 15 more days before permanent deletion.
+  </div>
+</div>
+
+<script type="module" src="/components/chat-archive/chat-archive-store.js"></script>

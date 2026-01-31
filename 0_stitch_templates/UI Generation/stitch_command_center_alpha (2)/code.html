@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>UI Gen: Figma Export Desktop</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#0b0f14",
+                        "nord-slate": "#2e3440",
+                        "nord-deep": "#1a2327",
+                        "glass-bg": "rgba(15, 23, 42, 0.8)",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #1a2327 0%, #0b0f14 100%);
+        }
+        .acrylic {
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            background-color: rgba(26, 35, 39, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-slate-100 min-h-screen overflow-x-hidden">
+<header class="sticky top-0 z-50 acrylic px-4 py-3 flex items-center justify-between border-b border-primary/20">
+<div class="flex items-center gap-2">
+<div class="size-7 bg-primary rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-background-dark text-base font-bold">folder_zip</span>
+</div>
+<h1 class="text-base font-bold tracking-tight uppercase">Figma Hub</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex flex-col items-end">
+<span class="text-[10px] text-primary font-bold uppercase tracking-widest leading-none">Exportable</span>
+<span class="text-sm font-mono font-bold leading-none">24 Frames</span>
+</div>
+<button class="bg-primary/10 p-2 rounded-lg border border-primary/20">
+<span class="material-symbols-outlined text-primary text-xl">settings</span>
+</button>
+</div>
+</header>
+<main class="flex flex-col p-4 pb-24 gap-6">
+<nav class="flex gap-4 border-b border-white/5">
+<a class="px-2 pb-2 text-slate-500 text-xs font-bold uppercase tracking-wider" href="#">Preview</a>
+<a class="px-2 pb-2 text-primary border-b-2 border-primary text-xs font-bold uppercase tracking-wider" href="#">Figma Export</a>
+<a class="px-2 pb-2 text-slate-500 text-xs font-bold uppercase tracking-wider" href="#">Tokens</a>
+</nav>
+<div class="flex flex-col gap-6">
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Active UI Frames</h2>
+<span class="text-[10px] font-mono text-emerald-400">SYNCED</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="relative group aspect-square rounded-xl overflow-hidden border border-white/10 bg-white/5">
+<div class="absolute inset-0 flex items-center justify-center p-4">
+<div class="w-full h-full rounded bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/20 text-4xl">dashboard</span>
+</div>
+</div>
+<div class="absolute top-2 left-2">
+<input checked="" class="w-4 h-4 rounded border-white/20 bg-black/40 text-primary focus:ring-primary focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="absolute bottom-0 inset-x-0 p-2 bg-black/60 backdrop-blur-sm border-t border-white/10">
+<p class="text-[10px] font-mono truncate">Dashboard_V3</p>
+</div>
+</div>
+<div class="relative group aspect-square rounded-xl overflow-hidden border border-white/10 bg-white/5">
+<div class="absolute inset-0 flex items-center justify-center p-4">
+<div class="w-full h-full rounded bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/20 text-4xl">person</span>
+</div>
+</div>
+<div class="absolute top-2 left-2">
+<input checked="" class="w-4 h-4 rounded border-white/20 bg-black/40 text-primary focus:ring-primary focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="absolute bottom-0 inset-x-0 p-2 bg-black/60 backdrop-blur-sm border-t border-white/10">
+<p class="text-[10px] font-mono truncate">UserProfile_01</p>
+</div>
+</div>
+<div class="relative group aspect-square rounded-xl overflow-hidden border border-white/10 bg-white/5 opacity-60">
+<div class="absolute inset-0 flex items-center justify-center p-4">
+<div class="w-full h-full rounded bg-gradient-to-br from-orange-500/20 to-pink-500/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/20 text-4xl">settings</span>
+</div>
+</div>
+<div class="absolute top-2 left-2">
+<input class="w-4 h-4 rounded border-white/20 bg-black/40 text-primary focus:ring-primary focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="absolute bottom-0 inset-x-0 p-2 bg-black/60 backdrop-blur-sm border-t border-white/10">
+<p class="text-[10px] font-mono truncate">Settings_Pane</p>
+</div>
+</div>
+<div class="relative group aspect-square rounded-xl overflow-hidden border border-white/10 bg-white/5">
+<div class="absolute inset-0 flex items-center justify-center p-4">
+<div class="w-full h-full rounded bg-gradient-to-br from-indigo-500/20 to-slate-500/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/20 text-4xl">notifications</span>
+</div>
+</div>
+<div class="absolute top-2 left-2">
+<input checked="" class="w-4 h-4 rounded border-white/20 bg-black/40 text-primary focus:ring-primary focus:ring-offset-0" type="checkbox"/>
+</div>
+<div class="absolute bottom-0 inset-x-0 p-2 bg-black/60 backdrop-blur-sm border-t border-white/10">
+<p class="text-[10px] font-mono truncate">Notif_Overlay</p>
+</div>
+</div>
+</div>
+</section>
+<section class="acrylic rounded-2xl p-5 border border-primary/20 space-y-5">
+<div class="flex items-center gap-2 border-b border-white/10 pb-3">
+<span class="material-symbols-outlined text-primary text-sm">tune</span>
+<h3 class="text-xs font-bold uppercase tracking-widest">Export Config</h3>
+</div>
+<div class="space-y-4">
+<div>
+<label class="text-[10px] text-slate-400 uppercase font-bold block mb-2">Format</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="bg-primary text-background-dark py-2 rounded font-bold text-xs">SVG</button>
+<button class="bg-white/5 text-slate-300 border border-white/10 py-2 rounded font-bold text-xs hover:bg-white/10">PNG</button>
+</div>
+</div>
+<div>
+<label class="text-[10px] text-slate-400 uppercase font-bold block mb-2">Scale factor</label>
+<select class="w-full bg-white/5 border border-white/10 rounded-lg text-sm py-2 px-3 text-slate-200 focus:ring-primary focus:border-primary">
+<option>1x (Original)</option>
+<option>2x (Retina)</option>
+<option>3x</option>
+</select>
+</div>
+<div>
+<label class="text-[10px] text-slate-400 uppercase font-bold block mb-2">Token Mapping</label>
+<div class="flex items-center justify-between bg-white/5 border border-white/10 p-3 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">link</span>
+<span class="text-xs font-mono">Nord_Master.json</span>
+</div>
+<span class="material-symbols-outlined text-slate-400 text-sm">edit</span>
+</div>
+</div>
+</div>
+<button class="w-full bg-primary text-background-dark py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 mt-2">
+<span class="material-symbols-outlined">download</span>
+<span>GENERATE ASSETS</span>
+</button>
+</section>
+</div>
+</main>
+<footer class="fixed bottom-0 left-0 right-0 acrylic border-t border-white/10 px-4 py-2 flex items-center justify-between text-[10px] font-mono z-50">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1">
+<span class="text-primary">●</span>
+<span class="text-slate-400 uppercase tracking-tighter">Wayland: kwin_wayland</span>
+</div>
+<div class="flex items-center gap-1 border-l border-white/10 pl-4">
+<span class="material-symbols-outlined text-[12px] text-slate-400">memory</span>
+<span class="text-slate-400">854MB</span>
+</div>
+</div>
+<div class="text-slate-500 uppercase">v2.4.0-Stable</div>
+</footer>
+<div class="hidden">
+<img data-alt="Figma frame preview dashboard mockup" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwxv421rlwYsv2Yb79540Z019eael1O79-4gpYF9CsTPyr9oq6RYDkh-VmtgaTLAjwgJbixQiky7FerOhuXgX7EKxTRTJOq8_ceI3ZylXHcFgFImadMBgLEpBqWAxJcija-TXGnCU8R3-9qPNc3ErJL8m0IPeLURpNpqaXHKqM4AS6RVJweDQVRTJ0UURrCnC2DyfJaIPUEKPbFUWSRNJGfHSSJZs8HrSDEdMgZCPCP_r5zWRlPbuSwQYG_ryPYKcK2mYp9sF0-RQ"/>
+<img data-alt="Export configuration icons" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCjxPZu1-4-lzNVeAzhhj7H8zBugJynmuQfM3SF4XCEE9Nr6ryPSBp3XJp2C-DCxNKdJv13qvPLB-xCoMGzjH7OteW3AmSDNqxs1qdckR6TpSN7RLS5NJNdTc1kLNTN4Ztv325wjnGZm2LoNrCf1BcK7jg_5Qu0bGFIMC75xoE9AcKOstddcXZm-L351qp0G5H7DduTJL8Dn4U-1oLe59B9g4J8W_whizfPVIIiiGs8rZNgy3SgOqC0IK6S3DQKyXalpzGn_pdR6I"/>
+</div>
+
+</body></html>

@@ -1,0 +1,17 @@
+[Unit]
+Description=n8n Docker Compose stack
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/run/media/blackarch/My_System_Backup/0_Fusion_Swarms_Of_Agents/n8n_stack
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+ExecReload=/usr/bin/docker compose up -d --remove-orphans
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

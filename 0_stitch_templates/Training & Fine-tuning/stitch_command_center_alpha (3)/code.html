@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Training: Breeze Lab View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#eff0f1",
+                        "background-dark": "#232629",
+                        "breeze-surface": "#31363b",
+                        "breeze-border": "#4d5053",
+                        "breeze-text": "#fcfcfc",
+                        "breeze-dim": "#9db2b9",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .sparkline-svg {
+            stroke: #13b6ec;
+            stroke-width: 2;
+            fill: none;
+            filter: drop-shadow(0 0 2px rgba(19, 182, 236, 0.4));
+        }
+        .window-shadow {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        .blur-bg {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-breeze-text min-h-screen">
+<!-- Top Navigation Bar (Plasma Panel Style) -->
+<header class="sticky top-0 z-50 bg-[#31363b]/90 blur-bg border-b border-breeze-border px-4 py-2 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="bg-primary rounded-lg p-1.5 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl">terminal</span>
+</div>
+<div>
+<h1 class="text-sm font-bold tracking-tight">Breeze Lab View</h1>
+<p class="text-[10px] text-primary font-medium uppercase tracking-widest">Arch Linux KDE</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center text-breeze-dim hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-xl">search</span>
+</button>
+<button class="flex items-center justify-center text-breeze-dim hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-xl">settings</span>
+</button>
+<div class="h-6 w-[1px] bg-breeze-border mx-1"></div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-green-400 text-xs">circle</span>
+<span class="text-[10px] font-mono">WAYLAND</span>
+</div>
+</div>
+</header>
+<main class="p-4 space-y-4">
+<!-- System Stats Widgets -->
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-breeze-surface/50 border border-breeze-border p-4 rounded-lg window-shadow">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-sm">cycle</span>
+<p class="text-breeze-dim text-xs font-medium uppercase">Active Runs</p>
+</div>
+<p class="text-2xl font-bold">05</p>
+</div>
+<div class="bg-breeze-surface/50 border border-breeze-border p-4 rounded-lg window-shadow">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-sm">database</span>
+<p class="text-breeze-dim text-xs font-medium uppercase">Datasets</p>
+</div>
+<p class="text-2xl font-bold">12</p>
+</div>
+</div>
+<!-- Desktop Style Tabs -->
+<div class="bg-breeze-surface border border-breeze-border rounded-lg overflow-hidden window-shadow">
+<div class="flex border-b border-breeze-border bg-[#232629]">
+<button class="flex-1 px-4 py-3 text-xs font-bold border-b-2 border-primary bg-breeze-surface text-primary">
+                    RUNS
+                </button>
+<button class="flex-1 px-4 py-3 text-xs font-bold border-b-2 border-transparent text-breeze-dim hover:text-breeze-text transition-all">
+                    DATASETS
+                </button>
+<button class="flex-1 px-4 py-3 text-xs font-bold border-b-2 border-transparent text-breeze-dim hover:text-breeze-text transition-all">
+                    CONFIG
+                </button>
+</div>
+<!-- Training Jobs List (Runs Tab Content) -->
+<div class="divide-y divide-breeze-border">
+<!-- Job 1 -->
+<div class="p-4 space-y-3">
+<div class="flex justify-between items-start">
+<div class="flex gap-3">
+<div class="bg-primary/20 p-2 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">analytics</span>
+</div>
+<div>
+<h3 class="font-bold text-sm">Llama-3-FineTune</h3>
+<p class="text-xs text-breeze-dim">Epoch 3/10 • lr: 5e-5</p>
+</div>
+</div>
+<span class="text-[10px] px-2 py-1 rounded bg-green-500/20 text-green-400 border border-green-500/30 font-bold">RUNNING</span>
+</div>
+<!-- Sparkline Concept -->
+<div class="flex items-end justify-between gap-4 py-2">
+<div class="flex-1 h-12 flex items-end">
+<svg class="w-full h-full sparkline-svg" preserveaspectratio="none" viewbox="0 0 100 40">
+<path d="M0,35 Q10,10 20,30 T40,15 T60,25 T80,5 T100,10"></path>
+</svg>
+</div>
+<div class="text-right">
+<p class="text-[10px] text-breeze-dim leading-none mb-1">CURRENT LOSS</p>
+<p class="text-lg font-mono font-bold text-primary">0.142</p>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-medium">
+<span class="text-breeze-dim">PROGRESS: 65%</span>
+<span class="text-primary">ETA: 2h 15m</span>
+</div>
+<div class="w-full h-1.5 bg-breeze-border rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full shadow-[0_0_8px_rgba(19,182,236,0.6)]" style="width: 65%;"></div>
+</div>
+</div>
+</div>
+<!-- Job 2 -->
+<div class="p-4 space-y-3 bg-[#2a2e32]/30">
+<div class="flex justify-between items-start">
+<div class="flex gap-3">
+<div class="bg-breeze-dim/20 p-2 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-breeze-dim">hourglass_empty</span>
+</div>
+<div>
+<h3 class="font-bold text-sm">Mistral-7B-LoRA</h3>
+<p class="text-xs text-breeze-dim">Queued • Priority: High</p>
+</div>
+</div>
+<span class="text-[10px] px-2 py-1 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 font-bold">QUEUED</span>
+</div>
+<div class="flex items-center justify-center py-4 border border-dashed border-breeze-border rounded-lg">
+<p class="text-[10px] text-breeze-dim italic">Waiting for hardware availability...</p>
+</div>
+<div class="space-y-1 opacity-40">
+<div class="flex justify-between text-[10px] font-medium">
+<span class="text-breeze-dim">PROGRESS: 0%</span>
+<span class="text-breeze-dim">ETA: --</span>
+</div>
+<div class="w-full h-1.5 bg-breeze-border rounded-full overflow-hidden">
+<div class="h-full bg-primary/20 rounded-full" style="width: 0%;"></div>
+</div>
+</div>
+</div>
+<!-- Job 3 -->
+<div class="p-4 space-y-3">
+<div class="flex justify-between items-start">
+<div class="flex gap-3">
+<div class="bg-primary/20 p-2 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">image</span>
+</div>
+<div>
+<h3 class="font-bold text-sm">Stable-Diff-V2</h3>
+<p class="text-xs text-breeze-dim">Step 1,204 / 10,000</p>
+</div>
+</div>
+<span class="text-[10px] px-2 py-1 rounded bg-green-500/20 text-green-400 border border-green-500/30 font-bold">RUNNING</span>
+</div>
+<!-- Sparkline Concept -->
+<div class="flex items-end justify-between gap-4 py-2">
+<div class="flex-1 h-12 flex items-end">
+<svg class="w-full h-full sparkline-svg" preserveaspectratio="none" viewbox="0 0 100 40">
+<path d="M0,38 L10,35 L20,37 L30,30 L40,32 L50,25 L60,28 L70,20 L80,22 L90,15 L100,18"></path>
+</svg>
+</div>
+<div class="text-right">
+<p class="text-[10px] text-breeze-dim leading-none mb-1">CURRENT LOSS</p>
+<p class="text-lg font-mono font-bold text-primary">0.892</p>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-medium">
+<span class="text-breeze-dim">PROGRESS: 12%</span>
+<span class="text-primary">ETA: 14h 40m</span>
+</div>
+<div class="w-full h-1.5 bg-breeze-border rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 12%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Terminal Output Concept (Extra Arch flavor) -->
+<div class="bg-black/80 rounded-lg p-3 border border-breeze-border/50 font-mono text-[10px] overflow-hidden window-shadow">
+<div class="flex items-center gap-2 mb-2 border-b border-breeze-border/30 pb-1">
+<div class="flex gap-1">
+<div class="w-2 h-2 rounded-full bg-red-500/50"></div>
+<div class="w-2 h-2 rounded-full bg-yellow-500/50"></div>
+<div class="w-2 h-2 rounded-full bg-green-500/50"></div>
+</div>
+<span class="text-breeze-dim opacity-50">konsole — bash</span>
+</div>
+<p class="text-green-400">$ nvidia-smi</p>
+<p class="text-breeze-text/70 mt-1">GPU 0: NVIDIA A100-SXM4-40GB ... 82% Util</p>
+<p class="text-breeze-text/70">Memory-Usage: 34502MiB / 40960MiB</p>
+<p class="text-primary animate-pulse mt-1">_</p>
+</div>
+</main>
+<!-- Bottom App Switcher (Plasma Taskbar Style) -->
+<nav class="fixed bottom-0 left-0 right-0 h-16 bg-[#232629]/95 blur-bg border-t border-breeze-border flex items-center justify-around px-6">
+<div class="relative group cursor-pointer">
+<span class="material-symbols-outlined text-primary text-2xl">grid_view</span>
+<div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></div>
+</div>
+<div class="cursor-pointer text-breeze-dim hover:text-breeze-text">
+<span class="material-symbols-outlined text-2xl">folder_open</span>
+</div>
+<div class="cursor-pointer text-breeze-dim hover:text-breeze-text">
+<span class="material-symbols-outlined text-2xl">monitoring</span>
+</div>
+<div class="cursor-pointer text-breeze-dim hover:text-breeze-text">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</div>
+</nav>
+<div class="h-20"></div> <!-- Spacer for fixed footer -->
+</body></html>

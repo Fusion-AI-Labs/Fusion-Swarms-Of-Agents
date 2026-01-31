@@ -1,20 +1,20 @@
 <div class="ui-gen-panel" x-data="{
   colors: {
-    primary: '#22c55e',
-    secondary: '#3b82f6',
-    background: '#0a0a0a',
-    text: '#e0e0e0',
-    border: '#222222',
-    accent: '#00c340',
+    primary: '#13b6ec',
+    secondary: '#a855f7',
+    background: '#101d22',
+    text: '#f1f5f9',
+    border: '#1e293b',
+    accent: '#34d399',
   },
   presets: [
-    {name: 'Fusion Green', primary: '#22c55e', secondary: '#3b82f6', background: '#0a0a0a', text: '#e0e0e0', border: '#222222', accent: '#00c340'},
-    {name: 'Ocean Blue', primary: '#3b82f6', secondary: '#06b6d4', background: '#0b1120', text: '#d1d5db', border: '#1e3a5f', accent: '#60a5fa'},
-    {name: 'Sunset Amber', primary: '#f59e0b', secondary: '#ef4444', background: '#1a0f00', text: '#fde68a', border: '#3d2800', accent: '#fbbf24'},
-    {name: 'Midnight Purple', primary: '#a855f7', secondary: '#ec4899', background: '#0d0518', text: '#d8b4fe', border: '#2d1654', accent: '#c084fc'},
+    {name: 'Nordic Aurora', primary: '#88c0d0', secondary: '#81a1c1', background: '#2e3440', text: '#eceff4', border: '#434c5e', accent: '#8fbcbb', gradient: 'linear-gradient(to right, #2e3440, #3b4252, #4c566a)'},
+    {name: 'Breeze Dark', primary: '#3daee9', secondary: '#2ecc71', background: '#232629', text: '#eff0f1', border: '#31363b', accent: '#f67400', gradient: 'linear-gradient(to right, #31363b, #232629, #3daee9)'},
+    {name: 'Retro Gruvbox', primary: '#fb4934', secondary: '#b8bb26', background: '#282828', text: '#ebdbb2', border: '#3c3836', accent: '#fabd2f', gradient: 'linear-gradient(to right, #282828, #fb4934, #b8bb26)'},
+    {name: 'Arch Linux Core', primary: '#1793d1', secondary: '#ffffff', background: '#000000', text: '#ffffff', border: '#333333', accent: '#1793d1', gradient: 'linear-gradient(to right, #1793d1, #333333, #000000)'},
   ],
   resetColors() {
-    this.colors = {primary: '#22c55e', secondary: '#3b82f6', background: '#0a0a0a', text: '#e0e0e0', border: '#222222', accent: '#00c340'};
+    this.colors = {primary: '#13b6ec', secondary: '#a855f7', background: '#101d22', text: '#f1f5f9', border: '#1e293b', accent: '#34d399'};
   },
   applyPreset(preset) {
     this.colors.primary = preset.primary;
@@ -25,10 +25,10 @@
     this.colors.accent = preset.accent;
   }
 }">
-  <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+  <div style="display:flex;gap:2rem;flex-wrap:wrap;">
 
-    <!-- Color editor -->
-    <div style="flex:1;min-width:280px;">
+    <!-- Left: Color Editor -->
+    <div style="flex:1;min-width:300px;">
       <div class="ui-gen-panel-header">
         <span class="material-symbols-outlined">palette</span>
         Color Palette
@@ -43,19 +43,19 @@
           ['border','Border'],
           ['accent','Accent'],
         ]" :key="key">
-          <div class="ui-gen-field" style="flex-direction:row;align-items:center;gap:0.75rem;">
-            <div class="ui-gen-swatch" :style="'background-color:' + colors[key]"></div>
-            <label class="ui-gen-label" style="min-width:80px;margin:0;" x-text="label"></label>
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0.6rem;border-radius:10px;background:rgba(255,255,255,0.02);">
+            <div class="ui-gen-swatch" :style="'background-color:' + colors[key]" style="width:28px;height:28px;border-radius:8px;"></div>
+            <span style="min-width:90px;font-size:calc(14px * var(--ug-font-scale, 1));font-weight:600;color:var(--ug-text-secondary);" x-text="label"></span>
             <input type="color" class="ui-gen-color-input" x-model="colors[key]">
             <input type="text" class="ui-gen-text-input" x-model="colors[key]"
-              style="width:90px;font-family:monospace;font-size:0.78rem;">
+              style="width:100px;font-family:'JetBrains Mono',monospace;font-size:calc(13px * var(--ug-font-scale, 1));">
           </div>
         </template>
       </div>
 
       <!-- Actions -->
-      <div style="display:flex;gap:0.5rem;margin-top:1rem;">
-        <button class="ui-gen-btn ui-gen-btn-primary"
+      <div style="display:flex;gap:0.75rem;margin-top:1.25rem;">
+        <button class="ui-gen-btn ui-gen-btn-primary" style="padding:0.75rem 1.5rem;"
           @click="$store.uiGenStore.saveTheme(colors)">
           <span class="material-symbols-outlined">save</span>
           Save Theme
@@ -67,37 +67,51 @@
       </div>
     </div>
 
-    <!-- Presets -->
-    <div style="min-width:220px;">
+    <!-- Right: Theme Presets (card style from Theme Architect template) -->
+    <div style="flex:1;min-width:300px;">
       <div class="ui-gen-panel-header">
-        <span class="material-symbols-outlined">auto_fix_high</span>
+        <span class="material-symbols-outlined">architecture</span>
         Theme Presets
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.75rem;">
+      <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.75rem;">
         <template x-for="preset in presets" :key="preset.name">
-          <button class="ui-gen-sidebar-item" @click="applyPreset(preset)">
-            <div style="display:flex;gap:3px;">
-              <div class="ui-gen-swatch" style="width:14px;height:14px;" :style="'background-color:' + preset.primary"></div>
-              <div class="ui-gen-swatch" style="width:14px;height:14px;" :style="'background-color:' + preset.secondary"></div>
-              <div class="ui-gen-swatch" style="width:14px;height:14px;" :style="'background-color:' + preset.accent"></div>
+          <div class="ug-theme-card" @click="applyPreset(preset)" style="cursor:pointer;">
+            <div class="ug-theme-card-gradient" :style="'background:' + (preset.gradient || 'linear-gradient(to right, ' + preset.primary + ', ' + preset.secondary + ')')">
+              <div class="ug-theme-card-swatches">
+                <div class="ug-theme-swatch" :style="'background-color:' + preset.primary"></div>
+                <div class="ug-theme-swatch" :style="'background-color:' + preset.secondary"></div>
+                <div class="ug-theme-swatch" :style="'background-color:' + preset.accent"></div>
+              </div>
             </div>
-            <span x-text="preset.name"></span>
-          </button>
+            <div class="ug-theme-card-body">
+              <div class="ug-theme-card-title" x-text="preset.name"></div>
+              <div class="ug-theme-card-id" x-text="'BG: ' + preset.background + ' / Text: ' + preset.text"></div>
+              <div class="ug-theme-card-actions">
+                <button class="ui-gen-btn ui-gen-btn-primary" style="justify-content:center;font-size:calc(12px * var(--ug-font-scale, 1));padding:0.45rem;"
+                  @click.stop="applyPreset(preset)">
+                  <span>APPLY</span>
+                </button>
+                <button class="ui-gen-btn" style="justify-content:center;font-size:calc(12px * var(--ug-font-scale, 1));padding:0.45rem;">
+                  <span>EDIT</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </template>
       </div>
 
       <!-- Saved themes from server -->
       <template x-if="$store.uiGenStore.themes.length">
-        <div style="margin-top:1rem;">
-          <div class="ui-gen-panel-header" style="font-size:0.78rem;">
+        <div style="margin-top:1.5rem;">
+          <div class="ui-gen-panel-header" style="font-size:calc(14px * var(--ug-font-scale, 1));">
             <span class="material-symbols-outlined">bookmark</span>
             Saved Themes
           </div>
           <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.5rem;">
             <template x-for="theme in $store.uiGenStore.themes" :key="theme.name || theme.id">
               <button class="ui-gen-sidebar-item" @click="applyPreset(theme)">
-                <span class="material-symbols-outlined" style="font-size:14px;">bookmark</span>
+                <span class="material-symbols-outlined" style="font-size:16px;color:var(--ug-primary);">bookmark</span>
                 <span x-text="theme.name || theme.id"></span>
               </button>
             </template>

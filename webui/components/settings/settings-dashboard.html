@@ -9,16 +9,29 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.settingsDashStore.init()">
-    <div class="sdash-dashboard">
+  <div x-data="{ fontSize: 'm' }" x-init="$store.settingsDashStore.init()">
+    <div class="sdash-dashboard" :class="'sdash-font-' + fontSize">
 
       <!-- Header -->
       <div class="sdash-header">
-        <h2>
-          <span class="material-symbols-outlined">settings</span>
-          Settings & Configuration
-        </h2>
-        <div style="display: flex; align-items: center; gap: 1rem;">
+        <div>
+          <h2>
+            <span class="material-symbols-outlined">settings_input_component</span>
+            Settings &amp; Configuration
+          </h2>
+          <div class="sdash-status-live" x-show="!$store.settingsDashStore.loading">
+            <span class="sdash-status-dot"></span>
+            <span>System Ready</span>
+          </div>
+        </div>
+        <div class="sdash-header-actions">
+          <!-- Font Size Control -->
+          <div class="sdash-font-control">
+            <button class="sdash-font-btn" :class="fontSize === 's' ? 'active' : ''" @click="fontSize = 's'">S</button>
+            <button class="sdash-font-btn" :class="fontSize === 'm' ? 'active' : ''" @click="fontSize = 'm'">M</button>
+            <button class="sdash-font-btn" :class="fontSize === 'l' ? 'active' : ''" @click="fontSize = 'l'">L</button>
+            <button class="sdash-font-btn" :class="fontSize === 'xl' ? 'active' : ''" @click="fontSize = 'xl'">XL</button>
+          </div>
           <button class="sdash-btn" @click="$store.settingsDashStore.refresh()">
             <span class="material-symbols-outlined" :class="$store.settingsDashStore.loading ? 'spin' : ''">refresh</span>
             Refresh
@@ -26,79 +39,476 @@
         </div>
       </div>
 
+      <!-- Stats Bar -->
+      <div class="sdash-stats-bar">
+        <div class="sdash-stat-badge">
+          <span class="sdash-stat-badge-label">Rules</span>
+          <span class="sdash-stat-badge-value" x-text="$store.settingsDashStore.rules.length || 0"></span>
+        </div>
+        <div class="sdash-stat-badge">
+          <span class="sdash-stat-badge-label">Hooks</span>
+          <span class="sdash-stat-badge-value" x-text="$store.settingsDashStore.hooks.length || 0"></span>
+        </div>
+        <div class="sdash-stat-badge">
+          <span class="sdash-stat-badge-label">Skills</span>
+          <span class="sdash-stat-badge-value text-primary" x-text="$store.settingsDashStore.skills.length || 0"></span>
+        </div>
+        <div class="sdash-stat-badge">
+          <span class="sdash-stat-badge-label">Cache</span>
+          <span class="sdash-stat-badge-value text-green" x-text="$store.settingsDashStore.cacheConfig.enabled ? 'ON' : 'OFF'"></span>
+        </div>
+        <div class="sdash-stat-badge">
+          <span class="sdash-stat-badge-label">Vector</span>
+          <span class="sdash-stat-badge-value" x-text="$store.settingsDashStore.vectorConfig.indexStatus || 'idle'"></span>
+        </div>
+      </div>
+
       <!-- Tabs -->
       <div class="sdash-tabs">
         <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'rules' ? 'active' : ''"
           @click="$store.settingsDashStore.setTab('rules')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">description</span>
+          <span class="material-symbols-outlined">description</span>
           Rules
         </button>
         <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'hooks' ? 'active' : ''"
           @click="$store.settingsDashStore.setTab('hooks')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">webhook</span>
+          <span class="material-symbols-outlined">webhook</span>
           Hooks
         </button>
         <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'skills' ? 'active' : ''"
           @click="$store.settingsDashStore.setTab('skills')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">psychology</span>
+          <span class="material-symbols-outlined">psychology</span>
           Skills
         </button>
         <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'modes' ? 'active' : ''"
           @click="$store.settingsDashStore.setTab('modes')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
+          <span class="material-symbols-outlined">tune</span>
           Modes
         </button>
         <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'verify' ? 'active' : ''"
           @click="$store.settingsDashStore.setTab('verify')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">verified</span>
+          <span class="material-symbols-outlined">verified</span>
           Verification
         </button>
         <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'cache' ? 'active' : ''"
           @click="$store.settingsDashStore.setTab('cache')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">cached</span>
+          <span class="material-symbols-outlined">cached</span>
           Cache
         </button>
         <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'vector' ? 'active' : ''"
           @click="$store.settingsDashStore.setTab('vector')">
-          <span class="material-symbols-outlined" style="font-size: 16px;">hub</span>
+          <span class="material-symbols-outlined">hub</span>
           Vector
         </button>
       </div>
 
       <!-- Content -->
       <div class="sdash-content">
+
+        <!-- ========== RULES TAB ========== -->
         <template x-if="$store.settingsDashStore.activeTab === 'rules'">
-          <x-component path="/components/settings/rules/rules-editor.html"></x-component>
+          <div>
+            <!-- Section Header -->
+            <div class="sdash-section-header">
+              <div class="sdash-section-title">
+                <span class="sdash-live-dot"></span>
+                System Behavioral Rules
+              </div>
+              <span class="sdash-section-badge">ENFORCED</span>
+            </div>
+
+            <!-- Empty state -->
+            <template x-if="$store.settingsDashStore.rules.length === 0 && !$store.settingsDashStore.loading">
+              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
+                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">description</span>
+                <div style="margin-top: 0.5rem;">No rules configured</div>
+                <button class="sdash-btn sdash-btn-primary" style="margin-top: 1rem;"
+                  @click="$store.settingsDashStore.saveRule({ name: 'New Rule', enabled: true, priority: 0.5, description: '' })">
+                  <span class="material-symbols-outlined">add</span>
+                  Add Rule
+                </button>
+              </div>
+            </template>
+
+            <!-- Rules List -->
+            <div class="sdash-rule-list" x-show="$store.settingsDashStore.rules.length > 0">
+              <template x-for="(rule, idx) in $store.settingsDashStore.rules" :key="rule.id || idx">
+                <div class="sdash-rule-item"
+                  :class="$store.settingsDashStore.selectedRule === (rule.id || idx) ? 'active' : ''"
+                  @click="$store.settingsDashStore.selectedRule = (rule.id || idx)">
+                  <div class="sdash-rule-left">
+                    <div class="sdash-rule-icon" :class="rule.enabled ? 'primary' : 'muted'">
+                      <span class="material-symbols-outlined"
+                        x-text="rule.icon || 'settings_input_component'"></span>
+                    </div>
+                    <div class="sdash-rule-info">
+                      <div class="sdash-rule-name" x-text="rule.name || 'Unnamed Rule'"></div>
+                      <div class="sdash-rule-desc" x-text="rule.description || ''"></div>
+                      <!-- Priority bar -->
+                      <div class="sdash-rule-priority">
+                        <div class="sdash-rule-priority-head">
+                          <span class="sdash-rule-priority-label">Rule Priority</span>
+                          <span class="sdash-rule-priority-value"
+                            :class="(rule.priority || 0) > 0.7 ? 'high' : ((rule.priority || 0) > 0.3 ? 'medium' : 'low')"
+                            x-text="((rule.priority || 0) > 0.7 ? 'High' : ((rule.priority || 0) > 0.3 ? 'Medium' : 'Low')) + ' (' + (rule.priority || 0).toFixed(2) + ')'"></span>
+                        </div>
+                        <div class="sdash-rule-priority-bar">
+                          <div class="sdash-rule-priority-fill"
+                            :class="(rule.priority || 0) > 0.7 ? 'high' : ((rule.priority || 0) > 0.3 ? 'medium' : 'low')"
+                            :style="'width: ' + ((rule.priority || 0) * 100) + '%'"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Toggle -->
+                  <div style="flex-shrink: 0; padding-top: 0.25rem;">
+                    <label class="sdash-toggle" @click.stop>
+                      <input type="checkbox" :checked="rule.enabled"
+                        @change="rule.enabled = !rule.enabled; $store.settingsDashStore.saveRule(rule)">
+                      <span class="sdash-toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <!-- Add Rule button -->
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.75rem;" x-show="$store.settingsDashStore.rules.length > 0">
+              <button class="sdash-btn sdash-btn-primary"
+                @click="$store.settingsDashStore.saveRule({ name: 'New Rule', enabled: true, priority: 0.5, description: '' })">
+                <span class="material-symbols-outlined">add</span>
+                Add Rule
+              </button>
+            </div>
+          </div>
         </template>
+
+        <!-- ========== HOOKS TAB ========== -->
         <template x-if="$store.settingsDashStore.activeTab === 'hooks'">
-          <x-component path="/components/settings/hooks/hooks-editor.html"></x-component>
+          <div>
+            <div class="sdash-section-header">
+              <div class="sdash-section-title">
+                <span class="sdash-live-dot"></span>
+                Registered System Hooks
+              </div>
+              <span class="sdash-section-badge" style="display: flex; align-items: center; gap: 0.3rem;">
+                <span class="material-symbols-outlined" style="font-size: 14px;">filter_list</span>
+                FILTER
+              </span>
+            </div>
+
+            <!-- Empty state -->
+            <template x-if="$store.settingsDashStore.hooks.length === 0 && !$store.settingsDashStore.loading">
+              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
+                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">webhook</span>
+                <div style="margin-top: 0.5rem;">No hooks registered</div>
+                <button class="sdash-btn sdash-btn-primary" style="margin-top: 1rem;"
+                  @click="$store.settingsDashStore.saveHook({ name: 'new_hook', enabled: true, trigger: 'manual' })">
+                  <span class="material-symbols-outlined">add</span>
+                  Add Hook
+                </button>
+              </div>
+            </template>
+
+            <!-- Hooks List -->
+            <div class="sdash-hook-list" x-show="$store.settingsDashStore.hooks.length > 0">
+              <template x-for="(hook, idx) in $store.settingsDashStore.hooks" :key="hook.id || idx">
+                <div class="sdash-hook-item"
+                  :class="$store.settingsDashStore.selectedRule === 'hook-' + (hook.id || idx) ? 'active' : ''"
+                  @click="$store.settingsDashStore.selectedRule = 'hook-' + (hook.id || idx)">
+                  <div class="sdash-hook-icon" :class="hook.enabled ? 'active' : 'inactive'">
+                    <span class="material-symbols-outlined" x-text="hook.icon || 'analytics'"></span>
+                  </div>
+                  <div class="sdash-hook-info">
+                    <div class="sdash-hook-name" x-text="hook.name || 'unnamed_hook'"></div>
+                    <div class="sdash-hook-trigger" x-text="'Trigger: ' + (hook.trigger || hook.event || 'manual')"></div>
+                  </div>
+                  <label class="sdash-toggle" @click.stop>
+                    <input type="checkbox" :checked="hook.enabled"
+                      @change="hook.enabled = !hook.enabled; $store.settingsDashStore.saveHook(hook)">
+                    <span class="sdash-toggle-slider"></span>
+                  </label>
+                </div>
+              </template>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+              <div style="font-size: var(--sdash-tiny); font-family: 'JetBrains Mono', monospace; color: #64748b;">
+                CONFIG: /etc/hooks.conf
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="sdash-btn"
+                  @click="$store.settingsDashStore.testHook($store.settingsDashStore.selectedRule?.replace('hook-', ''))">
+                  <span class="material-symbols-outlined">play_arrow</span>
+                  Test Hook
+                </button>
+                <button class="sdash-btn sdash-btn-primary"
+                  @click="$store.settingsDashStore.saveHook({ name: 'new_hook', enabled: true, trigger: 'manual' })">
+                  <span class="material-symbols-outlined">add</span>
+                  Add
+                </button>
+              </div>
+            </div>
+          </div>
         </template>
+
+        <!-- ========== SKILLS TAB ========== -->
         <template x-if="$store.settingsDashStore.activeTab === 'skills'">
-          <x-component path="/components/settings/skills/skills-editor.html"></x-component>
+          <div>
+            <!-- Search -->
+            <div class="sdash-search">
+              <span class="material-symbols-outlined">search</span>
+              <input type="text" placeholder="Search agent capabilities..." x-data="{ q: '' }" x-model="q">
+            </div>
+
+            <!-- Filter Chips -->
+            <div class="sdash-chip-bar" x-data="{ filter: 'all' }">
+              <button class="sdash-chip" :class="filter === 'all' ? 'active' : ''" @click="filter = 'all'">All</button>
+              <button class="sdash-chip" :class="filter === 'active' ? 'active' : ''" @click="filter = 'active'">Active</button>
+              <button class="sdash-chip" :class="filter === 'restricted' ? 'active' : ''" @click="filter = 'restricted'">Restricted</button>
+              <button class="sdash-chip" :class="filter === 'legacy' ? 'active' : ''" @click="filter = 'legacy'">Legacy</button>
+            </div>
+
+            <!-- Empty state -->
+            <template x-if="$store.settingsDashStore.skills.length === 0 && !$store.settingsDashStore.loading">
+              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
+                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">psychology</span>
+                <div style="margin-top: 0.5rem;">No skills configured</div>
+              </div>
+            </template>
+
+            <!-- Skill Cards Grid -->
+            <div class="sdash-skill-grid">
+              <template x-for="(skill, idx) in $store.settingsDashStore.skills" :key="skill.name || idx">
+                <div class="sdash-skill-card">
+                  <div class="sdash-skill-head">
+                    <div>
+                      <div class="sdash-skill-name" x-text="skill.displayName || skill.name || 'Unnamed Skill'"></div>
+                      <div class="sdash-skill-id" x-text="'ID: ' + (skill.name || skill.id || 'unknown')"></div>
+                    </div>
+                    <label class="sdash-toggle" @click.stop>
+                      <input type="checkbox" :checked="skill.enabled"
+                        @change="$store.settingsDashStore.toggleSkill(skill.name)">
+                      <span class="sdash-toggle-slider"></span>
+                    </label>
+                  </div>
+                  <div class="sdash-skill-tags">
+                    <span class="sdash-skill-tag"
+                      :class="skill.status === 'stable' ? 'stable' : (skill.status === 'experimental' ? 'experimental' : (skill.status === 'restricted' ? 'restricted' : (skill.status === 'legacy' ? 'legacy' : 'active')))"
+                      x-text="(skill.status || 'active').toUpperCase()"></span>
+                    <span class="sdash-skill-version" x-text="skill.version || ''"></span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
         </template>
+
+        <!-- ========== MODES TAB ========== -->
         <template x-if="$store.settingsDashStore.activeTab === 'modes'">
-          <x-component path="/components/settings/modes/modes-editor.html"></x-component>
+          <div>
+            <div class="sdash-section-header">
+              <div class="sdash-section-title">Execution Modes</div>
+              <span class="sdash-section-badge">SELECT ACTIVE</span>
+            </div>
+
+            <!-- Empty state -->
+            <template x-if="$store.settingsDashStore.executionModes.length === 0 && !$store.settingsDashStore.loading">
+              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
+                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">tune</span>
+                <div style="margin-top: 0.5rem;">No execution modes configured</div>
+              </div>
+            </template>
+
+            <div class="sdash-mode-grid">
+              <template x-for="(mode, idx) in $store.settingsDashStore.executionModes" :key="mode.name || idx">
+                <div class="sdash-mode-card" :class="mode.active ? 'active' : ''"
+                  @click="$store.settingsDashStore.setMode(mode.name)">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div class="sdash-mode-name" x-text="mode.displayName || mode.name || 'Mode'"></div>
+                    <span class="material-symbols-outlined"
+                      :style="mode.active ? 'color: #137fec;' : 'color: #64748b;'"
+                      x-text="mode.active ? 'radio_button_checked' : 'radio_button_unchecked'"></span>
+                  </div>
+                  <div class="sdash-mode-desc" x-text="mode.description || ''"></div>
+                  <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                    <template x-for="tag in (mode.tags || [])" :key="tag">
+                      <span class="sdash-event-badge" x-text="tag"></span>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
         </template>
+
+        <!-- ========== VERIFICATION TAB ========== -->
         <template x-if="$store.settingsDashStore.activeTab === 'verify'">
-          <x-component path="/components/settings/verify/verify-settings.html"></x-component>
+          <div>
+            <x-component path="/components/settings/verify/verify-settings.html"></x-component>
+
+            <!-- Verification Status -->
+            <div class="sdash-verify-panel" style="margin-top: 1rem;">
+              <div class="sdash-verify-icon">
+                <span class="material-symbols-outlined">verified_user</span>
+              </div>
+              <div class="sdash-verify-title">System Verified</div>
+              <div class="sdash-verify-desc">
+                System parameters are currently operating within stable bounds.
+                Verification level: <strong x-text="$store.settingsDashStore.verificationConfig.level"></strong>
+              </div>
+              <button class="sdash-btn sdash-btn-primary"
+                @click="$store.settingsDashStore.updateVerification($store.settingsDashStore.verificationConfig)">
+                <span class="material-symbols-outlined">refresh</span>
+                Re-Validate System
+              </button>
+            </div>
+
+            <!-- Terminal Log -->
+            <div class="sdash-terminal">
+              <div class="sdash-terminal-header">
+                <div class="sdash-terminal-title">
+                  <span class="material-symbols-outlined">terminal</span>
+                  Verification Log
+                </div>
+                <span style="font-size: var(--sdash-tiny); font-family: 'JetBrains Mono', monospace; color: #64748b;">SESSION</span>
+              </div>
+              <div class="sdash-terminal-body">
+                <div class="sdash-terminal-line">-- START LOG SESSION --</div>
+                <div class="sdash-terminal-line"><span class="t-ok">[INFO]</span> Verifying system integrity...</div>
+                <div class="sdash-terminal-line"><span class="t-info">[VERIFY]</span> All rules: OK</div>
+                <div class="sdash-terminal-line"><span class="t-ok">[SUCCESS]</span> Configuration validated</div>
+              </div>
+            </div>
+          </div>
         </template>
+
+        <!-- ========== CACHE TAB ========== -->
         <template x-if="$store.settingsDashStore.activeTab === 'cache'">
           <div>
+            <!-- Cache Stats -->
+            <div class="sdash-cache-stats">
+              <div class="sdash-cache-stat">
+                <span class="sdash-cache-stat-label">Hit Rate</span>
+                <span class="sdash-cache-stat-value" x-text="($store.settingsDashStore.cacheConfig.stats.hitRate || 0) + '%'"></span>
+              </div>
+              <div class="sdash-cache-stat">
+                <span class="sdash-cache-stat-label">Entries</span>
+                <span class="sdash-cache-stat-value" x-text="$store.settingsDashStore.cacheConfig.stats.entries || 0"></span>
+              </div>
+              <div class="sdash-cache-stat">
+                <span class="sdash-cache-stat-label">Size</span>
+                <span class="sdash-cache-stat-value" x-text="$store.settingsDashStore.cacheConfig.stats.size || '0 MB'"></span>
+              </div>
+              <div class="sdash-cache-stat">
+                <span class="sdash-cache-stat-label">Tokens Saved</span>
+                <span class="sdash-cache-stat-value" x-text="$store.settingsDashStore.cacheConfig.stats.tokensSaved || 0"></span>
+              </div>
+            </div>
+
+            <!-- Cache sub-components -->
             <x-component path="/components/settings/cache/cache-settings.html"></x-component>
             <div style="margin-top: 1rem;">
               <x-component path="/components/settings/cache/cache-analytics.html"></x-component>
             </div>
+
+            <!-- Quick actions -->
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <button class="sdash-btn sdash-btn-primary"
+                @click="$store.settingsDashStore.updateCache($store.settingsDashStore.cacheConfig)">
+                <span class="material-symbols-outlined">save</span>
+                Save Config
+              </button>
+              <button class="sdash-btn sdash-btn-danger"
+                @click="$store.settingsDashStore.clearCache()">
+                <span class="material-symbols-outlined">cleaning_services</span>
+                Flush Cache
+              </button>
+            </div>
           </div>
         </template>
+
+        <!-- ========== VECTOR TAB ========== -->
         <template x-if="$store.settingsDashStore.activeTab === 'vector'">
-          <x-component path="/components/settings/vector/vector-config.html"></x-component>
+          <div>
+            <!-- Vector Stats -->
+            <div class="sdash-vector-stats">
+              <div class="sdash-vector-stat">
+                <span class="sdash-vector-stat-label">Embedding Dims</span>
+                <span class="sdash-vector-stat-value" x-text="$store.settingsDashStore.vectorConfig.chunkSize || 512"></span>
+                <div class="sdash-vector-stat-trend up">
+                  <span class="material-symbols-outlined">check_circle</span>
+                  Standard
+                </div>
+              </div>
+              <div class="sdash-vector-stat">
+                <span class="sdash-vector-stat-label">Index Status</span>
+                <span class="sdash-vector-stat-value" x-text="$store.settingsDashStore.vectorConfig.indexStatus || 'idle'"></span>
+                <div class="sdash-vector-stat-trend"
+                  :class="$store.settingsDashStore.vectorConfig.indexStatus === 'ready' ? 'up' : ''">
+                  <span class="material-symbols-outlined"
+                    x-text="$store.settingsDashStore.vectorConfig.indexStatus === 'ready' ? 'check_circle' : 'pending'"></span>
+                  <span x-text="$store.settingsDashStore.vectorConfig.indexStatus || 'idle'"></span>
+                </div>
+              </div>
+              <div class="sdash-vector-stat">
+                <span class="sdash-vector-stat-label">Collections</span>
+                <span class="sdash-vector-stat-value" x-text="($store.settingsDashStore.vectorConfig.collections || []).length"></span>
+              </div>
+            </div>
+
+            <!-- Vector sub-component -->
+            <x-component path="/components/settings/vector/vector-config.html"></x-component>
+
+            <!-- Info rows -->
+            <div class="sdash-info-list" style="margin-top: 1rem;">
+              <div class="sdash-info-row">
+                <div class="sdash-info-row-left">
+                  <span class="material-symbols-outlined">memory</span>
+                  <span class="sdash-info-row-label">Embedding Model</span>
+                </div>
+                <span class="sdash-info-row-value" x-text="$store.settingsDashStore.vectorConfig.embeddingModel || 'Not set'"></span>
+              </div>
+              <div class="sdash-info-row">
+                <div class="sdash-info-row-left">
+                  <span class="material-symbols-outlined">folder_open</span>
+                  <span class="sdash-info-row-label">Chunk Size</span>
+                </div>
+                <span class="sdash-info-row-value" x-text="$store.settingsDashStore.vectorConfig.chunkSize || 512"></span>
+              </div>
+              <div class="sdash-info-row">
+                <div class="sdash-info-row-left">
+                  <span class="material-symbols-outlined">layers</span>
+                  <span class="sdash-info-row-label">Overlap</span>
+                </div>
+                <span class="sdash-info-row-value" x-text="$store.settingsDashStore.vectorConfig.overlap || 64"></span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <button class="sdash-btn sdash-btn-primary"
+                @click="$store.settingsDashStore.updateVector($store.settingsDashStore.vectorConfig)">
+                <span class="material-symbols-outlined">save</span>
+                Save Config
+              </button>
+              <button class="sdash-btn"
+                @click="$store.settingsDashStore.reindex()"
+                :disabled="$store.settingsDashStore.vectorConfig.indexStatus === 'indexing'">
+                <span class="material-symbols-outlined" :class="$store.settingsDashStore.vectorConfig.indexStatus === 'indexing' ? 'spin' : ''">sync</span>
+                Reindex
+              </button>
+            </div>
+          </div>
         </template>
+
       </div>
 
       <!-- Error Display -->
       <template x-if="$store.settingsDashStore.error">
         <div class="sdash-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+          <div style="color: #ef4444; font-size: var(--sdash-label); font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
             <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
             <span x-text="$store.settingsDashStore.error"></span>
           </div>

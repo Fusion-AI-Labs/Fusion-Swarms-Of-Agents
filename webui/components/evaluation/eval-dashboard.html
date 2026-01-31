@@ -9,79 +9,135 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.evalStore.init()" x-destroy="$store.evalStore.destroy()">
-    <div class="eval-dashboard">
+  <div x-data="{ evFontSize: 'M' }" x-init="$store.evalStore.init()" x-destroy="$store.evalStore.destroy()"
+    :class="'ev-font-' + evFontSize.toLowerCase()">
+    <div class="ev-dashboard">
 
-      <!-- Header -->
-      <div class="eval-header">
-        <h2>
-          <span class="material-symbols-outlined">science</span>
-          Evaluation & Testing
-        </h2>
-        <div style="display: flex; align-items: center; gap: 1rem;">
-          <div class="eval-header-stats">
-            Suites: <span x-text="$store.evalStore.suiteCount"></span>
-            &middot;
-            Pass Rate: <span x-text="$store.evalStore.passRate + '%'"></span>
+      <!-- Ambient Glow Background -->
+      <div class="ev-ambient-glow"></div>
+
+      <!-- Header Bar -->
+      <div class="ev-header">
+        <div class="ev-header-left">
+          <div class="ev-header-icon">
+            <span class="material-symbols-outlined">science</span>
           </div>
-          <button class="eval-btn" @click="$store.evalStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.evalStore.loading ? 'spin' : ''">refresh</span>
+          <div>
+            <h2 class="ev-title">Evaluation & Testing</h2>
+            <p class="ev-subtitle">Performance Monitoring Engine</p>
+          </div>
+        </div>
+        <div class="ev-header-right">
+          <!-- Font Size Control -->
+          <div class="ev-font-control">
+            <template x-for="sz in ['S','M','L','XL']" :key="sz">
+              <button class="ev-font-btn" :class="evFontSize === sz ? 'ev-font-btn-active' : ''"
+                @click="evFontSize = sz" x-text="sz"></button>
+            </template>
+          </div>
+          <button class="ev-action-btn" @click="$store.evalStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.evalStore.loading ? 'ev-spin' : ''">refresh</span>
             Refresh
           </button>
         </div>
       </div>
 
-      <!-- Tabs -->
-      <div class="eval-tabs" style="flex-wrap: wrap;">
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'suites' ? 'active' : ''"
-          @click="$store.evalStore.setTab('suites')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">folder</span>
-          Suites
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'results' ? 'active' : ''"
-          @click="$store.evalStore.setTab('results')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">checklist</span>
-          Results
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'metrics' ? 'active' : ''"
-          @click="$store.evalStore.setTab('metrics')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">analytics</span>
-          Metrics
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'grader' ? 'active' : ''"
-          @click="$store.evalStore.setTab('grader')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">grading</span>
-          Grader
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'abtest' ? 'active' : ''"
-          @click="$store.evalStore.setTab('abtest')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">compare</span>
-          A/B Test
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'datasets' ? 'active' : ''"
-          @click="$store.evalStore.setTab('datasets')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">dataset</span>
-          Datasets
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'benchmark' ? 'active' : ''"
-          @click="$store.evalStore.setTab('benchmark')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">speed</span>
-          Benchmark
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'alerts' ? 'active' : ''"
-          @click="$store.evalStore.setTab('alerts')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">notifications_active</span>
-          Alerts
-        </button>
-        <button class="eval-tab" :class="$store.evalStore.activeTab === 'charts' ? 'active' : ''"
-          @click="$store.evalStore.setTab('charts')">
-          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">bar_chart</span>
-          Charts
-        </button>
+      <!-- Hero Stat Cards -->
+      <div class="ev-stats-row">
+        <div class="ev-stat-card">
+          <div class="ev-stat-icon-wrap ev-stat-icon-cyan">
+            <span class="material-symbols-outlined">folder_zip</span>
+          </div>
+          <div class="ev-stat-body">
+            <span class="ev-stat-label">Test Suites</span>
+            <span class="ev-stat-value" x-text="$store.evalStore.suiteCount">0</span>
+          </div>
+        </div>
+        <div class="ev-stat-card">
+          <div class="ev-stat-icon-wrap ev-stat-icon-green">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="ev-stat-body">
+            <span class="ev-stat-label">Pass Rate</span>
+            <span class="ev-stat-value"><span x-text="$store.evalStore.passRate">0</span>%</span>
+          </div>
+          <div class="ev-stat-bar">
+            <div class="ev-stat-bar-fill ev-stat-bar-green" :style="'width:' + $store.evalStore.passRate + '%'"></div>
+          </div>
+        </div>
+        <div class="ev-stat-card">
+          <div class="ev-stat-icon-wrap ev-stat-icon-blue">
+            <span class="material-symbols-outlined">schedule</span>
+          </div>
+          <div class="ev-stat-body">
+            <span class="ev-stat-label">Avg Latency</span>
+            <span class="ev-stat-value"><span x-text="$store.evalStore.avgDuration">0</span>ms</span>
+          </div>
+        </div>
+        <div class="ev-stat-card">
+          <div class="ev-stat-icon-wrap ev-stat-icon-amber">
+            <span class="material-symbols-outlined">bug_report</span>
+          </div>
+          <div class="ev-stat-body">
+            <span class="ev-stat-label">Failed</span>
+            <span class="ev-stat-value ev-stat-fail" x-text="$store.evalStore.failCount">0</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Content -->
-      <div class="eval-content">
+      <!-- Tab Navigation -->
+      <nav class="ev-tab-nav">
+        <div class="ev-tab-scroll">
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'suites' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('suites')">
+            <span class="material-symbols-outlined">layers</span>
+            <span class="ev-tab-label">Suites</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'results' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('results')">
+            <span class="material-symbols-outlined">checklist</span>
+            <span class="ev-tab-label">Results</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'metrics' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('metrics')">
+            <span class="material-symbols-outlined">insights</span>
+            <span class="ev-tab-label">Metrics</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'grader' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('grader')">
+            <span class="material-symbols-outlined">grade</span>
+            <span class="ev-tab-label">Grader</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'abtest' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('abtest')">
+            <span class="material-symbols-outlined">compare</span>
+            <span class="ev-tab-label">A/B Test</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'datasets' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('datasets')">
+            <span class="material-symbols-outlined">database</span>
+            <span class="ev-tab-label">Datasets</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'benchmark' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('benchmark')">
+            <span class="material-symbols-outlined">speed</span>
+            <span class="ev-tab-label">Benchmark</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'alerts' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('alerts')">
+            <span class="material-symbols-outlined">notifications_active</span>
+            <span class="ev-tab-label">Alerts</span>
+          </button>
+          <button class="ev-tab" :class="$store.evalStore.activeTab === 'charts' ? 'ev-tab-active' : ''"
+            @click="$store.evalStore.setTab('charts')">
+            <span class="material-symbols-outlined">bar_chart</span>
+            <span class="ev-tab-label">Charts</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Tab Content -->
+      <div class="ev-content">
         <template x-if="$store.evalStore.activeTab === 'suites'">
           <x-component path="/components/evaluation/suite-list.html"></x-component>
         </template>
@@ -111,13 +167,18 @@
         </template>
       </div>
 
+      <!-- Loading Overlay -->
+      <template x-if="$store.evalStore.loading">
+        <div class="ev-loading-bar">
+          <div class="ev-loading-bar-fill"></div>
+        </div>
+      </template>
+
       <!-- Error Display -->
       <template x-if="$store.evalStore.error">
-        <div class="eval-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
-            <span x-text="$store.evalStore.error"></span>
-          </div>
+        <div class="ev-error-card">
+          <span class="material-symbols-outlined">error</span>
+          <span x-text="$store.evalStore.error"></span>
         </div>
       </template>
 
@@ -126,11 +187,11 @@
 </body>
 
 <style>
-  @keyframes spin {
+  @keyframes ev-spin-anim {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
-  .spin { animation: spin 1s linear infinite; }
+  .ev-spin { animation: ev-spin-anim 1s linear infinite; }
 </style>
 
 </html>

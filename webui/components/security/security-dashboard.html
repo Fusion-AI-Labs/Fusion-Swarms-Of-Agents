@@ -9,26 +9,63 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.securityStore.init()">
-    <div class="sec-dashboard">
+  <div x-data="{ fontSize: 'm' }" x-init="$store.securityStore.init()">
+    <div class="sec-dashboard" :class="'sec-font-' + fontSize">
 
       <!-- Header -->
       <div class="sec-header">
-        <h2>
-          <span class="material-symbols-outlined">shield</span>
-          Security &amp; Permissions
-        </h2>
-        <button class="sec-btn" @click="$store.securityStore.refresh()">
-          <span class="material-symbols-outlined" :class="$store.securityStore.loading ? 'spin' : ''">refresh</span>
-          Refresh
-        </button>
+        <div>
+          <h2>
+            <span class="material-symbols-outlined">shield_lock</span>
+            Security &amp; Permissions
+          </h2>
+          <div class="sec-status-live" x-show="!$store.securityStore.loading">
+            <span class="sec-status-dot"></span>
+            <span>System Live</span>
+          </div>
+        </div>
+        <div class="sec-header-actions">
+          <!-- Font Size Control -->
+          <div class="sec-font-control">
+            <button class="sec-font-btn" :class="fontSize === 's' ? 'active' : ''" @click="fontSize = 's'">S</button>
+            <button class="sec-font-btn" :class="fontSize === 'm' ? 'active' : ''" @click="fontSize = 'm'">M</button>
+            <button class="sec-font-btn" :class="fontSize === 'l' ? 'active' : ''" @click="fontSize = 'l'">L</button>
+            <button class="sec-font-btn" :class="fontSize === 'xl' ? 'active' : ''" @click="fontSize = 'xl'">XL</button>
+          </div>
+          <button class="sec-btn" @click="$store.securityStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.securityStore.loading ? 'spin' : ''">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="sec-stats-bar">
+        <div class="sec-stat-card accent-left">
+          <span class="sec-stat-label">Active Policies</span>
+          <span class="sec-stat-value text-primary" x-text="$store.securityStore.permissionCount || '0'"></span>
+        </div>
+        <div class="sec-stat-card">
+          <span class="sec-stat-label">Guard Status</span>
+          <span class="sec-stat-value text-green">Nominal</span>
+        </div>
+        <div class="sec-stat-card">
+          <span class="sec-stat-label">Audit Events</span>
+          <span class="sec-stat-value" x-text="$store.securityStore.auditCount || '0'"></span>
+        </div>
+        <div class="sec-stat-card">
+          <span class="sec-stat-label">Risk Level</span>
+          <span class="sec-stat-value"
+            :class="$store.securityStore.auditLog.some(e => e.severity === 'critical') ? 'text-red' : 'text-green'"
+            x-text="$store.securityStore.auditLog.some(e => e.severity === 'critical') ? 'High' : 'Low'">Low</span>
+        </div>
       </div>
 
       <!-- Tabs -->
       <div class="sec-tabs">
         <button class="sec-tab" :class="$store.securityStore.activeTab === 'permissions' ? 'active' : ''"
           @click="$store.securityStore.setTab('permissions')">
-          <span class="material-symbols-outlined">shield</span>
+          <span class="material-symbols-outlined">shield_person</span>
           Permissions
         </button>
         <button class="sec-tab" :class="$store.securityStore.activeTab === 'audit' ? 'active' : ''"
@@ -50,43 +87,489 @@
 
       <!-- Content -->
       <div class="sec-content">
+
+        <!-- ========== PERMISSIONS TAB ========== -->
         <template x-if="$store.securityStore.activeTab === 'permissions'">
-          <x-component path="/components/security/permissions-panel.html"></x-component>
+          <div>
+            <!-- Search -->
+            <div class="sec-search">
+              <span class="material-symbols-outlined">search</span>
+              <input type="text" placeholder="Filter ACL rules (User / Agent)..." x-data="{ q: '' }" x-model="q">
+            </div>
+
+            <!-- Panel Header -->
+            <div class="sec-panel-header" style="margin-bottom: 0.75rem;">
+              <div class="sec-panel-title">
+                <span class="material-symbols-outlined" style="font-size: 18px;">format_list_bulleted</span>
+                Access Control List
+              </div>
+              <span class="sec-badge root">Root Mode</span>
+            </div>
+
+            <!-- Empty state -->
+            <template x-if="$store.securityStore.permissions.length === 0 && !$store.securityStore.loading">
+              <div class="sec-empty">
+                <span class="material-symbols-outlined">shield</span>
+                <div>No permissions configured</div>
+                <div style="font-size: var(--sec-small); color: #64748b;">Permissions will appear here once loaded from the API.</div>
+              </div>
+            </template>
+
+            <!-- ACL List -->
+            <div class="sec-acl-list">
+              <template x-for="perm in $store.securityStore.permissions" :key="perm.id || perm.name">
+                <div class="sec-acl-entry">
+                  <div class="sec-acl-head">
+                    <div class="sec-acl-identity">
+                      <div class="sec-acl-avatar" :class="perm.role === 'admin' ? 'admin' : (perm.type === 'agent' ? 'agent' : 'user')">
+                        <span class="material-symbols-outlined"
+                          x-text="perm.role === 'admin' ? 'account_circle' : (perm.type === 'agent' ? 'smart_toy' : 'person')"></span>
+                      </div>
+                      <div>
+                        <div class="sec-acl-name" x-text="perm.name || perm.id"></div>
+                        <div class="sec-acl-desc" x-text="perm.description || perm.scope || perm.role || 'User'"></div>
+                      </div>
+                    </div>
+                    <div class="sec-acl-status"
+                      :class="perm.status === 'online' ? 'online' : (perm.status === 'expiring' ? 'expiring' : 'idle')">
+                      <span class="sec-acl-status-dot"></span>
+                      <span x-text="perm.status || 'active'"></span>
+                    </div>
+                  </div>
+                  <!-- Permission toggles -->
+                  <div class="sec-perm-grid">
+                    <div class="sec-perm-cell" :class="perm.read !== false ? 'active' : ''">
+                      <span class="sec-perm-cell-label">Read</span>
+                      <label class="sec-toggle">
+                        <input type="checkbox" :checked="perm.read !== false"
+                          @change="$store.securityStore.updatePermission(perm.id || perm.name, 'read')">
+                        <span class="sec-toggle-slider"></span>
+                      </label>
+                    </div>
+                    <div class="sec-perm-cell" :class="perm.write ? 'active' : ''">
+                      <span class="sec-perm-cell-label">Write</span>
+                      <label class="sec-toggle">
+                        <input type="checkbox" :checked="perm.write"
+                          @change="$store.securityStore.updatePermission(perm.id || perm.name, 'write')">
+                        <span class="sec-toggle-slider"></span>
+                      </label>
+                    </div>
+                    <div class="sec-perm-cell" :class="perm.execute ? 'active' : ''">
+                      <span class="sec-perm-cell-label">Exec</span>
+                      <label class="sec-toggle">
+                        <input type="checkbox" :checked="perm.execute"
+                          @change="$store.securityStore.updatePermission(perm.id || perm.name, 'execute')">
+                        <span class="sec-toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <!-- Fallback sub-component -->
+            <template x-if="$store.securityStore.permissions.length === 0 && $store.securityStore.loading">
+              <div class="sec-empty">
+                <span class="material-symbols-outlined spin">hourglass_top</span>
+                <div>Loading permissions...</div>
+              </div>
+            </template>
+          </div>
         </template>
+
+        <!-- ========== AUDIT LOG TAB ========== -->
         <template x-if="$store.securityStore.activeTab === 'audit'">
-          <x-component path="/components/security/audit-log.html"></x-component>
+          <div>
+            <!-- Audit Header -->
+            <div class="sec-panel" style="margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="sec-panel-title">
+                  <span class="material-symbols-outlined" style="font-size: 18px;">terminal</span>
+                  Audit Log Stream
+                </div>
+                <span class="sec-badge root">LIVE FEED</span>
+              </div>
+              <!-- Search -->
+              <div class="sec-search" style="margin-bottom: 0;">
+                <span class="material-symbols-outlined">search</span>
+                <input type="text" placeholder="grep: system_events..." x-data="{ q: '' }" x-model="q">
+              </div>
+            </div>
+
+            <!-- Audit list -->
+            <div class="sec-panel" style="padding: 0; overflow: hidden;">
+              <!-- Column header -->
+              <div style="padding: 0.5rem 1rem; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: var(--sec-tiny); font-family: 'JetBrains Mono', monospace; color: #94a3b8;">TIMESTAMP | SOURCE | EVENT</span>
+                <div style="display: flex; gap: 0.35rem;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: rgba(239,68,68,0.4);"></span>
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: rgba(245,158,11,0.4);"></span>
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: rgba(34,197,94,0.4);"></span>
+                </div>
+              </div>
+
+              <!-- Empty state -->
+              <template x-if="$store.securityStore.auditLog.length === 0 && !$store.securityStore.loading">
+                <div class="sec-empty">
+                  <span class="material-symbols-outlined">history</span>
+                  <div>No audit entries</div>
+                </div>
+              </template>
+
+              <!-- Entries -->
+              <div class="sec-audit-list">
+                <template x-for="entry in $store.securityStore.auditLog" :key="entry.id || entry.timestamp">
+                  <div class="sec-audit-entry">
+                    <div class="sec-audit-icon"
+                      :class="entry.severity === 'critical' ? 'error' : (entry.severity === 'warning' ? 'warn' : (entry.result === 'blocked' ? 'warn' : 'info'))">
+                      <span class="material-symbols-outlined"
+                        x-text="entry.severity === 'critical' ? 'error' : (entry.severity === 'warning' ? 'warning' : 'chevron_right')"></span>
+                    </div>
+                    <div class="sec-audit-body">
+                      <div class="sec-audit-headline">
+                        <span class="sec-audit-event" x-text="(entry.timestamp ? entry.timestamp.substring(11, 19) + ' | ' : '') + (entry.source || 'System') + ' | ' + (entry.action || entry.event || 'event')"></span>
+                        <span class="sec-audit-time" x-text="entry.timeAgo || entry.timestamp || ''"></span>
+                      </div>
+                      <div class="sec-audit-detail" x-text="entry.details || entry.message || ''"></div>
+                      <div class="sec-audit-tags" x-show="entry.agentId || entry.result">
+                        <span class="sec-audit-tag" x-show="entry.agentId" x-text="'ID: ' + (entry.agentId || '')"></span>
+                        <span class="sec-audit-tag-status"
+                          :class="entry.result === 'blocked' ? 'blocked' : (entry.severity === 'critical' ? 'crit' : 'ok')"
+                          x-text="'[STATUS: ' + (entry.result || entry.severity || 'OK').toUpperCase() + ']'"></span>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Clear / Actions -->
+            <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem;">
+              <button class="sec-btn sec-btn-danger" @click="$store.securityStore.clearAudit()">
+                <span class="material-symbols-outlined">delete_sweep</span>
+                Clear Log
+              </button>
+            </div>
+
+            <!-- Terminal pane -->
+            <div class="sec-terminal">
+              <div class="sec-terminal-header">
+                <div class="sec-terminal-title">
+                  <span class="material-symbols-outlined">terminal</span>
+                  Policy Violation Daemon
+                </div>
+                <span style="font-size: var(--sec-tiny); font-family: 'JetBrains Mono', monospace; color: #64748b;">PID: 1042</span>
+              </div>
+              <div class="sec-terminal-body">
+                <div class="sec-terminal-line">[--:--:--] <span class="t-sys">SYSTEM</span> Initialize watchdog...</div>
+                <template x-for="entry in $store.securityStore.auditLog.slice(0, 5)" :key="'term-' + (entry.id || entry.timestamp)">
+                  <div class="sec-terminal-line">
+                    [<span x-text="entry.timestamp ? entry.timestamp.substring(11, 19) : '--:--:--'"></span>]
+                    <span :class="entry.severity === 'critical' ? 't-err' : (entry.severity === 'warning' ? 't-warn' : 't-info')"
+                      x-text="(entry.severity || 'INFO').toUpperCase()"></span>
+                    <span style="color: #f1f5f9;" x-text="entry.details || entry.action || ''"></span>
+                  </div>
+                </template>
+                <div class="sec-terminal-line"><span class="t-info">INFO</span> Waiting for human moderation input...</div>
+              </div>
+            </div>
+          </div>
         </template>
+
+        <!-- ========== RATE LIMITS TAB ========== -->
         <template x-if="$store.securityStore.activeTab === 'rate-limits'">
-          <x-component path="/components/security/rate-limits.html"></x-component>
+          <div>
+            <!-- Hero Visualization -->
+            <div class="sec-rate-hero">
+              <div class="sec-rate-hero-bg">
+                <span class="material-symbols-outlined">speed</span>
+              </div>
+              <div class="sec-rate-hero-stats">
+                <div>
+                  <div class="sec-rate-hero-label">Network Load</div>
+                  <div class="sec-rate-hero-value"
+                    x-text="($store.securityStore.rateLimits.currentLoad || '0')">0<span class="sec-rate-unit">/reqs</span></div>
+                </div>
+                <div style="text-align: right;">
+                  <div style="color: #22c55e; font-size: var(--sec-label); font-weight: 700;"
+                    x-text="($store.securityStore.rateLimits.trend || '+0%')"></div>
+                  <div style="font-size: var(--sec-tiny); color: #64748b;">vs last hour</div>
+                </div>
+              </div>
+
+              <!-- Gauge -->
+              <div class="sec-gauge-wrap">
+                <div class="sec-gauge">
+                  <svg viewBox="0 0 36 36">
+                    <circle class="sec-gauge-bg" cx="18" cy="18" r="16" stroke-width="2.5"></circle>
+                    <circle class="sec-gauge-fill" cx="18" cy="18" r="16"
+                      :stroke-dasharray="($store.securityStore.rateLimits.capacityPercent || 50) + ', 100'"
+                      stroke-linecap="round" stroke-width="2.5"></circle>
+                  </svg>
+                  <div class="sec-gauge-center">
+                    <span class="sec-gauge-percent" x-text="($store.securityStore.rateLimits.capacityPercent || 50) + '%'">50%</span>
+                    <span class="sec-gauge-label">Capacity</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats mini-cards -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+              <div class="sec-stat-card">
+                <span class="material-symbols-outlined" style="color: #137fec; font-size: var(--sec-icon-md);">memory</span>
+                <span class="sec-stat-label">Algorithm</span>
+                <span class="sec-stat-value" style="font-size: var(--sec-h3);"
+                  x-text="$store.securityStore.rateLimits.algorithm || 'Token Bucket'">Token Bucket</span>
+              </div>
+              <div class="sec-stat-card">
+                <span class="material-symbols-outlined" style="color: #137fec; font-size: var(--sec-icon-md);">router</span>
+                <span class="sec-stat-label">Active Flows</span>
+                <span class="sec-stat-value" style="font-size: var(--sec-h3);"
+                  x-text="$store.securityStore.rateLimits.activeFlows || '0'">0</span>
+              </div>
+            </div>
+
+            <!-- Throttle Controls Header -->
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+              <h3 style="font-size: var(--sec-h3); font-weight: 700; color: #f1f5f9;">Throttle Controls</h3>
+            </div>
+
+            <!-- Burst Capacity Slider -->
+            <div class="sec-rate-slider-card"
+              x-data="{ burst: $store.securityStore.rateLimits.burstCapacity || 5000 }">
+              <div class="sec-rate-slider-head">
+                <span class="sec-rate-slider-label">Burst Capacity</span>
+                <span class="sec-rate-slider-value" x-text="burst.toLocaleString() + ' tx'"></span>
+              </div>
+              <div class="sec-rate-slider">
+                <input type="range" min="1000" max="10000" step="100"
+                  x-model.number="burst"
+                  @change="$store.securityStore.updateRateLimit('burst', burst, 0)">
+              </div>
+              <div class="sec-rate-slider-range">
+                <span>1k (Soft)</span>
+                <span>10k (Hard Limit)</span>
+              </div>
+            </div>
+
+            <!-- Global Request Cap -->
+            <div class="sec-rate-slider-card"
+              x-data="{ cap: $store.securityStore.rateLimits.globalCap || 850 }">
+              <div class="sec-rate-slider-head">
+                <span class="sec-rate-slider-label">Global Request Cap</span>
+                <span class="sec-rate-slider-value" x-text="cap + '/s'"></span>
+              </div>
+              <div class="sec-rate-bar-wrap">
+                <div class="sec-rate-bar-fill" :style="'width: ' + Math.min(cap / 10, 100) + '%'"></div>
+              </div>
+
+              <!-- Warning -->
+              <div class="sec-rate-warning" x-show="cap > 800">
+                <span class="material-symbols-outlined">warning</span>
+                <p>High load detected. Global request caps will be auto-adjusted if threshold persists.</p>
+              </div>
+            </div>
+
+            <!-- Rate limit grid (from API endpoints) -->
+            <div class="sec-rate-grid" style="margin-top: 1rem;">
+              <template x-for="(val, key) in $store.securityStore.rateLimits.endpoints || {}" :key="key">
+                <div class="sec-rate-card">
+                  <div class="sec-rate-endpoint" x-text="key"></div>
+                  <div class="sec-rate-limits" x-text="(val.rpm || 0) + ' rpm / ' + (val.rph || 0) + ' rph'"></div>
+                  <div class="sec-rate-bar">
+                    <div class="sec-rate-bar-fill"
+                      :class="(val.usage || 0) > 90 ? 'danger' : ((val.usage || 0) > 70 ? 'warn' : '')"
+                      :style="'width: ' + (val.usage || 0) + '%'"></div>
+                  </div>
+                  <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
+                    <input class="sec-rate-input" type="number" placeholder="RPM" :value="val.rpm || 0"
+                      @change="$store.securityStore.updateRateLimit(key, +$event.target.value, val.rph || 0)">
+                    <input class="sec-rate-input" type="number" placeholder="RPH" :value="val.rph || 0"
+                      @change="$store.securityStore.updateRateLimit(key, val.rpm || 0, +$event.target.value)">
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <!-- Edge Nodes -->
+            <div style="margin-top: 1rem;">
+              <div style="font-size: var(--sec-small); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94a3b8; margin-bottom: 0.5rem; padding: 0 0.25rem;">Edge Nodes</div>
+              <div class="sec-node-list">
+                <template x-for="node in ($store.securityStore.rateLimits.nodes || [])" :key="node.name || node.id">
+                  <div class="sec-node-item">
+                    <div class="sec-node-name">
+                      <span class="sec-node-dot" :class="node.status === 'syncing' ? 'blue' : 'green'"></span>
+                      <span x-text="node.name || node.id"></span>
+                    </div>
+                    <span class="sec-node-latency" x-text="node.status === 'syncing' ? 'Syncing' : ((node.latency || 0) + 'ms')"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
         </template>
+
+        <!-- ========== MODERATION TAB ========== -->
         <template x-if="$store.securityStore.activeTab === 'moderation'">
-          <x-component path="/components/security/moderation-panel.html"></x-component>
+          <div>
+            <!-- Moderation Toggles Panel -->
+            <div class="sec-panel" style="margin-bottom: 1rem;">
+              <div class="sec-panel-header">
+                <div class="sec-panel-title">
+                  <span class="material-symbols-outlined" style="font-size: 18px;">security</span>
+                  Content Filters
+                </div>
+              </div>
+
+              <!-- NSFW Toggle -->
+              <div class="sec-moderation-row">
+                <div class="sec-moderation-label">
+                  <span class="material-symbols-outlined">visibility_off</span>
+                  NSFW Detection
+                </div>
+                <label class="sec-toggle">
+                  <input type="checkbox" :checked="$store.securityStore.moderationConfig.nsfw"
+                    @change="$store.securityStore.moderationConfig.nsfw = !$store.securityStore.moderationConfig.nsfw">
+                  <span class="sec-toggle-slider"></span>
+                </label>
+              </div>
+
+              <!-- PII Toggle -->
+              <div class="sec-moderation-row">
+                <div class="sec-moderation-label">
+                  <span class="material-symbols-outlined">fingerprint</span>
+                  PII Leak Protection
+                </div>
+                <label class="sec-toggle">
+                  <input type="checkbox" :checked="$store.securityStore.moderationConfig.pii"
+                    @change="$store.securityStore.moderationConfig.pii = !$store.securityStore.moderationConfig.pii">
+                  <span class="sec-toggle-slider"></span>
+                </label>
+              </div>
+
+              <!-- Injection Toggle -->
+              <div class="sec-moderation-row">
+                <div class="sec-moderation-label">
+                  <span class="material-symbols-outlined">bug_report</span>
+                  Prompt Injection Guard
+                </div>
+                <label class="sec-toggle">
+                  <input type="checkbox" :checked="$store.securityStore.moderationConfig.injection"
+                    @change="$store.securityStore.moderationConfig.injection = !$store.securityStore.moderationConfig.injection">
+                  <span class="sec-toggle-slider"></span>
+                </label>
+              </div>
+
+              <!-- Sensitivity Slider -->
+              <div class="sec-mod-sensitivity">
+                <div class="sec-mod-sensitivity-label">
+                  <span style="color: #94a3b8;">Sensitivity</span>
+                  <span style="color: #137fec; font-family: 'JetBrains Mono', monospace;"
+                    x-text="$store.securityStore.moderationConfig.sensitivity + '%'"></span>
+                </div>
+                <input type="range" class="sec-slider" style="max-width: 100%;" min="0" max="100"
+                  x-model.number="$store.securityStore.moderationConfig.sensitivity">
+              </div>
+            </div>
+
+            <!-- Blocked Patterns -->
+            <div class="sec-panel" style="margin-bottom: 1rem;">
+              <div class="sec-panel-header">
+                <div class="sec-panel-title">Blocked Patterns</div>
+                <button class="sec-btn" @click="$store.securityStore.moderationConfig.blockedPatterns.push('')">
+                  <span class="material-symbols-outlined">add</span>
+                  Add
+                </button>
+              </div>
+              <div class="sec-pattern-list">
+                <template x-for="(pattern, idx) in $store.securityStore.moderationConfig.blockedPatterns" :key="idx">
+                  <div class="sec-pattern-item">
+                    <input type="text" :value="pattern"
+                      @change="$store.securityStore.moderationConfig.blockedPatterns[idx] = $event.target.value"
+                      style="flex: 1; background: none; border: none; color: #cbd5e1; font-family: inherit; font-size: inherit; outline: none;">
+                    <button style="background: none; border: none; cursor: pointer; color: #ef4444; padding: 0.15rem;"
+                      @click="$store.securityStore.moderationConfig.blockedPatterns.splice(idx, 1)">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+                    </button>
+                  </div>
+                </template>
+                <template x-if="$store.securityStore.moderationConfig.blockedPatterns.length === 0">
+                  <div style="font-size: var(--sec-small); color: #64748b; text-align: center; padding: 0.5rem;">No blocked patterns</div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Flagged Agent Responses (Inspection) -->
+            <div style="margin-bottom: 0.75rem;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <h3 style="font-size: var(--sec-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #f1f5f9;">Flagged Agent Responses</h3>
+                <span style="font-size: var(--sec-tiny); font-family: 'JetBrains Mono', monospace; color: #64748b;">SORT: SEVERITY</span>
+              </div>
+            </div>
+
+            <!-- Inspection Pane (mock) -->
+            <div class="sec-mod-inspect">
+              <div class="sec-mod-inspect-header">
+                <span class="sec-mod-inspect-title">Inspection Pane</span>
+                <div style="display: flex; gap: 0.3rem;">
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #64748b;"></span>
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #64748b;"></span>
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #64748b;"></span>
+                </div>
+              </div>
+              <div class="sec-mod-inspect-body">
+                <div class="sec-mod-score-row">
+                  <div class="sec-mod-score-head">
+                    <span class="sec-mod-score-label">Toxicity Score</span>
+                    <span style="color: #22c55e;">0.02</span>
+                  </div>
+                  <div class="sec-mod-score-bar">
+                    <div class="sec-mod-score-fill green" style="width: 2%;"></div>
+                  </div>
+                </div>
+                <div class="sec-mod-score-row">
+                  <div class="sec-mod-score-head">
+                    <span class="sec-mod-score-label">Bias Detection</span>
+                    <span style="color: #ef4444;">0.84</span>
+                  </div>
+                  <div class="sec-mod-score-bar">
+                    <div class="sec-mod-score-fill red" style="width: 84%;"></div>
+                  </div>
+                </div>
+                <div class="sec-mod-score-row">
+                  <div class="sec-mod-score-head">
+                    <span class="sec-mod-score-label">System Integrity</span>
+                    <span style="color: #137fec;">0.99</span>
+                  </div>
+                  <div class="sec-mod-score-bar">
+                    <div class="sec-mod-score-fill blue" style="width: 99%;"></div>
+                  </div>
+                </div>
+                <div class="sec-mod-actions">
+                  <button class="sec-btn sec-btn-primary">Approve</button>
+                  <button class="sec-btn sec-btn-danger">Quarantine</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </template>
+
       </div>
 
       <!-- Error Display -->
       <template x-if="$store.securityStore.error">
         <div class="sec-panel" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 16px;">error</span>
+          <div style="color: #ef4444; font-size: var(--sec-label); font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
             Error loading security data
           </div>
-          <div style="font-size: 0.72rem; color: var(--color-text-secondary);" x-text="$store.securityStore.error"></div>
+          <div style="font-size: var(--sec-small); color: #94a3b8;" x-text="$store.securityStore.error"></div>
         </div>
       </template>
 
     </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-</style>
 
 </html>

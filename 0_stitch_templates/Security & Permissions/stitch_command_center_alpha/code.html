@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Security: Acrylic Rate Limits</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#0a0a0a",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .acrylic {
+            background: rgba(25, 35, 45, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .kde-glow {
+            box-shadow: 0 0 15px rgba(19, 127, 236, 0.3);
+        }
+        body {
+            background-color: #0a0a0a;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(19, 127, 236, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(19, 127, 236, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #137fec;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(19, 127, 236, 0.8);
+            border: 2px solid white;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-display text-white selection:bg-primary/30 min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 acrylic border-b border-white/10 px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-primary/20 rounded-lg">
+<span class="material-symbols-outlined text-primary text-2xl">shield_lock</span>
+</div>
+<div>
+<h1 class="text-lg font-bold tracking-tight">Rate Limiting</h1>
+<div class="flex items-center gap-1.5">
+<span class="size-2 bg-green-500 rounded-full animate-pulse"></span>
+<span class="text-[10px] uppercase tracking-widest text-green-500 font-bold">Active: Enforcing</span>
+</div>
+</div>
+</div>
+<button class="size-10 flex items-center justify-center rounded-lg hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined text-white/70">terminal</span>
+</button>
+</header>
+<main class="pb-32">
+<!-- Hero Visualization Section -->
+<section class="p-4">
+<div class="acrylic rounded-xl p-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-9xl">speed</span>
+</div>
+<div class="flex flex-col gap-6 relative z-10">
+<div class="flex justify-between items-end">
+<div>
+<p class="text-sm text-white/50 uppercase tracking-widest font-medium">Network Load</p>
+<h2 class="text-4xl font-bold">1.2k<span class="text-primary text-xl">/reqs</span></h2>
+</div>
+<div class="text-right">
+<p class="text-green-400 text-sm font-bold">+12.5%</p>
+<p class="text-xs text-white/40">vs last hour</p>
+</div>
+</div>
+<!-- SVG Gauge Component -->
+<div class="flex justify-center py-4">
+<div class="relative size-48">
+<svg class="size-full -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-white/10" cx="18" cy="18" fill="none" r="16" stroke-width="2.5"></circle>
+<circle class="stroke-primary" cx="18" cy="18" fill="none" r="16" stroke-dasharray="75, 100" stroke-linecap="round" stroke-width="2.5"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-3xl font-bold">85%</span>
+<span class="text-[10px] uppercase text-white/50">Capacity</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- System Stats Grid -->
+<section class="grid grid-cols-2 gap-4 px-4 pb-6">
+<div class="acrylic rounded-xl p-4 flex flex-col gap-1">
+<span class="material-symbols-outlined text-primary text-xl mb-1">memory</span>
+<p class="text-xs text-white/50">Token Bucket</p>
+<p class="text-xl font-bold">Low Latency</p>
+</div>
+<div class="acrylic rounded-xl p-4 flex flex-col gap-1">
+<span class="material-symbols-outlined text-primary text-xl mb-1">router</span>
+<p class="text-xs text-white/50">Active Flows</p>
+<p class="text-xl font-bold">14,802</p>
+</div>
+</section>
+<!-- Configuration Section -->
+<section class="px-4 flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<h3 class="text-lg font-bold">Throttle Controls</h3>
+<span class="text-xs text-primary bg-primary/10 px-2 py-1 rounded border border-primary/20">KDE Wayland v3.1</span>
+</div>
+<!-- Slider 1 -->
+<div class="acrylic rounded-xl p-5 space-y-4">
+<div class="flex justify-between items-center">
+<label class="font-medium text-sm">Burst Capacity</label>
+<span class="text-primary font-bold">5,000 tx</span>
+</div>
+<input class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary" max="10000" min="0" type="range" value="5000"/>
+<div class="flex justify-between text-[10px] text-white/30 uppercase tracking-tighter">
+<span>1k (Soft)</span>
+<span>10k (Hard Limit)</span>
+</div>
+</div>
+<!-- Slider 2 -->
+<div class="acrylic rounded-xl p-5 space-y-4">
+<div class="flex justify-between items-center">
+<label class="font-medium text-sm">Global Request Cap</label>
+<span class="text-primary font-bold">850/s</span>
+</div>
+<div class="relative pt-2">
+<div class="rounded-full bg-white/10 h-3 overflow-hidden">
+<div class="h-full bg-primary kde-glow" style="width: 85%;"></div>
+</div>
+</div>
+<div class="flex items-start gap-2 bg-yellow-500/10 border border-yellow-500/20 p-3 rounded-lg">
+<span class="material-symbols-outlined text-yellow-500 text-sm">warning</span>
+<p class="text-[11px] text-yellow-200/80 leading-tight">High load detected on cluster-04. Global request caps will be auto-adjusted if threshold persists.</p>
+</div>
+</div>
+</section>
+<!-- Node Table Preview -->
+<section class="p-4 mt-2">
+<h3 class="text-sm font-bold text-white/50 uppercase tracking-widest mb-3 px-1">Edge Nodes</h3>
+<div class="flex flex-col gap-2">
+<div class="acrylic rounded-lg p-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="size-2 bg-green-500 rounded-full"></div>
+<span class="text-sm font-medium">us-east-static-01</span>
+</div>
+<span class="text-xs text-white/40">42ms</span>
+</div>
+<div class="acrylic rounded-lg p-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="size-2 bg-green-500 rounded-full"></div>
+<span class="text-sm font-medium">eu-west-proxy-09</span>
+</div>
+<span class="text-xs text-white/40">118ms</span>
+</div>
+<div class="acrylic rounded-lg p-3 flex items-center justify-between bg-white/5">
+<div class="flex items-center gap-3">
+<div class="size-2 bg-primary rounded-full animate-pulse"></div>
+<span class="text-sm font-medium">ap-south-edge-03</span>
+</div>
+<span class="text-xs text-primary font-bold">Syncing</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Acrylic Navigation Dock -->
+<nav class="fixed bottom-6 left-4 right-4 z-50">
+<div class="acrylic rounded-2xl p-2 flex items-center justify-between shadow-2xl kde-glow">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-2 text-white/50 hover:text-white transition-all">
+<span class="material-symbols-outlined">shield</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Security</span>
+</button>
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-2 text-primary relative">
+<div class="absolute -top-1 size-1 bg-primary rounded-full kde-glow"></div>
+<span class="material-symbols-outlined">speed</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Limits</span>
+</button>
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-2 text-white/50 hover:text-white transition-all">
+<span class="material-symbols-outlined">history</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Logs</span>
+</button>
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-2 text-white/50 hover:text-white transition-all">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Config</span>
+</button>
+</div>
+</nav>
+<!-- Arch/KDE Subtle Decoration -->
+<div class="fixed top-20 -left-20 size-64 bg-primary/10 blur-[100px] pointer-events-none"></div>
+<div class="fixed bottom-20 -right-20 size-64 bg-primary/5 blur-[80px] pointer-events-none"></div>
+</body></html>

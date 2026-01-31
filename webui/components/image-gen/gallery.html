@@ -2,16 +2,19 @@
   <div class="image-gen-panel-header">
     <span class="material-symbols-outlined">photo_library</span>
     Gallery
-    <span style="margin-left:auto;font-size:0.75rem;color:var(--color-text-secondary);"
-      x-text="$store.imageGenStore.imageCount + ' images'"></span>
+    <span style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;">
+      <span class="ig-status-badge ig-status-online" style="font-size:calc(12px * var(--ig-font-scale, 1));">
+        <span x-text="$store.imageGenStore.imageCount"></span> images
+      </span>
+    </span>
   </div>
 
   <!-- Empty state -->
   <template x-if="!$store.imageGenStore.images.length && !$store.imageGenStore.loading">
     <div class="image-gen-empty">
-      <span class="material-symbols-outlined" style="font-size:56px;opacity:0.2;">photo_library</span>
-      <p>No images generated yet.</p>
-      <p style="font-size:0.75rem;opacity:0.5;">Go to the Generate tab to create your first image.</p>
+      <span class="material-symbols-outlined" style="font-size:72px;">photo_library</span>
+      <p style="font-size:calc(16px * var(--ig-font-scale, 1));color:var(--ig-text-secondary);">No images generated yet</p>
+      <p style="font-size:calc(13px * var(--ig-font-scale, 1));color:var(--ig-text-dim);">Go to the Generate tab to create your first image</p>
     </div>
   </template>
 

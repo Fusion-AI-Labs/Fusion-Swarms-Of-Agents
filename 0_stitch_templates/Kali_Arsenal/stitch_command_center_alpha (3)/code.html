@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kali Toolkit: Tools Inventory</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#377df6",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#0b0f19",
+                        "card-dark": "#161b26",
+                        "border-dark": "#282e39",
+                        "kali-green": "#22c55e",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 0px;
+            width: 0px;
+            display: none;
+        }
+        .glass-header {
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-50 glass-header border-b border-border-dark">
+<div class="flex items-center p-4 justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl">terminal</span>
+<div>
+<h2 class="text-white text-lg font-bold leading-none">Tools Inventory</h2>
+<p class="text-xs text-slate-500 mt-1">642 Tools Available</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="size-10 flex items-center justify-center rounded-lg bg-border-dark text-white">
+<span class="material-symbols-outlined text-xl">notifications</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Search Section -->
+<div class="px-4 py-4 sticky top-[73px] z-40 bg-background-dark/95 backdrop-blur-sm">
+<label class="flex flex-col w-full">
+<div class="flex w-full items-stretch rounded-lg h-12 border border-border-dark focus-within:border-primary transition-all">
+<div class="text-slate-400 flex bg-card-dark items-center justify-center pl-4 rounded-l-lg">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="form-input flex w-full border-none bg-card-dark text-white focus:ring-0 h-full placeholder:text-slate-500 px-4 rounded-r-lg text-sm" placeholder="Search tools by name, description..."/>
+</div>
+</label>
+</div>
+<!-- Main Navigation Tabs -->
+<nav class="px-4">
+<div class="flex border-b border-border-dark gap-6">
+<a class="flex flex-col items-center justify-center border-b-2 border-primary text-primary pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-tight">All Tools</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-tight">Installed</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-tight">Updates</p>
+</a>
+<a class="flex flex-col items-center justify-center border-b-2 border-transparent text-slate-500 pb-3 pt-2" href="#">
+<p class="text-sm font-bold tracking-tight">Pending</p>
+</a>
+</div>
+</nav>
+<!-- Category Chips -->
+<div class="flex gap-2 p-4 overflow-x-auto custom-scrollbar">
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-1 rounded-full bg-primary text-white px-4 border border-primary/20">
+<span class="text-xs font-semibold">All Categories</span>
+</button>
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-1 rounded-full bg-card-dark text-slate-300 px-4 border border-border-dark">
+<span class="text-xs font-semibold">Information Gathering</span>
+</button>
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-1 rounded-full bg-card-dark text-slate-300 px-4 border border-border-dark">
+<span class="text-xs font-semibold">Vulnerability Analysis</span>
+</button>
+<button class="flex h-8 shrink-0 items-center justify-center gap-x-1 rounded-full bg-card-dark text-slate-300 px-4 border border-border-dark">
+<span class="text-xs font-semibold">Exploitation</span>
+</button>
+</div>
+<!-- Tool List (Mobile Card Table) -->
+<main class="px-4 pb-24 space-y-3">
+<!-- Tool Item 1 -->
+<div class="p-4 rounded-xl bg-card-dark border border-border-dark flex flex-col gap-3">
+<div class="flex justify-between items-start">
+<div class="flex gap-3">
+<div class="size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">radar</span>
+</div>
+<div>
+<h3 class="text-white font-bold">Nmap</h3>
+<p class="text-xs text-slate-400">v7.94-1</p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/20 text-primary border border-primary/30 uppercase tracking-wider">Info Gathering</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="size-2 rounded-full bg-kali-green"></span>
+<span class="text-[10px] text-kali-green font-medium uppercase">Installed</span>
+</div>
+</div>
+</div>
+<p class="text-sm text-slate-400 leading-relaxed">Network exploration tool and security / port scanner.</p>
+<div class="flex gap-2 mt-1">
+<button class="flex-1 h-9 rounded-lg border border-primary text-primary text-sm font-bold hover:bg-primary/10 transition-colors">
+                    Run
+                </button>
+<button class="size-9 flex items-center justify-center rounded-lg border border-border-dark text-slate-400">
+<span class="material-symbols-outlined text-xl">settings</span>
+</button>
+</div>
+</div>
+<!-- Tool Item 2 -->
+<div class="p-4 rounded-xl bg-card-dark border border-border-dark flex flex-col gap-3">
+<div class="flex justify-between items-start">
+<div class="flex gap-3">
+<div class="size-10 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-500">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<div>
+<h3 class="text-white font-bold">Metasploit</h3>
+<p class="text-xs text-slate-400">v6.3.38</p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/20 text-orange-500 border border-orange-500/30 uppercase tracking-wider">Exploitation</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="size-2 rounded-full bg-slate-600"></span>
+<span class="text-[10px] text-slate-500 font-medium uppercase">Not Installed</span>
+</div>
+</div>
+</div>
+<p class="text-sm text-slate-400 leading-relaxed">The world's most used penetration testing framework.</p>
+<div class="flex gap-2 mt-1">
+<button class="flex-1 h-9 rounded-lg border border-kali-green text-kali-green text-sm font-bold hover:bg-kali-green/10 transition-colors">
+                    Install
+                </button>
+<button class="size-9 flex items-center justify-center rounded-lg border border-border-dark text-slate-400">
+<span class="material-symbols-outlined text-xl">info</span>
+</button>
+</div>
+</div>
+<!-- Tool Item 3 -->
+<div class="p-4 rounded-xl bg-card-dark border border-border-dark flex flex-col gap-3">
+<div class="flex justify-between items-start">
+<div class="flex gap-3">
+<div class="size-10 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-500">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+<div>
+<h3 class="text-white font-bold">Wireshark</h3>
+<p class="text-xs text-slate-400">v4.0.8</p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-500 border border-cyan-500/30 uppercase tracking-wider">Sniffing</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="size-2 rounded-full bg-kali-green"></span>
+<span class="text-[10px] text-kali-green font-medium uppercase">Installed</span>
+</div>
+</div>
+</div>
+<p class="text-sm text-slate-400 leading-relaxed">Interactively browse network traffic and deep-inspect protocols.</p>
+<div class="flex gap-2 mt-1">
+<button class="flex-1 h-9 rounded-lg border border-primary text-primary text-sm font-bold hover:bg-primary/10 transition-colors">
+                    Run
+                </button>
+<button class="size-9 flex items-center justify-center rounded-lg border border-border-dark text-slate-400">
+<span class="material-symbols-outlined text-xl">settings</span>
+</button>
+</div>
+</div>
+<!-- Tool Item 4 -->
+<div class="p-4 rounded-xl bg-card-dark border border-border-dark flex flex-col gap-3">
+<div class="flex justify-between items-start">
+<div class="flex gap-3">
+<div class="size-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-500">
+<span class="material-symbols-outlined">key</span>
+</div>
+<div>
+<h3 class="text-white font-bold">John the Ripper</h3>
+<p class="text-xs text-slate-400">v1.9.0</p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-500 border border-purple-500/30 uppercase tracking-wider">Cracking</span>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="size-2 rounded-full bg-kali-green"></span>
+<span class="text-[10px] text-kali-green font-medium uppercase">Installed</span>
+</div>
+</div>
+</div>
+<p class="text-sm text-slate-400 leading-relaxed">Fast password cracker, currently available for many flavors of Unix.</p>
+<div class="flex gap-2 mt-1">
+<button class="flex-1 h-9 rounded-lg border border-primary text-primary text-sm font-bold hover:bg-primary/10 transition-colors">
+                    Run
+                </button>
+<button class="size-9 flex items-center justify-center rounded-lg border border-border-dark text-slate-400">
+<span class="material-symbols-outlined text-xl">settings</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar (iOS Style) -->
+<footer class="fixed bottom-0 left-0 right-0 glass-header border-t border-border-dark px-6 py-3">
+<div class="flex items-center justify-between">
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-medium uppercase tracking-widest">Dash</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="text-[10px] font-medium uppercase tracking-widest">Tools</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">terminal</span>
+<span class="text-[10px] font-medium uppercase tracking-widest">Shell</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">shield_person</span>
+<span class="text-[10px] font-medium uppercase tracking-widest">Targets</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-medium uppercase tracking-widest">Config</span>
+</button>
+</div>
+<!-- iOS Home Indicator -->
+<div class="w-32 h-1 bg-white/20 rounded-full mx-auto mt-4"></div>
+</footer>
+</body></html>

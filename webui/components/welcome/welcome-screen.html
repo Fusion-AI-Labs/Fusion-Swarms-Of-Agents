@@ -19,7 +19,7 @@
                 <!-- Welcome Title -->
                 <h1 class="welcome-title">Welcome to Fusion Swarms Of Agents</h1>
                 <p class="welcome-subtitle">
-                    Start a new conversation or explore the features below.
+                    High-agency autonomous AI on BlackArch Linux — 2,850+ security tools, swarm orchestration, and multimodal intelligence.
                 </p>
 
                 <!-- Action Cards -->
@@ -67,6 +67,58 @@
                             View source code and documentation
                         </p>
                     </div>
+                </div>
+
+                <!-- Capabilities Showcase -->
+                <div class="welcome-capabilities">
+                    <h3 class="welcome-cap-heading">What Fusion Swarms Can Do</h3>
+                    <div class="welcome-cap-grid">
+                        <div class="welcome-cap-item">
+                            <span class="material-symbols-outlined" style="color: #3B82F6;">terminal</span>
+                            <div>
+                                <strong>BlackArch Arsenal</strong>
+                                <span>2,850+ security tools, 39 categories, root access</span>
+                            </div>
+                        </div>
+                        <div class="welcome-cap-item">
+                            <span class="material-symbols-outlined" style="color: #8B5CF6;">code</span>
+                            <div>
+                                <strong>Programming</strong>
+                                <span>Python, Node.js, Bash, Rust — data science to ML</span>
+                            </div>
+                        </div>
+                        <div class="welcome-cap-item">
+                            <span class="material-symbols-outlined" style="color: #10B981;">hub</span>
+                            <div>
+                                <strong>Swarm Intelligence</strong>
+                                <span>Spawn subordinate agents, delegate, orchestrate</span>
+                            </div>
+                        </div>
+                        <div class="welcome-cap-item">
+                            <span class="material-symbols-outlined" style="color: #F59E0B;">memory</span>
+                            <div>
+                                <strong>Memory & Knowledge</strong>
+                                <span>Persistent memory, RAG, vector embeddings</span>
+                            </div>
+                        </div>
+                        <div class="welcome-cap-item">
+                            <span class="material-symbols-outlined" style="color: #F43F5E;">visibility</span>
+                            <div>
+                                <strong>Multimodal</strong>
+                                <span>Vision, documents, voice (STT/TTS), secrets</span>
+                            </div>
+                        </div>
+                        <div class="welcome-cap-item">
+                            <span class="material-symbols-outlined" style="color: #06B6D4;">extension</span>
+                            <div>
+                                <strong>Integrations</strong>
+                                <span>Browser, MCP, Telegram, Slack, n8n, Stitch, Vercel</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="welcome-cap-footer">
+                        2,850+ security tools. Full root access. If it can be done in a Linux terminal, hacked with a security tool, or solved by a team of AI agents — Fusion Swarms can execute it.
+                    </p>
                 </div>
 
                 <!-- Banner Section -->
@@ -191,6 +243,80 @@
             font-size: 0.8rem;
             color: var(--color-secondary);
             line-height: 1.3;
+        }
+
+        /* Capabilities Showcase */
+        .welcome-capabilities {
+            max-width: 600px;
+            width: 100%;
+            margin: 0.5rem 0 1.5rem;
+            text-align: left;
+        }
+        .welcome-cap-heading {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 0.75rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.7;
+        }
+        .welcome-cap-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+        }
+        .welcome-cap-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.6rem 0.75rem;
+            background: var(--color-panel);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            transition: border-color 0.2s;
+        }
+        .welcome-cap-item:hover {
+            border-color: var(--color-primary);
+        }
+        .welcome-cap-item .material-symbols-outlined {
+            font-size: 1.3rem;
+            margin-top: 0.1rem;
+            flex-shrink: 0;
+        }
+        .welcome-cap-item strong {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--color-text);
+            margin-bottom: 0.1rem;
+        }
+        .welcome-cap-item span:last-child {
+            font-size: 0.68rem;
+            color: var(--color-secondary);
+            line-height: 1.3;
+        }
+        .welcome-cap-footer {
+            font-size: 0.7rem;
+            color: var(--color-secondary);
+            text-align: center;
+            margin-top: 0.75rem;
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        /* Light mode */
+        .light-mode .welcome-cap-item {
+            background: #f8fafc;
+        }
+
+        @media (max-width: 768px) {
+            .welcome-cap-grid {
+                grid-template-columns: 1fr;
+            }
+            .welcome-capabilities {
+                max-width: 100%;
+            }
         }
 
         /* Banner Styles */

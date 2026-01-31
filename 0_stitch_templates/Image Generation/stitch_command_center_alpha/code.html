@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Image Gen: Tiling Gallery - Sway Variant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1793d1", // Arch Linux Blue
+                        "background-dark": "#0a0a0a",
+                        "tiling-border": "#1793d1",
+                        "terminal-bg": "#1a1b26"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .masonry-grid {
+                column-count: 2;
+                column-gap: 0.5rem;
+            }
+            .masonry-item {
+                break-inside: avoid;
+                margin-bottom: 0.5rem;
+            }
+            .tiling-active {
+                box-shadow: 0 0 0 2px #1793d1, 0 0 15px rgba(23, 147, 209, 0.4);
+            }
+        }
+        body {
+            background-color: #0a0a0a;
+            -webkit-font-smoothing: antialiased;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-display text-white selection:bg-primary/30">
+<div class="flex h-screen w-full overflow-hidden bg-background-dark">
+<aside class="w-16 flex flex-col items-center py-6 gap-6 border-r border-white/10 bg-black/40">
+<div class="mb-4">
+<img alt="OS Logo" class="w-8 h-8 opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVmP0iXI2Gp54pZP19Cw13xF5R4IvuWD4YdCV4poIiHaENMtDh165GPAIC31puagbgcR5XbOtKBTI0WLUhQNo-psmGOaUIJ9xq-jac-yo__40VuoRJffbQ_-2sXuvamxDrQEt5ZfwH0xe9-wO9XbX_G0cFpyZu4q4S3Sn2aTHQYGvDCLyiGmtoCB240lvckCdXoHpCZ4xZMDoCvJOvnq6dEYfahTaIp1FhUOpvEFPE_aPrvon9etqFWEVDkKRKlzWrN6IIMoq30KM"/>
+</div>
+<nav class="flex flex-col gap-4">
+<button class="flex flex-col items-center justify-center size-12 rounded bg-white/5 border border-white/10 text-white/40 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-2xl">add_box</span>
+</button>
+<button class="flex flex-col items-center justify-center size-12 rounded bg-primary border border-primary text-white shadow-[0_0_15px_rgba(23,147,209,0.5)]">
+<span class="material-symbols-outlined text-2xl">grid_view</span>
+</button>
+<button class="flex flex-col items-center justify-center size-12 rounded bg-white/5 border border-white/10 text-white/40 hover:text-white transition-colors">
+<span class="material-symbols-outlined text-2xl">settings</span>
+</button>
+</nav>
+<div class="mt-auto">
+<div class="size-8 rounded-full border border-primary/40 p-0.5">
+<div class="size-full rounded-full bg-gradient-to-tr from-primary to-blue-400"></div>
+</div>
+</div>
+</aside>
+<main class="flex-1 flex flex-col min-w-0">
+<header class="h-14 flex items-center justify-between px-4 bg-black border-b border-white/10">
+<div class="flex items-center gap-4 font-mono text-[11px] tracking-tight">
+<div class="flex items-center gap-2">
+<span class="text-primary font-bold">~/gallery</span>
+<span class="text-white/40">git:(</span><span class="text-green-400">main</span><span class="text-white/40">)</span>
+</div>
+<div class="hidden sm:flex items-center gap-3">
+<span class="bg-white/5 px-2 py-0.5 rounded border border-white/10 text-white/60">Images: 1.2k</span>
+<span class="bg-white/5 px-2 py-0.5 rounded border border-white/10 text-white/60">Models: 8</span>
+</div>
+</div>
+<div class="flex items-center gap-4 font-mono text-[11px]">
+<span class="text-primary animate-pulse">●</span>
+<span class="text-white/60">12:48 PM</span>
+</div>
+</header>
+<div class="sm:hidden flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/5 font-mono text-[10px]">
+<span class="text-white/60">FILES: 1,248</span>
+<span class="text-primary">GPU: 42%</span>
+<span class="text-white/60">ARCH_WAYLAND</span>
+</div>
+<div class="flex-1 overflow-y-auto p-2 custom-scrollbar">
+<div class="masonry-grid">
+<div class="masonry-item relative group">
+<div class="tiling-active rounded overflow-hidden">
+<img alt="Gen 1" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgBpMmM4zfBRHHVYUhGnWvGKbfnmZ9qSpwztsST_d_UPTwh4WIQCts1gMAc_PgUyY9mGDr8cC9n4GMd6_aAM3ZMBAQAzLlttZ9kkHAmMVxGZbSUMpsoHrumut7gf3P1ADSLQP_gXSPVBzw1z07qL_yrKiRM8ZSzkHF0wK97jrtltxDo4LBspQ0JkFOJdrMl2Khis0z2mrv2iebOLdIm_8anpEZdIO2bulES21e0OthMiweAb-5nSC84yI5iJHRbNfBcbylPvVIo60"/>
+<div class="absolute top-2 left-2 px-1.5 py-0.5 bg-primary text-[9px] font-bold font-mono rounded">SELECTED</div>
+</div>
+</div>
+<div class="masonry-item">
+<div class="rounded overflow-hidden border border-white/10">
+<img alt="Gen 2" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuEPHey91HVeSh4jRprg2AGWOwLU605J3qa1mnfebjgRlgqixPXSI9JKohAsf9-Lx_LfDI9XAXxG5zjfkhyZHvMZaI1p0drgfxTSm-kgRiCmV71IU390lZ12ehPiE7TGQ6RE3-8dCTeFC3OcRjE7Ft6GO1MliUZKqyqsDaDS_McIp51P1ly7ADxFrJD5l7F_QVAX995CWaktz88xMtJlXCKb7fQi3m-6Ku3flZpqi-31s8il1JcKYJ2xZXcqkXHMQ4AuaP9SJ4RZs"/>
+</div>
+</div>
+<div class="masonry-item">
+<div class="rounded overflow-hidden border border-white/10">
+<img alt="Gen 3" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDAx9k3FJ8qPX4NccBBmMbjJFNqge0d-3zU8BBqw0kGEiVtqi6xWyytt-midFNbsXpavc_segMsj7UxMDIvka-CJqm2Rz4AtVC1hL2SbKMA3KU1I9b19UaZtLdbGJ33YnBVjYPuC03g8KW7IvM9W7Gh_-dkqH6hmf55kULkL5IxDWavUtprZS8MlBmAtsIPhFGzDHDWSphlmM4N5BwrYBu-J6eBkBAvsW38O9jEJaicuk3OSGHJlo4GrXIskL9Dnr0UMiywc4ZWnc"/>
+</div>
+</div>
+<div class="masonry-item">
+<div class="rounded overflow-hidden border border-white/10">
+<img alt="Gen 4" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCF2RYAwQyZHe9xwoG3ufU0V5RXLs55oMyfSyIOL8lVbtZTDQ8MdoaJ70sE9QeTwfVhBYTBTOcUg0h4s55sWcIM3BxsYtZpC-9Ylw52LDcJO6zMMawuz_004rrx3syDMmpd4XEEK45DdCcVBu_mZCexmToQ3c-ao9YOUANUKt82Fx9RyZHI1WFGsNR1dqGzBNS7eDeXCkfKpOvhT2GUSD9WyhfgDmJZ-6Y_E1yLJ4skKqceUc1LoHoAZZAXvDQBvHC6DL_ex8VoBCw"/>
+</div>
+</div>
+<div class="masonry-item">
+<div class="rounded overflow-hidden border border-white/10">
+<img alt="Gen 5" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU1TGfw7-vaokd_y7pCJgR9sSD3Ud6qBhf4cwQLQ-J_34P2TjT6qleDrNf6R-nIXOnNSvzHQU37TMcMOcdaTZZO-vZFK0ekZZxoOWBtbWdcZJHaJftVRNkvT1Uig8cZOKVoKwsXNzEnlXRJmROlVV6OGqdNm3Hob5trItzjwi2MFiQS9t8u0cR7Z-9anMnkIvbPj28r5lxRod0JzX1EmYOHnk8aJTnw-356VTnwWzGJHOQtBAJbJQnF2G-NlZ9XnwSYbFBSKFaUJE"/>
+</div>
+</div>
+<div class="masonry-item">
+<div class="rounded overflow-hidden border border-white/10">
+<img alt="Gen 6" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCJhfNJq4CDu9WPokFFZOB-q5oQha_mJ7IEZR66Y4adceqVSUi3iA7KzrPJ4F061zBqeiTf4B8vQK99F6xB6uUcDFyLB7mYUGsOjpZ4iblmQG-dnNGZq3OaVqeY9z4uLMvRZPP3VYQtQe_t0onc2Vx4G9XsXn93GpTQ7az-MDqKQr-gir5RrbLgESLK-GRadQp7Br4MyVbj22__77C-Rnr11A_ruP1y77zB1rZza1RMSDS1wegCjOgMzng7nzHZYJGrjwPNZJpZ94"/>
+</div>
+</div>
+<div class="masonry-item">
+<div class="rounded overflow-hidden border border-white/10">
+<img alt="Gen 7" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJOP6OdcKcAvJs7on8qGqqCzzP0YEqhHv71MJZm5tlnX_ru2JSuBfqYXXcNUseBLkD0Is5Y8hq6m0JHifemyloR0-uekQEgUcIWzHXnf_FGIpsiPxTmU_0nDYvB6X31jqa1tvtV-UACIbEvZkxhfd88IhL_h9g4hU82luqe4pSTp0_ICmTs3Dtt1W4lhCrEwnjOlz3rlQ1PuatnInwpHgpTYhTDe8letVGAy5Z_A02Fm_wjHD1D6HnByrCtGkavtr2jEnJgCN0G34"/>
+</div>
+</div>
+<div class="masonry-item">
+<div class="rounded overflow-hidden border border-white/10">
+<img alt="Gen 8" class="w-full h-auto block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgV8-8ha2GNHRla97H8wVFpeXit5gwy8gnEV6NWEFK2jOhXO73bGHkJHADK_vPD4i-9S77C1AXR7WM7HfldOFB4N_qAoSsVHMrSblgWnU76oOxqxZHUhBNA9gGgKdQphzGkN0g1aTk_OP7S3oHEiLvUwUFqiTcUAHJFV_DJNix1v1bBBD_bD5dMpGYrqxWmr6lJMoAqDpSYEudun0sAQ5NV1vEuEKiwdXBGm3aXkV3adlLtaQDnwfWd4wF-cq4j8BZYwZlEGdujg4"/>
+</div>
+</div>
+</div>
+</div>
+<div class="fixed bottom-10 right-4 flex flex-col gap-2">
+<button class="size-12 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/40 border border-white/20">
+<span class="material-symbols-outlined">auto_awesome</span>
+</button>
+</div>
+<div class="h-6 flex justify-center items-center bg-black/80">
+<div class="w-32 h-1 bg-white/20 rounded-full"></div>
+</div>
+</main>
+</div>
+
+</body></html>

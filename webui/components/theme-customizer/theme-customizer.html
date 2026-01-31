@@ -1,0 +1,127 @@
+<html>
+<head>
+  <link rel="stylesheet" href="/css/theme-customizer.css">
+  <script type="module">
+    import { store } from "/js/theme-customizer-store.js";
+  </script>
+</head>
+<body>
+
+<!-- Theme Customizer Toggle Button -->
+<div x-data x-init="$store.themeCustomizer?.init()">
+
+  <!-- FAB Button -->
+  <button class="theme-toggle-btn"
+          @click="$store.themeCustomizer.toggle()"
+          title="Theme Customizer">
+    <span class="material-symbols-outlined">palette</span>
+  </button>
+
+  <!-- Overlay -->
+  <div class="theme-panel-overlay"
+       :class="{'is-open': $store.themeCustomizer.isOpen}"
+       @click="$store.themeCustomizer.close()"></div>
+
+  <!-- Panel -->
+  <div class="theme-panel" :class="{'is-open': $store.themeCustomizer.isOpen}">
+
+    <!-- Header -->
+    <div class="theme-panel-header">
+      <h3>
+        <span class="material-symbols-outlined">palette</span>
+        Theme Customizer
+      </h3>
+      <button class="theme-panel-close" @click="$store.themeCustomizer.close()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Presets -->
+    <div class="theme-presets">
+      <template x-for="preset in $store.themeCustomizer.presets" :key="preset.id">
+        <button class="theme-preset-btn"
+                :class="{'active': $store.themeCustomizer.activePreset === preset.id}"
+                @click="$store.themeCustomizer.applyPreset(preset.id)">
+          <span class="material-symbols-outlined" x-text="preset.icon"></span>
+          <span x-text="preset.label"></span>
+        </button>
+      </template>
+    </div>
+
+    <!-- Section Nav -->
+    <div class="theme-sections-nav">
+      <template x-for="section in $store.themeCustomizer.sections" :key="section.id">
+        <button class="theme-section-btn"
+                :class="{'active': $store.themeCustomizer.activeSection === section.id}"
+                @click="$store.themeCustomizer.activeSection = section.id">
+          <span class="material-symbols-outlined" x-text="section.icon"></span>
+          <span x-text="section.label"></span>
+        </button>
+      </template>
+    </div>
+
+    <!-- Variable Rows -->
+    <div class="theme-vars-list">
+      <template x-for="section in $store.themeCustomizer.sections" :key="section.id">
+        <div x-show="$store.themeCustomizer.activeSection === section.id">
+          <template x-for="v in section.vars" :key="v.key">
+            <div class="theme-var-row">
+
+              <!-- Label -->
+              <div class="theme-var-label">
+                <span x-text="v.label"></span>
+                <span class="theme-var-key" x-text="v.key"></span>
+              </div>
+
+              <!-- Color input (default) -->
+              <template x-if="!v.type || v.type === 'color'">
+                <div class="theme-color-input">
+                  <input type="color"
+                         :value="$store.themeCustomizer.getValue(v.key) || v.fallback"
+                         @input="$store.themeCustomizer.setValue(v.key, $event.target.value)">
+                  <input type="text"
+                         :value="$store.themeCustomizer.getValue(v.key) || v.fallback"
+                         @change="$store.themeCustomizer.setValue(v.key, $event.target.value)"
+                         spellcheck="false">
+                </div>
+              </template>
+
+              <!-- Text input (for rem values, sizes, etc.) -->
+              <template x-if="v.type === 'text'">
+                <div class="theme-text-input">
+                  <input type="text"
+                         :value="$store.themeCustomizer.getValue(v.key) || v.fallback"
+                         @change="$store.themeCustomizer.setValue(v.key, $event.target.value)"
+                         spellcheck="false">
+                </div>
+              </template>
+
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="theme-panel-footer">
+      <button class="btn-reset" @click="$store.themeCustomizer.resetToDefaults()">
+        <span class="material-symbols-outlined">restart_alt</span>
+        Reset
+      </button>
+      <button @click="$store.themeCustomizer.exportTheme()">
+        <span class="material-symbols-outlined">download</span>
+        Export
+      </button>
+      <button @click="$refs.themeImport.click()">
+        <span class="material-symbols-outlined">upload</span>
+        Import
+      </button>
+      <input type="file" accept=".json" class="theme-import-input"
+             x-ref="themeImport"
+             @change="$store.themeCustomizer.importTheme($event.target)">
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

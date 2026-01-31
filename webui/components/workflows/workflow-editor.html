@@ -1,6 +1,6 @@
 <div>
   <template x-if="!$store.workflowsStore.selectedWorkflow">
-    <div class="wf-empty">
+    <div class="wfp-empty">
       <span class="material-symbols-outlined">edit</span>
       Select a workflow to edit, or create a new one from the Workflows tab.
     </div>
@@ -8,18 +8,18 @@
 
   <template x-if="$store.workflowsStore.selectedWorkflow">
     <div>
-      <!-- Workflow Name -->
-      <div class="wf-card">
-        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <!-- Workflow Name & Description -->
+      <div class="wfp-card">
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
           <div>
-            <label style="font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Workflow Name</label>
-            <input type="text" class="wf-input"
+            <label class="wfp-label" style="display: block; margin-bottom: 0.35rem;">Workflow Name</label>
+            <input type="text" class="wfp-input"
               x-model="$store.workflowsStore.selectedWorkflow.name"
               placeholder="My Workflow">
           </div>
           <div>
-            <label style="font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary, #888); display: block; margin-bottom: 0.25rem;">Description</label>
-            <textarea class="wf-input wf-textarea"
+            <label class="wfp-label" style="display: block; margin-bottom: 0.35rem;">Description</label>
+            <textarea class="wfp-input wfp-textarea"
               x-model="$store.workflowsStore.selectedWorkflow.description"
               placeholder="Describe what this workflow does..."></textarea>
           </div>
@@ -27,10 +27,13 @@
       </div>
 
       <!-- Steps -->
-      <div style="margin-top: 1rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-          <h3 style="margin: 0; font-size: 0.95rem; font-weight: 600;">Steps</h3>
-          <button class="wf-btn" @click="$store.workflowsStore.addStep()">
+      <div style="margin-top: 1.25rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+          <h3 class="wfp-section-title" style="margin: 0;">
+            <span class="material-symbols-outlined" style="font-size: 20px;">view_timeline</span>
+            Steps
+          </h3>
+          <button class="wfp-btn" @click="$store.workflowsStore.addStep()">
             <span class="material-symbols-outlined">add</span>
             Add Step
           </button>
@@ -38,45 +41,45 @@
 
         <template x-for="(step, index) in $store.workflowsStore.selectedWorkflow.steps" :key="index">
           <div>
-            <div class="wf-step">
-              <div class="wf-step-number" x-text="index + 1"></div>
-              <div class="wf-step-body">
-                <select class="wf-input wf-select" style="width: auto; min-width: 140px;"
+            <div class="wfp-step">
+              <div class="wfp-step-number" x-text="index + 1"></div>
+              <div class="wfp-step-body">
+                <select class="wfp-input wfp-select" style="width: auto; min-width: 160px;"
                   x-model="step.type">
                   <option value="tool_call">Tool Call</option>
                   <option value="model_call">Model Call</option>
                   <option value="condition">Condition</option>
                   <option value="loop">Loop</option>
                 </select>
-                <input type="text" class="wf-input" style="flex: 1; min-width: 180px;"
+                <input type="text" class="wfp-input" style="flex: 1; min-width: 200px;"
                   x-model="step.name"
                   placeholder="Step name...">
               </div>
-              <button class="wf-btn danger" @click="$store.workflowsStore.removeStep(index)">
+              <button class="wfp-btn danger" @click="$store.workflowsStore.removeStep(index)">
                 <span class="material-symbols-outlined">close</span>
               </button>
             </div>
             <template x-if="index < $store.workflowsStore.selectedWorkflow.steps.length - 1">
-              <div class="wf-step-connector"></div>
+              <div class="wfp-step-connector"></div>
             </template>
           </div>
         </template>
 
         <template x-if="$store.workflowsStore.selectedWorkflow.steps.length === 0">
-          <div class="wf-empty" style="padding: 1.5rem;">
-            <span class="material-symbols-outlined" style="font-size: 32px;">add_circle_outline</span>
+          <div class="wfp-empty" style="padding: 2rem;">
+            <span class="material-symbols-outlined" style="font-size: 40px;">add_circle_outline</span>
             No steps yet. Click "Add Step" to build your workflow.
           </div>
         </template>
       </div>
 
       <!-- Save -->
-      <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
-        <button class="wf-btn primary" @click="$store.workflowsStore.saveWorkflow()">
+      <div style="margin-top: 1.75rem; display: flex; gap: 0.6rem;">
+        <button class="wfp-btn primary" @click="$store.workflowsStore.saveWorkflow()">
           <span class="material-symbols-outlined">save</span>
           Save Workflow
         </button>
-        <button class="wf-btn" @click="$store.workflowsStore.setTab('list')">
+        <button class="wfp-btn" @click="$store.workflowsStore.setTab('list')">
           Cancel
         </button>
       </div>

@@ -6,22 +6,39 @@
   <link rel="stylesheet" href="/css/ui-gen.css">
 </head>
 <body>
-  <div x-data x-init="$store.uiGenStore.init()" x-destroy="$store.uiGenStore.destroy()">
+  <div x-data="{ ugFontSize: 'm' }" x-init="$store.uiGenStore.init()" x-destroy="$store.uiGenStore.destroy()">
     <template x-if="$store.uiGenStore">
-      <div class="ui-gen-dashboard">
+      <div class="ui-gen-dashboard" :class="'ug-font-' + ugFontSize">
 
-        <!-- Header -->
+        <!-- Header with glassmorphism -->
         <div class="ui-gen-header">
           <h2>
             <span class="material-symbols-outlined">design_services</span>
             UI Generation
           </h2>
-          <div style="display:flex;align-items:center;gap:0.75rem;">
-            <span style="font-size:0.78rem;color:var(--color-text-secondary);">
-              <span x-text="$store.uiGenStore.componentCount"></span> components
-              &middot;
-              <span x-text="$store.uiGenStore.themeCount"></span> themes
-            </span>
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <!-- Stats badges -->
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div style="display:flex;flex-direction:column;align-items:flex-end;">
+                <span style="font-size:calc(10px * var(--ug-font-scale, 1));font-weight:700;color:var(--ug-text-muted);text-transform:uppercase;letter-spacing:0.1em;">Components</span>
+                <span style="font-size:calc(16px * var(--ug-font-scale, 1));font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ug-primary);"
+                  x-text="$store.uiGenStore.componentCount"></span>
+              </div>
+              <div style="width:1px;height:28px;background:var(--ug-border-glass);"></div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;">
+                <span style="font-size:calc(10px * var(--ug-font-scale, 1));font-weight:700;color:var(--ug-text-muted);text-transform:uppercase;letter-spacing:0.1em;">Themes</span>
+                <span style="font-size:calc(16px * var(--ug-font-scale, 1));font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ug-primary);"
+                  x-text="$store.uiGenStore.themeCount"></span>
+              </div>
+            </div>
+            <!-- Font size control -->
+            <div class="ug-font-controls">
+              <button :class="{'ug-font-active': ugFontSize === 's'}" @click="ugFontSize = 's'" title="Small">S</button>
+              <button :class="{'ug-font-active': ugFontSize === 'm'}" @click="ugFontSize = 'm'" title="Medium">M</button>
+              <button :class="{'ug-font-active': ugFontSize === 'l'}" @click="ugFontSize = 'l'" title="Large">L</button>
+              <button :class="{'ug-font-active': ugFontSize === 'xl'}" @click="ugFontSize = 'xl'" title="Extra Large">XL</button>
+            </div>
+            <!-- Refresh -->
             <button class="ui-gen-btn" @click="$store.uiGenStore.refresh()">
               <span class="material-symbols-outlined" :class="$store.uiGenStore.loading ? 'spin' : ''">refresh</span>
               Refresh
@@ -29,7 +46,7 @@
           </div>
         </div>
 
-        <!-- Tabs -->
+        <!-- Tabs with glassmorphism -->
         <div class="ui-gen-tabs">
           <template x-for="tab in [
             {id: 'preview', icon: 'monitor', label: 'Preview'},
@@ -42,6 +59,10 @@
               <span x-text="tab.label"></span>
             </button>
           </template>
+          <!-- Status indicator -->
+          <div style="margin-left:auto;display:flex;align-items:center;padding:0 0.75rem;">
+            <span class="ug-status-synced">SYNCED</span>
+          </div>
         </div>
 
         <!-- Tab Content -->
@@ -59,8 +80,8 @@
 
         <!-- Error Display -->
         <template x-if="$store.uiGenStore.error">
-          <div class="ui-gen-panel" style="border-color:#ef4444;margin-top:1rem;">
-            <div style="display:flex;align-items:center;gap:0.4rem;color:#ef4444;font-size:0.85rem;">
+          <div class="ui-gen-panel" style="border-color:var(--ug-error);margin-top:1rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;color:var(--ug-error);font-size:calc(14px * var(--ug-font-scale, 1));">
               <span class="material-symbols-outlined">error</span>
               <span x-text="$store.uiGenStore.error"></span>
             </div>

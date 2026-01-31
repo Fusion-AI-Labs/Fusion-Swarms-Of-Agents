@@ -38,6 +38,7 @@ let socket = null;
 function initSocket() {
   if (typeof io !== 'undefined') {
     socket = io();
+    window._fusionSocket = socket; // expose for standby mode
 
     socket.on('connect', () => {
       console.log('Socket connected');
@@ -683,6 +684,11 @@ async function startPolling() {
   let shortIntervalCount = 0;
 
   async function _doPoll() {
+    // Standby mode — skip polling to save resources
+    if (globalThis._standbyActive) {
+      setTimeout(_doPoll.bind(this), 1000); // check again in 1s
+      return;
+    }
     if (isPolling) return; // Prevent overlapping polls
     isPolling = true;
 
@@ -752,6 +758,7 @@ document.addEventListener("DOMContentLoaded", function () {
     
     // Simple interval loop to update src of any .splash-anim images in DOM
     setInterval(() => {
+        if (globalThis._standbyActive) return; // Skip animation in standby
         const animElements = document.querySelectorAll('img.splash-anim');
         if (animElements.length === 0) return;
         

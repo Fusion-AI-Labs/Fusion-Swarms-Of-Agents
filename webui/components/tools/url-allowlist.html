@@ -56,77 +56,69 @@
     this.saving = false;
   }
 }">
-  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-    <span class="material-symbols-outlined" style="color: #22c55e;">link</span>
-    <span style="font-size: 0.9rem; font-weight: 600;">URL Allowlist</span>
+
+  <!-- Section Header -->
+  <div class="tb-section-title" style="margin-bottom: 1.25rem;">
+    <span class="material-symbols-outlined" style="font-size: 22px;">verified_user</span>
+    URL Allowlist
   </div>
 
   <!-- Match Mode Toggle -->
-  <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-    <span style="font-size: 0.72rem; color: var(--color-text-secondary, #888);">Match Mode:</span>
-    <div style="display: flex; border-radius: 6px; border: 1px solid var(--color-border, #333); overflow: hidden;">
-      <button @click="matchMode = 'glob'"
-        :style="matchMode === 'glob' ? 'background: rgba(34,197,94,0.15); color: #22c55e;' : 'background: transparent; color: var(--color-text-secondary, #888);'"
-        style="padding: 0.3rem 0.75rem; border: none; cursor: pointer; font-size: 0.72rem; transition: 0.15s;">
-        Glob
-      </button>
-      <button @click="matchMode = 'regex'"
-        :style="matchMode === 'regex' ? 'background: rgba(34,197,94,0.15); color: #22c55e;' : 'background: transparent; color: var(--color-text-secondary, #888);'"
-        style="padding: 0.3rem 0.75rem; border: none; border-left: 1px solid var(--color-border, #333); cursor: pointer; font-size: 0.72rem; transition: 0.15s;">
-        Regex
-      </button>
+  <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+    <span class="tb-label">Match Mode:</span>
+    <div class="tb-font-size-picker">
+      <button class="tb-font-size-btn" :class="matchMode === 'glob' ? 'active' : ''"
+        @click="matchMode = 'glob'">Glob</button>
+      <button class="tb-font-size-btn" :class="matchMode === 'regex' ? 'active' : ''"
+        @click="matchMode = 'regex'">Regex</button>
     </div>
   </div>
 
   <!-- Pattern List -->
-  <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); margin-bottom: 0.75rem;">
-    <div style="font-size: 0.72rem; font-weight: 500; margin-bottom: 0.5rem;">Allowed URL Patterns</div>
-    <div style="display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.5rem; max-height: 220px; overflow-y: auto;">
+  <div class="tb-fw-section" style="margin-bottom: 1rem;">
+    <h4 class="tb-label" style="margin-bottom: 0.75rem;">Allowed URL Patterns</h4>
+    <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.75rem; max-height: 260px; overflow-y: auto; scrollbar-width: thin;">
       <template x-for="(item, idx) in patterns" :key="idx">
-        <div style="display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.5rem; border-radius: 6px; border: 1px solid var(--color-border, #222); background: var(--color-input, #0a0a0a);">
-          <label style="position: relative; display: inline-block; width: 30px; height: 16px; flex-shrink: 0;">
-            <input type="checkbox" :checked="item.enabled" @change="togglePattern(idx)" style="opacity:0; width:0; height:0;">
-            <span style="position: absolute; cursor: pointer; inset: 0; background: var(--color-border, #333); border-radius: 16px; transition: 0.2s;"
-              :style="item.enabled ? 'background: #22c55e;' : ''">
-              <span style="position: absolute; width: 12px; height: 12px; background: white; border-radius: 50%; top: 2px; transition: 0.2s;"
-                :style="item.enabled ? 'left: 16px;' : 'left: 2px;'"></span>
-            </span>
+        <div class="tb-fw-path-item">
+          <label class="wfp-toggle" @click.stop>
+            <input type="checkbox" :checked="item.enabled" @change="togglePattern(idx)">
+            <span class="wfp-toggle-track"></span>
+            <span class="wfp-toggle-thumb"></span>
           </label>
           <span x-text="item.pattern"
-            :style="item.enabled ? 'color: var(--color-text, #e0e0e0);' : 'color: var(--color-text-secondary, #555); text-decoration: line-through;'"
-            style="flex: 1; font-size: 0.72rem; font-family: monospace;"></span>
+            :style="item.enabled ? 'color: #f1f5f9;' : 'color: #64748b; text-decoration: line-through;'"
+            style="flex: 1; font-family: monospace; font-size: calc(14px * var(--tb-font-scale, 1));"></span>
           <button @click="removePattern(idx)"
-            style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0 0.2rem; font-size: 0.85rem; line-height: 1;">&times;</button>
+            style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0 0.3rem; font-size: 1.1rem; line-height: 1;">&times;</button>
         </div>
       </template>
       <template x-if="patterns.length === 0">
-        <div style="font-size: 0.72rem; color: var(--color-text-secondary, #666); text-align: center; padding: 0.75rem;">No patterns configured. All URLs will be blocked.</div>
+        <div class="tb-empty-inline">No patterns configured. All URLs will be blocked.</div>
       </template>
     </div>
-    <div style="display: flex; gap: 0.25rem;">
-      <input type="text" x-model="newPattern"
+    <div style="display: flex; gap: 0.4rem;">
+      <input type="text" class="tb-fw-add-input" x-model="newPattern"
         :placeholder="matchMode === 'glob' ? '*.example.com' : '^https?://.*\\.example\\.com'"
-        @keydown.enter="addPattern()"
-        style="flex: 1; padding: 0.35rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem; font-family: monospace;">
-      <button @click="addPattern()"
-        style="padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid #22c55e; background: rgba(34,197,94,0.1); color: #22c55e; cursor: pointer; font-size: 0.72rem;">Add</button>
+        @keydown.enter="addPattern()">
+      <button class="tb-action-btn" @click="addPattern()" style="white-space: nowrap;">
+        <span class="material-symbols-outlined" style="font-size: 18px;">add</span> Add
+      </button>
     </div>
   </div>
 
   <!-- Test URL -->
-  <div style="padding: 0.75rem; border-radius: 8px; border: 1px solid var(--color-border, #222); background: var(--color-panel, #111); margin-bottom: 1rem;">
-    <div style="font-size: 0.72rem; font-weight: 500; margin-bottom: 0.4rem;">Test URL</div>
-    <div style="display: flex; gap: 0.25rem; margin-bottom: 0.4rem;">
-      <input type="text" x-model="testUrl" placeholder="https://github.com/user/repo" @keydown.enter="testAgainstPatterns()"
-        style="flex: 1; padding: 0.35rem 0.5rem; background: var(--color-input, #0a0a0a); border: 1px solid var(--color-border, #333); border-radius: 4px; color: var(--color-text, #e0e0e0); font-size: 0.72rem; font-family: monospace;">
-      <button @click="testAgainstPatterns()"
-        style="padding: 0.35rem 0.6rem; border-radius: 4px; border: 1px solid var(--color-border, #333); background: transparent; color: var(--color-text, #ccc); cursor: pointer; font-size: 0.72rem;">Test</button>
+  <div class="tb-fw-section" style="margin-bottom: 1.25rem;">
+    <h4 class="tb-label" style="margin-bottom: 0.5rem;">Test URL</h4>
+    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.5rem;">
+      <input type="text" class="tb-fw-add-input" x-model="testUrl" placeholder="https://github.com/user/repo"
+        @keydown.enter="testAgainstPatterns()">
+      <button class="tb-action-btn" @click="testAgainstPatterns()" style="white-space: nowrap;">Test</button>
     </div>
     <template x-if="testResult !== null">
-      <div :style="testResult.match ? 'color: #22c55e; background: rgba(34,197,94,0.08);' : 'color: #ef4444; background: rgba(239,68,68,0.08);'"
-        style="font-size: 0.72rem; padding: 0.4rem 0.6rem; border-radius: 4px;">
+      <div :style="testResult.match ? 'color: #22c55e; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3);' : 'color: #ef4444; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);'"
+        style="font-size: calc(14px * var(--tb-font-scale, 1)); padding: 0.6rem 0.85rem; border-radius: 8px;">
         <template x-if="testResult.match">
-          <span>Allowed -- matched pattern: <code x-text="testResult.pattern" style="font-family: monospace;"></code></span>
+          <span>Allowed -- matched pattern: <code x-text="testResult.pattern" style="font-family: monospace; font-weight: 600;"></code></span>
         </template>
         <template x-if="!testResult.match">
           <span>Blocked -- no matching pattern found</span>
@@ -135,8 +127,8 @@
     </template>
   </div>
 
-  <button @click="save()" :disabled="saving"
-    style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #22c55e; background: rgba(34,197,94,0.1); color: #22c55e; cursor: pointer; font-size: 0.78rem;">
+  <button class="tb-action-btn primary" @click="save()" :disabled="saving">
+    <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
     <span x-text="saving ? 'Saving...' : 'Save Allowlist'"></span>
   </button>
 </div>

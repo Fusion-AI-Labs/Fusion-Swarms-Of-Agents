@@ -6,6 +6,10 @@ const model = {
   _refreshTimer: null,
 
   workflows: [],
+  executions: [],
+  templates: [],
+  queueStatus: { size: 0, running: false, items: [] },
+  triggers: [],
   activeTab: "list",
   selectedWorkflow: null,
   loading: true,
@@ -31,15 +35,42 @@ const model = {
     this.error = null;
 
     try {
-      const res = await fetchApi("/api/workflows");
-      if (!res || !res.ok) throw new Error("Failed to fetch workflows");
-      const data = await res.json();
-      this.workflows = Array.isArray(data) ? data : (data.workflows || []);
+      const results = await Promise.allSettled([
+        this._fetchJson("/api/workflows"),
+        this._fetchJson("/api/workflows/executions"),
+        this._fetchJson("/api/workflows/templates"),
+        this._fetchJson("/api/workflows/queue/status"),
+        this._fetchJson("/api/workflows/triggers"),
+      ]);
+
+      if (results[0].status === "fulfilled") {
+        const data = results[0].value;
+        this.workflows = Array.isArray(data) ? data : (data.workflows || []);
+      }
+      if (results[1].status === "fulfilled") {
+        this.executions = results[1].value.executions || [];
+      }
+      if (results[2].status === "fulfilled") {
+        this.templates = results[2].value.templates || [];
+      }
+      if (results[3].status === "fulfilled") {
+        this.queueStatus = results[3].value;
+      }
+      if (results[4].status === "fulfilled") {
+        const data = results[4].value;
+        this.triggers = data.triggers || (Array.isArray(data) ? data : []);
+      }
     } catch (e) {
       this.error = e.message;
     } finally {
       this.loading = false;
     }
+  },
+
+  async _fetchJson(url) {
+    const res = await fetchApi(url);
+    if (!res || !res.ok) throw new Error(url + " failed");
+    return res.json();
   },
 
   setTab(tab) {
@@ -61,8 +92,8 @@ const model = {
 
   async runWorkflow(id) {
     try {
-      const res = await fetchApi("/api/workflows/" + id + "/run", { method: "POST" });
-      if (!res || !res.ok) throw new Error("Failed to run workflow");
+      const res = await fetchApi("/api/workflows/" + id + "/execute", { method: "POST" });
+      if (!res || !res.ok) throw new Error("Failed to execute workflow");
       await this.refresh();
     } catch (e) {
       this.error = e.message;
@@ -99,6 +130,36 @@ const model = {
     }
   },
 
+  async enqueueWorkflow(workflowId, context, priority) {
+    try {
+      const res = await fetchApi("/api/workflows/queue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workflow_id: workflowId, context: context || {}, priority: priority || 0 }),
+      });
+      if (!res || !res.ok) throw new Error("Failed to enqueue workflow");
+      await this.refresh();
+      return await res.json();
+    } catch (e) {
+      this.error = e.message;
+      return null;
+    }
+  },
+
+  async createFromTemplate(templateName) {
+    try {
+      const res = await fetchApi("/api/workflows/templates/" + templateName + "/create", {
+        method: "POST",
+      });
+      if (!res || !res.ok) throw new Error("Failed to create from template");
+      await this.refresh();
+      return await res.json();
+    } catch (e) {
+      this.error = e.message;
+      return null;
+    }
+  },
+
   addStep() {
     if (!this.selectedWorkflow) return;
     this.selectedWorkflow.steps.push({
@@ -123,6 +184,14 @@ const model = {
 
   get completedCount() {
     return this.workflows.filter(w => w.status === "completed").length;
+  },
+
+  get queueSize() {
+    return this.queueStatus.size || 0;
+  },
+
+  get templateCount() {
+    return this.templates.length;
   },
 
   get runHistory() {

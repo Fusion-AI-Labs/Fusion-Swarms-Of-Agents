@@ -20,6 +20,11 @@
     <link rel="stylesheet" href="css/buttons.css">
     <link rel="stylesheet" href="css/tables.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/window-manager.css">
+    <link rel="stylesheet" href="css/dashboard-pages.css">
+    <link rel="stylesheet" href="css/stitch.css">
+    <link rel="stylesheet" href="css/theme-customizer.css">
+    <link rel="stylesheet" href="css/chat-archive.css">
 
     <!-- Flatpickr for datetime picker -->
     <link rel="stylesheet" href="vendor/flatpickr/flatpickr.min.css">
@@ -33,6 +38,9 @@
 
     <script type="module" src="index.js"></script>
     <script type="module" src="js/dashboard-nav-store.js"></script>
+    <script type="module" src="js/window-manager.js"></script>
+    <script type="module" src="js/theme-customizer-store.js"></script>
+    <script type="module" src="js/standby-store.js?v=3"></script>
 
     <!-- Bootstrap JS (only for logic, importing bundled CSS => UI conflicts) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
@@ -91,76 +99,146 @@
             <!-- top section with time, status etc. -->
             <x-component path="chat/top-section/chat-top.html"></x-component>
 
-            <!-- Dashboard Page Container (shown when a dashboard page is active) -->
-            <div x-data x-show="$store.dashboardNav && $store.dashboardNav.isDashboardPage()" style="flex: 1; min-height: 0; overflow: auto;">
+            <!-- Dashboard Window (KDE-style) -->
+            <div id="dashboard-window" x-data x-init="$store.windowManager?.init()"
+                 x-show="$store.dashboardNav && $store.dashboardNav.isDashboardPage()"
+                 x-cloak
+                 :style="`left:${$store.windowManager.x}px; top:${$store.windowManager.y}px; width:${$store.windowManager.width}px; height:${$store.windowManager.height}px;`"
+                 :class="{
+                   'is-dragging': $store.windowManager.isDragging,
+                   'is-resizing': $store.windowManager.isResizing,
+                   'is-maximized': $store.windowManager.isMaximized
+                 }"
+                 class="dash-window">
 
-                <!-- Core -->
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'dashboard'">
-                    <x-component path="dashboard/command-center.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'messaging'">
-                    <x-component path="messaging/messaging-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'voice'">
-                    <x-component path="voice/voice-dashboard.html"></x-component>
-                </template>
+                <!-- Resize handles (8 directions) -->
+                <div class="resize-n" @pointerdown="$store.windowManager.startResize($event,'n')"></div>
+                <div class="resize-s" @pointerdown="$store.windowManager.startResize($event,'s')"></div>
+                <div class="resize-e" @pointerdown="$store.windowManager.startResize($event,'e')"></div>
+                <div class="resize-w" @pointerdown="$store.windowManager.startResize($event,'w')"></div>
+                <div class="resize-nw" @pointerdown="$store.windowManager.startResize($event,'nw')"></div>
+                <div class="resize-ne" @pointerdown="$store.windowManager.startResize($event,'ne')"></div>
+                <div class="resize-sw" @pointerdown="$store.windowManager.startResize($event,'sw')"></div>
+                <div class="resize-se" @pointerdown="$store.windowManager.startResize($event,'se')"></div>
 
-                <!-- AI & Models -->
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'providers'">
-                    <x-component path="providers/providers-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'tiers'">
-                    <x-component path="tiers/tiers-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'prompts'">
-                    <x-component path="prompts/prompts-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'evaluation'">
-                    <x-component path="evaluation/eval-dashboard.html"></x-component>
-                </template>
+                <!-- Title bar (drag handle) -->
+                <div class="dash-window-titlebar" @pointerdown="$store.windowManager.startDrag($event)">
+                    <span class="dash-window-title"
+                          x-text="($store.dashboardNav.pages[$store.dashboardNav.activePage] || {}).label || 'Dashboard'"></span>
+                    <div class="dash-window-controls">
+                        <button @click.stop="$store.windowManager.maximize()" title="Maximize / Restore">
+                            <span class="material-symbols-outlined"
+                                  x-text="$store.windowManager.isMaximized ? 'filter_none' : 'crop_square'"></span>
+                        </button>
+                        <button @click.stop="$store.windowManager.close()" title="Close">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                </div>
 
-                <!-- Generation -->
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'imagegen'">
-                    <x-component path="image-gen/image-gen-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'batch'">
-                    <x-component path="batch/batch-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'training'">
-                    <x-component path="training/training-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'uigen'">
-                    <x-component path="ui-gen/ui-gen-dashboard.html"></x-component>
-                </template>
+                <!-- Tab bar -->
+                <div class="dash-window-tabs-wrap" x-data="{
+                    checkScroll() {
+                        const el = this.$refs.tabScroll;
+                        if (!el) return;
+                        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+                        this.$el.classList.toggle('scrolled-end', atEnd);
+                    }
+                }" x-init="$nextTick(() => checkScroll())">
+                    <div class="dash-window-tabs" x-ref="tabScroll" @scroll="checkScroll()">
+                        <template x-for="pageId in Object.keys($store.dashboardNav.pages).filter(k => k !== 'chat')" :key="pageId">
+                            <button class="dash-tab"
+                                    :class="{'active': $store.dashboardNav.isActive(pageId)}"
+                                    @click="$store.dashboardNav.navigate(pageId)"
+                                    :title="$store.dashboardNav.pages[pageId].label">
+                                <span class="material-symbols-outlined" x-text="$store.dashboardNav.pages[pageId].icon"></span>
+                                <span x-text="$store.dashboardNav.pages[pageId].label"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
 
-                <!-- Automation -->
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'workflows'">
-                    <x-component path="workflows/workflows-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'agents'">
-                    <x-component path="agents/agents-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'tools'">
-                    <x-component path="tools/tools-dashboard.html"></x-component>
-                </template>
+                <!-- Content area -->
+                <div class="dash-window-content">
+                    <!-- Core -->
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'dashboard'">
+                        <x-component path="dashboard/command-center.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'messaging'">
+                        <x-component path="messaging/messaging-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'voice'">
+                        <x-component path="voice/voice-dashboard.html"></x-component>
+                    </template>
 
-                <!-- Infrastructure -->
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'deployment'">
-                    <x-component path="deployment/deploy-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'security'">
-                    <x-component path="security/security-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'mcp'">
-                    <x-component path="mcp/mcp-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'memory'">
-                    <x-component path="memory/memory-dashboard.html"></x-component>
-                </template>
-                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'settings'">
-                    <x-component path="settings/settings-dashboard.html"></x-component>
-                </template>
+                    <!-- AI & Models -->
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'providers'">
+                        <x-component path="providers/providers-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'tiers'">
+                        <x-component path="tiers/tiers-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'prompts'">
+                        <x-component path="prompts/prompts-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'evaluation'">
+                        <x-component path="evaluation/eval-dashboard.html"></x-component>
+                    </template>
 
+                    <!-- Generation -->
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'imagegen'">
+                        <x-component path="image-gen/image-gen-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'batch'">
+                        <x-component path="batch/batch-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'training'">
+                        <x-component path="training/training-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'uigen'">
+                        <x-component path="ui-gen/ui-gen-dashboard.html"></x-component>
+                    </template>
+
+                    <!-- Automation -->
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'workflows'">
+                        <x-component path="workflows/workflows-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'agents'">
+                        <x-component path="agents/agents-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'tools'">
+                        <x-component path="tools/tools-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'stitch'">
+                        <x-component path="stitch/stitch-dashboard.html"></x-component>
+                    </template>
+
+                    <!-- Infrastructure -->
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'blackarch'">
+                        <x-component path="blackarch/blackarch-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'kali'">
+                        <x-component path="kali/kali-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'deployment'">
+                        <x-component path="deployment/deploy-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'security'">
+                        <x-component path="security/security-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'mcp'">
+                        <x-component path="mcp/mcp-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'memory'">
+                        <x-component path="memory/memory-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'chatarchive'">
+                        <x-component path="chat-archive/chat-archive-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'settings'">
+                        <x-component path="settings/settings-dashboard.html"></x-component>
+                    </template>
+                </div>
             </div>
 
             <!-- Welcome Screen Component -->
@@ -198,11 +276,45 @@
         <x-component path="sidebar/right-sidebar.html"></x-component>
     </div>
 
+    <!-- Theme Customizer (global color picker widget) -->
+    <x-component path="theme-customizer/theme-customizer.html"></x-component>
+
     <!-- Performance Alert Toasts (global overlay) -->
     <x-component path="modals/performance/performance-alerts.html"></x-component>
 
     <!-- Drag and Drop Overlay Component -->
     <x-component path="chat/attachments/dragDropOverlay.html"></x-component>
+
+    <!-- Standby Mode Overlay -->
+    <div id="standby-overlay" x-data x-show="$store.standby && $store.standby.isStandby"
+         x-transition:enter="standby-enter" x-transition:enter-start="standby-enter-start"
+         x-transition:enter-end="standby-enter-end" x-transition:leave="standby-leave"
+         x-transition:leave-start="standby-leave-start" x-transition:leave-end="standby-leave-end"
+         @click="$store.standby.forceWake()" @keydown.window="$store.standby.forceWake()"
+         x-cloak
+         style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+                background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);cursor:pointer;">
+      <div style="text-align:center;pointer-events:none;">
+        <div style="font-size:3rem;margin-bottom:0.5rem;opacity:0.3;">
+          <span class="material-symbols-outlined" style="font-size:64px;color:#3B82F6;">dark_mode</span>
+        </div>
+        <div style="font-size:1.1rem;font-weight:600;color:#e2e8f0;opacity:0.7;">Standby Mode</div>
+        <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.35rem;opacity:0.5;">
+          All models unloaded &middot; Polling paused &middot; Socket disconnected
+        </div>
+        <div style="font-size:0.65rem;color:#64748b;margin-top:1.5rem;opacity:0.4;">
+          Press any key or click to wake
+        </div>
+      </div>
+    </div>
+    <style>
+      .standby-enter { transition: opacity 0.5s ease; }
+      .standby-enter-start { opacity: 0; }
+      .standby-enter-end { opacity: 1; }
+      .standby-leave { transition: opacity 0.3s ease; }
+      .standby-leave-start { opacity: 1; }
+      .standby-leave-end { opacity: 0; }
+    </style>
 
     <!-- Register Service Worker for offline support and caching -->
     <script>

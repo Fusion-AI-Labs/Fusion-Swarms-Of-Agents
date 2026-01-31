@@ -9,55 +9,158 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.agentsStore.init()">
-    <div class="dashboard-page">
+  <div x-data="{
+    fontScale: localStorage.getItem('agents-font-scale') || 'M',
+    searchQuery: '',
+    setFontScale(s) {
+      this.fontScale = s;
+      localStorage.setItem('agents-font-scale', s);
+    },
+    get fontVars() {
+      const scales = {
+        S:  { base: '14px', h1: '22px', h2: '18px', label: '13px', small: '12px', card: '13px' },
+        M:  { base: '16px', h1: '26px', h2: '20px', label: '14px', small: '13px', card: '15px' },
+        L:  { base: '18px', h1: '28px', h2: '22px', label: '16px', small: '14px', card: '17px' },
+        XL: { base: '20px', h1: '32px', h2: '26px', label: '18px', small: '16px', card: '19px' },
+      };
+      return scales[this.fontScale] || scales.M;
+    },
+    filteredAgents() {
+      const q = this.searchQuery.toLowerCase().trim();
+      if (!q) return $store.agentsStore.agents;
+      return $store.agentsStore.agents.filter(a =>
+        (a.name || '').toLowerCase().includes(q) ||
+        (a.type || '').toLowerCase().includes(q) ||
+        (a.status || '').toLowerCase().includes(q) ||
+        (a.model || '').toLowerCase().includes(q)
+      );
+    }
+  }" x-init="$store.agentsStore.init()"
+     :style="{
+       '--ag-font-base': fontVars.base,
+       '--ag-font-h1': fontVars.h1,
+       '--ag-font-h2': fontVars.h2,
+       '--ag-font-label': fontVars.label,
+       '--ag-font-small': fontVars.small,
+       '--ag-font-card': fontVars.card
+     }">
 
-      <!-- Header -->
-      <div class="dashboard-page-header">
-        <h2>
-          <span class="material-symbols-outlined" style="color: #22c55e;">smart_toy</span>
-          Agents
-          <span class="agents-header-count">
-            <span x-text="$store.agentsStore.activeAgents"></span> /
-            <span x-text="$store.agentsStore.agents.length"></span> active
-          </span>
-        </h2>
-        <button class="quick-action-btn agents-refresh-btn" @click="$store.agentsStore.refresh()">
-          <span class="material-symbols-outlined" :class="$store.agentsStore.loading ? 'spin' : ''">refresh</span>
-          Refresh
-        </button>
+    <div class="ag-dashboard">
+
+      <!-- ============ HEADER ============ -->
+      <div class="ag-header">
+        <div class="ag-header-left">
+          <div class="ag-header-icon">
+            <span class="material-symbols-outlined">smart_toy</span>
+          </div>
+          <div class="ag-header-info">
+            <h2 class="ag-title">Agents</h2>
+            <div class="ag-header-subtitle">
+              <span class="ag-live-dot"></span>
+              <span x-text="$store.agentsStore.activeAgents"></span> /
+              <span x-text="$store.agentsStore.agents.length"></span> active
+            </div>
+          </div>
+        </div>
+        <div class="ag-header-right">
+          <!-- Font Size Control -->
+          <div class="ag-font-control">
+            <template x-for="size in ['S','M','L','XL']" :key="size">
+              <button class="ag-font-btn"
+                      :class="fontScale === size ? 'ag-font-btn-active' : ''"
+                      @click="setFontScale(size)"
+                      x-text="size">
+              </button>
+            </template>
+          </div>
+          <!-- Refresh -->
+          <button class="ag-action-btn ag-refresh-btn" @click="$store.agentsStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.agentsStore.loading ? 'ag-spin' : ''">refresh</span>
+            <span class="ag-btn-label">Refresh</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Tab Bar -->
-      <div class="agents-tab-bar">
-        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'list' ? 'active' : ''"
-          @click="$store.agentsStore.setTab('list')">
-          <span class="material-symbols-outlined">view_list</span> List
-        </button>
-        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'detail' ? 'active' : ''"
-          @click="$store.agentsStore.setTab('detail')">
-          <span class="material-symbols-outlined">info</span> Detail
-        </button>
-        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'config' ? 'active' : ''"
-          @click="$store.agentsStore.setTab('config')">
-          <span class="material-symbols-outlined">settings</span> Config
-        </button>
-        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'routing' ? 'active' : ''"
-          @click="$store.agentsStore.setTab('routing')">
-          <span class="material-symbols-outlined">alt_route</span> Routing
-        </button>
-        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'bus' ? 'active' : ''"
-          @click="$store.agentsStore.setTab('bus')">
-          <span class="material-symbols-outlined">hub</span> Bus
-        </button>
-        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'isolation' ? 'active' : ''"
-          @click="$store.agentsStore.setTab('isolation')">
-          <span class="material-symbols-outlined">security</span> Isolation
-        </button>
+      <!-- ============ STATS ROW (Glassmorphism) ============ -->
+      <div class="ag-stats-row">
+        <div class="ag-stat-glass ag-stat-glass-blue">
+          <div class="ag-stat-glow ag-stat-glow-blue"></div>
+          <p class="ag-stat-label">Active Agents</p>
+          <div class="ag-stat-value-row">
+            <span class="ag-stat-value" x-text="$store.agentsStore.activeAgents"></span>
+            <span class="ag-stat-unit" x-text="'/ ' + $store.agentsStore.agents.length"></span>
+          </div>
+        </div>
+        <div class="ag-stat-glass ag-stat-glass-green">
+          <div class="ag-stat-glow ag-stat-glow-green"></div>
+          <p class="ag-stat-label">Bus Messages</p>
+          <div class="ag-stat-value-row">
+            <span class="ag-stat-value" x-text="$store.agentsStore.busStats.totalMessages || 0"></span>
+            <span class="ag-stat-unit">total</span>
+          </div>
+        </div>
+        <div class="ag-stat-glass ag-stat-glass-purple">
+          <div class="ag-stat-glow ag-stat-glow-purple"></div>
+          <p class="ag-stat-label">Routing Rules</p>
+          <div class="ag-stat-value-row">
+            <span class="ag-stat-value" x-text="$store.agentsStore.routingRules.length || 0"></span>
+            <span class="ag-stat-unit">active</span>
+          </div>
+        </div>
+        <div class="ag-stat-glass ag-stat-glass-cyan">
+          <div class="ag-stat-glow ag-stat-glow-cyan"></div>
+          <p class="ag-stat-label">Throughput</p>
+          <div class="ag-stat-value-row">
+            <span class="ag-stat-value" x-text="$store.agentsStore.busStats.avgThroughput || 0"></span>
+            <span class="ag-stat-unit">msg/s</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Tab Content -->
-      <div class="agents-tab-content">
+      <!-- ============ TAB BAR ============ -->
+      <div class="ag-tab-bar">
+        <div class="ag-tab-list">
+          <button class="ag-tab-btn" :class="$store.agentsStore.activeTab === 'list' ? 'ag-tab-active' : ''"
+            @click="$store.agentsStore.setTab('list')">
+            <span class="material-symbols-outlined">view_list</span>
+            <span>List</span>
+          </button>
+          <button class="ag-tab-btn" :class="$store.agentsStore.activeTab === 'detail' ? 'ag-tab-active' : ''"
+            @click="$store.agentsStore.setTab('detail')">
+            <span class="material-symbols-outlined">info</span>
+            <span>Detail</span>
+          </button>
+          <button class="ag-tab-btn" :class="$store.agentsStore.activeTab === 'config' ? 'ag-tab-active' : ''"
+            @click="$store.agentsStore.setTab('config')">
+            <span class="material-symbols-outlined">settings</span>
+            <span>Config</span>
+          </button>
+          <button class="ag-tab-btn" :class="$store.agentsStore.activeTab === 'routing' ? 'ag-tab-active' : ''"
+            @click="$store.agentsStore.setTab('routing')">
+            <span class="material-symbols-outlined">alt_route</span>
+            <span>Routing</span>
+          </button>
+          <button class="ag-tab-btn" :class="$store.agentsStore.activeTab === 'bus' ? 'ag-tab-active' : ''"
+            @click="$store.agentsStore.setTab('bus')">
+            <span class="material-symbols-outlined">hub</span>
+            <span>Bus</span>
+          </button>
+          <button class="ag-tab-btn" :class="$store.agentsStore.activeTab === 'isolation' ? 'ag-tab-active' : ''"
+            @click="$store.agentsStore.setTab('isolation')">
+            <span class="material-symbols-outlined">security</span>
+            <span>Isolation</span>
+          </button>
+        </div>
+        <!-- Search Bar -->
+        <div class="ag-search-wrap">
+          <span class="material-symbols-outlined ag-search-icon">search</span>
+          <input type="text" class="ag-search-input" placeholder="Filter agents..."
+                 x-model="searchQuery" />
+        </div>
+      </div>
+
+      <!-- ============ TAB CONTENT ============ -->
+      <div class="ag-tab-content">
         <template x-if="$store.agentsStore.activeTab === 'list'">
           <div>
             <x-component path="/components/agents/agent-list.html"></x-component>
@@ -95,14 +198,14 @@
         </template>
       </div>
 
-      <!-- Error Display -->
+      <!-- ============ ERROR DISPLAY ============ -->
       <template x-if="$store.agentsStore.error">
-        <div class="widget-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div class="widget-card-title" style="color: #ef4444;">
+        <div class="ag-error-card">
+          <div class="ag-error-header">
             <span class="material-symbols-outlined">error</span>
             Error loading agent data
           </div>
-          <div class="widget-card-subtitle" x-text="$store.agentsStore.error"></div>
+          <div class="ag-error-body" x-text="$store.agentsStore.error"></div>
         </div>
       </template>
 
@@ -111,12 +214,549 @@
 </body>
 
 <style>
-  @keyframes spin {
+  /* ==================================================================
+     AGENTS DASHBOARD — Glassmorphism + Nord-inspired Command Center
+     CSS-prefixed with `ag-` to avoid conflicts with other dashboards.
+     ================================================================== */
+
+  /* --- Font Scale CSS Variables (set by Alpine.js inline style) --- */
+
+  .ag-dashboard {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1.5rem;
+    color: #f1f5f9;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(34, 197, 94, 0.3) transparent;
+    font-size: var(--ag-font-base, 16px);
+  }
+
+  .ag-dashboard::-webkit-scrollbar { width: 6px; }
+  .ag-dashboard::-webkit-scrollbar-track { background: transparent; }
+  .ag-dashboard::-webkit-scrollbar-thumb { background: rgba(34, 197, 94, 0.25); border-radius: 4px; }
+  .ag-dashboard::-webkit-scrollbar-thumb:hover { background: rgba(34, 197, 94, 0.45); }
+
+  /* ============ HEADER ============ */
+
+  .ag-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .ag-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ag-header-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+  }
+
+  .ag-header-icon .material-symbols-outlined {
+    font-size: 24px;
+    color: #22c55e;
+  }
+
+  .ag-header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ag-title {
+    margin: 0;
+    font-size: var(--ag-font-h1, 26px);
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .ag-header-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--ag-font-small, 13px);
+    color: #94a3b8;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .ag-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+    animation: ag-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes ag-pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
+    50% { opacity: 0.6; box-shadow: 0 0 16px rgba(34, 197, 94, 0.9); }
+  }
+
+  .ag-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* ============ FONT SIZE CONTROL ============ */
+
+  .ag-font-control {
+    display: flex;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ag-font-btn {
+    padding: 0.35rem 0.65rem;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: 0.02em;
+  }
+
+  .ag-font-btn:hover {
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .ag-font-btn-active {
+    color: #22c55e;
+    background: rgba(34, 197, 94, 0.15);
+    box-shadow: inset 0 0 8px rgba(34, 197, 94, 0.1);
+  }
+
+  /* ============ ACTION BUTTONS ============ */
+
+  .ag-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    color: #cbd5e1;
+    font-size: var(--ag-font-small, 13px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .ag-action-btn:hover {
+    border-color: rgba(34, 197, 94, 0.5);
+    background: rgba(34, 197, 94, 0.1);
+    color: #f1f5f9;
+  }
+
+  .ag-action-btn .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  .ag-refresh-btn:hover {
+    border-color: #22c55e;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
+  }
+
+  .ag-btn-label {
+    font-size: var(--ag-font-small, 13px);
+  }
+
+  @keyframes ag-spin-anim {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
-  .spin {
-    animation: spin 1s linear infinite;
+
+  .ag-spin {
+    animation: ag-spin-anim 1s linear infinite;
+  }
+
+  /* ============ STATS ROW (Glassmorphism Cards) ============ */
+
+  .ag-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .ag-stat-glass {
+    position: relative;
+    overflow: hidden;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ag-stat-glass:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .ag-stat-glow {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    filter: blur(24px);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .ag-stat-glow-blue   { background: #3b82f6; }
+  .ag-stat-glow-green  { background: #22c55e; }
+  .ag-stat-glow-purple { background: #a855f7; }
+  .ag-stat-glow-cyan   { background: #06b6d4; }
+
+  .ag-stat-glass-blue   { border-left: 3px solid #3b82f6; }
+  .ag-stat-glass-green  { border-left: 3px solid #22c55e; }
+  .ag-stat-glass-purple { border-left: 3px solid #a855f7; }
+  .ag-stat-glass-cyan   { border-left: 3px solid #06b6d4; }
+
+  .ag-stat-label {
+    margin: 0 0 0.35rem 0;
+    font-size: var(--ag-font-label, 14px);
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .ag-stat-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .ag-stat-value {
+    font-size: var(--ag-font-h1, 26px);
+    font-weight: 700;
+    color: #f1f5f9;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ag-stat-unit {
+    font-size: var(--ag-font-small, 13px);
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  /* ============ TAB BAR ============ */
+
+  .ag-tab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .ag-tab-list {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ag-tab-list::-webkit-scrollbar { display: none; }
+
+  .ag-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid transparent;
+    border-bottom: 3px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: var(--ag-font-label, 14px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .ag-tab-btn:hover {
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .ag-tab-btn .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  .ag-tab-active {
+    color: #22c55e;
+    border-bottom-color: #22c55e;
+    background: rgba(34, 197, 94, 0.06);
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.1);
+  }
+
+  .ag-tab-active .material-symbols-outlined {
+    color: #22c55e;
+  }
+
+  /* ============ SEARCH BAR ============ */
+
+  .ag-search-wrap {
+    position: relative;
+    min-width: 200px;
+    max-width: 320px;
+  }
+
+  .ag-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #64748b;
+    pointer-events: none;
+  }
+
+  .ag-search-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem 0.5rem 2.2rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(8px);
+    color: #f1f5f9;
+    font-size: var(--ag-font-small, 13px);
+    font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+  }
+
+  .ag-search-input::placeholder {
+    color: #64748b;
+  }
+
+  .ag-search-input:focus {
+    border-color: rgba(34, 197, 94, 0.5);
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.15);
+  }
+
+  /* ============ TAB CONTENT ============ */
+
+  .ag-tab-content {
+    flex: 1;
+    min-height: 300px;
+    font-size: var(--ag-font-base, 16px);
+  }
+
+  /* ============ ERROR CARD ============ */
+
+  .ag-error-card {
+    margin-top: 1rem;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-left: 4px solid #ef4444;
+    border-radius: 12px;
+    background: rgba(239, 68, 68, 0.06);
+    backdrop-filter: blur(8px);
+    padding: 1rem 1.25rem;
+  }
+
+  .ag-error-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ef4444;
+    font-size: var(--ag-font-label, 14px);
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .ag-error-header .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  .ag-error-body {
+    color: #fca5a5;
+    font-size: var(--ag-font-small, 13px);
+    line-height: 1.5;
+  }
+
+  /* ============ RESPONSIVE ============ */
+
+  @media (max-width: 768px) {
+    .ag-dashboard {
+      padding: 1rem;
+    }
+
+    .ag-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .ag-header-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .ag-stats-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ag-tab-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .ag-search-wrap {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .ag-stats-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ============ LIGHT MODE OVERRIDES ============ */
+
+  .light-mode .ag-dashboard {
+    color: #1e293b;
+  }
+
+  .light-mode .ag-title {
+    color: #0f172a;
+  }
+
+  .light-mode .ag-header-subtitle {
+    color: #64748b;
+  }
+
+  .light-mode .ag-header {
+    border-bottom-color: #e2e8f0;
+  }
+
+  .light-mode .ag-stat-glass {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: #e2e8f0;
+  }
+
+  .light-mode .ag-stat-label {
+    color: #64748b;
+  }
+
+  .light-mode .ag-stat-value {
+    color: #0f172a;
+  }
+
+  .light-mode .ag-stat-unit {
+    color: #94a3b8;
+  }
+
+  .light-mode .ag-tab-btn {
+    color: #64748b;
+  }
+
+  .light-mode .ag-tab-btn:hover {
+    color: #334155;
+    background: rgba(0, 0, 0, 0.03);
+  }
+
+  .light-mode .ag-tab-active {
+    color: #16a34a;
+    border-bottom-color: #16a34a;
+    background: rgba(34, 197, 94, 0.06);
+  }
+
+  .light-mode .ag-search-input {
+    background: #fff;
+    border-color: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .light-mode .ag-search-input::placeholder {
+    color: #94a3b8;
+  }
+
+  .light-mode .ag-search-input:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.1);
+  }
+
+  .light-mode .ag-action-btn {
+    background: #fff;
+    border-color: #e2e8f0;
+    color: #475569;
+  }
+
+  .light-mode .ag-action-btn:hover {
+    border-color: #16a34a;
+    color: #15803d;
+    background: rgba(34, 197, 94, 0.05);
+  }
+
+  .light-mode .ag-font-control {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+  }
+
+  .light-mode .ag-font-btn {
+    color: #64748b;
+  }
+
+  .light-mode .ag-font-btn:hover {
+    color: #334155;
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .light-mode .ag-font-btn-active {
+    color: #16a34a;
+    background: rgba(34, 197, 94, 0.12);
+  }
+
+  .light-mode .ag-error-card {
+    background: rgba(239, 68, 68, 0.04);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  .light-mode .ag-error-body {
+    color: #b91c1c;
   }
 </style>
 

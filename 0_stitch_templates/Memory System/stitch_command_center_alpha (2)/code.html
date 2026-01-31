@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Memory System: Breeze Desktop Browser</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "breeze-dark": "#232629",
+                        "breeze-surface": "#31363b",
+                        "breeze-border": "#4d5057",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .breeze-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-display">
+<!-- System TopAppBar (Plasma Taskbar Style) -->
+<header class="sticky top-0 z-50 bg-breeze-dark border-b border-breeze-border flex items-center justify-between px-4 py-2 h-14">
+<div class="flex items-center gap-2">
+<div class="bg-primary p-1 rounded">
+<span class="material-symbols-outlined text-white text-lg">terminal</span>
+</div>
+<div>
+<h1 class="text-sm font-bold tracking-tight text-white uppercase">Memory System</h1>
+<p class="text-[10px] text-primary font-bold leading-none">ARCH_LINUX_KERNEL_6.5</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="bg-[#1c1f22] border border-breeze-border px-2 py-1 rounded-sm">
+<span class="text-[10px] font-bold text-primary mr-1">MEM_COUNT:</span>
+<span class="text-[10px] font-bold text-white">1,429.02MB</span>
+</div>
+<span class="material-symbols-outlined text-primary text-xl">settings_input_component</span>
+</div>
+</header>
+<!-- Navigation Tabs (Desktop Style) -->
+<nav class="bg-breeze-dark border-b border-breeze-border">
+<div class="flex px-2">
+<a class="flex-1 flex items-center justify-center gap-2 py-3 border-b-2 border-primary bg-primary/10 transition-colors" href="#">
+<span class="material-symbols-outlined text-primary text-sm">folder_open</span>
+<span class="text-xs font-bold text-white uppercase tracking-wider">Browse</span>
+</a>
+<a class="flex-1 flex items-center justify-center gap-2 py-3 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">search</span>
+<span class="text-xs font-bold uppercase tracking-wider">Search</span>
+</a>
+<a class="flex-1 flex items-center justify-center gap-2 py-3 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">query_stats</span>
+<span class="text-xs font-bold uppercase tracking-wider">Stats</span>
+</a>
+</div>
+</nav>
+<!-- Active Filter/Metadata Chips -->
+<section class="bg-breeze-surface/50 px-4 py-2 border-b border-breeze-border flex gap-2 overflow-x-auto no-scrollbar">
+<div class="flex h-6 shrink-0 items-center gap-1 rounded bg-primary/20 border border-primary/40 px-2">
+<span class="material-symbols-outlined text-[12px] text-primary">filter_list</span>
+<p class="text-[10px] font-bold text-primary uppercase">Active_Session</p>
+</div>
+<div class="flex h-6 shrink-0 items-center gap-1 rounded bg-breeze-border/50 border border-breeze-border px-2">
+<p class="text-[10px] font-medium text-slate-300">2023-11-14</p>
+</div>
+<div class="flex h-6 shrink-0 items-center gap-1 rounded bg-breeze-border/50 border border-breeze-border px-2">
+<p class="text-[10px] font-medium text-slate-300">Type: Node</p>
+</div>
+<div class="flex h-6 shrink-0 items-center gap-1 rounded bg-breeze-border/50 border border-breeze-border px-2">
+<p class="text-[10px] font-medium text-slate-300">Rel: Linked</p>
+</div>
+</section>
+<!-- High-Density Memory Grid -->
+<main class="flex-1 overflow-y-auto p-3 bg-background-dark">
+<div class="grid grid-cols-2 gap-3">
+<!-- Card 1 -->
+<div class="flex flex-col rounded bg-breeze-dark border border-breeze-border p-3 hover:border-primary transition-colors breeze-shadow">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-lg">description</span>
+<span class="text-[8px] font-mono text-slate-500">#0429</span>
+</div>
+<h3 class="text-white text-xs font-bold leading-tight mb-1 truncate">Node_Alpha_System</h3>
+<p class="text-[10px] text-slate-400 mb-2 line-clamp-2">Initial boot sequence captured at kernel level.</p>
+<div class="mt-auto pt-2 border-t border-breeze-border/50 flex flex-wrap gap-1">
+<span class="text-[8px] bg-primary/10 text-primary px-1 rounded uppercase font-bold">Linked: node_04</span>
+<span class="text-[8px] text-slate-500 font-mono italic">12:04:22</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col rounded bg-breeze-dark border border-breeze-border p-3 hover:border-primary transition-colors breeze-shadow">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-lg">link</span>
+<span class="text-[8px] font-mono text-slate-500">#0430</span>
+</div>
+<h3 class="text-white text-xs font-bold leading-tight mb-1 truncate">Network_Relay_01</h3>
+<p class="text-[10px] text-slate-400 mb-2 line-clamp-2">TCP/IP handshakes logged via Wayland socket.</p>
+<div class="mt-auto pt-2 border-t border-breeze-border/50 flex flex-wrap gap-1">
+<span class="text-[8px] bg-primary/10 text-primary px-1 rounded uppercase font-bold">Linked: node_09</span>
+<span class="text-[8px] text-slate-500 font-mono italic">12:05:01</span>
+</div>
+</div>
+<!-- Card 3 (Image Preview Type) -->
+<div class="flex flex-col rounded bg-breeze-dark border border-primary/50 p-3 breeze-shadow ring-1 ring-primary/20">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-lg">image</span>
+<span class="text-[8px] font-mono text-primary font-bold uppercase">Active_Ptr</span>
+</div>
+<div class="w-full aspect-video rounded-sm mb-2 bg-cover bg-center border border-breeze-border" data-alt="Dark abstract technical grid background" style="background-image: linear-gradient(135deg, #137fec33 0%, #101922 100%), url('https://placeholder.pics/svg/200');"></div>
+<h3 class="text-white text-xs font-bold leading-tight mb-1 truncate">Plasma_Workspace_Snapshot</h3>
+<div class="mt-auto pt-2 border-t border-breeze-border/50 flex flex-wrap gap-1">
+<span class="text-[8px] bg-primary/10 text-primary px-1 rounded uppercase font-bold">Linked: node_11</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="flex flex-col rounded bg-breeze-dark border border-breeze-border p-3 hover:border-primary transition-colors breeze-shadow">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-lg">database</span>
+<span class="text-[8px] font-mono text-slate-500">#0432</span>
+</div>
+<h3 class="text-white text-xs font-bold leading-tight mb-1 truncate">SQL_Buffer_Gamma</h3>
+<p class="text-[10px] text-slate-400 mb-2 line-clamp-2">Persistence layer validation completed.</p>
+<div class="mt-auto pt-2 border-t border-breeze-border/50 flex flex-wrap gap-1">
+<span class="text-[8px] bg-primary/10 text-primary px-1 rounded uppercase font-bold">Linked: node_11</span>
+<span class="text-[8px] text-slate-500 font-mono italic">12:14:45</span>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="flex flex-col rounded bg-breeze-dark border border-breeze-border p-3 hover:border-primary transition-colors breeze-shadow">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-lg">article</span>
+<span class="text-[8px] font-mono text-slate-500">#0433</span>
+</div>
+<h3 class="text-white text-xs font-bold leading-tight mb-1 truncate">Journal_Entry_Core</h3>
+<p class="text-[10px] text-slate-400 mb-2 line-clamp-2">User input patterns recorded in memory buffer.</p>
+<div class="mt-auto pt-2 border-t border-breeze-border/50 flex flex-wrap gap-1">
+<span class="text-[8px] bg-primary/10 text-primary px-1 rounded uppercase font-bold">Linked: node_02</span>
+<span class="text-[8px] text-slate-500 font-mono italic">12:15:30</span>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="flex flex-col rounded bg-breeze-dark border border-breeze-border p-3 hover:border-primary transition-colors breeze-shadow">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary text-lg">settings_ethernet</span>
+<span class="text-[8px] font-mono text-slate-500">#0434</span>
+</div>
+<h3 class="text-white text-xs font-bold leading-tight mb-1 truncate">Protocol_Delta_7</h3>
+<p class="text-[10px] text-slate-400 mb-2 line-clamp-2">Low latency handshake achieved over bridge.</p>
+<div class="mt-auto pt-2 border-t border-breeze-border/50 flex flex-wrap gap-1">
+<span class="text-[8px] bg-primary/10 text-primary px-1 rounded uppercase font-bold">Linked: node_22</span>
+<span class="text-[8px] text-slate-500 font-mono italic">12:20:11</span>
+</div>
+</div>
+</div>
+</main>
+<!-- K-Menu Style System Action Button -->
+<div class="fixed bottom-6 right-6">
+<button class="bg-primary hover:bg-primary/80 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center border-2 border-white/20">
+<span class="material-symbols-outlined text-3xl">grid_view</span>
+</button>
+</div>
+<!-- Bottom Status Bar -->
+<footer class="bg-breeze-dark border-t border-breeze-border px-4 py-1 flex items-center justify-between text-[10px] text-slate-500 font-mono uppercase">
+<div class="flex gap-3">
+<span>Status: Operational</span>
+<span class="text-primary">● Active</span>
+</div>
+<div>
+<span>ARCH-WLD-v1.0.4</span>
+</div>
+</footer>
+</body></html>

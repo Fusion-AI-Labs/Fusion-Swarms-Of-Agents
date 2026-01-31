@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Training: Acrylic Workbench</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13b6ec",
+                        "background-light": "#f6f8f8",
+                        "background-dark": "#101d22",
+                        "acrylic-bg": "rgba(16, 29, 34, 0.7)",
+                        "acrylic-card": "rgba(40, 53, 57, 0.4)",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .acrylic {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-line {
+            filter: drop-shadow(0 0 4px #13b6ec);
+        }
+        body {
+            background: radial-gradient(circle at top right, #1a2a33, #101d22);
+            min-height: 100vh;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<!-- Main Container -->
+<div class="relative flex h-screen w-full flex-col overflow-hidden max-w-[430px] mx-auto shadow-2xl border-x border-white/5">
+<!-- TopAppBar (KDE Style) -->
+<header class="acrylic sticky top-0 z-50 flex items-center bg-acrylic-bg px-4 py-3 justify-between">
+<div class="flex items-center gap-2">
+<div class="flex items-center justify-center size-8 rounded bg-primary/20 text-primary">
+<span class="material-symbols-outlined text-lg">terminal</span>
+</div>
+<div>
+<h1 class="text-sm font-bold leading-tight tracking-tight uppercase">Acrylic Workbench</h1>
+<p class="text-[10px] text-primary/80 font-medium">Llama-3-FineTune-v2</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-end mr-2">
+<span class="text-[10px] text-white/50 uppercase tracking-widest">System Load</span>
+<span class="text-[10px] font-bold text-green-400">Stable</span>
+</div>
+<button class="flex size-10 items-center justify-center rounded-lg bg-white/5 text-white hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-xl">settings_input_component</span>
+</button>
+</div>
+</header>
+<!-- Main Content (Scrollable) -->
+<main class="flex-1 overflow-y-auto pb-24 scroll-smooth">
+<!-- Tabs (Wayland Acrylic Style) -->
+<nav class="p-4">
+<div class="flex acrylic bg-white/5 p-1 rounded-xl">
+<a class="flex-1 flex items-center justify-center py-2.5 rounded-lg text-white/50 text-sm font-bold transition-all" href="#">
+                        Models
+                    </a>
+<a class="flex-1 flex items-center justify-center py-2.5 rounded-lg bg-primary text-white text-sm font-bold shadow-[0_0_15px_rgba(19,182,236,0.3)]" href="#">
+                        Runs
+                    </a>
+<a class="flex-1 flex items-center justify-center py-2.5 rounded-lg text-white/50 text-sm font-bold transition-all" href="#">
+                        Datasets
+                    </a>
+</div>
+</nav>
+<!-- Floating Stats (Top Right Cluster style) -->
+<section class="px-4 grid grid-cols-2 gap-3 mb-4">
+<div class="acrylic bg-acrylic-card rounded-xl p-4 flex flex-col gap-1 border-l-2 border-l-primary/50">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-white/40 uppercase tracking-wider">GPU UTIL</span>
+<span class="material-symbols-outlined text-primary text-sm">memory</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold">98.2<span class="text-sm text-primary">%</span></span>
+</div>
+<div class="h-1 w-full bg-white/5 rounded-full overflow-hidden mt-1">
+<div class="h-full bg-primary" style="width: 98%"></div>
+</div>
+</div>
+<div class="acrylic bg-acrylic-card rounded-xl p-4 flex flex-col gap-1 border-l-2 border-l-orange-500/50">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold text-white/40 uppercase tracking-wider">ETA</span>
+<span class="material-symbols-outlined text-orange-400 text-sm">schedule</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold">04:12</span>
+<span class="text-[10px] text-white/40">HRS</span>
+</div>
+<p class="text-[10px] text-orange-400">Running for 12:44:02</p>
+</div>
+</section>
+<!-- Central Training Monitor (Large Chart) -->
+<section class="px-4 mb-6">
+<div class="acrylic bg-acrylic-card/60 rounded-xl p-5 relative overflow-hidden">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h3 class="text-sm font-bold">Training Convergence</h3>
+<p class="text-[11px] text-white/50">Loss / Val Loss @ Step 4,500</p>
+</div>
+<div class="flex gap-2">
+<div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/5 border border-white/10">
+<div class="size-1.5 rounded-full bg-primary glow-line"></div>
+<span class="text-[10px] font-bold">Train</span>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/5 border border-white/10">
+<div class="size-1.5 rounded-full bg-white/40"></div>
+<span class="text-[10px] font-bold">Val</span>
+</div>
+</div>
+</div>
+<div class="relative h-48 w-full mt-4">
+<!-- Chart SVG -->
+<svg class="absolute inset-0 h-full w-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<!-- Gradient Area -->
+<defs>
+<lineargradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#13b6ec" stop-opacity="0.2"></stop>
+<stop offset="100%" stop-color="#13b6ec" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M 0,80 Q 10,75 20,60 T 40,40 T 60,30 T 80,15 L 100,10 L 100,100 L 0,100 Z" fill="url(#areaGradient)"></path>
+<!-- Main Line -->
+<path class="glow-line" d="M 0,80 Q 10,75 20,60 T 40,40 T 60,30 T 80,15 L 100,10" fill="none" stroke="#13b6ec" stroke-linecap="round" stroke-width="2"></path>
+<!-- Val Line -->
+<path d="M 0,85 Q 15,80 30,70 T 50,55 T 70,45 T 100,35" fill="none" stroke="rgba(255,255,255,0.2)" stroke-dasharray="4" stroke-width="1.5"></path>
+</svg>
+<!-- Grid Lines -->
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-10">
+<div class="h-px w-full bg-white"></div>
+<div class="h-px w-full bg-white"></div>
+<div class="h-px w-full bg-white"></div>
+<div class="h-px w-full bg-white"></div>
+</div>
+</div>
+<div class="flex justify-between mt-4">
+<span class="text-[10px] font-bold text-white/30">0k</span>
+<span class="text-[10px] font-bold text-white/30">1.5k</span>
+<span class="text-[10px] font-bold text-white/30">3k</span>
+<span class="text-[10px] font-bold text-primary">4.5k</span>
+<span class="text-[10px] font-bold text-white/30">6k</span>
+</div>
+</div>
+</section>
+<!-- Real-time Adjustments Sidebar Area -->
+<section class="px-4 pb-12">
+<div class="flex items-center justify-between mb-3 px-1">
+<h3 class="text-sm font-bold uppercase tracking-widest text-white/60">Live Adjustments</h3>
+<span class="material-symbols-outlined text-primary text-lg">tune</span>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Hyperparameter Cards -->
+<div class="acrylic bg-acrylic-card rounded-xl p-4">
+<div class="flex justify-between mb-4">
+<div>
+<p class="text-xs font-bold">Learning Rate</p>
+<p class="text-[10px] text-white/40">Current: 2e-5</p>
+</div>
+<span class="text-xs font-mono text-primary bg-primary/10 px-2 py-1 rounded">2.0e-5</span>
+</div>
+<div class="relative w-full h-1.5 bg-white/5 rounded-full">
+<div class="absolute top-0 left-0 h-full w-[45%] bg-primary rounded-full"></div>
+<div class="absolute top-1/2 left-[45%] -translate-y-1/2 size-4 bg-white rounded-full border-2 border-primary shadow-[0_0_10px_#13b6ec]"></div>
+</div>
+</div>
+<div class="acrylic bg-acrylic-card rounded-xl p-4">
+<div class="flex justify-between mb-4">
+<div>
+<p class="text-xs font-bold">Weight Decay</p>
+<p class="text-[10px] text-white/40">Current: 0.01</p>
+</div>
+<span class="text-xs font-mono text-white/60 bg-white/5 px-2 py-1 rounded">0.01</span>
+</div>
+<div class="relative w-full h-1.5 bg-white/5 rounded-full">
+<div class="absolute top-0 left-0 h-full w-[20%] bg-white/20 rounded-full"></div>
+<div class="absolute top-1/2 left-[20%] -translate-y-1/2 size-4 bg-white rounded-full border-2 border-white/20"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="acrylic bg-acrylic-card rounded-xl p-4 flex flex-col gap-2">
+<p class="text-[10px] font-bold uppercase text-white/40">Dropout</p>
+<div class="flex items-center justify-between">
+<span class="text-lg font-bold">0.1</span>
+<div class="flex flex-col gap-1">
+<button class="size-5 flex items-center justify-center rounded bg-white/10 text-white/80"><span class="material-symbols-outlined text-[14px]">add</span></button>
+<button class="size-5 flex items-center justify-center rounded bg-white/10 text-white/80"><span class="material-symbols-outlined text-[14px]">remove</span></button>
+</div>
+</div>
+</div>
+<div class="acrylic bg-acrylic-card rounded-xl p-4 flex flex-col gap-2">
+<p class="text-[10px] font-bold uppercase text-white/40">Optimizer</p>
+<div class="flex items-center justify-between">
+<span class="text-sm font-bold">AdamW</span>
+<button class="size-8 flex items-center justify-center rounded-lg bg-white/10 text-white/80">
+<span class="material-symbols-outlined text-lg">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Floating Action Footer (Stop/Pause controls) -->
+<footer class="absolute bottom-0 left-0 right-0 p-4 acrylic bg-background-dark/80 z-50">
+<div class="flex items-center gap-3">
+<button class="flex-[2] py-4 bg-red-500/10 border border-red-500/20 text-red-500 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">stop_circle</span>
+                    ABORT RUN
+                </button>
+<button class="flex-1 py-4 acrylic bg-white/5 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">pause</span>
+                    PAUSE
+                </button>
+<button class="size-14 acrylic bg-primary text-white rounded-xl font-bold shadow-[0_0_20px_rgba(19,182,236,0.4)] flex items-center justify-center active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-3xl">save</span>
+</button>
+</div>
+</footer>
+<!-- Right Side Adjustment Drawer Hint -->
+<div class="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-12 bg-primary/50 rounded-l-full"></div>
+</div>
+</body></html>

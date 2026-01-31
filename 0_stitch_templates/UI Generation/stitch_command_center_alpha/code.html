@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>UI Generation Desktop Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#88c0d0",
+                        "nord-0": "#2e3440",
+                        "nord-1": "#3b4252",
+                        "nord-2": "#434c5e",
+                        "nord-3": "#4c566a",
+                        "nord-4": "#d8dee9",
+                        "nord-5": "#e5e9f0",
+                        "nord-6": "#eceff4",
+                        "nord-7": "#8fbcbb",
+                        "nord-8": "#88c0d0",
+                        "nord-9": "#81a1c1",
+                        "nord-10": "#5e81ac",
+                        "nord-11": "#bf616a",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-nord-0 text-nord-4 font-display;
+                min-height: 100dvh;
+            }
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+            font-size: 20px;
+        }
+        .nord-code-bg { background-color: #2e3440; }
+        .acrylic-blur {
+            backdrop-filter: blur(12px);
+            background-color: rgba(46, 52, 64, 0.7);
+        }
+        .sharp-corners * { border-radius: 0 !important; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #3b4252; }
+        ::-webkit-scrollbar-thumb { background: #4c566a; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col overflow-hidden sharp-corners">
+<header class="h-14 border-b border-nord-3 flex items-center justify-between px-4 bg-nord-1 z-50">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-nord-8">terminal</span>
+<span class="font-bold tracking-tighter text-nord-6">UI_GEN_WORKSPACE</span>
+</div>
+<div class="hidden md:flex items-center gap-4">
+<div class="flex items-center text-[11px] font-mono border border-nord-3 bg-nord-0">
+<span class="px-2 py-0.5 text-nord-3 border-r border-nord-3 uppercase">Components</span>
+<span class="px-2 py-0.5 text-nord-8">12</span>
+</div>
+<div class="flex items-center text-[11px] font-mono border border-nord-3 bg-nord-0">
+<span class="px-2 py-0.5 text-nord-3 border-r border-nord-3 uppercase">Themes</span>
+<span class="px-2 py-0.5 text-nord-8">8</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="bg-nord-8 text-nord-0 px-4 py-1.5 text-xs font-bold flex items-center gap-2 hover:bg-nord-7 transition-colors">
+<span class="material-symbols-outlined !text-[16px]">rocket_launch</span>
+                DEPLOY
+            </button>
+<button class="text-nord-4 hover:text-nord-8">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<nav class="flex bg-nord-1 border-b border-nord-3 px-4">
+<button class="px-6 py-3 text-xs font-bold border-b-2 border-nord-8 text-nord-8 tracking-widest bg-nord-0/30">PREVIEW</button>
+<button class="px-6 py-3 text-xs font-bold border-b-2 border-transparent text-nord-3 hover:text-nord-4 tracking-widest">FIGMA EXPORT</button>
+<button class="px-6 py-3 text-xs font-bold border-b-2 border-transparent text-nord-3 hover:text-nord-4 tracking-widest">THEMES</button>
+<div class="ml-auto flex items-center gap-4">
+<div class="hidden sm:flex items-center gap-2 text-[10px] font-mono text-nord-3">
+<span class="w-1.5 h-1.5 rounded-full bg-nord-7 animate-pulse"></span>
+                WAYLAND_SESSION
+            </div>
+</div>
+</nav>
+<main class="flex-grow flex flex-col md:flex-row overflow-hidden">
+<section class="flex-1 border-r border-nord-3 flex flex-col min-h-0">
+<div class="bg-nord-2 px-4 py-2 flex items-center justify-between border-b border-nord-3">
+<div class="flex items-center gap-2 text-[11px] font-mono text-nord-4">
+<span class="material-symbols-outlined !text-[14px] text-nord-9">description</span>
+                    Dashboard.tsx
+                </div>
+<div class="flex gap-4">
+<span class="text-[10px] font-mono text-nord-3">UTF-8</span>
+<span class="text-[10px] font-mono text-nord-3">TypeScript React</span>
+</div>
+</div>
+<div class="flex-grow p-4 overflow-auto nord-code-bg font-mono text-sm leading-relaxed">
+<div class="flex gap-4">
+<div class="text-nord-3 text-right select-none opacity-50 text-[11px]">
+                        01<br/>02<br/>03<br/>04<br/>05<br/>06<br/>07<br/>08<br/>09<br/>10<br/>11<br/>12<br/>13<br/>14
+                    </div>
+<code class="text-nord-4 block">
+<span class="text-nord-10">import</span> React <span class="text-nord-10">from</span> <span class="text-nord-7">'react'</span>;<br/>
+<span class="text-nord-10">import</span> { Layout } <span class="text-nord-10">from</span> <span class="text-nord-7">'@nord/ui'</span>;<br/>
+<br/>
+<span class="text-nord-10">export const</span> <span class="text-nord-8">Dashboard</span> = () =&gt; {<br/>
+                          <span class="text-nord-10">return</span> (<br/>
+                            &lt;<span class="text-nord-9">Layout</span>&gt;<br/>
+                              &lt;<span class="text-nord-9">Sidebar</span> variant=<span class="text-nord-7">"compact"</span> /&gt;<br/>
+                              &lt;<span class="text-nord-9">Main</span>&gt;<br/>
+                                &lt;<span class="text-nord-9">MetricsGrid</span> data={stats} /&gt;<br/>
+                              &lt;/<span class="text-nord-9">Main</span>&gt;<br/>
+                            &lt;/<span class="text-nord-9">Layout</span>&gt;<br/>
+                          );<br/>
+                        };
+                    </code>
+</div>
+</div>
+</section>
+<section class="flex-1 flex flex-col min-h-0 bg-nord-0 relative">
+<div class="bg-nord-2 px-4 py-2 flex items-center justify-between border-b border-nord-3">
+<div class="flex items-center gap-2 text-[11px] font-mono text-nord-4 uppercase tracking-widest">
+                    Rendered Preview
+                </div>
+<div class="flex items-center gap-2">
+<button class="p-1 hover:text-nord-8 transition-colors"><span class="material-symbols-outlined !text-[16px]">refresh</span></button>
+<button class="p-1 hover:text-nord-8 transition-colors"><span class="material-symbols-outlined !text-[16px]">desktop_windows</span></button>
+<button class="p-1 hover:text-nord-8 transition-colors"><span class="material-symbols-outlined !text-[16px]">smartphone</span></button>
+</div>
+</div>
+<div class="flex-grow p-6 overflow-auto bg-[radial-gradient(#4c566a_1px,transparent_1px)] bg-[size:24px_24px] flex items-center justify-center">
+<div class="w-full max-w-md bg-nord-1 border border-nord-3 shadow-2xl p-6">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h2 class="text-xl font-bold text-nord-6">System Status</h2>
+<p class="text-[10px] text-nord-3 font-mono">NODE_CLUSTER_A12</p>
+</div>
+<div class="size-10 bg-nord-8/10 flex items-center justify-center border border-nord-8">
+<span class="material-symbols-outlined text-nord-8">query_stats</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-6">
+<div class="bg-nord-2 p-3 border-l-2 border-nord-7">
+<p class="text-[9px] text-nord-3 uppercase font-bold">Uptime</p>
+<p class="text-lg font-mono text-nord-6">99.98%</p>
+</div>
+<div class="bg-nord-2 p-3 border-l-2 border-nord-11">
+<p class="text-[9px] text-nord-3 uppercase font-bold">Latency</p>
+<p class="text-lg font-mono text-nord-6">14ms</p>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-2 bg-nord-0/50 border border-nord-3">
+<div class="flex items-center gap-3">
+<span class="size-2 bg-nord-7"></span>
+<span class="text-xs">Database_Primary</span>
+</div>
+<span class="text-[10px] font-mono text-nord-3">ACTIVE</span>
+</div>
+<div class="flex items-center justify-between p-2 bg-nord-0/50 border border-nord-3">
+<div class="flex items-center gap-3">
+<span class="size-2 bg-nord-7"></span>
+<span class="text-xs">Auth_Service</span>
+</div>
+<span class="text-[10px] font-mono text-nord-3">ACTIVE</span>
+</div>
+</div>
+<button class="w-full mt-8 py-3 bg-nord-10 text-nord-6 text-xs font-bold uppercase tracking-[0.2em] border border-nord-9/30 hover:bg-nord-9 transition-colors">
+                        Re-Sync Cluster
+                    </button>
+</div>
+</div>
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 acrylic-blur px-6 py-3 border border-nord-3 flex gap-6 z-20">
+<button class="flex items-center gap-2 text-nord-4 hover:text-nord-8 transition-colors">
+<span class="material-symbols-outlined">zoom_in</span>
+<span class="text-[10px] font-bold">100%</span>
+</button>
+<div class="w-px h-4 bg-nord-3"></div>
+<button class="flex items-center gap-2 text-nord-4 hover:text-nord-8 transition-colors">
+<span class="material-symbols-outlined">palette</span>
+<span class="text-[10px] font-bold">THEME</span>
+</button>
+<div class="w-px h-4 bg-nord-3"></div>
+<button class="flex items-center gap-2 text-nord-4 hover:text-nord-8 transition-colors">
+<span class="material-symbols-outlined">code</span>
+<span class="text-[10px] font-bold">INSPECT</span>
+</button>
+</div>
+</section>
+</main>
+<footer class="h-8 bg-nord-1 border-t border-nord-3 px-3 flex items-center justify-between text-[10px] font-mono text-nord-3 uppercase shrink-0">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined !text-[12px] text-nord-9">terminal</span>
+<span>TTY1</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined !text-[12px] text-nord-9">memory</span>
+<span>MEM: 1.2GB / 16GB</span>
+</div>
+<div class="hidden sm:flex items-center gap-1.5">
+<span class="material-symbols-outlined !text-[12px] text-nord-9">storage</span>
+<span>DISK: 12%</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span>SYSTEM STABLE</span>
+<span class="size-2 bg-nord-7"></span>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 bg-nord-10 text-nord-6">
+                ARCH_LINUX_X86_64
+            </div>
+</div>
+</footer>
+
+</body></html>
