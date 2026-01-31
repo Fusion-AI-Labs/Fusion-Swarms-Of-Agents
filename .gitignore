@@ -28,6 +28,14 @@ rust_core/target/
 .playwright-browsers/
 Voice_Tests/
 
+# Secrets
+.env
+*.pem
+*.key
+
+# Old corrupted git backup
+.git_backup/
+
 # OS
 .DS_Store
 Thumbs.db

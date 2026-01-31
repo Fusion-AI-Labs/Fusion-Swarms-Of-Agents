@@ -9,7 +9,7 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.promptsStore.init()">
+  <div x-data x-init="$store.promptsStore.init()" x-destroy="$store.promptsStore.destroy()">
     <div class="prompts-dashboard">
 
       <!-- Header -->
@@ -56,16 +56,16 @@
       <!-- Tab Content -->
       <div class="prompts-content">
         <template x-if="$store.promptsStore.activeTab === 'registry'">
-          <div x-component="/components/prompts/template-list.html"></div>
+          <x-component path="prompts/template-list.html"></x-component>
         </template>
         <template x-if="$store.promptsStore.activeTab === 'editor'">
-          <div x-component="/components/prompts/template-editor.html"></div>
+          <x-component path="prompts/template-editor.html"></x-component>
         </template>
         <template x-if="$store.promptsStore.activeTab === 'versions'">
-          <div x-component="/components/prompts/version-history.html"></div>
+          <x-component path="prompts/version-history.html"></x-component>
         </template>
         <template x-if="$store.promptsStore.activeTab === 'library'">
-          <div x-component="/components/prompts/template-library.html"></div>
+          <x-component path="prompts/template-library.html"></x-component>
         </template>
       </div>
 

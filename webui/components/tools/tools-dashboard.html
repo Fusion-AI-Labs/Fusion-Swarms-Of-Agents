@@ -15,7 +15,7 @@
       <!-- Header -->
       <div class="dashboard-page-header">
         <h2>
-          <span class="material-symbols-outlined">build</span>
+          <span class="material-symbols-outlined" style="color: #22c55e;">build</span>
           Tools &amp; Browser
           <span class="tools-header-info">
             <span x-text="$store.toolsStore.toolCount"></span> tools
@@ -25,7 +25,7 @@
               style="margin-left: 0.25rem;"></span>
           </span>
         </h2>
-        <button class="quick-action-btn" @click="$store.toolsStore.refresh()">
+        <button class="quick-action-btn tools-refresh-btn" @click="$store.toolsStore.refresh()">
           <span class="material-symbols-outlined" :class="$store.toolsStore.loading ? 'spin' : ''">refresh</span>
           Refresh
         </button>
@@ -48,6 +48,10 @@
         <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'git' ? 'active' : ''"
           @click="$store.toolsStore.setTab('git')">
           <span class="material-symbols-outlined">commit</span> Git
+        </button>
+        <button class="tools-tab-btn" :class="$store.toolsStore.activeTab === 'allowlist' ? 'active' : ''"
+          @click="$store.toolsStore.setTab('allowlist')">
+          <span class="material-symbols-outlined">link</span> URL Allowlist
         </button>
       </div>
 
@@ -74,6 +78,12 @@
         <template x-if="$store.toolsStore.activeTab === 'git'">
           <div>
             <x-component path="/components/tools/git-viewer.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.toolsStore.activeTab === 'allowlist'">
+          <div>
+            <x-component path="/components/tools/url-allowlist.html"></x-component>
           </div>
         </template>
       </div>

@@ -1,32 +1,213 @@
-<div class="perf-alerts" x-data="{ alerts: [] }"
+<html>
+<head>
+  <script type="module">
+    import { store } from "/components/modals/performance/performance-store.js";
+  </script>
+</head>
+<body>
+<div class="perf-alerts-container" x-data="{ alerts: [] }"
   x-init="
     setInterval(() => {
       const store = $store.modelPerformance;
       if (!store) return;
       const newAlerts = (store.insights?.alerts || []).filter(a =>
-        !alerts.some(existing => existing.id === a.id)
+        !alerts.some(existing => existing._uid === (a.id || a.message))
       );
       newAlerts.forEach(a => {
-        alerts.push({...a, id: a.id || Date.now(), visible: true, ts: Date.now()});
+        const uid = a.id || a.message || Date.now();
+        alerts.push({...a, _uid: uid, visible: true, _ts: Date.now()});
         setTimeout(() => {
-          const idx = alerts.findIndex(x => x.id === a.id);
+          const idx = alerts.findIndex(x => x._uid === uid);
           if (idx >= 0) alerts[idx].visible = false;
         }, 10000);
       });
       // Remove dismissed alerts older than 15s
-      alerts = alerts.filter(a => a.visible || (Date.now() - a.ts) < 15000);
+      alerts = alerts.filter(a => a.visible || (Date.now() - a._ts) < 15000);
     }, 5000)
   ">
-  <template x-for="alert in alerts.filter(a => a.visible)" :key="alert.id">
-    <div class="perf-alert-toast" :class="'perf-alert-' + (alert.severity || 'warning')">
-      <span class="material-symbols-outlined" x-text="alert.severity === 'critical' ? 'error' : 'warning'"></span>
-      <div class="perf-alert-body">
-        <span class="perf-alert-title" x-text="alert.title || 'Performance Alert'"></span>
-        <span class="perf-alert-message" x-text="alert.message"></span>
+  <template x-for="alert in alerts.filter(a => a.visible)" :key="alert._uid">
+    <div class="perf-alert-toast" :class="'perf-toast-' + (alert.severity || 'warning')"
+      x-transition:enter="perf-toast-enter"
+      x-transition:enter-start="perf-toast-enter-start"
+      x-transition:enter-end="perf-toast-enter-end"
+      x-transition:leave="perf-toast-leave"
+      x-transition:leave-start="perf-toast-leave-start"
+      x-transition:leave-end="perf-toast-leave-end">
+      <span class="perf-toast-icon material-symbols-outlined"
+        x-text="alert.severity === 'critical' || alert.severity === 'high' ? 'error' : 'warning'"></span>
+      <div class="perf-toast-body">
+        <span class="perf-toast-title" x-text="alert.title || 'Performance Alert'"></span>
+        <span class="perf-toast-message" x-text="alert.message"></span>
       </div>
-      <button class="perf-alert-dismiss" @click="alert.visible = false">
+      <button class="perf-toast-dismiss" @click="alert.visible = false" title="Dismiss">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
   </template>
 </div>
+
+<style>
+  .perf-alerts-container {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 380px;
+    pointer-events: none;
+  }
+
+  .perf-alert-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #fff;
+    background: #1e1e1e;
+    border: 1px solid var(--color-border, #333);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+  }
+
+  /* Severity variants */
+  .perf-toast-critical,
+  .perf-toast-high {
+    border-left: 4px solid #e40138;
+    background: rgba(228, 1, 56, 0.12);
+  }
+
+  .perf-toast-critical .perf-toast-icon,
+  .perf-toast-high .perf-toast-icon {
+    color: #ff6b8a;
+  }
+
+  .perf-toast-medium,
+  .perf-toast-warning {
+    border-left: 4px solid #f5a623;
+    background: rgba(245, 166, 35, 0.12);
+  }
+
+  .perf-toast-medium .perf-toast-icon,
+  .perf-toast-warning .perf-toast-icon {
+    color: #f5c96a;
+  }
+
+  .perf-toast-low,
+  .perf-toast-info {
+    border-left: 4px solid #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+  }
+
+  .perf-toast-low .perf-toast-icon,
+  .perf-toast-info .perf-toast-icon {
+    color: #6dd99a;
+  }
+
+  .perf-toast-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .perf-toast-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .perf-toast-title {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--color-text, #fff);
+  }
+
+  .perf-toast-message {
+    font-size: 0.72rem;
+    color: var(--color-text-muted, #aaa);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .perf-toast-dismiss {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .perf-toast-dismiss:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .perf-toast-dismiss .material-symbols-outlined {
+    font-size: 16px;
+    color: var(--color-text, #fff);
+  }
+
+  /* Transitions */
+  .perf-toast-enter {
+    transition: all 0.3s ease;
+  }
+  .perf-toast-enter-start {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  .perf-toast-enter-end {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .perf-toast-leave {
+    transition: all 0.3s ease;
+  }
+  .perf-toast-leave-start {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .perf-toast-leave-end {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  /* Light mode */
+  .light-mode .perf-alert-toast {
+    background: #ffffff;
+    border-color: #e5e7eb;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    color: #333;
+  }
+
+  .light-mode .perf-toast-dismiss .material-symbols-outlined {
+    color: #333;
+  }
+
+  .light-mode .perf-toast-dismiss:hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .perf-alerts-container {
+      right: 8px;
+      left: 8px;
+      max-width: none;
+    }
+  }
+</style>
+</body>
+</html>

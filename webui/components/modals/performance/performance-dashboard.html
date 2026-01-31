@@ -29,14 +29,30 @@
         <template x-if="!$store.modelPerformance.loading">
           <div class="perf-content">
 
-            <!-- Section 1: Summary Cards -->
+            <!-- Section 3: System Health -->
             <div class="perf-section">
               <div class="perf-section-title">
                 <span class="material-symbols-outlined">dashboard</span>
-                Overview
+                System Health
                 <small class="perf-refresh-time" x-text="$store.modelPerformance.lastRefresh ? 'Updated ' + $store.modelPerformance.lastRefresh : ''"></small>
               </div>
               <div class="perf-cards">
+                <div class="perf-card">
+                  <div class="perf-card-label">Providers</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.healthyProviders"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Bus Topics</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.agentBus.topic_count || 0"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Route Cache</div>
+                  <div class="perf-card-value" x-text="($store.modelPerformance.routeCache.size || 0) + ' / ' + ($store.modelPerformance.routeCache.capacity || '-')"></div>
+                </div>
+                <div class="perf-card">
+                  <div class="perf-card-label">Perf Log Entries</div>
+                  <div class="perf-card-value" x-text="$store.modelPerformance.entryCount"></div>
+                </div>
                 <div class="perf-card">
                   <div class="perf-card-label">Total Calls (24h)</div>
                   <div class="perf-card-value" x-text="$store.modelPerformance.totalRequests"></div>
@@ -53,18 +69,10 @@
                   <div class="perf-card-label">Est. Cost (24h)</div>
                   <div class="perf-card-value" x-text="$store.modelPerformance.formatCost($store.modelPerformance.performanceSummary.total_cost)"></div>
                 </div>
-                <div class="perf-card">
-                  <div class="perf-card-label">Circuit Breakers</div>
-                  <div class="perf-card-value" x-text="$store.modelPerformance.healthyProviders"></div>
-                </div>
-                <div class="perf-card">
-                  <div class="perf-card-label">Log Entries</div>
-                  <div class="perf-card-value" x-text="$store.modelPerformance.entryCount"></div>
-                </div>
               </div>
             </div>
 
-            <!-- Section 2: Live Model Stats -->
+            <!-- Section 1: Live Model Stats -->
             <div class="perf-section">
               <div class="perf-section-title">
                 <span class="material-symbols-outlined">smart_toy</span>
@@ -77,22 +85,24 @@
                       <th>Model</th>
                       <th>Provider</th>
                       <th>Avg Latency</th>
+                      <th>P95</th>
                       <th>Error Rate</th>
                       <th>Requests</th>
-                      <th>Health</th>
+                      <th>Circuit State</th>
                     </tr>
                   </thead>
                   <tbody>
                     <template x-for="m in $store.modelPerformance.models" :key="m.name">
                       <tr>
                         <td class="perf-model-name" x-text="m.name"></td>
-                        <td x-text="m.provider"></td>
+                        <td x-text="m.provider || '-'"></td>
                         <td x-text="$store.modelPerformance.formatLatency(m.avg_latency_ms)"></td>
+                        <td x-text="$store.modelPerformance.formatLatency(m.p95_latency_ms)"></td>
                         <td x-text="$store.modelPerformance.formatPercent(m.error_rate)"></td>
-                        <td x-text="m.total_requests"></td>
+                        <td x-text="m.total_requests || 0"></td>
                         <td>
-                          <span class="perf-health-dot" :class="$store.modelPerformance.getCircuitStateClass(m.health)"></span>
-                          <span x-text="m.health"></span>
+                          <span class="perf-health-dot" :class="$store.modelPerformance.getCircuitStateClass(m.circuit_state || m.health)"></span>
+                          <span x-text="m.circuit_state || m.health || 'unknown'"></span>
                         </td>
                       </tr>
                     </template>
@@ -104,7 +114,7 @@
               </div>
             </div>
 
-            <!-- Section 3: Benchmark Scores -->
+            <!-- Section 2: Benchmark Scores -->
             <div class="perf-section">
               <div class="perf-section-title">
                 <span class="material-symbols-outlined">leaderboard</span>
@@ -349,7 +359,10 @@
   </div>
 
   <style>
+    /* ── Green accent token for Performance Dashboard ── */
     .perf-dashboard {
+      --perf-accent: #22c55e;
+      --perf-accent-dim: rgba(34, 197, 94, 0.15);
       padding: 0;
       color: var(--color-text);
       max-height: 70vh;
@@ -386,10 +399,12 @@
       color: var(--color-text);
       cursor: pointer;
       font-size: 0.8rem;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .perf-retry-btn:hover {
       background: var(--color-background-hover);
+      border-color: var(--perf-accent);
     }
 
     .perf-section {
@@ -407,7 +422,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--color-primary);
+      color: var(--perf-accent);
       margin-bottom: 12px;
     }
 
@@ -446,6 +461,12 @@
       background: var(--color-input);
       border-radius: 6px;
       text-align: center;
+      border: 1px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .perf-card:hover {
+      border-color: var(--perf-accent);
     }
 
     .perf-card-label {
@@ -490,8 +511,12 @@
       white-space: nowrap;
     }
 
+    .perf-table tbody tr:hover {
+      background: var(--perf-accent-dim);
+    }
+
     .perf-model-name {
-      color: var(--color-primary);
+      color: var(--perf-accent);
       font-weight: 500;
     }
 
@@ -501,11 +526,12 @@
       height: 8px;
       border-radius: 50%;
       margin-right: 4px;
+      vertical-align: middle;
     }
 
     .cb-closed {
-      background: #00c340;
-      box-shadow: 0 0 4px #00c340;
+      background: #22c55e;
+      box-shadow: 0 0 4px #22c55e;
     }
 
     .cb-open {
@@ -544,7 +570,7 @@
     }
 
     .perf-bar-fast {
-      background: #00c340;
+      background: #22c55e;
     }
 
     .perf-bar-medium {
@@ -566,7 +592,7 @@
       background: var(--color-input);
       border-radius: 6px;
       padding: 12px;
-      border-left: 3px solid var(--color-primary);
+      border-left: 3px solid var(--perf-accent);
     }
 
     .perf-self-report pre {
@@ -579,7 +605,7 @@
       line-height: 1.5;
     }
 
-    /* Alerts */
+    /* Alerts (inline in dashboard) */
     .perf-alert {
       display: flex;
       align-items: center;
@@ -594,21 +620,24 @@
       font-size: 16px;
     }
 
-    .perf-alert-high {
+    .perf-alert-high,
+    .perf-alert-critical {
       background: rgba(228, 1, 56, 0.15);
       border-left: 3px solid #e40138;
       color: #ff6b8a;
     }
 
-    .perf-alert-medium {
+    .perf-alert-medium,
+    .perf-alert-warning {
       background: rgba(245, 166, 35, 0.15);
       border-left: 3px solid #f5a623;
       color: #f5c96a;
     }
 
-    .perf-alert-low {
-      background: rgba(0, 195, 64, 0.1);
-      border-left: 3px solid #00c340;
+    .perf-alert-low,
+    .perf-alert-info {
+      background: rgba(34, 197, 94, 0.1);
+      border-left: 3px solid #22c55e;
       color: #6dd99a;
     }
 
@@ -640,7 +669,7 @@
 
     .perf-tune-item .material-symbols-outlined {
       font-size: 14px;
-      color: var(--color-primary);
+      color: var(--perf-accent);
     }
 
     /* Trends */
@@ -660,7 +689,7 @@
     }
 
     .trend-good {
-      color: #00c340;
+      color: #22c55e;
     }
 
     .trend-bad {
@@ -682,12 +711,6 @@
       gap: 12px;
     }
 
-    @media (max-width: 700px) {
-      .perf-history-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .perf-history-card {
       background: var(--color-input);
       border-radius: 6px;
@@ -699,7 +722,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      color: var(--color-primary);
+      color: var(--perf-accent);
       margin-bottom: 10px;
     }
 
@@ -740,13 +763,69 @@
       padding: 12px;
     }
 
-    /* Light mode */
+    /* ── Light mode overrides ── */
+    .light-mode .perf-dashboard {
+      --perf-accent: #16a34a;
+      --perf-accent-dim: rgba(22, 163, 74, 0.1);
+    }
+
     .light-mode .perf-section {
       background: rgba(0, 0, 0, 0.03);
+      border-color: #e5e7eb;
     }
 
     .light-mode .perf-self-report {
       background: rgba(0, 0, 0, 0.04);
+    }
+
+    .light-mode .perf-table td {
+      border-bottom-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .light-mode .perf-card {
+      background: #f9fafb;
+    }
+
+    .light-mode .perf-history-card,
+    .light-mode .perf-history-trends {
+      background: #f9fafb;
+    }
+
+    .light-mode .trend-good {
+      color: #16a34a;
+    }
+
+    .light-mode .cb-closed {
+      background: #16a34a;
+      box-shadow: 0 0 4px #16a34a;
+    }
+
+    /* ── Responsive: 768px ── */
+    @media (max-width: 768px) {
+      .perf-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .perf-history-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .perf-table {
+        font-size: 0.68rem;
+      }
+
+      .perf-table th,
+      .perf-table td {
+        padding: 4px 6px;
+      }
+
+      .perf-bar-chart {
+        height: 70px;
+      }
+
+      .perf-section {
+        padding: 10px;
+      }
     }
   </style>
 </body>

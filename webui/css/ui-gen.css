@@ -372,3 +372,12 @@
 .light-mode .ui-gen-swatch {
   border-color: #d1d5db;
 }
+
+.light-mode .ui-gen-color-input {
+  border-color: #d1d5db;
+}
+
+.light-mode .ui-gen-sidebar-item-active {
+  background: rgba(34, 197, 94, 0.1);
+  color: #16a34a;
+}

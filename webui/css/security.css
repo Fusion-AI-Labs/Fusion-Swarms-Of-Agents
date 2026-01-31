@@ -393,6 +393,18 @@
   accent-color: #22c55e;
 }
 
+/* ===== Pagination ===== */
+
+.sec-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--color-border, #1a1a1a);
+  margin-top: 0.5rem;
+}
+
 /* ===== Empty State ===== */
 
 .sec-empty {
@@ -430,6 +442,14 @@
 
   .sec-tabs {
     overflow-x: auto;
+  }
+
+  .sec-panel {
+    overflow-x: auto;
+  }
+
+  .sec-table {
+    min-width: 600px;
   }
 }
 
@@ -475,4 +495,22 @@
 
 .light-mode .sec-pattern-item {
   background: #f3f4f6;
+}
+
+.light-mode .sec-rate-input {
+  background: #f9fafb;
+  border-color: #ddd;
+  color: #333;
+}
+
+.light-mode .sec-slider {
+  accent-color: #16a34a;
+}
+
+.light-mode .sec-toggle-slider {
+  background-color: #ccc;
+}
+
+.light-mode .sec-moderation-label .material-symbols-outlined {
+  color: #16a34a;
 }

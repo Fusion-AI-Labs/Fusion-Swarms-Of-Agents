@@ -1,17 +1,117 @@
 <div class="quality-score" x-data="{ scored: false, score: null }">
   <div class="quality-score-prompt" x-show="!scored">
-    <button class="quality-btn quality-btn-up" @click="score = 1; scored = true; $store.modelPerformance?.submitFeedback?.($el.closest('[data-msg-id]')?.dataset?.msgId, 1)"
+    <button class="quality-btn quality-btn-up"
+      @click="score = 1; scored = true; $store.modelPerformance?.submitFeedback?.($el.closest('[data-msg-id]')?.dataset?.msgId, 1)"
       title="Good response">
       <span class="material-symbols-outlined">thumb_up</span>
     </button>
-    <button class="quality-btn quality-btn-down" @click="score = 0; scored = true; $store.modelPerformance?.submitFeedback?.($el.closest('[data-msg-id]')?.dataset?.msgId, 0)"
+    <button class="quality-btn quality-btn-down"
+      @click="score = 0; scored = true; $store.modelPerformance?.submitFeedback?.($el.closest('[data-msg-id]')?.dataset?.msgId, 0)"
       title="Poor response">
       <span class="material-symbols-outlined">thumb_down</span>
     </button>
   </div>
-  <div class="quality-score-thanks" x-show="scored" x-cloak>
+  <div class="quality-score-thanks" x-show="scored" x-cloak
+    x-transition:enter="quality-fade-in"
+    x-transition:enter-start="quality-fade-start"
+    x-transition:enter-end="quality-fade-end">
     <span class="material-symbols-outlined" x-text="score === 1 ? 'thumb_up' : 'thumb_down'"
       :class="score === 1 ? 'quality-positive' : 'quality-negative'"></span>
     <span class="quality-label">Feedback recorded</span>
   </div>
 </div>
+
+<style>
+  .quality-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .quality-score-prompt {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .quality-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    opacity: 0.45;
+  }
+
+  .quality-btn .material-symbols-outlined {
+    font-size: 16px;
+    color: var(--color-text, #fff);
+  }
+
+  .quality-btn:hover {
+    opacity: 1;
+    border-color: var(--color-border, #444);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .quality-btn-up:hover .material-symbols-outlined {
+    color: #22c55e;
+  }
+
+  .quality-btn-down:hover .material-symbols-outlined {
+    color: #e40138;
+  }
+
+  .quality-score-thanks {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+  }
+
+  .quality-score-thanks .material-symbols-outlined {
+    font-size: 15px;
+  }
+
+  .quality-positive {
+    color: #22c55e;
+  }
+
+  .quality-negative {
+    color: #e40138;
+  }
+
+  .quality-label {
+    font-size: 0.68rem;
+    color: var(--color-text-muted, #aaa);
+    font-style: italic;
+  }
+
+  /* Fade-in transition */
+  .quality-fade-in {
+    transition: opacity 0.3s ease;
+  }
+  .quality-fade-start {
+    opacity: 0;
+  }
+  .quality-fade-end {
+    opacity: 1;
+  }
+
+  /* Light mode */
+  .light-mode .quality-btn:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .light-mode .quality-btn .material-symbols-outlined {
+    color: #333;
+  }
+
+  .light-mode .quality-positive {
+    color: #16a34a;
+  }
+</style>

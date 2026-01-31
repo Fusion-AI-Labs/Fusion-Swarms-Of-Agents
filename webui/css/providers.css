@@ -717,3 +717,34 @@
   background: rgba(100, 100, 100, 0.1);
   color: #666;
 }
+
+/* ===== Responsive ===== */
+
+@media (max-width: 768px) {
+  .prov-dashboard {
+    padding: 1rem;
+  }
+
+  .prov-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .prov-tabs {
+    overflow-x: auto;
+  }
+
+  .prov-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prov-table {
+    font-size: 0.78rem;
+  }
+
+  .prov-table th,
+  .prov-table td {
+    padding: 0.4rem 0.5rem;
+  }
+}

@@ -1,6 +1,7 @@
 import { createStore } from "/js/AlpineStore.js";
+import { fetchApi } from "/js/api.js";
 
-const _fetch = globalThis.fetchApi || globalThis.fetch;
+const _fetch = fetchApi;
 
 const model = {
   _initialized: false,

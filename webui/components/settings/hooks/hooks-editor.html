@@ -4,6 +4,7 @@
   newCommand: '',
   testResult: null,
   testingId: null,
+  lastTestedId: null,
 
   async addHook() {
     if (!this.newCommand.trim()) return;
@@ -23,6 +24,7 @@
   async testHook(id) {
     this.testingId = id;
     this.testResult = null;
+    this.lastTestedId = id;
     const result = await $store.settingsDashStore.testHook(id);
     this.testResult = result;
     this.testingId = null;
@@ -114,7 +116,7 @@
         </div>
 
         <!-- Test Result -->
-        <template x-if="testResult && testingId === null && testResult.hookId === hook.id">
+        <template x-if="testResult && testingId === null && lastTestedId === hook.id">
           <div style="margin-top: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-family: monospace;"
             :style="testResult.success ? 'background: rgba(34,197,94,0.1); color: #22c55e;' : 'background: rgba(239,68,68,0.1); color: #ef4444;'"
             x-text="testResult.output || (testResult.success ? 'Hook executed successfully' : 'Hook execution failed')">

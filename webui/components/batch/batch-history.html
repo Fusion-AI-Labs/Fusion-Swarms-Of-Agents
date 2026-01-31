@@ -10,6 +10,7 @@
 
     <template x-if="$store.batchStore.completedJobs.length > 0">
       <div class="batch-job-card" style="padding: 0; overflow: hidden;">
+        <div class="batch-table-wrap">
         <table class="batch-table">
           <thead>
             <tr>
@@ -36,6 +37,7 @@
             </template>
           </tbody>
         </table>
+        </div>
       </div>
     </template>
 

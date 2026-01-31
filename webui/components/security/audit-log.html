@@ -1,4 +1,4 @@
-<div>
+<div x-data="{ auditPage: 0, auditPageSize: 20 }">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
     <span style="font-size: 0.78rem; color: var(--color-text-secondary);"
       x-text="$store.securityStore.auditLog.length + ' entries'"></span>
@@ -29,7 +29,7 @@
           </tr>
         </thead>
         <tbody>
-          <template x-for="entry in $store.securityStore.auditLog" :key="entry.id || entry.timestamp">
+          <template x-for="entry in $store.securityStore.auditLog.slice(auditPage * auditPageSize, (auditPage + 1) * auditPageSize)" :key="entry.id || entry.timestamp">
             <tr>
               <td class="sec-audit-time" x-text="entry.timestamp ? new Date(entry.timestamp).toLocaleString() : 'N/A'"></td>
               <td x-text="entry.user || entry.agent || 'system'"></td>
@@ -42,6 +42,20 @@
           </template>
         </tbody>
       </table>
+
+      <!-- Pagination -->
+      <div class="sec-pagination">
+        <button class="sec-btn" :disabled="auditPage === 0" @click="auditPage--">
+          <span class="material-symbols-outlined" style="font-size: 14px;">chevron_left</span>
+          Previous
+        </button>
+        <span style="font-size: 0.72rem; color: var(--color-text-secondary);"
+          x-text="'Page ' + (auditPage + 1) + ' of ' + Math.max(1, Math.ceil($store.securityStore.auditLog.length / auditPageSize))"></span>
+        <button class="sec-btn" :disabled="(auditPage + 1) * auditPageSize >= $store.securityStore.auditLog.length" @click="auditPage++">
+          Next
+          <span class="material-symbols-outlined" style="font-size: 14px;">chevron_right</span>
+        </button>
+      </div>
     </div>
   </template>
 </div>

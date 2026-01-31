@@ -54,20 +54,16 @@
     </div>
 
     <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0;">
-      <label class="sec-toggle" style="position: relative; display: inline-block; width: 36px; height: 20px;">
-        <input type="checkbox" x-model="parallelCalls"
-          style="opacity: 0; width: 0; height: 0;">
-        <span style="position: absolute; cursor: pointer; inset: 0; background: var(--color-border, #333); border-radius: 20px; transition: background 0.2s ease;"
-          :style="parallelCalls ? 'background: #22c55e;' : ''">
-          <span style="position: absolute; width: 16px; height: 16px; left: 2px; bottom: 2px; background: #fff; border-radius: 50%; transition: transform 0.2s ease;"
-            :style="parallelCalls ? 'transform: translateX(16px);' : ''"></span>
-        </span>
+      <label class="mcp-toggle">
+        <input type="checkbox" x-model="parallelCalls">
+        <span class="mcp-toggle-slider"></span>
       </label>
       <span style="font-size: 0.8rem;">Enable Parallel Tool Calls</span>
     </div>
 
     <div class="mcp-form-actions">
-      <button class="mcp-btn primary">
+      <button class="mcp-btn primary"
+        @click="$store.mcpStore.saveGlobalConfig({ timeout, retries, parallelCalls })">
         <span class="material-symbols-outlined">save</span>
         Save Settings
       </button>

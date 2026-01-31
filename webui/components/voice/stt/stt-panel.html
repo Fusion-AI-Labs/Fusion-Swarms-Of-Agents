@@ -75,4 +75,12 @@
       <span x-text="$store.voiceStore.stt.status"></span>
     </div>
   </div>
+
+  <!-- Save -->
+  <div class="voice-panel-actions">
+    <button class="voice-btn voice-btn-primary" @click="$store.voiceStore.saveSettings('stt')">
+      <span class="material-symbols-outlined">save</span>
+      Save Settings
+    </button>
+  </div>
 </div>

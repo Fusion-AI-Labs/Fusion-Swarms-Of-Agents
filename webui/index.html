@@ -92,10 +92,75 @@
             <x-component path="chat/top-section/chat-top.html"></x-component>
 
             <!-- Dashboard Page Container (shown when a dashboard page is active) -->
-            <div x-data x-show="$store.dashboardNav && $store.dashboardNav.isDashboardPage()" style="flex: 1; min-height: 0; overflow: hidden;">
+            <div x-data x-show="$store.dashboardNav && $store.dashboardNav.isDashboardPage()" style="flex: 1; min-height: 0; overflow: auto;">
+
+                <!-- Core -->
                 <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'dashboard'">
                     <x-component path="dashboard/command-center.html"></x-component>
                 </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'messaging'">
+                    <x-component path="messaging/messaging-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'voice'">
+                    <x-component path="voice/voice-dashboard.html"></x-component>
+                </template>
+
+                <!-- AI & Models -->
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'providers'">
+                    <x-component path="providers/providers-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'tiers'">
+                    <x-component path="tiers/tiers-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'prompts'">
+                    <x-component path="prompts/prompts-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'evaluation'">
+                    <x-component path="evaluation/eval-dashboard.html"></x-component>
+                </template>
+
+                <!-- Generation -->
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'imagegen'">
+                    <x-component path="image-gen/image-gen-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'batch'">
+                    <x-component path="batch/batch-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'training'">
+                    <x-component path="training/training-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'uigen'">
+                    <x-component path="ui-gen/ui-gen-dashboard.html"></x-component>
+                </template>
+
+                <!-- Automation -->
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'workflows'">
+                    <x-component path="workflows/workflows-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'agents'">
+                    <x-component path="agents/agents-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'tools'">
+                    <x-component path="tools/tools-dashboard.html"></x-component>
+                </template>
+
+                <!-- Infrastructure -->
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'deployment'">
+                    <x-component path="deployment/deploy-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'security'">
+                    <x-component path="security/security-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'mcp'">
+                    <x-component path="mcp/mcp-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'memory'">
+                    <x-component path="memory/memory-dashboard.html"></x-component>
+                </template>
+                <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'settings'">
+                    <x-component path="settings/settings-dashboard.html"></x-component>
+                </template>
+
             </div>
 
             <!-- Welcome Screen Component -->
@@ -132,6 +197,9 @@
         <!-- Right Sidebar (Quick Info, Model Status, Actions) -->
         <x-component path="sidebar/right-sidebar.html"></x-component>
     </div>
+
+    <!-- Performance Alert Toasts (global overlay) -->
+    <x-component path="modals/performance/performance-alerts.html"></x-component>
 
     <!-- Drag and Drop Overlay Component -->
     <x-component path="chat/attachments/dragDropOverlay.html"></x-component>

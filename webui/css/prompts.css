@@ -259,6 +259,32 @@
   color: #333;
 }
 
+.light-mode .prompts-header {
+  border-bottom-color: #ddd;
+}
+
+.light-mode .prompts-header h2 .material-symbols-outlined {
+  color: #16a34a;
+}
+
+.light-mode .prompts-tabs {
+  border-bottom-color: #ddd;
+}
+
+.light-mode .prompts-tab {
+  color: #666;
+}
+
+.light-mode .prompts-tab:hover {
+  color: #333;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.light-mode .prompts-tab-active {
+  color: #16a34a;
+  border-bottom-color: #16a34a;
+}
+
 .light-mode .template-item {
   background-color: #fff;
   border-color: #ddd;
@@ -283,11 +309,33 @@
   color: #333;
 }
 
+.light-mode .template-textarea:focus {
+  border-color: #16a34a;
+}
+
 .light-mode .template-card {
   background-color: #fff;
   border-color: #ddd;
 }
 
+.light-mode .template-card:hover {
+  border-color: #16a34a44;
+}
+
 .light-mode .template-var-badge {
   background: rgba(34, 197, 94, 0.1);
+}
+
+.light-mode .prompts-btn {
+  background: #fff;
+  border-color: #ccc;
+  color: #333;
+}
+
+.light-mode .prompts-btn:hover {
+  border-color: #16a34a;
+}
+
+.light-mode .prompts-empty {
+  color: #999;
 }

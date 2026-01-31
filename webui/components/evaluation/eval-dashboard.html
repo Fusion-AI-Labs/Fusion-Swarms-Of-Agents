@@ -9,7 +9,7 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.evalStore.init()">
+  <div x-data x-init="$store.evalStore.init()" x-destroy="$store.evalStore.destroy()">
     <div class="eval-dashboard">
 
       <!-- Header -->

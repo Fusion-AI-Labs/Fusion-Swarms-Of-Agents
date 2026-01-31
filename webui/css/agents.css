@@ -7,6 +7,12 @@
   margin-left: 0.5rem;
 }
 
+/* ===== Refresh Button (green accent) ===== */
+
+.agents-refresh-btn:hover {
+  border-color: #22c55e;
+}
+
 /* ===== Tab Bar ===== */
 
 .agents-tab-bar {
@@ -711,4 +717,41 @@
   background: rgba(34, 197, 94, 0.1);
   border-color: #16a34a;
   color: #16a34a;
+}
+
+/* ===== Panel Containers ===== */
+
+.agents-list-panel {
+  min-height: 200px;
+}
+
+.agents-config-panel {
+  background: var(--color-panel, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+}
+
+.agents-routing-panel {
+  min-height: 200px;
+}
+
+.agents-bus-panel {
+  min-height: 200px;
+}
+
+.agents-detail-content {
+  min-height: 200px;
+}
+
+/* ===== Light Mode Panels ===== */
+
+.light-mode .agents-config-panel {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .agents-form-message {
+  color: #16a34a;
+  background: rgba(34, 197, 94, 0.06);
 }

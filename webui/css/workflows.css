@@ -334,6 +334,15 @@
     gap: 0.5rem;
   }
 
+  .wf-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wf-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
   .wf-step-body {
     flex-direction: column;
     align-items: flex-start;

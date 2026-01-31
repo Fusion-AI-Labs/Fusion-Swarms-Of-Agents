@@ -1,35 +1,85 @@
-<div>
+<div x-data="{
+  config: {
+    learningRate: 0.0001,
+    batchSize: 32,
+    epochs: 10,
+    warmupSteps: 100,
+    baseModel: '',
+    optimizer: 'adamw',
+    dataset: '',
+  },
+  saved: false,
+  saving: false,
+  starting: false,
+  async saveConfig() {
+    this.saving = true;
+    this.saved = false;
+    try {
+      const _fetch = globalThis.fetchApi || globalThis.fetch;
+      const res = await _fetch('/api/training/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.config),
+      });
+      if (res && res.ok) this.saved = true;
+    } catch (e) {
+      $store.trainingStore.error = e.message;
+    } finally {
+      this.saving = false;
+    }
+  },
+  async startTraining() {
+    if (!this.config.baseModel) {
+      $store.trainingStore.error = 'Please select a base model before starting training.';
+      return;
+    }
+    this.starting = true;
+    try {
+      await $store.trainingStore.startRun({
+        learningRate: this.config.learningRate,
+        batchSize: this.config.batchSize,
+        epochs: this.config.epochs,
+        warmupSteps: this.config.warmupSteps,
+        model: this.config.baseModel,
+        optimizer: this.config.optimizer,
+        dataset: this.config.dataset,
+      });
+    } finally {
+      this.starting = false;
+    }
+  }
+}">
   <div class="train-card">
     <div style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem;">Training Configuration</div>
 
     <div class="train-config-form">
       <div class="train-config-group">
         <label class="train-config-label">Learning Rate</label>
-        <input type="number" class="train-config-input" step="0.00001" min="0" value="0.0001"
-          placeholder="0.0001">
+        <input type="number" class="train-config-input" step="0.00001" min="0"
+          x-model.number="config.learningRate" placeholder="0.0001">
       </div>
 
       <div class="train-config-group">
         <label class="train-config-label">Batch Size</label>
-        <input type="number" class="train-config-input" min="1" max="512" value="32"
-          placeholder="32">
+        <input type="number" class="train-config-input" min="1" max="512"
+          x-model.number="config.batchSize" placeholder="32">
       </div>
 
       <div class="train-config-group">
         <label class="train-config-label">Epochs</label>
-        <input type="number" class="train-config-input" min="1" max="1000" value="10"
-          placeholder="10">
+        <input type="number" class="train-config-input" min="1" max="1000"
+          x-model.number="config.epochs" placeholder="10">
       </div>
 
       <div class="train-config-group">
         <label class="train-config-label">Warmup Steps</label>
-        <input type="number" class="train-config-input" min="0" max="10000" value="100"
-          placeholder="100">
+        <input type="number" class="train-config-input" min="0" max="10000"
+          x-model.number="config.warmupSteps" placeholder="100">
       </div>
 
       <div class="train-config-group">
         <label class="train-config-label">Base Model</label>
-        <select class="train-config-input train-config-select">
+        <select class="train-config-input train-config-select" x-model="config.baseModel">
           <option value="">Select a base model...</option>
           <option value="llama-3">LLaMA 3</option>
           <option value="mistral-7b">Mistral 7B</option>
@@ -41,7 +91,7 @@
 
       <div class="train-config-group">
         <label class="train-config-label">Optimizer</label>
-        <select class="train-config-input train-config-select">
+        <select class="train-config-input train-config-select" x-model="config.optimizer">
           <option value="adamw">AdamW</option>
           <option value="adam">Adam</option>
           <option value="sgd">SGD</option>
@@ -49,17 +99,33 @@
           <option value="lion">Lion</option>
         </select>
       </div>
+
+      <div class="train-config-group">
+        <label class="train-config-label">Dataset</label>
+        <select class="train-config-input train-config-select" x-model="config.dataset">
+          <option value="">Select a dataset...</option>
+          <template x-for="ds in $store.trainingStore.datasets" :key="ds.id">
+            <option :value="ds.id || ds.name" x-text="ds.name"></option>
+          </template>
+        </select>
+      </div>
     </div>
 
-    <div style="margin-top: 1.25rem; display: flex; gap: 0.5rem;">
-      <button class="train-btn primary">
-        <span class="material-symbols-outlined">save</span>
-        Save Config
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap;">
+      <button class="train-btn primary" @click="saveConfig()" :disabled="saving">
+        <span class="material-symbols-outlined" :class="saving ? 'spin' : ''">save</span>
+        <span x-text="saving ? 'Saving...' : 'Save Config'"></span>
       </button>
-      <button class="train-btn">
-        <span class="material-symbols-outlined">play_arrow</span>
-        Start Training
+      <button class="train-btn" @click="startTraining()" :disabled="starting || !config.baseModel">
+        <span class="material-symbols-outlined" :class="starting ? 'spin' : ''">play_arrow</span>
+        <span x-text="starting ? 'Starting...' : 'Start Training'"></span>
       </button>
+      <template x-if="saved">
+        <span style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: #22c55e;">
+          <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+          Saved
+        </span>
+      </template>
     </div>
   </div>
 </div>

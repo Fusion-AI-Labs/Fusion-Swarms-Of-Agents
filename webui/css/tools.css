@@ -15,6 +15,12 @@
   margin: 0 0.15rem;
 }
 
+/* ===== Refresh Button (green accent) ===== */
+
+.tools-refresh-btn:hover {
+  border-color: #22c55e;
+}
+
 /* ===== Tab Bar ===== */
 
 .tools-tab-bar {
@@ -976,4 +982,32 @@
 .light-mode .tools-browser-ctrl-btn:hover {
   color: #16a34a;
   border-color: #16a34a;
+}
+
+/* ===== Panel Containers ===== */
+
+.tools-browser-panel {
+  min-height: 200px;
+}
+
+.tools-registry-panel {
+  min-height: 200px;
+}
+
+.tools-filewatcher-panel {
+  min-height: 200px;
+}
+
+.tools-git-panel {
+  min-height: 200px;
+}
+
+/* ===== Browser Tab Title ===== */
+
+.tools-browser-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  max-width: 120px;
 }

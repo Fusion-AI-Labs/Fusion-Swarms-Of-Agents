@@ -9,7 +9,7 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.tiersStore.init()">
+  <div x-data x-init="$store.tiersStore.init()" x-destroy="$store.tiersStore.destroy()">
     <div class="tiers-dashboard">
 
       <!-- Header -->
@@ -52,13 +52,13 @@
       <!-- Tab Content -->
       <div class="tiers-content">
         <template x-if="$store.tiersStore.activeTab === 'config'">
-          <div x-component="/components/tiers/tier-config.html"></div>
+          <x-component path="tiers/tier-config.html"></x-component>
         </template>
         <template x-if="$store.tiersStore.activeTab === 'budget'">
-          <div x-component="/components/tiers/budget-chart.html"></div>
+          <x-component path="tiers/budget-chart.html"></x-component>
         </template>
         <template x-if="$store.tiersStore.activeTab === 'auto'">
-          <div x-component="/components/tiers/auto-tier.html"></div>
+          <x-component path="tiers/auto-tier.html"></x-component>
         </template>
       </div>
 

@@ -19,7 +19,6 @@
         <div class="budget-bar">
           <div class="budget-bar-fill"
             :class="{
-              '': true,
               'budget-bar-warning': $store.tiersStore.dailyBudgetLevel === 'warn',
               'budget-bar-danger': $store.tiersStore.dailyBudgetLevel === 'danger'
             }"
@@ -49,7 +48,6 @@
         <div class="budget-bar">
           <div class="budget-bar-fill"
             :class="{
-              '': true,
               'budget-bar-warning': $store.tiersStore.monthlyBudgetLevel === 'warn',
               'budget-bar-danger': $store.tiersStore.monthlyBudgetLevel === 'danger'
             }"

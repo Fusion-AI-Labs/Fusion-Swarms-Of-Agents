@@ -309,6 +309,50 @@
   margin-bottom: 0.75rem;
 }
 
+/* ===== Toggle Switch ===== */
+
+.mcp-toggle {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+}
+
+.mcp-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.mcp-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: var(--color-border, #333);
+  border-radius: 20px;
+  transition: background 0.2s ease;
+}
+
+.mcp-toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 2px;
+  bottom: 2px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.mcp-toggle input:checked + .mcp-toggle-slider {
+  background: #22c55e;
+}
+
+.mcp-toggle input:checked + .mcp-toggle-slider::before {
+  transform: translateX(16px);
+}
+
 /* ===== Badges ===== */
 
 .mcp-badge {
@@ -407,6 +451,11 @@
 
   .mcp-table {
     font-size: 0.72rem;
+    min-width: 550px;
+  }
+
+  .mcp-form {
+    overflow-x: auto;
   }
 }
 
@@ -456,6 +505,16 @@
 
 .light-mode .mcp-form-row input,
 .light-mode .mcp-form-row select {
+  background: #f9fafb;
+  border-color: #ddd;
+  color: #333;
+}
+
+.light-mode .mcp-toggle-slider {
+  background-color: #ccc;
+}
+
+.light-mode .mcp-tool-filter input {
   background: #f9fafb;
   border-color: #ddd;
   color: #333;

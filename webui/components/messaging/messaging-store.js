@@ -115,6 +115,29 @@ const messagingStoreModel = {
     this.activeTab = tab;
   },
 
+  async saveChannelConfig(channelId, config) {
+    try {
+      await API('/api/gateway/channels/' + channelId + '/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config),
+      });
+      await this.refresh();
+    } catch (e) {
+      this.error = e.message || 'Failed to save config';
+      throw e;
+    }
+  },
+
+  async testChannelConnection(channelId) {
+    try {
+      const res = await API('/api/gateway/channels/' + channelId + '/test', { method: 'POST' });
+      return await res.json();
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  },
+
   // Computed
   get connectedCount() {
     return this.channels.filter(c => c.connected).length;

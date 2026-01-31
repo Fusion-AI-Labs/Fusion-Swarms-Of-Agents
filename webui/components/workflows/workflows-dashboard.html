@@ -23,6 +23,8 @@
             Total: <span x-text="$store.workflowsStore.workflowCount"></span>
             &middot;
             Running: <span x-text="$store.workflowsStore.runningCount"></span>
+            &middot;
+            Completed: <span x-text="$store.workflowsStore.completedCount"></span>
           </div>
           <button class="wf-btn" @click="$store.workflowsStore.refresh()">
             <span class="material-symbols-outlined" :class="$store.workflowsStore.loading ? 'spin' : ''">refresh</span>
@@ -48,6 +50,16 @@
           <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">history</span>
           Runs
         </button>
+        <button class="wf-tab" :class="$store.workflowsStore.activeTab === 'triggers' ? 'active' : ''"
+          @click="$store.workflowsStore.setTab('triggers')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">bolt</span>
+          Triggers
+        </button>
+        <button class="wf-tab" :class="$store.workflowsStore.activeTab === 'errors' ? 'active' : ''"
+          @click="$store.workflowsStore.setTab('errors')">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">error</span>
+          Errors
+        </button>
       </div>
 
       <!-- Content -->
@@ -60,6 +72,12 @@
         </template>
         <template x-if="$store.workflowsStore.activeTab === 'runs'">
           <x-component path="/components/workflows/workflow-runs.html"></x-component>
+        </template>
+        <template x-if="$store.workflowsStore.activeTab === 'triggers'">
+          <x-component path="/components/workflows/workflow-triggers.html"></x-component>
+        </template>
+        <template x-if="$store.workflowsStore.activeTab === 'errors'">
+          <x-component path="/components/workflows/workflow-errors.html"></x-component>
         </template>
       </div>
 

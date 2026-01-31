@@ -37,6 +37,11 @@
             <label style="font-size: 0.68rem; color: var(--color-text-secondary);">RPH:</label>
             <input type="number" class="sec-rate-input" :value="rl.rph" min="1"
               @change="rl.rph = parseInt($event.target.value)">
+            <button class="sec-btn" style="margin-left: auto;"
+              @click="$store.securityStore.updateRateLimit && $store.securityStore.updateRateLimit(rl.endpoint, rl.rpm, rl.rph)">
+              <span class="material-symbols-outlined" style="font-size: 14px;">save</span>
+              Save
+            </button>
           </div>
         </div>
       </template>

@@ -513,3 +513,20 @@
   border-color: #ddd;
   color: #333;
 }
+
+.light-mode .mem-stat-bar {
+  background: #e5e7eb;
+}
+
+.light-mode .mem-stat-bars {
+  background: #fff;
+  border-color: #ddd;
+}
+
+.light-mode .mem-entry-content {
+  color: #333;
+}
+
+.light-mode .mem-search-score {
+  color: #16a34a;
+}

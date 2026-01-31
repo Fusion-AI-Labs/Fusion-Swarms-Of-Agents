@@ -93,6 +93,23 @@
   min-height: 0;
 }
 
+/* ===== Form Input Focus States ===== */
+
+.eval-dashboard input[type="text"]:focus,
+.eval-dashboard input[type="number"]:focus,
+.eval-dashboard textarea:focus,
+.eval-dashboard select:focus {
+  outline: none;
+  border-color: #22c55e !important;
+}
+
+.light-mode .eval-dashboard input[type="text"]:focus,
+.light-mode .eval-dashboard input[type="number"]:focus,
+.light-mode .eval-dashboard textarea:focus,
+.light-mode .eval-dashboard select:focus {
+  border-color: #16a34a !important;
+}
+
 /* ===== Card ===== */
 
 .eval-card {
@@ -108,7 +125,7 @@
 }
 
 .eval-card:hover {
-  border-color: #22c55e;
+  border-color: #22c55e44;
 }
 
 .eval-card-header {
@@ -199,6 +216,16 @@
 
 .eval-btn.primary:hover {
   background: #16a34a;
+}
+
+.eval-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.eval-btn.primary:disabled {
+  background: #22c55e88;
+  border-color: #22c55e88;
 }
 
 .eval-btn .material-symbols-outlined {
@@ -293,8 +320,33 @@
     gap: 0.5rem;
   }
 
+  .eval-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+
+  .eval-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .eval-tab {
+    white-space: nowrap;
+    font-size: 0.72rem;
+    padding: 0.4rem 0.65rem;
+  }
+
   .eval-metrics-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .eval-table {
+    font-size: 0.7rem;
+  }
+
+  .eval-table th,
+  .eval-table td {
+    padding: 0.4rem 0.5rem;
   }
 }
 
@@ -338,3 +390,49 @@
   border-bottom-color: #ddd;
   color: #666;
 }
+
+.light-mode .eval-header {
+  border-bottom-color: #ddd;
+}
+
+.light-mode .eval-header h2 .material-symbols-outlined {
+  color: #16a34a;
+}
+
+.light-mode .eval-header-stats span {
+  color: #16a34a;
+}
+
+.light-mode .eval-tabs {
+  border-bottom-color: #ddd;
+}
+
+.light-mode .eval-tab {
+  color: #666;
+}
+
+.light-mode .eval-tab:hover {
+  color: #333;
+}
+
+.light-mode .eval-tab.active {
+  color: #16a34a;
+  border-bottom-color: #16a34a;
+}
+
+.light-mode .eval-card:hover {
+  border-color: #16a34a44;
+}
+
+.light-mode .eval-pass-bar {
+  background-color: rgba(220, 38, 38, 0.15);
+}
+
+.light-mode .eval-empty {
+  color: #999;
+}
+
+.light-mode .eval-badge.pass { background: rgba(22, 163, 74, 0.12); color: #16a34a; }
+.light-mode .eval-badge.fail { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+.light-mode .eval-badge.skip { background: rgba(217, 119, 6, 0.12); color: #d97706; }
+.light-mode .eval-badge.running { background: rgba(37, 99, 235, 0.12); color: #2563eb; }

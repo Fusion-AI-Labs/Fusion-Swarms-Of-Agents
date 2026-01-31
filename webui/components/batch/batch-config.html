@@ -1,41 +1,64 @@
-<div>
+<div x-data="{
+  config: {
+    maxConcurrent: 5,
+    defaultTimeout: 3600,
+    retryCount: 3,
+    retryDelay: 30,
+    priorityLevels: 'low, normal, high, critical',
+    queueStrategy: 'fifo',
+  },
+  saved: false,
+  saving: false,
+  async saveConfig() {
+    this.saving = true;
+    this.saved = false;
+    try {
+      await $store.batchStore.saveConfig(this.config);
+      this.saved = true;
+    } catch (e) {
+      $store.batchStore.error = e.message;
+    } finally {
+      this.saving = false;
+    }
+  }
+}">
   <div class="batch-job-card">
     <div style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem;">Batch Processing Configuration</div>
 
     <div class="batch-config-form">
       <div class="batch-config-group">
         <label class="batch-config-label">Max Concurrent Jobs</label>
-        <input type="number" class="batch-config-input" min="1" max="50" value="5"
-          placeholder="5">
+        <input type="number" class="batch-config-input" min="1" max="50"
+          x-model.number="config.maxConcurrent" placeholder="5">
       </div>
 
       <div class="batch-config-group">
         <label class="batch-config-label">Default Timeout (seconds)</label>
-        <input type="number" class="batch-config-input" min="10" max="86400" value="3600"
-          placeholder="3600">
+        <input type="number" class="batch-config-input" min="10" max="86400"
+          x-model.number="config.defaultTimeout" placeholder="3600">
       </div>
 
       <div class="batch-config-group">
         <label class="batch-config-label">Retry Count</label>
-        <input type="number" class="batch-config-input" min="0" max="10" value="3"
-          placeholder="3">
+        <input type="number" class="batch-config-input" min="0" max="10"
+          x-model.number="config.retryCount" placeholder="3">
       </div>
 
       <div class="batch-config-group">
         <label class="batch-config-label">Retry Delay (seconds)</label>
-        <input type="number" class="batch-config-input" min="1" max="300" value="30"
-          placeholder="30">
+        <input type="number" class="batch-config-input" min="1" max="300"
+          x-model.number="config.retryDelay" placeholder="30">
       </div>
 
       <div class="batch-config-group">
         <label class="batch-config-label">Priority Levels</label>
-        <input type="text" class="batch-config-input" value="low, normal, high, critical"
+        <input type="text" class="batch-config-input" x-model="config.priorityLevels"
           placeholder="low, normal, high, critical">
       </div>
 
       <div class="batch-config-group">
         <label class="batch-config-label">Queue Strategy</label>
-        <select class="batch-config-input">
+        <select class="batch-config-input" x-model="config.queueStrategy">
           <option value="fifo">FIFO (First In, First Out)</option>
           <option value="priority">Priority-based</option>
           <option value="round_robin">Round Robin</option>
@@ -43,11 +66,17 @@
       </div>
     </div>
 
-    <div style="margin-top: 1.25rem;">
-      <button class="batch-btn primary">
-        <span class="material-symbols-outlined">save</span>
-        Save Configuration
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 1.25rem;">
+      <button class="batch-btn primary" @click="saveConfig()" :disabled="saving">
+        <span class="material-symbols-outlined" :class="saving ? 'spin' : ''">save</span>
+        <span x-text="saving ? 'Saving...' : 'Save Configuration'"></span>
       </button>
+      <template x-if="saved">
+        <span style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: #22c55e;">
+          <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+          Saved
+        </span>
+      </template>
     </div>
   </div>
 </div>

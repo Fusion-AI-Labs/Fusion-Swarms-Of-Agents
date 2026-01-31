@@ -56,6 +56,9 @@
 }
 
 .sdash-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.5rem 1rem;
   font-size: 0.8rem;
   font-weight: 500;
@@ -65,6 +68,7 @@
   border-bottom: 2px solid transparent;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .sdash-tab:hover {
@@ -265,6 +269,21 @@
   box-shadow: 0 2px 8px rgba(34, 197, 94, 0.1);
 }
 
+/* ===== Status Dot (for vector config) ===== */
+
+.sdash-dashboard .status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sdash-dashboard .status-dot.online { background-color: #22c55e; }
+.sdash-dashboard .status-dot.offline { background-color: #666; }
+.sdash-dashboard .status-dot.warning { background-color: #f59e0b; }
+.sdash-dashboard .status-dot.error { background-color: #ef4444; }
+
 /* ===== Responsive ===== */
 
 @media (max-width: 768px) {
@@ -287,6 +306,11 @@
 
   .sdash-tabs::-webkit-scrollbar {
     display: none;
+  }
+
+  .sdash-tab {
+    font-size: 0.72rem;
+    padding: 0.4rem 0.6rem;
   }
 }
 
@@ -338,4 +362,30 @@
 
 .light-mode .sdash-toggle-slider {
   background-color: #ccc;
+}
+
+.light-mode .sdash-tab {
+  color: #666;
+}
+
+.light-mode .sdash-tab:hover {
+  color: #333;
+}
+
+.light-mode .sdash-tab.active {
+  color: #16a34a;
+  border-bottom-color: #16a34a;
+}
+
+.light-mode .sdash-code-editor:focus {
+  border-color: #16a34a;
+}
+
+.light-mode .sdash-event-badge {
+  background: rgba(22, 163, 74, 0.1);
+  color: #16a34a;
+}
+
+.light-mode .sdash-header h2 .material-symbols-outlined {
+  color: #16a34a;
 }

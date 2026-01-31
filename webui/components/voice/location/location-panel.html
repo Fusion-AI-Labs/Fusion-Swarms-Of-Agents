@@ -8,7 +8,9 @@
   <div class="voice-field">
     <label class="voice-label">Enabled</label>
     <label class="voice-toggle">
-      <input type="checkbox" x-model="$store.voiceStore.location.enabled">
+      <input type="checkbox"
+        :checked="$store.voiceStore.location.enabled"
+        @change="$store.voiceStore.toggleLocation()">
       <span class="voice-toggle-slider"></span>
     </label>
   </div>

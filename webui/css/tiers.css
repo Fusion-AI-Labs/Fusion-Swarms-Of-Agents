@@ -87,6 +87,23 @@
   min-height: 0;
 }
 
+/* ===== Form Input Focus States ===== */
+
+.tiers-dashboard input[type="text"]:focus,
+.tiers-dashboard input[type="number"]:focus,
+.tiers-dashboard textarea:focus,
+.tiers-dashboard select:focus {
+  outline: none;
+  border-color: #22c55e !important;
+}
+
+.light-mode .tiers-dashboard input[type="text"]:focus,
+.light-mode .tiers-dashboard input[type="number"]:focus,
+.light-mode .tiers-dashboard textarea:focus,
+.light-mode .tiers-dashboard select:focus {
+  border-color: #16a34a !important;
+}
+
 /* ===== Tier Cards ===== */
 
 .tier-card {
@@ -250,6 +267,32 @@
   }
 }
 
+/* ===== Status Badge (OVER BUDGET) ===== */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.status-badge.error {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  animation: pulse-alert 2s ease-in-out infinite;
+}
+
+@keyframes pulse-alert {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
 /* ===== Light Mode ===== */
 
 .light-mode .tiers-dashboard {
@@ -257,19 +300,77 @@
   color: #333;
 }
 
+.light-mode .tiers-header {
+  border-bottom-color: #ddd;
+}
+
+.light-mode .tiers-header h2 .material-symbols-outlined {
+  color: #16a34a;
+}
+
+.light-mode .tiers-tabs {
+  border-bottom-color: #ddd;
+}
+
+.light-mode .tiers-tab {
+  color: #666;
+}
+
+.light-mode .tiers-tab:hover {
+  color: #333;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.light-mode .tiers-tab-active {
+  color: #16a34a;
+  border-bottom-color: #16a34a;
+}
+
 .light-mode .tier-card {
   background-color: #fff;
   border-color: #ddd;
+}
+
+.light-mode .tier-card:hover {
+  border-color: #16a34a33;
+}
+
+.light-mode .tier-card-header {
+  border-bottom-color: #eee;
 }
 
 .light-mode .budget-bar {
   background-color: #e5e5e5;
 }
 
+.light-mode .budget-label {
+  color: #666;
+}
+
+.light-mode .budget-value {
+  color: #333;
+}
+
 .light-mode .auto-tier-table th {
   color: #666;
+  border-bottom-color: #ddd;
 }
 
 .light-mode .auto-tier-table td {
   color: #333;
+  border-bottom-color: #eee;
+}
+
+.light-mode .tiers-btn {
+  background: #fff;
+  border-color: #ccc;
+  color: #333;
+}
+
+.light-mode .tiers-btn:hover {
+  border-color: #16a34a;
+}
+
+.light-mode .tiers-empty {
+  color: #999;
 }

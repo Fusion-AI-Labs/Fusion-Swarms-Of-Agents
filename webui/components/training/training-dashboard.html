@@ -9,7 +9,7 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.trainingStore.init()">
+  <div x-data x-init="$store.trainingStore.init()" x-destroy="$store.trainingStore.destroy()">
     <div class="train-dashboard">
 
       <!-- Header -->

@@ -1,9 +1,35 @@
-<div>
-  <!-- Upload Button (placeholder) -->
+<div x-data="{
+  uploading: false,
+  async handleUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    this.uploading = true;
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const _fetch = globalThis.fetchApi || globalThis.fetch;
+      const res = await _fetch('/api/training/datasets', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res || !res.ok) throw new Error('Upload failed');
+      await $store.trainingStore.refresh();
+    } catch (e) {
+      $store.trainingStore.error = e.message;
+    } finally {
+      this.uploading = false;
+      event.target.value = '';
+    }
+  }
+}">
+  <!-- Upload Button -->
   <div style="margin-bottom: 1rem;">
-    <button class="train-btn primary">
-      <span class="material-symbols-outlined">upload_file</span>
-      Upload Dataset
+    <input type="file" id="dataset-file-input" style="display: none;" accept=".json,.jsonl,.csv,.parquet,.txt"
+      @change="handleUpload($event)">
+    <button class="train-btn primary" :disabled="uploading"
+      @click="document.getElementById('dataset-file-input').click()">
+      <span class="material-symbols-outlined" :class="uploading ? 'spin' : ''">upload_file</span>
+      <span x-text="uploading ? 'Uploading...' : 'Upload Dataset'"></span>
     </button>
   </div>
 
@@ -12,10 +38,11 @@
     <div class="train-card">
       <div class="train-card-header">
         <div class="train-card-title" x-text="ds.name"></div>
+        <span class="train-badge" style="background: rgba(59,130,246,0.15); color: #3b82f6;"
+          x-text="ds.format || 'unknown'"></span>
       </div>
       <div class="train-card-meta">
         <span x-text="(ds.sampleCount || 0) + ' samples'"></span>
-        <span x-text="'Format: ' + (ds.format || 'unknown')"></span>
         <span x-text="ds.size ? ds.size : '-'"></span>
         <span x-text="ds.createdAt ? 'Created: ' + new Date(ds.createdAt).toLocaleDateString() : ''"></span>
       </div>

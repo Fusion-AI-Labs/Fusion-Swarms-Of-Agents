@@ -8,7 +8,9 @@
   <div class="voice-field">
     <label class="voice-label">Enabled</label>
     <label class="voice-toggle">
-      <input type="checkbox" x-model="$store.voiceStore.notifications.enabled">
+      <input type="checkbox"
+        :checked="$store.voiceStore.notifications.enabled"
+        @change="$store.voiceStore.toggleNotifications()">
       <span class="voice-toggle-slider"></span>
     </label>
   </div>
@@ -51,5 +53,13 @@
         <span style="font-size:0.75rem;opacity:0.5">No channels configured.</span>
       </template>
     </div>
+  </div>
+
+  <!-- Save -->
+  <div class="voice-panel-actions">
+    <button class="voice-btn voice-btn-primary" @click="$store.voiceStore.saveSettings('notifications')">
+      <span class="material-symbols-outlined">save</span>
+      Save Settings
+    </button>
   </div>
 </div>

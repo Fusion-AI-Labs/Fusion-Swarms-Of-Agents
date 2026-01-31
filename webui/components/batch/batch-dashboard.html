@@ -9,7 +9,7 @@
 </head>
 
 <body>
-  <div x-data x-init="$store.batchStore.init()">
+  <div x-data x-init="$store.batchStore.init()" x-destroy="$store.batchStore.destroy()">
     <div class="batch-dashboard">
 
       <!-- Header -->

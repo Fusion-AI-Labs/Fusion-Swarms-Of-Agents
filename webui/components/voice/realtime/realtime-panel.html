@@ -58,13 +58,17 @@
     <span class="voice-label-value" x-text="$store.voiceStore.realtime.latency_ms + ' ms'"></span>
   </div>
 
-  <!-- Connect / Disconnect -->
-  <div class="voice-field">
+  <!-- Actions -->
+  <div class="voice-panel-actions">
     <button class="voice-btn"
       :class="$store.voiceStore.realtime.connected ? 'voice-btn-danger' : 'voice-btn-primary'"
       @click="$store.voiceStore._post('/api/voice/realtime', {action: $store.voiceStore.realtime.connected ? 'disconnect' : 'connect'}).then(() => $store.voiceStore.refresh())">
       <span class="material-symbols-outlined" x-text="$store.voiceStore.realtime.connected ? 'call_end' : 'call'"></span>
       <span x-text="$store.voiceStore.realtime.connected ? 'Disconnect' : 'Connect'"></span>
+    </button>
+    <button class="voice-btn voice-btn-primary" @click="$store.voiceStore.saveSettings('realtime')">
+      <span class="material-symbols-outlined">save</span>
+      Save Settings
     </button>
   </div>
 </div>

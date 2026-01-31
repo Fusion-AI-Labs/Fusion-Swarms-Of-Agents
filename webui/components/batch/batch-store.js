@@ -69,6 +69,21 @@ const model = {
     }
   },
 
+  async saveConfig(config) {
+    this.error = null;
+    try {
+      const res = await fetchApi("/api/batch/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
+      });
+      if (!res || !res.ok) throw new Error("Failed to save batch config");
+    } catch (e) {
+      this.error = e.message;
+      throw e;
+    }
+  },
+
   get activeJobs() {
     return this.jobs.filter(j => j.status === "running" || j.status === "queued");
   },

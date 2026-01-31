@@ -92,6 +92,19 @@ const model = {
     }
   },
 
+  async updateRateLimit(endpoint, rpm, rph) {
+    try {
+      const res = await fetchApi("/api/security/rate-limits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint, rpm, rph }),
+      });
+      if (!res || !res.ok) throw new Error("Update rate limit failed");
+    } catch (e) {
+      this.error = e.message;
+    }
+  },
+
   async clearAudit() {
     try {
       const res = await fetchApi("/api/security/audit/clear", {

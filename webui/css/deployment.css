@@ -326,6 +326,21 @@
   opacity: 0.3;
 }
 
+/* ===== Status Dot (shared) ===== */
+
+.deploy-dashboard .status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.deploy-dashboard .status-dot.online { background-color: #22c55e; }
+.deploy-dashboard .status-dot.offline { background-color: #666; }
+.deploy-dashboard .status-dot.warning { background-color: #f59e0b; }
+.deploy-dashboard .status-dot.error { background-color: #ef4444; }
+
 /* ===== Responsive ===== */
 
 @media (max-width: 768px) {
@@ -384,4 +399,19 @@
 
 .light-mode .deploy-btn:hover {
   border-color: #16a34a;
+}
+
+.light-mode .deploy-log-controls select {
+  background: #f9fafb;
+  border-color: #ddd;
+  color: #333;
+}
+
+.light-mode .deploy-header h2 .material-symbols-outlined {
+  color: #16a34a;
+}
+
+.light-mode .deploy-header .deploy-count {
+  background: rgba(22, 163, 74, 0.1);
+  color: #16a34a;
 }

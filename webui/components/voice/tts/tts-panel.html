@@ -79,11 +79,15 @@
     </div>
   </div>
 
-  <!-- Test button -->
-  <div class="voice-field">
+  <!-- Actions -->
+  <div class="voice-panel-actions">
     <button class="voice-btn voice-btn-primary" @click="$store.voiceStore.testTTS()">
       <span class="material-symbols-outlined">play_arrow</span>
       Test Voice
+    </button>
+    <button class="voice-btn voice-btn-primary" @click="$store.voiceStore.saveSettings('tts')">
+      <span class="material-symbols-outlined">save</span>
+      Save Settings
     </button>
   </div>
 </div>

@@ -8,7 +8,9 @@
   <div class="voice-field">
     <label class="voice-label">Enabled</label>
     <label class="voice-toggle">
-      <input type="checkbox" x-model="$store.voiceStore.camera.enabled">
+      <input type="checkbox"
+        :checked="$store.voiceStore.camera.enabled"
+        @change="$store.voiceStore.toggleCamera()">
       <span class="voice-toggle-slider"></span>
     </label>
   </div>
@@ -47,13 +49,17 @@
     </div>
   </div>
 
-  <!-- Take Photo -->
-  <div class="voice-field">
+  <!-- Actions -->
+  <div class="voice-panel-actions">
     <button class="voice-btn voice-btn-primary"
       @click="$store.voiceStore._post('/api/voice/camera/photo', {})"
       :disabled="!$store.voiceStore.camera.enabled">
       <span class="material-symbols-outlined">photo_camera</span>
       Take Photo
+    </button>
+    <button class="voice-btn voice-btn-primary" @click="$store.voiceStore.saveSettings('camera')">
+      <span class="material-symbols-outlined">save</span>
+      Save Settings
     </button>
   </div>
 </div>

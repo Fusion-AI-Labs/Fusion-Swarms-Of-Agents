@@ -1,6 +1,5 @@
 import { createStore } from "/js/AlpineStore.js";
-
-const API = globalThis.fetchApi || globalThis.fetch;
+import { fetchApi } from "/js/api.js";
 
 const providersStoreModel = {
   _initialized: false,
@@ -58,14 +57,15 @@ const providersStoreModel = {
   },
 
   async _fetch(url) {
-    const res = await API(url, { method: "GET", headers: { "Content-Type": "application/json" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const res = await fetchApi(url, { method: "GET", headers: { "Content-Type": "application/json" } });
+    if (!res || !res.ok) throw new Error(`HTTP ${res?.status || 'unknown'}`);
     return await res.json();
   },
 
   async testProvider(name) {
     try {
-      const res = await API(`/api/providers/${encodeURIComponent(name)}/test`, { method: "POST" });
+      const res = await fetchApi(`/api/providers/${encodeURIComponent(name)}/test`, { method: "POST" });
+      if (!res || !res.ok) return { status: "error", error: `HTTP ${res?.status || 'unknown'}` };
       return await res.json();
     } catch (e) {
       return { status: "error", error: e.message };

@@ -109,6 +109,19 @@ const model = {
     }
   },
 
+  async saveGlobalConfig(config) {
+    try {
+      const res = await fetchApi("/api/mcp/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
+      });
+      if (!res || !res.ok) throw new Error("Save config failed");
+    } catch (e) {
+      this.error = e.message;
+    }
+  },
+
   get connectedCount() {
     return this.servers.filter(s => s.status === "connected" || s.status === "online").length;
   },

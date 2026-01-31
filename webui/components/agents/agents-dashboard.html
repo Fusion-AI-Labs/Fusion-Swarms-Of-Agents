@@ -15,14 +15,14 @@
       <!-- Header -->
       <div class="dashboard-page-header">
         <h2>
-          <span class="material-symbols-outlined">smart_toy</span>
+          <span class="material-symbols-outlined" style="color: #22c55e;">smart_toy</span>
           Agents
           <span class="agents-header-count">
             <span x-text="$store.agentsStore.activeAgents"></span> /
             <span x-text="$store.agentsStore.agents.length"></span> active
           </span>
         </h2>
-        <button class="quick-action-btn" @click="$store.agentsStore.refresh()">
+        <button class="quick-action-btn agents-refresh-btn" @click="$store.agentsStore.refresh()">
           <span class="material-symbols-outlined" :class="$store.agentsStore.loading ? 'spin' : ''">refresh</span>
           Refresh
         </button>
@@ -38,6 +38,10 @@
           @click="$store.agentsStore.setTab('detail')">
           <span class="material-symbols-outlined">info</span> Detail
         </button>
+        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'config' ? 'active' : ''"
+          @click="$store.agentsStore.setTab('config')">
+          <span class="material-symbols-outlined">settings</span> Config
+        </button>
         <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'routing' ? 'active' : ''"
           @click="$store.agentsStore.setTab('routing')">
           <span class="material-symbols-outlined">alt_route</span> Routing
@@ -45,6 +49,10 @@
         <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'bus' ? 'active' : ''"
           @click="$store.agentsStore.setTab('bus')">
           <span class="material-symbols-outlined">hub</span> Bus
+        </button>
+        <button class="agents-tab-btn" :class="$store.agentsStore.activeTab === 'isolation' ? 'active' : ''"
+          @click="$store.agentsStore.setTab('isolation')">
+          <span class="material-symbols-outlined">security</span> Isolation
         </button>
       </div>
 
@@ -62,6 +70,12 @@
           </div>
         </template>
 
+        <template x-if="$store.agentsStore.activeTab === 'config'">
+          <div>
+            <x-component path="/components/agents/agent-config.html"></x-component>
+          </div>
+        </template>
+
         <template x-if="$store.agentsStore.activeTab === 'routing'">
           <div>
             <x-component path="/components/agents/routing-rules.html"></x-component>
@@ -71,6 +85,12 @@
         <template x-if="$store.agentsStore.activeTab === 'bus'">
           <div>
             <x-component path="/components/agents/bus-viewer.html"></x-component>
+          </div>
+        </template>
+
+        <template x-if="$store.agentsStore.activeTab === 'isolation'">
+          <div>
+            <x-component path="/components/agents/agent-isolation.html"></x-component>
           </div>
         </template>
       </div>

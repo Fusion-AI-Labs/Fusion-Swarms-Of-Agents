@@ -93,6 +93,11 @@
             <span class="material-symbols-outlined">model_training</span>
             <span>Training</span>
           </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('uigen') }"
+            @click="$store.dashboardNav.navigate('uigen'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">palette</span>
+            <span>UI Gen</span>
+          </div>
         </div>
       </div>
 
@@ -142,6 +147,11 @@
             @click="$store.dashboardNav.navigate('mcp'); $store.sidebar.close()">
             <span class="material-symbols-outlined">hub</span>
             <span>MCP</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('memory') }"
+            @click="$store.dashboardNav.navigate('memory'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">psychology</span>
+            <span>Memory</span>
           </div>
           <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('settings') }"
             @click="$store.dashboardNav.navigate('settings'); $store.sidebar.close()">

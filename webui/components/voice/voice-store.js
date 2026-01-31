@@ -157,6 +157,35 @@ const voiceStoreModel = {
     await this._post("/api/voice/tts/test", { text: text || "Hello, I am Fusion." });
   },
 
+  async saveSettings(section) {
+    const payload = {};
+    if (section === "stt" || !section) payload.stt = { ...this.stt };
+    if (section === "tts" || !section) payload.tts = { ...this.tts };
+    if (section === "wakeword" || !section) payload.wake_word = { ...this.wakeWord };
+    if (section === "realtime" || !section) payload.realtime = { ...this.realtime };
+    if (section === "camera" || !section) payload.camera = { ...this.camera };
+    if (section === "screen" || !section) payload.screen = { ...this.screen };
+    if (section === "location" || !section) payload.location = { ...this.location };
+    if (section === "notifications" || !section) payload.notifications = { ...this.notifications };
+    await this._post("/api/voice/settings", payload);
+    await this.refresh();
+  },
+
+  async toggleCamera() {
+    this.camera.enabled = !this.camera.enabled;
+    await this._post("/api/voice/camera", { enabled: this.camera.enabled });
+  },
+
+  async toggleLocation() {
+    this.location.enabled = !this.location.enabled;
+    await this._post("/api/voice/location", { enabled: this.location.enabled });
+  },
+
+  async toggleNotifications() {
+    this.notifications.enabled = !this.notifications.enabled;
+    await this._post("/api/voice/notifications", { enabled: this.notifications.enabled });
+  },
+
   async _post(url, data) {
     try {
       await API(url, {
