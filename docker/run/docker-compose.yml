@@ -3,7 +3,7 @@ services:
     container_name: fusion-swarms
     image: agent0ai/fusion-swarms:latest
     volumes:
-      - ./fusion-swarms:/a0
+      - ./fusion-swarms:/fs
     ports:
       - "50080:80"
     depends_on:

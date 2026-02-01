@@ -46,15 +46,15 @@ class ApiFilesGet(ApiHandler):
 
             for path in paths:
                 try:
-                    # Convert internal paths to external paths
-                    if path.startswith("/a0/tmp/uploads/"):
+                    # Convert internal paths to external paths (support both /fs/ and legacy /a0/)
+                    if path.startswith("/fs/tmp/uploads/") or path.startswith("/a0/tmp/uploads/"):
                         # Internal path - convert to external
-                        filename = path.replace("/a0/tmp/uploads/", "")
+                        filename = path.replace("/fs/tmp/uploads/", "").replace("/a0/tmp/uploads/", "")
                         external_path = files.get_abs_path("tmp/uploads", filename)
                         filename = os.path.basename(external_path)
-                    elif path.startswith("/a0/"):
-                        # Other internal Fusion Swarms Of Agents paths
-                        relative_path = path.replace("/a0/", "")
+                    elif path.startswith("/fs/") or path.startswith("/a0/"):
+                        # Other internal Fusion Swarms paths
+                        relative_path = path.replace("/fs/", "").replace("/a0/", "")
                         external_path = files.get_abs_path(relative_path)
                         filename = os.path.basename(external_path)
                     else:

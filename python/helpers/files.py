@@ -466,21 +466,26 @@ def deabsolute_path(path: str):
 
 
 def fix_dev_path(path: str):
-    "On dev environment, convert /a0/... paths to local absolute paths"
+    "On dev environment, convert /fs/... (or legacy /a0/...) paths to local absolute paths"
     from python.helpers.runtime import is_development
 
     if is_development():
-        if path.startswith("/a0/"):
+        if path.startswith("/fs/"):
+            path = path.replace("/fs/", "")
+        elif path.startswith("/a0/"):
             path = path.replace("/a0/", "")
     return get_abs_path(path)
 
 
-def normalize_a0_path(path: str):
-    "Convert absolute paths into /a0/... paths"
+def normalize_container_path(path: str):
+    "Convert absolute paths into /fs/... container paths"
     if is_in_base_dir(path):
         deabs = deabsolute_path(path)
-        return "/a0/" + deabs
+        return "/fs/" + deabs
     return path
+
+# Backward compat alias
+normalize_a0_path = normalize_container_path
 
 
 def exists(*relative_paths):
