@@ -39,7 +39,7 @@ Send messages to Fusion Swarms Of Agents and receive responses. Supports text me
 // Basic message example
 async function sendMessage() {
     try {
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_message', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_message', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -82,7 +82,7 @@ sendMessage().then(result => {
 // Continue conversation example
 async function continueConversation(contextId) {
     try {
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_message', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_message', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -132,7 +132,7 @@ async function sendWithAttachment() {
         const textContent = "Hello World from attachment!";
         const base64Content = btoa(textContent);
 
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_message', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_message', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -177,7 +177,7 @@ sendWithAttachment();
 async function sendMessageWithProject() {
     try {
         // First message - activate project
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_message', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_message', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -197,7 +197,7 @@ async function sendMessageWithProject() {
             console.log('Response:', data.response);
 
             // Continue conversation - project already set
-            const followUp = await fetch('YOUR_AGENT_ZERO_URL/api_message', {
+            const followUp = await fetch('YOUR_FUSION_SWARMS_URL/api_message', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -256,7 +256,7 @@ async function getLogsGET(contextId, length = 50) {
             length: length.toString()
         });
 
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_log_get?' + params, {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_log_get?' + params, {
             method: 'GET',
             headers: {
                 'X-API-KEY': 'YOUR_API_KEY'
@@ -291,7 +291,7 @@ getLogsGET('ctx_abc123', 20);
 // Get logs using POST request
 async function getLogsPOST(contextId, length = 50) {
     try {
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_log_get', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_log_get', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -352,7 +352,7 @@ Terminate and remove a chat context to free up resources. Similar to the MCP `fi
 // Basic terminate chat function
 async function terminateChat(contextId) {
     try {
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_terminate_chat', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_terminate_chat', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -426,7 +426,7 @@ Reset a chat context to clear conversation history while keeping the `context_id
 // Basic reset chat function
 async function resetChat(contextId) {
     try {
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_reset_chat', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_reset_chat', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -468,7 +468,7 @@ async function resetAndContinue() {
         console.log('Chat reset, starting fresh conversation...');
 
         // Continue with same context_id but fresh history
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_message', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_message', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -499,7 +499,7 @@ Retrieve file contents by paths, returning files as base64 encoded data. Useful 
 ### API Reference
 
 **Parameters:**
-*   `paths` (array, required): Array of file paths to retrieve (e.g., `["/a0/tmp/uploads/file.txt"]`)
+*   `paths` (array, required): Array of file paths to retrieve (e.g., `["/fs/tmp/uploads/file.txt"]`)
 
 **Headers:**
 *   `X-API-KEY` (required)
@@ -513,7 +513,7 @@ Retrieve file contents by paths, returning files as base64 encoded data. Useful 
 // Basic file retrieval
 async function getFiles(filePaths) {
     try {
-        const response = await fetch('YOUR_AGENT_ZERO_URL/api_files_get', {
+        const response = await fetch('YOUR_FUSION_SWARMS_URL/api_files_get', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -553,15 +553,15 @@ async function getFiles(filePaths) {
 
 // Example 1: Get specific files
 const filePaths = [
-    "/a0/tmp/uploads/document.txt",
-    "/a0/tmp/uploads/data.json"
+    "/fs/tmp/uploads/document.txt",
+    "/fs/tmp/uploads/data.json"
 ];
 getFiles(filePaths);
 
 // Example 2: Complete attachment workflow
 async function attachmentWorkflow() {
     // Step 1: Send message with attachments
-    const messageResponse = await fetch('YOUR_AGENT_ZERO_URL/api_message', {
+    const messageResponse = await fetch('YOUR_FUSION_SWARMS_URL/api_message', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -581,7 +581,7 @@ async function attachmentWorkflow() {
         console.log('Message sent with attachment');
 
         // Step 2: Retrieve the uploaded file
-        const retrievedFiles = await getFiles(["/a0/tmp/uploads/test.txt"]);
+        const retrievedFiles = await getFiles(["/fs/tmp/uploads/test.txt"]);
 
         if (retrievedFiles && retrievedFiles["test.txt"]) {
             const originalContent = atob(retrievedFiles["test.txt"]);
@@ -614,13 +614,13 @@ Below is an example of a `mcp.json` configuration file that a client could use t
 {
     "mcpServers":
     {
-        "agent-zero": {
+        "fusion-swarms": {
             "type": "sse",
-            "url": "YOUR_AGENT_ZERO_URL/mcp/t-YOUR_API_TOKEN/sse"
+            "url": "YOUR_FUSION_SWARMS_URL/mcp/t-YOUR_API_TOKEN/sse"
         },
-        "agent-zero-http": {
+        "fusion-swarms-http": {
             "type": "streamable-http",
-            "url": "YOUR_AGENT_ZERO_URL/mcp/t-YOUR_API_TOKEN/http/"
+            "url": "YOUR_FUSION_SWARMS_URL/mcp/t-YOUR_API_TOKEN/http/"
         }
     }
 }
@@ -633,13 +633,13 @@ You can specify a project for MCP connections by including it in the URL path:
 ```json
 {
     "mcpServers": {
-        "agent-zero-with-project": {
+        "fusion-swarms-with-project": {
             "type": "sse",
-            "url": "YOUR_AGENT_ZERO_URL/mcp/t-YOUR_API_TOKEN/p-my-project-name/sse"
+            "url": "YOUR_FUSION_SWARMS_URL/mcp/t-YOUR_API_TOKEN/p-my-project-name/sse"
         },
-        "agent-zero-http-with-project": {
+        "fusion-swarms-http-with-project": {
             "type": "streamable-http",
-            "url": "YOUR_AGENT_ZERO_URL/mcp/t-YOUR_API_TOKEN/p-my-project-name/http/"
+            "url": "YOUR_FUSION_SWARMS_URL/mcp/t-YOUR_API_TOKEN/p-my-project-name/http/"
         }
     }
 }
@@ -663,13 +663,13 @@ To connect another agent to your Fusion Swarms Of Agents instance, use the follo
 **Note:** You can find your specific A2A connection URL under `Settings > External Services > A2A Connection`.
 
 ```
-YOUR_AGENT_ZERO_URL/a2a/t-YOUR_API_TOKEN
+YOUR_FUSION_SWARMS_URL/a2a/t-YOUR_API_TOKEN
 ```
 
 To connect with a specific project active:
 
 ```
-YOUR_AGENT_ZERO_URL/a2a/t-YOUR_API_TOKEN/p-PROJECT_NAME
+YOUR_FUSION_SWARMS_URL/a2a/t-YOUR_API_TOKEN/p-PROJECT_NAME
 ```
 
 When a project is specified:

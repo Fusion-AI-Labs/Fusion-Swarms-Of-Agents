@@ -58,10 +58,10 @@ The following user guide provides instructions for installing and running Fusion
 
 2. **Run Fusion Swarms Of Agents:**
 
-- Note: Fusion Swarms Of Agents also offers a Hacking Edition based on Kali linux with modified prompts for cybersecurity tasks. The setup is the same as the regular version, just use the agent0ai/fusion-swarms:hacking image instead of agent0ai/fusion-swarms.
+- Note: Fusion Swarms Of Agents also offers a Hacking Edition based on Kali linux with modified prompts for cybersecurity tasks. The setup is the same as the regular version, just use the fusionswarms/fusion-swarms:hacking image instead of fusionswarms/fusion-swarms.
 
 2.1. Pull the Fusion Swarms Of Agents Docker image:
-- Search for `agent0ai/fusion-swarms` in Docker Desktop
+- Search for `fusionswarms/fusion-swarms` in Docker Desktop
 - Click the `Pull` button
 - The image will be downloaded to your machine in a few minutes
 
@@ -71,7 +71,7 @@ The following user guide provides instructions for installing and running Fusion
 > Alternatively, run the following command in your terminal:
 >
 > ```bash
-> docker pull agent0ai/fusion-swarms
+> docker pull fusionswarms/fusion-swarms
 > ```
 
 2.2. Create a data directory for persistence:
@@ -92,14 +92,14 @@ The following user guide provides instructions for installing and running Fusion
 
 2.3. Run the container:
 - In Docker Desktop, go back to the "Images" tab
-- Click the `Run` button next to the `agent0ai/fusion-swarms` image
+- Click the `Run` button next to the `fusionswarms/fusion-swarms` image
 - Open the "Optional settings" menu
 - Set the port to `0` in the second "Host port" field (for automatic port assignment)
 
 Optionally you can map local folders for file persistence:
 - Under "Volumes", configure:
   - Host path: Your chosen directory (e.g., `C:\fusion-swarms-data`)
-  - Container path: `/a0`
+  - Container path: `/fs`
 
 ![docker port mapping](res/setup/3-docker-port-mapping.png)
 
@@ -111,7 +111,7 @@ Optionally you can map local folders for file persistence:
 > [!TIP]
 > Alternatively, run the following command in your terminal:
 > ```bash
-> docker run -p $PORT:80 -v /path/to/your/data:/a0 agent0ai/fusion-swarms
+> docker run -p $PORT:80 -v /path/to/your/data:/fsfusionswarms/fusion-swarms
 > ```
 > - Replace `$PORT` with the port you want to use (e.g., `50080`)
 > - Replace `/path/to/your/data` with your chosen directory path
@@ -196,7 +196,7 @@ The Settings page is the control center for selecting the Large Language Models 
 | --- | --- |
 | `chat_llm` | This is the primary LLM used for conversations and generating responses. |
 | `utility_llm` | This LLM handles internal tasks like summarizing messages, managing memory, and processing internal prompts.  Using a smaller, less expensive model here can improve efficiency. |
-| `embedding_llm` | This LLM is responsible for generating embeddings used for memory retrieval and knowledge base lookups. Changing the `embedding_llm` will re-index all of A0's memory. |
+| `embedding_llm` | This LLM is responsible for generating embeddings used for memory retrieval and knowledge base lookups. Changing the `embedding_llm` will re-index all of Fusion Swarms's memory. |
 
 **How to Change:**
 1. Open Settings page in the Web UI.
@@ -315,7 +315,7 @@ For developers or users who need to run Fusion Swarms Of Agents directly on thei
 2. **Update Process (Docker Desktop)**
 - Go to Docker Desktop and stop the container from the "Containers" tab
 - Right-click and select "Remove" to remove the container
-- Go to "Images" tab and remove the `agent0ai/fusion-swarms` image or click the three dots to pull the difference and update the Docker image.
+- Go to "Images" tab and remove the `fusionswarms/fusion-swarms` image or click the three dots to pull the difference and update the Docker image.
 
 ![docker delete image](res/setup/docker-delete-image-1.png)
 
@@ -338,13 +338,13 @@ For developers or users who need to run Fusion Swarms Of Agents directly on thei
 > docker rm fusion-swarms
 >
 > # Remove the old image
-> docker rmi agent0ai/fusion-swarms
+> docker rmi fusionswarms/fusion-swarms
 >
 > # Pull the latest image
-> docker pull agent0ai/fusion-swarms
+> docker pull fusionswarms/fusion-swarms
 >
 > # Run new container with the same volume mount
-> docker run -p $PORT:80 -v /path/to/your/data:/a0 agent0ai/fusion-swarms
+> docker run -p $PORT:80 -v /path/to/your/data:/fsfusionswarms/fusion-swarms
 > ```
 
 3. **Full Binaries**
@@ -353,7 +353,7 @@ For developers or users who need to run Fusion Swarms Of Agents directly on thei
 
 > [!WARNING]  
 > - If you update manually, beware: save your .env file with the API keys, and look for new dependencies in requirements.txt. 
-> - If any changes are made to the requirements of the updated version, you have to execute this command inside the a0 conda env after activating it:
+> - If any changes are made to the requirements of the updated version, you have to execute this command inside the fs conda env after activating it:
 > ```bash
 > pip install -r requirements.txt
 
@@ -403,9 +403,9 @@ For developers or users who need to run Fusion Swarms Of Agents directly on thei
 
 
 ## 2. Download Fusion Swarms Of Agents
-- You can clone the Fusion Swarms Of Agents repository (https://github.com/agent0ai/fusion-swarms) from GitHub if you know how to use Git. In this tutorial I will just show how to download the files.
+- You can clone the Fusion Swarms Of Agents repository (https://github.com/fusionswarms/fusion-swarms) from GitHub if you know how to use Git. In this tutorial I will just show how to download the files.
 
-1. Go to the Fusion Swarms Of Agents releases [here](https://github.com/agent0ai/fusion-swarms/releases).
+1. Go to the Fusion Swarms Of Agents releases [here](https://github.com/fusionswarms/fusion-swarms/releases).
 2. The latest release is on the top of the list, click the "Source Code (zip)" button under "Assets" to download it.
 
 <img src="res/setup/image-14-u.png" alt="Fusion Swarms Of Agents download" width="500"/>
@@ -427,16 +427,16 @@ You should see your folder has changed on the next terminal line.
 <img src="res/setup/image-16.png" alt="Fusion Swarms Of Agents cd" height="100"/>
 <br><br>
 
-3. Create Conda environment using command **"conda create"**. After **"-n"** is your environment name, you can choose your own, i will use **"a0"** - short for Fusion Swarms Of Agents. After **"python"** is the Python version that Conda will install for you into this environment, right now, 3.12 works fine. **-y** skips confirmations.
+3. Create Conda environment using command **"conda create"**. After **"-n"** is your environment name, you can choose your own, i will use **"fs"** - short for Fusion Swarms. After **"python"** is the Python version that Conda will install for you into this environment, right now, 3.12 works fine. **-y** skips confirmations.
 ~~~
-conda create -n a0 python=3.12 -y
+conda create -n fs python=3.12 -y
 ~~~
 
 4. Once done, activate the new environment for this terminal window by another command:
 ~~~
-conda activate a0
+conda activate fs
 ~~~
-And you should see that the **(base)** on the left has changed to **(a0)**. This means that this terminal now uses the new **a0** virtual environment and all packages will be installed into this environment.
+And you should see that the **(base)** on the left has changed to **(fs)**. This means that this terminal now uses the new **fs** virtual environment and all packages will be installed into this environment.
 
 <img src="res/setup/image-17.png" alt="conda env" height="200"/>
 <img src="res/setup/image-18.png" alt="conda env" height="200"/>
@@ -444,7 +444,7 @@ And you should see that the **(base)** on the left has changed to **(a0)**. This
 
 > [!IMPORTANT]  
 > If you open a new terminal window, you will need to activate the environment with 
-> "conda activate a0" again for that window.
+> "conda activate fs" again for that window.
 
 5. Install requirements using **"pip"**. Pip is a Python package manager. We can install all required packages from requirements.txt file using command:
 ~~~
@@ -507,7 +507,7 @@ You can refer to the [installation instructions above](#windows-macos-and-linux-
   - You need to map two ports instead of one:
     - 55022 in the first field to run the Remote Function Call SSH
     - 0 in the second field to run the Web UI in automatic port assignment
-  - You need to map the `/a0` volume to the location of your local Fusion Swarms Of Agents folder.
+  - You need to map the `/fs` volume to the location of your local Fusion Swarms Of Agents folder.
 - Run the Docker container following the instructions.
 
 ## 5. Run the local Fusion Swarms Of Agents instance
@@ -525,7 +525,7 @@ python run_ui.py
 Now we can configure Fusion Swarms Of Agents - select models, settings, API Keys etc. Refer to the [Usage](usage.md#agent-configuration) guide for a full guide on how to configure Fusion Swarms Of Agents.
 
 ## 7. Configure Fusion Swarms Of Agents RFC
-Fusion Swarms Of Agents needs to be configured further to redirect some functions to the Docker container. This is crucial for development as A0 needs to run in a standardized environment to support all features.
+Fusion Swarms Of Agents needs to be configured further to redirect some functions to the Docker container. This is crucial for development as Fusion Swarms needs to run in a standardized environment to support all features.
 1. Go in "Settings" page in the Web UI of your local instance and go in the "Development" section.
 2. Set "RFC Destination URL" to `http://localhost`
 3. Set the two ports (HTTP and SSH) to the ones used when creating the Docker container

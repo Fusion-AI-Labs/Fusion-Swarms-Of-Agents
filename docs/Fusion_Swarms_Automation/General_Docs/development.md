@@ -30,11 +30,11 @@ This guide will show you how to setup a local development environment for Fusion
 - For Python you can choose your environment manager - base Python venv, Conda, uv...
 
 ## Step 1: Clone or download the repository
-- Fusion Swarms Of Agents is available on GitHub [github.com/agent0ai/agent-zero](https://github.com/agent0ai/agent-zero).
-- You can download the files using a browser and extract or run `git clone https://github.com/agent0ai/agent-zero` in your desired directory.
+- Fusion Swarms Of Agents is available on GitHub [github.com/SquareandCompass/Fusion-Swarms-Of-Agents](https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents).
+- You can download the files using a browser and extract or run `git clone https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents` in your desired directory.
 
 > [!NOTE]
-> In my case, I used `cd ~/Desktop` and `git clone https://github.com/agent0ai/agent-zero`, so my project folder is `~/Desktop/agent-zero`.
+> In my case, I used `cd ~/Desktop` and `git clone https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents`, so my project folder is `~/Desktop/agent-zero`.
 
 ## Step 2: Open project folder in your IDE
 - I will be using plain and clean VS Code for this example to make sure I don't skip any setup part, you can use any of it's variants like Cursor, Windsurf etc.
@@ -105,12 +105,12 @@ After inserting my API key in settings, my Fusion Swarms Of Agents instance work
 
 
 ## Step 5: Run another instance of Fusion Swarms Of Agents in Docker
-- Some parts of A0 require standardized linux environment, additional web services and preinstalled binaries that would be unneccessarily complex to set up in a local environment.
-- To make development easier, we can use existing A0 instance in docker and forward some requests to be executed there using SSH and RFC (Remote Function Call).
+- Some parts of Fusion Swarms require standardized linux environment, additional web services and preinstalled binaries that would be unneccessarily complex to set up in a local environment.
+- To make development easier, we can use existing Fusion Swarms instance in docker and forward some requests to be executed there using SSH and RFC (Remote Function Call).
 
-1. Pull the docker image `agent0ai/agent-zero` from Docker Hub and run it with a web port (`80`) mapped and SSH port (`22`) mapped.
-If you want, you can also map the `/a0` folder to our local project folder as well, this way we can update our local instance and the docker instance at the same time.
-This is how it looks in my example: port `80` is mapped to `8880` on the host and `22` to `8822`, `/a0` folder mapped to `/Users/frdel/Desktop/agent-zero`:
+1. Pull the docker image `SquareandCompass/Fusion-Swarms-Of-Agents` from Docker Hub and run it with a web port (`80`) mapped and SSH port (`22`) mapped.
+If you want, you can also map the `/fs` folder to our local project folder as well, this way we can update our local instance and the docker instance at the same time.
+This is how it looks in my example: port `80` is mapped to `8880` on the host and `22` to `8822`, `/fs` folder mapped to `/Users/frdel/Desktop/agent-zero`:
 
 ![docker run](res/dev/devinst-11.png)
 ![docker run](res/dev/devinst-12.png)
@@ -151,20 +151,20 @@ You're now ready to contribute to Fusion Swarms Of Agents, create custom extensi
 
 ## Configuration via Environment Variables
 
-For development and testing, you can override default settings using the `.env` file with `A0_SET_` prefixed variables:
+For development and testing, you can override default settings using the `.env` file with `FS_SET_` prefixed variables:
 
 ```env
 # Add to your .env file
-A0_SET_chat_model_provider=ollama
-A0_SET_chat_model_name=llama3.2
-A0_SET_chat_model_api_base=http://localhost:11434
-A0_SET_memory_recall_interval=5
+FS_SET_chat_model_provider=ollama
+FS_SET_chat_model_name=llama3.2
+FS_SET_chat_model_api_base=http://localhost:11434
+FS_SET_memory_recall_interval=5
 ```
 
 These environment variables automatically override the hardcoded defaults in `get_default_settings()` without modifying code. Useful for testing different configurations or multi-environment setups.
 
 ## Want to build your docker image?
 - You can use the `DockerfileLocal` to build your docker image.
-- Navigate to your project root in the terminal and run `docker build -f DockerfileLocal -t agent-zero-local --build-arg CACHE_DATE=$(date +%Y-%m-%d:%H:%M:%S) .`
+- Navigate to your project root in the terminal and run `docker build -f DockerfileLocal -t fusion-swarms-local --build-arg CACHE_DATE=$(date +%Y-%m-%d:%H:%M:%S) .`
 - The `CACHE_DATE` argument is optional, it is used to cache most of the build process and only rebuild the last steps when the files or dependencies change.
 - See `docker/run/build.txt` for more build command examples.

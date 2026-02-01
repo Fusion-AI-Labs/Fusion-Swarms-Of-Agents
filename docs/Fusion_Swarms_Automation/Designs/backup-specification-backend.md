@@ -61,7 +61,7 @@ The backup system now uses **resolved absolute filesystem paths** instead of pla
 def _get_default_patterns(self) -> str:
     """Get default backup patterns with resolved absolute paths"""
     # Ensure paths don't have double slashes
-    agent_root = self.agent_zero_root.rstrip('/')
+    agent_root = self.fusion_swarms_root.rstrip('/')
     user_home = self.user_home.rstrip('/')
 
     return f"""# Fusion Swarms Of Agents Knowledge (excluding defaults)
@@ -92,15 +92,15 @@ def _get_default_patterns(self) -> str:
 **Example Resolved Patterns** (varies by environment):
 ```
 # Docker container environment
-/a0/knowledge/**
-!/a0/knowledge/default/**
+/fs/knowledge/**
+!/fs/knowledge/default/**
 /root/**
 !/root/.*/**
 !/root/.*
 
 # Host environment
-/home/rafael/a0/data/knowledge/**
-!/home/rafael/a0/data/knowledge/default/**
+/home/rafael/fs/data/knowledge/**
+!/home/rafael/fs/data/knowledge/default/**
 /home/rafael/**
 !/home/rafael/.*/**
 !/home/rafael/.*
@@ -452,7 +452,7 @@ class BackupInspect(ApiHandler):
                 "include_patterns": metadata.get("include_patterns", []),  # Array of include patterns
                 "exclude_patterns": metadata.get("exclude_patterns", []),  # Array of exclude patterns
                 "default_patterns": metadata.get("backup_config", {}).get("default_patterns", ""),
-                "agent_zero_version": metadata.get("agent_zero_version", "unknown"),
+                "fusion_swarms_version": metadata.get("fusion_swarms_version", "unknown"),
                 "timestamp": metadata.get("timestamp", ""),
                 "backup_name": metadata.get("backup_name", ""),
                 "total_files": metadata.get("total_files", len(metadata.get("files", []))),
@@ -491,15 +491,15 @@ class BackupService:
     """Core backup and restore service for Fusion Swarms Of Agents"""
 
     def __init__(self):
-        self.agent_zero_version = self._get_agent_zero_version()
-        self.agent_zero_root = files.get_abs_path("")  # Resolved Fusion Swarms Of Agents root
+        self.fusion_swarms_version = self._get_fusion_swarms_version()
+        self.fusion_swarms_root = files.get_abs_path("")  # Resolved Fusion Swarms Of Agents root
         self.user_home = os.path.expanduser("~")       # Current user's home directory
 
     def _get_default_patterns(self) -> str:
         """Get default backup patterns from specification"""
         return DEFAULT_BACKUP_PATTERNS
 
-    def _get_agent_zero_version(self) -> str:
+    def _get_fusion_swarms_version(self) -> str:
         """Get current Fusion Swarms Of Agents version"""
         try:
             # Get version from git info (same as run_ui.py)
@@ -582,7 +582,7 @@ class BackupService:
                 "path": os.environ.get("PATH", "")[:200] + "..." if len(os.environ.get("PATH", "")) > 200 else os.environ.get("PATH", ""),
                 "timezone": str(datetime.datetime.now().astimezone().tzinfo),
                 "working_directory": os.getcwd(),
-                "agent_zero_root": files.get_abs_path(""),
+                "fusion_swarms_root": files.get_abs_path(""),
                 "runtime_mode": "development" if runtime.is_development() else "production"
             }
         except Exception as e:
@@ -727,7 +727,7 @@ class BackupService:
 
                 metadata = {
                     # Basic backup information
-                    "agent_zero_version": self.agent_zero_version,
+                    "fusion_swarms_version": self.fusion_swarms_version,
                     "timestamp": datetime.datetime.now().isoformat(),
                     "backup_name": backup_name,
                     "include_hidden": include_hidden,
@@ -966,7 +966,7 @@ class BackupService:
             with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
                 # Create and add metadata first
                 metadata = {
-                    "agent_zero_version": self.agent_zero_version,
+                    "fusion_swarms_version": self.fusion_swarms_version,
                     "timestamp": datetime.datetime.now().isoformat(),
                     "backup_name": backup_name,
                     "backup_patterns": patterns,
@@ -1355,7 +1355,7 @@ Fusion Swarms Of Agents's existing task scheduler could be extended to support a
 The backup system uses the same version detection method Fusion Swarms Of Agents's main UI:
 
 ```python
-def _get_agent_zero_version(self) -> str:
+def _get_fusion_swarms_version(self) -> str:
     """Get current Fusion Swarms Of Agents version"""
     try:
         # Get version from git info (same as run_ui.py)
@@ -1372,22 +1372,22 @@ The backup archive includes a comprehensive `metadata.json` file with the follow
 
 ```json
 {
-  "agent_zero_version": "version",
+  "fusion_swarms_version": "version",
   "timestamp": "ISO datetime",
   "backup_name": "user-defined name",
   "include_hidden": boolean,
 
   "include_patterns": [
-    "/a0/knowledge/**",
-    "/a0/instruments/**",
-    "/a0/memory/**",
-    "/a0/.env",
-    "/a0/tmp/settings.json"
+    "/fs/knowledge/**",
+    "/fs/instruments/**",
+    "/fs/memory/**",
+    "/fs/.env",
+    "/fs/tmp/settings.json"
   ],
   "exclude_patterns": [
-    "/a0/knowledge/default/**",
-    "/a0/instruments/default/**",
-    "/a0/memory/embeddings/**"
+    "/fs/knowledge/default/**",
+    "/fs/instruments/default/**",
+    "/fs/memory/embeddings/**"
   ],
 
   "system_info": { /* platform, architecture, etc. */ },
@@ -1544,11 +1544,11 @@ if not include_hidden and file.startswith('.'):
 
 ### **Critical Issue Fixed: Hidden Files**
 
-**Problem:** When `include_hidden=false`, the system was excluding ALL hidden files, even when they were explicitly specified in patterns like `/a0/.env`.
+**Problem:** When `include_hidden=false`, the system was excluding ALL hidden files, even when they were explicitly specified in patterns like `/fs/.env`.
 
 **Solution:** Implemented explicit pattern detection that distinguishes between:
-- **Explicit patterns** (like `/a0/.env`) - Always included regardless of `include_hidden` setting
-- **Wildcard discoveries** (like `/a0/*`) - Respect the `include_hidden` setting
+- **Explicit patterns** (like `/fs/.env`) - Always included regardless of `include_hidden` setting
+- **Wildcard discoveries** (like `/fs/*`) - Respect the `include_hidden` setting
 
 **Result:** Critical files like `.env` are now properly backed up when explicitly specified, ensuring Fusion Swarms Of Agents configurations are preserved.
 
@@ -1586,7 +1586,7 @@ metadata["exclude_patterns"] = original_backup_metadata.get("exclude_patterns", 
 
 # 2. Path translation for cross-system compatibility
 environment_info = original_backup_metadata.get("environment_info", {})
-backed_up_agent_root = environment_info.get("agent_zero_root", "")
+backed_up_agent_root = environment_info.get("fusion_swarms_root", "")
 ```
 
 #### **✅ ACE editor metadata Usage** (EVERYTHING ELSE):

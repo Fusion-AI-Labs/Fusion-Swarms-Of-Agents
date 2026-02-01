@@ -12,8 +12,8 @@ To begin with Fusion Swarms Of Agents, follow the links below for detailed guide
 
 - **Download Fusion Swarms Of Agents:** Follow the [installation guide](installation.md) to download and run Fusion Swarms Of Agents.
 - **Join the Community:** Join the Fusion Swarms Of Agents [Skool](https://www.skool.com/fusion-swarms) or [Discord](https://discord.gg/B8KZKNsPpj) community to discuss ideas, ask questions, and collaborate with other contributors.
-- **Share your Work:** Share your Fusion Swarms Of Agents creations, workflows and discoverings on our [Show and Tell](https://github.com/agent0ai/fusion-swarms/discussions/categories/show-and-tell) area on GitHub.
-- **Report Issues:** Use the [GitHub issue tracker](https://github.com/agent0ai/fusion-swarms/issues) to report framework-relative bugs or suggest new features.
+- **Share your Work:** Share your Fusion Swarms Of Agents creations, workflows and discoverings on our [Show and Tell](https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents/discussions/categories/show-and-tell) area on GitHub.
+- **Report Issues:** Use the [GitHub issue tracker](https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents/issues) to report framework-relative bugs or suggest new features.
 
 ## Table of Contents
 

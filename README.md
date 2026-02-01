@@ -16,7 +16,7 @@
 
 ### 📂 Agents (`agents/`)
 **Contexts & Configurations**
-*   `agents/agent0/_context.md`
+*   `agents/fusion_swarms/_context.md`
 *   `agents/default/_context.md`
 *   `agents/developer/_context.md`
 *   `agents/hacker/_context.md`
@@ -29,8 +29,8 @@
 *   `agents/USER.md`
 
 **Agent-Specific Prompts**
-*   `agents/agent0/prompts/agent.system.main.role.md`
-*   `agents/agent0/prompts/agent.system.tool.response.md`
+*   `agents/fusion_swarms/prompts/agent.system.main.role.md`
+*   `agents/fusion_swarms/prompts/agent.system.tool.response.md`
 *   `agents/developer/prompts/agent.system.main.communication.md`
 *   `agents/developer/prompts/agent.system.main.role.md`
 *   `agents/_example/prompts/agent.system.main.role.md`

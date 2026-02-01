@@ -2,7 +2,7 @@
 # Fusion Swarms Of Agents Documentation
 To begin with Fusion Swarms Of Agents, follow the links below for detailed guides on various topics:
 
-- **[Installation](installation.md):** Set up (or [update](installation.md#how-to-update-agent-zero)) Fusion Swarms Of Agents on your system.
+- **[Installation](installation.md):** Set up (or [update](installation.md#how-to-update-fusion-swarms)) Fusion Swarms Of Agents on your system.
 - **[Usage Guide](usage.md):** Explore GUI features and usage scenarios.
 - **[Development](development.md):** Set up a development environment for Fusion Swarms Of Agents.
 - **[Extensibility](extensibility.md):** Learn how to create custom extensions for Fusion Swarms Of Agents.
@@ -14,22 +14,22 @@ To begin with Fusion Swarms Of Agents, follow the links below for detailed guide
 ### Your experience with Fusion Swarms Of Agents starts now!
 
 - **Download Fusion Swarms Of Agents:** Follow the [installation guide](installation.md) to download and run Fusion Swarms Of Agents.
-- **Join the Community:** Join the Fusion Swarms Of Agents [Skool](https://www.skool.com/agent-zero) or [Discord](https://discord.gg/B8KZKNsPpj) community to discuss ideas, ask questions, and collaborate with other contributors.
-- **Share your Work:** Share your Fusion Swarms Of Agents creations, workflows and discoverings on our [Show and Tell](https://github.com/agent0ai/agent-zero/discussions/categories/show-and-tell) area on GitHub.
-- **Report Issues:** Use the [GitHub issue tracker](https://github.com/agent0ai/agent-zero/issues) to report framework-relative bugs or suggest new features.
+- **Join the Community:** Join the Fusion Swarms Of Agents [Skool](https://www.skool.com/fusion-swarms) or [Discord](https://discord.gg/B8KZKNsPpj) community to discuss ideas, ask questions, and collaborate with other contributors.
+- **Share your Work:** Share your Fusion Swarms Of Agents creations, workflows and discoverings on our [Show and Tell](https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents/discussions/categories/show-and-tell) area on GitHub.
+- **Report Issues:** Use the [GitHub issue tracker](https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents/issues) to report framework-relative bugs or suggest new features.
 
 ## Table of Contents
 
-- [Welcome to the Fusion Swarms Of Agents Documentation](#agent-zero-documentation)
-  - [Your Experience with Fusion Swarms Of Agents](#your-experience-with-agent-zero-starts-now)
+- [Welcome to the Fusion Swarms Of Agents Documentation](#fusion-swarms-documentation)
+  - [Your Experience with Fusion Swarms Of Agents](#your-experience-with-fusion-swarms-starts-now)
   - [Table of Contents](#table-of-contents)
 - [Installation Guide](installation.md)
   - [Windows, macOS and Linux Setup](installation.md#windows-macos-and-linux-setup-guide)
   - [Settings Configuration](installation.md#settings-configuration)
   - [Choosing Your LLMs](installation.md#choosing-your-llms)
   - [Installing and Using Ollama](installation.md#installing-and-using-ollama-local-models)
-  - [Using Fusion Swarms Of Agents on Mobile](installation.md#using-agent-zero-on-your-mobile-device)
-  - [How to Update Fusion Swarms Of Agents](installation.md#how-to-update-agent-zero)
+  - [Using Fusion Swarms Of Agents on Mobile](installation.md#using-fusion-swarms-on-your-mobile-device)
+  - [How to Update Fusion Swarms Of Agents](installation.md#how-to-update-fusion-swarms)
   - [Full Binaries Installation](installation.md#in-depth-guide-for-full-binaries-installation)
 - [Usage Guide](usage.md)
   - [Basic Operations](usage.md#basic-operations)

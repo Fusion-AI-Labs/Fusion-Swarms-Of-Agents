@@ -9,7 +9,7 @@ This document provides a detailed content overview for **every single markdown f
 
 | File | Description |
 | :--- | :--- |
-| `agents/agent0/_context.md` | **Agent 0 Context**: Defines the main operational agent that delegates to subordinates. |
+| `agents/fusion_swarms/_context.md` | **Fusion Swarms Context**: Defines the main operational agent that delegates to subordinates. |
 | `agents/default/_context.md` | **Default Context**: Base template for agent contexts; inherited by others. |
 | `agents/developer/_context.md` | **Developer Identity**: Defines the 'Master Developer' persona specialized in software architecture. |
 | `agents/hacker/_context.md` | **Hacker Identity**: Defines the cybersecurity specialist persona for penetration testing. |
@@ -25,8 +25,8 @@ This document provides a detailed content overview for **every single markdown f
 
 | File | Description |
 | :--- | :--- |
-| `agents/agent0/prompts/agent.system.main.role.md` | **Agent 0 Role**: Defines the top-level orchestrator role. |
-| `agents/agent0/prompts/agent.system.tool.response.md` | **Response Protocol**: Rules for formatted JSON/Markdown responses to the user. |
+| `agents/fusion_swarms/prompts/agent.system.main.role.md` | **Fusion Swarms Role**: Defines the top-level orchestrator role. |
+| `agents/fusion_swarms/prompts/agent.system.tool.response.md` | **Response Protocol**: Rules for formatted JSON/Markdown responses to the user. |
 | `agents/developer/prompts/agent.system.main.communication.md` | **Dev Communication**: Protocol for requirements elicitation and interview style. |
 | `agents/developer/prompts/agent.system.main.role.md` | **Dev Role**: Detailed definition of the "Elite Software Architect" persona. |
 | `agents/_example/prompts/agent.system.main.role.md` | **Example Role**: Template for creating custom agent roles. |
