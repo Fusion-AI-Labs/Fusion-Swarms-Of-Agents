@@ -1,0 +1,9 @@
+{
+  "name": "com.fusionswarms.server",
+  "description": "Fusion Swarms Of Agents - Server Control",
+  "path": "/run/media/blackarch/My_System_Backup/0_Fusion_Swarms_Of_Agents/browser-extension/native-host/server-control.sh",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://*/"
+  ]
+}

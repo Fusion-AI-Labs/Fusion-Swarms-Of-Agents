@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fusion Swarms Of Agents Companion",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Always-ready access to your Fusion Swarms Of Agents AI assistant.",
   "icons": {
     "16": "icons/icon16.png",
@@ -15,12 +15,14 @@
   "permissions": [
     "activeTab",
     "contextMenus",
-    "tabs"
+    "tabs",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "http://localhost:5000/*"
   ],
   "action": {
-    "default_title": "Open Fusion Swarms Of Agents"
+    "default_popup": "popup.html",
+    "default_title": "Fusion Swarms Of Agents"
   }
 }
