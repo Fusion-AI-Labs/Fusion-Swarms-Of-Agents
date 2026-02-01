@@ -741,7 +741,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /*
- * A0 Chat UI
+ * Fusion Swarms Chat UI
  *
  * Unified sidebar layout:
  * - Both Chats and Tasks lists are always visible in a vertical layout

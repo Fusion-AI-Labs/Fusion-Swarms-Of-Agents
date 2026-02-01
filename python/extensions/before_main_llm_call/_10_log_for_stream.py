@@ -20,7 +20,7 @@ class LogForStream(Extension):
             )
 
 def build_heading(agent, text: str, icon: str = "network_intelligence"):
-    # Include agent identifier for all agents (A0:, A1:, A2:, etc.)
+    # Include agent identifier for all agents (FS0:, FS1:, FS2:, etc.)
     agent_prefix = f"{agent.agent_name}: "
     return f"icon://{icon} {agent_prefix}{text}"
 

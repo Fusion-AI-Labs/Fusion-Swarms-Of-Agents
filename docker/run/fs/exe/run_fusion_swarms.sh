@@ -1,7 +1,7 @@
 #!/bin/bash
 
 . "/ins/setup_venv.sh" "$@"
-. "/ins/copy_A0.sh" "$@"
+. "/ins/copy_fusion_swarms.sh" "$@"
 
 python /fs/prepare.py --dockerized=true
 # python /fs/preload.py --dockerized=true # no need to run preload if it's done during container build

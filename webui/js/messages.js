@@ -109,7 +109,7 @@ export function setMessage(id, type, heading, content, temp, kvps = null, timest
     return processStepElement;
   }
 
-  // For main agent (A0) response, embed the current process group and mark as complete
+  // For main agent (root) response, embed the current process group and mark as complete
   if (type === "response" && currentProcessGroup) {
     const processGroupToEmbed = currentProcessGroup;
     // Keep currentProcessGroup reference - subsequent process messages go to same group

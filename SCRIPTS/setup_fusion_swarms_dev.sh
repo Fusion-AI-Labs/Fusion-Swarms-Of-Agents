@@ -5,10 +5,10 @@ DOCKER_RUN="${DOCKER_RUN:-0}"
 TARGET_DIR="${TARGET_DIR:-/home/blackarch/Fusion_Swarms_Of_Agents}"
 TARGET_DIR="${TARGET_DIR// /_}"
 
-# setup_agent_zero_dev.sh
+# setup_fusion_swarms_dev.sh
 # Purpose: Clean fusion-swarms remnants, clone development branch, prepare VS Code + python env, optional docker run.
-# Usage: ./setup_agent_zero_dev.sh [--yes] [--docker-run] [--target "path"] [--python 3.12]
-# Example: ./setup_agent_zero_dev.sh --yes --docker-run --target "$HOME/Fusion_Swarms_Of Agents"
+# Usage: ./setup_fusion_swarms_dev.sh [--yes] [--docker-run] [--target "path"] [--python 3.12]
+# Example: ./setup_fusion_swarms_dev.sh --yes --docker-run --target "$HOME/Fusion_Swarms_Of Agents"
 set -euo pipefail
 
 # ----------------------
@@ -92,7 +92,7 @@ if [ "$DO_DRYRUN" = false ]; then
   done
 
   # Remove images that look like fusion-swarms
-  for img in $(docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | awk '$1 ~ /agent0ai\/fusion-swarms|fusion_swarms|fusion-swarms/ {print $2}' | sort -u); do
+  for img in $(docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | awk '$1 ~ /fusionswarms\/fusion-swarms|fusion_swarms|fusion-swarms/ {print $2}' | sort -u); do
     [ -n "$img" ] && { shout "Removing image $img"; docker rmi -f "$img" || true; }
   done
 
