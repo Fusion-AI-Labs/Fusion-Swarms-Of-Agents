@@ -15,17 +15,17 @@ set -euo pipefail
 # Configurable defaults
 # ----------------------
 TARGET_DIR="${TARGET_DIR:-$HOME/Fusion_Swarms_Of Agents}"
-GIT_REPO="${GIT_REPO:-https://github.com/agent0ai/fusion-swarms.git}"
+GIT_REPO="${GIT_REPO:-https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents.git}"
 GIT_BRANCH="${GIT_BRANCH:-development}"
 PYTHON_REQ="${PYTHON_REQ:-3.12}"
-ENV_NAME="${ENV_NAME:-a0-dev}"
-DOCKER_IMAGE="${DOCKER_IMAGE:-agent0ai/fusion-swarms:development}"
+ENV_NAME="${ENV_NAME:-fs-dev}"
+DOCKER_IMAGE="${DOCKER_IMAGE:-fusionswarms/fusion-swarms:development}"
 KEEP_FILES=("AGENTS.md" "user_rules.md" "plan_rules.md")
-DOCKER_CONTAINER_NAME="${DOCKER_CONTAINER_NAME:-fusion_agent_zero_dev}"
+DOCKER_CONTAINER_NAME="${DOCKER_CONTAINER_NAME:-fusion_swarms_dev}"
 WEB_UI_PORT="${WEB_UI_PORT:-5000}"   # used in .vscode and .env; if docker run with -P, we'll show actual assigned host port
 RFC_PASSWORD="${RFC_PASSWORD:-changeme_local_rfc_pw}"  # change as needed
 SSH_HOST_PORT="${SSH_HOST_PORT:-8822}"
-DOCKER_RUN_OPTS="${DOCKER_RUN_OPTS:- -d -P --name $DOCKER_CONTAINER_NAME -v \"$PWD\":/a0 $DOCKER_IMAGE }"
+DOCKER_RUN_OPTS="${DOCKER_RUN_OPTS:- -d -P --name $DOCKER_CONTAINER_NAME -v \"$PWD\":/fs $DOCKER_IMAGE }"
 
 # ----------------------
 # CLI args
@@ -77,14 +77,14 @@ mkdir -p "$TARGET_DIR"
 # 1) Clean leftover docker artifacts (Fusion Swarms Of Agents images/containers)
 # ----------------------
 shout "Cleaning Docker images/containers tied to Fusion Swarms Of Agents (match patterns)"
-CLEAN_PATTERNS=("fusion-swarms" "agent0ai/fusion-swarms" "fusion_agent_zero" "fusion_agent_zero_dev" "fusion-swarms-local")
+CLEAN_PATTERNS=("fusion-swarms" "fusionswarms/fusion-swarms" "fusion_swarms" "fusion_swarms_dev" "fusion-swarms-local")
 
 # list matching containers
 echo "Containers that match patterns (will be stopped+removed):"
 docker ps -a --format '{{.ID}}\t{{.Names}}\t{{.Image}}' | sed -n '1,200p' | awk -v pat="$(IFS="|"; echo "${CLEAN_PATTERNS[*]}")" '$0 ~ pat {print $0}' || true
 
 if [ "$DO_DRYRUN" = false ]; then
-  for cid in $(docker ps -aq --filter "name=fusion-swarms" --filter "name=fusion_agent_zero" --filter "ancestor=agent0ai/fusion-swarms" 2>/dev/null || true); do
+  for cid in $(docker ps -aq --filter "name=fusion-swarms" --filter "name=fusion_swarms" --filter "ancestor=fusionswarms/fusion-swarms" 2>/dev/null || true); do
     if [ -n "$cid" ]; then
       shout "Stopping & removing container $cid"
       docker rm -f "$cid" || true
@@ -92,7 +92,7 @@ if [ "$DO_DRYRUN" = false ]; then
   done
 
   # Remove images that look like fusion-swarms
-  for img in $(docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | awk '$1 ~ /agent0ai\/fusion-swarms|fusion_agent_zero|fusion-swarms/ {print $2}' | sort -u); do
+  for img in $(docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | awk '$1 ~ /agent0ai\/fusion-swarms|fusion_swarms|fusion-swarms/ {print $2}' | sort -u); do
     [ -n "$img" ] && { shout "Removing image $img"; docker rmi -f "$img" || true; }
   done
 
@@ -255,7 +255,7 @@ echo "Wrote $ENVFILE"
 cat > tmp/settings.json <<EOF
 {
   "version": "v0.9.7",
-  "agent_profile": "agent0",
+  "agent_profile": "fusion_swarms",
   "update_check_enabled": false,
   "chat_model_provider": "ollama",
   "chat_model_api_base": "http://host.docker.internal:11434",
@@ -265,16 +265,16 @@ cat > tmp/settings.json <<EOF
   "util_model_name": "llama3.2:latest"
 }
 EOF
-echo "Wrote tmp/settings.json (will be used by container if /a0 mounted)"
+echo "Wrote tmp/settings.json (will be used by container if /fs mounted)"
 
 # ----------------------
 # 7) Optional: run Docker instance mapped to local folder
 # ----------------------
 if [ "$DO_DOCKER_RUN" = true ]; then
-  shout "Running Docker container (development image) and mounting workspace -> /a0"
+  shout "Running Docker container (development image) and mounting workspace -> /fs"
   cd "$TARGET_DIR"
   if [ "$DO_DRYRUN" = true ]; then
-    echo "(dry-run) docker run -d -P --name $DOCKER_CONTAINER_NAME -v \"$PWD\":/a0 $DOCKER_IMAGE"
+    echo "(dry-run) docker run -d -P --name $DOCKER_CONTAINER_NAME -v \"$PWD\":/fs $DOCKER_IMAGE"
   else
     # pull image first if missing
     if ! docker image inspect "$DOCKER_IMAGE" >/dev/null 2>&1; then
@@ -306,7 +306,7 @@ cat <<'NEXT'
 
 2) In VS Code:
    - Select Python interpreter:
-     - If you used Conda: choose the 'conda: a0-dev' environment
+     - If you used Conda: choose the 'conda: fs-dev' environment
      - If you used venv: choose the interpreter at ./ .venv/bin/python
    - Reload window if the editor shows missing imports.
 
@@ -345,7 +345,7 @@ cat <<'NEXT'
 
 7) Telemetry / update checks:
    - tmp/settings.json sets "update_check_enabled": false and chat_model_provider to ollama so local models are used.
-   - If you prefer not to mount /a0 into docker, edit .env and tmp/settings.json accordingly.
+   - If you prefer not to mount /fs into docker, edit .env and tmp/settings.json accordingly.
 
 8) If you need to fully remove Docker after testing:
        docker rm -f ${DOCKER_CONTAINER_NAME}

@@ -193,7 +193,7 @@ const model = {
         window.open("https://fusion-swarms.ai", "_blank");
         break;
       case "github":
-        window.open("https://github.com/agent0ai/fusion-swarms", "_blank");
+        window.open("https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents", "_blank");
         break;
     }
   },

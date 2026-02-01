@@ -1,6 +1,6 @@
-# Use the pre-built base image for A0
+# Use the pre-built base image for Fusion Swarms
 # FROM fusion-swarms-base:local
-FROM agent0ai/fusion-swarms-base:latest
+FROM fusionswarms/fusion-swarms-base:latest
 
 # Check if the argument is provided, else throw an error
 ARG BRANCH
@@ -13,13 +13,13 @@ COPY ./fs/ /
 # pre installation steps
 RUN bash /ins/pre_install.sh $BRANCH
 
-# install A0
+# install Fusion Swarms
 RUN bash /ins/install_A0.sh $BRANCH
 
 # install additional software
 RUN bash /ins/install_additional.sh $BRANCH
 
-# cleanup repo and install A0 without caching, this speeds up builds
+# cleanup repo and install Fusion Swarms without caching, this speeds up builds
 ARG CACHE_DATE=none
 RUN echo "cache buster $CACHE_DATE" && bash /ins/install_A02.sh $BRANCH
 

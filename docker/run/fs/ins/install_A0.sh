@@ -20,7 +20,7 @@ if [ "$BRANCH" = "local" ]; then
 else
     # For other branches, clone from GitHub
     echo "Cloning repository from branch $BRANCH..."
-    git clone -b "$BRANCH" "https://github.com/agent0ai/fusion-swarms" "/git/fusion-swarms" || {
+    git clone -b "$BRANCH" "https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents" "/git/fusion-swarms" || {
         echo "CRITICAL ERROR: Failed to clone repository. Branch: $BRANCH"
         exit 1
     }
@@ -34,7 +34,7 @@ fi
 # # Install some packages in specific variants
 # pip install torch --index-url https://download.pytorch.org/whl/cpu
 
-# Install remaining A0 python packages
+# Install remaining Fusion Swarms python packages
 uv pip install -r /git/fusion-swarms/requirements.txt
 # override for packages that have unnecessarily strict dependencies
 uv pip install -r /git/fusion-swarms/requirements2.txt
@@ -42,5 +42,5 @@ uv pip install -r /git/fusion-swarms/requirements2.txt
 # install playwright
 bash /ins/install_playwright.sh "$@"
 
-# Preload A0
+# Preload Fusion Swarms
 python /git/fusion-swarms/preload.py --dockerized=true

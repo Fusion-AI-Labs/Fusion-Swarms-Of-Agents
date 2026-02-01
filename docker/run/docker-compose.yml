@@ -1,7 +1,7 @@
 services:
   fusion-swarms:
     container_name: fusion-swarms
-    image: agent0ai/fusion-swarms:latest
+    image: fusionswarms/fusion-swarms:latest
     volumes:
       - ./fusion-swarms:/fs
     ports:
