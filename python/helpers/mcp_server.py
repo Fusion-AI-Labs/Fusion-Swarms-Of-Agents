@@ -65,7 +65,7 @@ This tool is used to send a message to the remote Fusion Swarms Of Agents Instan
     name="send_message",
     description=SEND_MESSAGE_DESCRIPTION,
     tags={
-        "agent_zero",
+        "fusion_swarms",
         "chat",
         "remote",
         "communication",
@@ -193,7 +193,7 @@ Always use this tool to finish persistent chat conversations with remote Fusion 
     name="finish_chat",
     description=FINISH_CHAT_DESCRIPTION,
     tags={
-        "agent_zero",
+        "fusion_swarms",
         "chat",
         "remote",
         "communication",

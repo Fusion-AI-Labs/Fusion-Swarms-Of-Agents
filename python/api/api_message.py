@@ -81,7 +81,7 @@ class ApiMessage(ApiHandler):
                 return Response('{"error": "Context not found"}', status=404, mimetype="application/json")
 
             # Validation: if agent profile is provided, it must match the exising
-            if agent_profile and context.agent0.config.profile != agent_profile:
+            if agent_profile and context.root_agent.config.profile != agent_profile:
                 return Response('{"error": "Cannot override agent profile on existing context"}', status=400, mimetype="application/json")
             
 

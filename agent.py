@@ -90,7 +90,7 @@ class AgentContext:
         self.last_message = last_message or datetime.now(timezone.utc)
 
         # initialize agent at last (context is complete now)
-        self.agent0 = agent0 or Agent(0, self.config, self)
+        self.root_agent = agent0 or Agent(0, self.config, self)
 
     @staticmethod
     def get(id: str):
@@ -217,7 +217,7 @@ class AgentContext:
     def reset(self):
         self.kill_process()
         self.log.reset()
-        self.agent0 = Agent(0, self.config, self)
+        self.root_agent = Agent(0, self.config, self)
         self.streaming_agent = None
         self.paused = False
 
@@ -228,7 +228,7 @@ class AgentContext:
         return self.task
 
     def get_agent(self):
-        return self.streaming_agent or self.agent0
+        return self.streaming_agent or self.root_agent
 
     def communicate(self, msg: "UserMessage", broadcast_level: int = 1):
         self.paused = False  # unpause if paused
