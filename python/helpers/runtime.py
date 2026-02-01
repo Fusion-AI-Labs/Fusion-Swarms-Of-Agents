@@ -75,10 +75,11 @@ def get_runtime_id() -> str:
 
 
 def get_persistent_id() -> str:
-    id = dotenv.get_dotenv_value("A0_PERSISTENT_RUNTIME_ID")
+    # Check new FS_ prefix first, fall back to legacy A0_ prefix
+    id = dotenv.get_dotenv_value("FS_PERSISTENT_RUNTIME_ID") or dotenv.get_dotenv_value("A0_PERSISTENT_RUNTIME_ID")
     if not id:
         id = secrets.token_hex(16)
-        dotenv.save_dotenv_value("A0_PERSISTENT_RUNTIME_ID", id)
+    dotenv.save_dotenv_value("FS_PERSISTENT_RUNTIME_ID", id)
     return id
 
 
