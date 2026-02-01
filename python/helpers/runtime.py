@@ -97,22 +97,29 @@ async def call_development_function(
     func: Union[Callable[..., T], Callable[..., Awaitable[T]]], *args, **kwargs
 ) -> T:
     if is_development():
-        url = _get_rfc_url()
-        password = _get_rfc_password()
-        # Normalize path components to build a valid Python module path across OSes
-        module_path = Path(
-            files.deabsolute_path(func.__code__.co_filename)
-        ).with_suffix("")
-        module = ".".join(module_path.parts)  # __module__ is not reliable
-        result = await rfc.call_rfc(
-            url=url,
-            password=password,
-            module=module,
-            function_name=func.__name__,
-            args=list(args),
-            kwargs=kwargs,
-        )
-        return cast(T, result)
+        try:
+            url = _get_rfc_url()
+            password = _get_rfc_password()
+            # Normalize path components to build a valid Python module path across OSes
+            module_path = Path(
+                files.deabsolute_path(func.__code__.co_filename)
+            ).with_suffix("")
+            module = ".".join(module_path.parts)  # __module__ is not reliable
+            result = await rfc.call_rfc(
+                url=url,
+                password=password,
+                module=module,
+                function_name=func.__name__,
+                args=list(args),
+                kwargs=kwargs,
+            )
+            return cast(T, result)
+        except Exception:
+            # No RFC password or RFC unavailable — fall back to direct call
+            if inspect.iscoroutinefunction(func):
+                return await func(*args, **kwargs)
+            else:
+                return func(*args, **kwargs)  # type: ignore
     else:
         if inspect.iscoroutinefunction(func):
             return await func(*args, **kwargs)

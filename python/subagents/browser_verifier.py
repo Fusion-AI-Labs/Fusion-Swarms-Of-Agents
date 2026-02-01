@@ -37,7 +37,7 @@ class BrowserVerifier(BaseSubagent):
 
     async def execute(self, task: str, **kwargs) -> SubagentResult:
         """Execute browser verification tests."""
-        url = kwargs.get("url", "http://localhost:5000")
+        url = kwargs.get("url", "http://localhost:9009")
         checks = kwargs.get("checks", ["load", "screenshot", "accessibility", "console"])
         self.log(f"Verifying: {url} checks={checks}")
 

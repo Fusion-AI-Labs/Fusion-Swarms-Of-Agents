@@ -15,7 +15,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest
 import requests
 
-BASE_URL = os.environ.get("FUSION_BASE_URL", "http://localhost:5000")
+BASE_URL = os.environ.get("FUSION_BASE_URL", "http://localhost:9009")
 
 
 class FusionTestClient:

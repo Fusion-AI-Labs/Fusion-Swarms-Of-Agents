@@ -19,7 +19,7 @@
     "nativeMessaging"
   ],
   "host_permissions": [
-    "http://localhost:5000/*"
+    "http://localhost:9009/*"
   ],
   "action": {
     "default_popup": "popup.html",

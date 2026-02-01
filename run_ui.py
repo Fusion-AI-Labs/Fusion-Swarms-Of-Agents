@@ -44,12 +44,37 @@ webapp.config.update(
     SESSION_COOKIE_NAME="session_" + runtime.get_runtime_id(),  # bind the session cookie name to runtime id to prevent session collision on same host
     SESSION_COOKIE_SAMESITE="Strict",
     SESSION_PERMANENT=True,
-    PERMANENT_SESSION_LIFETIME=timedelta(days=1)
+    PERMANENT_SESSION_LIFETIME=timedelta(days=1),
+    MAX_CONTENT_LENGTH=10 * 1024 * 1024 * 1024,  # 10 GB max request body
 )
 
 # Enable CORS for all routes and origins
 from flask_cors import CORS
 CORS(webapp, resources={r"/*": {"origins": "*"}})
+
+# Enable gzip compression for JSON/text responses to reduce transfer size
+import gzip as _gzip
+@webapp.after_request
+def compress_response(response):
+    if (response.content_length and response.content_length < 500):
+        return response
+    if 'gzip' not in (request.headers.get('Accept-Encoding', '')):
+        return response
+    if 'gzip' in (response.headers.get('Content-Encoding') or ''):
+        return response
+    content_type = response.content_type or ''
+    if any(t in content_type for t in ['json', 'text', 'javascript', 'css', 'html', 'xml']):
+        try:
+            data = response.get_data()
+            if len(data) > 500:
+                compressed = _gzip.compress(data, compresslevel=1)  # fast compression
+                response.set_data(compressed)
+                response.headers['Content-Encoding'] = 'gzip'
+                response.headers['Content-Length'] = len(compressed)
+                response.headers['Vary'] = 'Accept-Encoding'
+        except Exception:
+            pass
+    return response
 
 # Import and Initialize AutomationAPI
 from python.api.automation import AutomationAPI
@@ -58,7 +83,16 @@ AutomationAPI(webapp)
 # Initialize SocketIO
 # Use threading mode which supports WebSockets via simple-websocket if installed,
 # and is compatible with Flask's async route handling (via asgiref)
-socketio = socket_handler.init_socketio(webapp, async_mode='threading', cors_allowed_origins='*', ping_timeout=60)
+socketio = socket_handler.init_socketio(
+    webapp,
+    async_mode='threading',
+    cors_allowed_origins='*',
+    ping_timeout=20,               # detect dead connections faster (was 60)
+    ping_interval=5,               # keep-alive every 5s to hold the connection open
+    max_http_buffer_size=10 * 1024 * 1024 * 1024,  # 10 GB max message size
+    logger=False,
+    engineio_logger=False,
+)
 
 # Import socket_io module to register event handlers
 import python.api.socket_io
@@ -307,24 +341,23 @@ def run():
         "/a2a": ASGIMiddleware(app=fasta2a_server.DynamicA2AProxy.get_instance()),  # type: ignore
     }
 
-    app = DispatcherMiddleware(webapp, middleware_routes)  # type: ignore
-    app.debug = False # satisfy flask-socketio requirements
+    # Save the SocketIO middleware that was set by init_socketio
+    socketio_mw = webapp.wsgi_app  # This is _SocketIOMiddleware wrapping Flask
+    # Get the inner Flask WSGI app that SocketIO wraps
+    inner_wsgi = socketio_mw.wsgi_app if hasattr(socketio_mw, 'wsgi_app') else socketio_mw
+    # Apply DispatcherMiddleware to the inner app (for /mcp and /a2a routes)
+    dispatcher = DispatcherMiddleware(inner_wsgi, middleware_routes)  # type: ignore
+    # Put SocketIO middleware back on the outside so it catches WebSocket upgrades first
+    socketio_mw.wsgi_app = dispatcher
+    webapp.wsgi_app = socketio_mw
 
     PrintStyle().debug(f"Starting server at http://{host}:{port} ...")
 
     # Start init_a0 in a background thread when server starts
     init_a0()
 
-    # run the server
-    from werkzeug.serving import run_simple
-    run_simple(
-        hostname=host,
-        port=port,
-        application=app,
-        use_reloader=False,
-        use_debugger=False,
-        threaded=True
-    )
+    # run the server using socketio.run() so WebSocket upgrades work
+    socketio.run(webapp, host=host, port=port, use_reloader=False, allow_unsafe_werkzeug=True)
 
 
 def init_a0():

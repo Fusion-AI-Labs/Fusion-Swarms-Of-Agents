@@ -73,42 +73,42 @@
                 <div class="welcome-capabilities">
                     <h3 class="welcome-cap-heading">What Fusion Swarms Can Do</h3>
                     <div class="welcome-cap-grid">
-                        <div class="welcome-cap-item">
+                        <div class="welcome-cap-item welcome-cap-clickable" @click="$store.dashboardNav.navigate('blackarch')">
                             <span class="material-symbols-outlined" style="color: #3B82F6;">terminal</span>
                             <div>
                                 <strong>BlackArch Arsenal</strong>
                                 <span>2,850+ security tools, 39 categories, root access</span>
                             </div>
                         </div>
-                        <div class="welcome-cap-item">
+                        <div class="welcome-cap-item welcome-cap-clickable" @click="$store.dashboardNav.navigate('tools')">
                             <span class="material-symbols-outlined" style="color: #8B5CF6;">code</span>
                             <div>
                                 <strong>Programming</strong>
                                 <span>Python, Node.js, Bash, Rust — data science to ML</span>
                             </div>
                         </div>
-                        <div class="welcome-cap-item">
+                        <div class="welcome-cap-item welcome-cap-clickable" @click="$store.dashboardNav.navigate('agents')">
                             <span class="material-symbols-outlined" style="color: #10B981;">hub</span>
                             <div>
                                 <strong>Swarm Intelligence</strong>
                                 <span>Spawn subordinate agents, delegate, orchestrate</span>
                             </div>
                         </div>
-                        <div class="welcome-cap-item">
+                        <div class="welcome-cap-item welcome-cap-clickable" @click="$store.dashboardNav.navigate('memory')">
                             <span class="material-symbols-outlined" style="color: #F59E0B;">memory</span>
                             <div>
                                 <strong>Memory & Knowledge</strong>
                                 <span>Persistent memory, RAG, vector embeddings</span>
                             </div>
                         </div>
-                        <div class="welcome-cap-item">
+                        <div class="welcome-cap-item welcome-cap-clickable" @click="$store.dashboardNav.navigate('voice')">
                             <span class="material-symbols-outlined" style="color: #F43F5E;">visibility</span>
                             <div>
                                 <strong>Multimodal</strong>
                                 <span>Vision, documents, voice (STT/TTS), secrets</span>
                             </div>
                         </div>
-                        <div class="welcome-cap-item">
+                        <div class="welcome-cap-item welcome-cap-clickable" @click="$store.dashboardNav.navigate('mcp')">
                             <span class="material-symbols-outlined" style="color: #06B6D4;">extension</span>
                             <div>
                                 <strong>Integrations</strong>
@@ -278,6 +278,13 @@
             transition: border-color 0.2s;
         }
         .welcome-cap-item:hover {
+            border-color: var(--color-primary);
+        }
+        .welcome-cap-clickable {
+            cursor: pointer;
+        }
+        .welcome-cap-clickable:hover {
+            background: var(--color-background-hover);
             border-color: var(--color-primary);
         }
         .welcome-cap-item .material-symbols-outlined {

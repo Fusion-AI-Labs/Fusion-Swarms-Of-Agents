@@ -1,4 +1,4 @@
-const SERVER_URL = "http://localhost:5000";
+const SERVER_URL = "http://localhost:9009";
 const HEALTH_URL = SERVER_URL + "/health";
 const RESTART_URL = SERVER_URL + "/restart";
 
@@ -59,18 +59,10 @@ serverBtn.addEventListener("click", async () => {
   if (working) return;
 
   if (serverOnline) {
-    // Stop = restart the server process (it will go down, then come back)
+    // Stop the server via native messaging (force kill port)
     setWorking("Stopping...");
-    try {
-      await fetch(RESTART_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{}",
-        signal: AbortSignal.timeout(5000),
-      });
-    } catch {
-      // Expected — server dies before responding
-    }
+    // Fire-and-forget: don't await, the response may arrive after the port closes
+    chrome.runtime.sendMessage({ action: "stopServer" }).catch(() => {});
     // Wait a moment, then check health
     setTimeout(async () => {
       working = false;
@@ -79,11 +71,8 @@ serverBtn.addEventListener("click", async () => {
   } else {
     // Server is offline — try to start it via native messaging
     setWorking("Starting...");
-    try {
-      await chrome.runtime.sendMessage({ action: "startServer" });
-    } catch {
-      // Fallback: nothing we can do from the extension alone
-    }
+    // Fire-and-forget: don't await, the response may arrive after the port closes
+    chrome.runtime.sendMessage({ action: "startServer" }).catch(() => {});
     // Poll for server to come up
     let attempts = 0;
     const poll = setInterval(async () => {

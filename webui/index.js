@@ -37,7 +37,14 @@ let socket = null;
 
 function initSocket() {
   if (typeof io !== 'undefined') {
-    socket = io();
+    socket = io({
+      transports: ['websocket'],       // skip polling, connect via WebSocket directly
+      upgrade: false,                   // don't fall back to polling
+      reconnectionDelay: 500,           // reconnect fast on drop
+      reconnectionDelayMax: 2000,       // cap reconnect backoff at 2s
+      timeout: 5000,                    // connection timeout 5s
+      forceNew: false,                  // reuse existing connection
+    });
     window._fusionSocket = socket; // expose for standby mode
 
     socket.on('connect', () => {

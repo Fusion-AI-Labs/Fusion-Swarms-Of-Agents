@@ -201,11 +201,11 @@
 
   /* ---- Dropdown group ---- */
   .dnav-group {
-    margin-bottom: 2px;
+    margin-bottom: 4px;
   }
 
   .dnav-group:first-child {
-    margin-top: 0.5rem;
+    margin-top: 1.5rem;
   }
 
   /* ---- Dropdown button (the group header) ---- */
@@ -214,22 +214,24 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 0.35rem 0.65rem;
-    border: none;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
     border-radius: 6px;
-    background: transparent;
+    background: var(--color-input);
     color: var(--color-text, #e2e8f0);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    gap: 8px;
+    transition: all 0.2s ease;
     user-select: none;
   }
 
   .dnav-dropdown-btn:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    background: var(--color-background-hover);
+    border-color: var(--color-primary);
   }
 
   .dnav-dropdown-label {

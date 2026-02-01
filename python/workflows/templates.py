@@ -115,7 +115,7 @@ def _create_monitoring_check() -> Workflow:
     """Monitoring: health check -> alert on failure."""
     wf = Workflow(name="Health Monitor", description="Periodic health checks with alerts")
     check = WorkflowNode(id="check", type="http", name="Health Check", config={
-        "url": "http://localhost:5000/health", "method": "GET", "timeout": 10,
+        "url": "http://localhost:9009/health", "method": "GET", "timeout": 10,
     })
     alert = WorkflowNode(id="alert", type="code", name="Alert", config={
         "language": "python", "code": "print('ALERT: Health check failed!')"

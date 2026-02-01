@@ -132,13 +132,18 @@ const model = {
       await sendJsonData("/chat_reset", {
         context
       });
-      
+
       // Increment reset counter
       if (typeof globalThis.resetCounter === 'number') {
         globalThis.resetCounter = globalThis.resetCounter + 1;
       }
-      
-      updateAfterScroll();
+
+      // Immediately clear the chat history DOM so the user sees instant feedback
+      const chatHistoryEl = document.getElementById("chat-history");
+      if (chatHistoryEl) chatHistoryEl.innerHTML = "";
+
+      // Trigger an immediate poll to sync with backend state
+      triggerPoll();
     } catch (e) {
       toastFetchError("Error resetting chat", e);
     }

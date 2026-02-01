@@ -17,7 +17,7 @@
 
     <div id="logo-container">
       <a href="https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents" target="_blank" rel="noopener noreferrer">
-        <img src="/splash_images/seq_0_0.png" alt="a0" width="22" height="22"
+        <img src="/splash_images/seq_0_0.png" alt="Fusion Swarms" width="22" height="22"
           x-init="$store.sidebar.animateSidebarLogo($el)">
       </a>
     </div>
@@ -64,14 +64,25 @@
       transform: scaleY(0.8);
     }
 
+    /*
+     * LOGO PLACEMENT — DO NOT MOVE
+     * The logo sits on the same row as the hamburger menu button and is
+     * horizontally aligned directly above the scheduler button in the
+     * quick-actions toolbar.
+     *
+     * Measurements (manually tuned, sidebar width = 280px):
+     *   left:   6.75rem  — centers logo above the 3rd toolbar button (scheduler)
+     *   top:    calc(var(--spacing-md) - 1rem) — same row as hamburger
+     *   height: calc(2.6rem + 30px) — (set on #logo-container img)
+     */
     #logo-container {
       display: -webkit-flex;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: fixed;
-      left: 4.6rem;
-      top: var(--spacing-md);
+      left: 6.75rem;                          /* above scheduler button */
+      top: calc(var(--spacing-md) - 1rem);    /* same row as hamburger  */
       z-index: 1004;
       -webkit-transition: margin-left var(--transition-speed) ease-in-out;
       transition: margin-left var(--transition-speed) ease-in-out;
@@ -85,7 +96,7 @@
     #logo-container img {
       border-radius: var(--spacing-xs);
       width: auto;
-      height: 2.6rem;
+      height: calc(2.6rem + 30px);
       -webkit-transition: filter 0.3s ease;
       transition: filter 0.3s ease;
     }
@@ -105,7 +116,6 @@
       #logo-container {
         -webkit-transition: all 0.3s ease;
         transition: all 0.3s ease;
-        z-index: 1004;
       }
     }
   </style>

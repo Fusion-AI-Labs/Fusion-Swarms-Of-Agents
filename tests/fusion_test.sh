@@ -5,7 +5,7 @@
 # Don't exit on first error - we want to run all tests
 set +e
 
-BASE_URL="${FUSION_BASE_URL:-http://localhost:5000}"
+BASE_URL="${FUSION_BASE_URL:-http://localhost:9009}"
 RUST_WS_PORT="${RUST_WEBSOCKET_PORT:-5679}"
 ORIGIN="$BASE_URL"
 

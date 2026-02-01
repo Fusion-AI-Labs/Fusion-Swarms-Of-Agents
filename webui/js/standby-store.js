@@ -37,7 +37,7 @@ async function _doPowerDown(store) {
   try {
     // Use backend proxy (same-origin, no CORS issues)
     // Falls back to direct Ollama if backend unavailable
-    console.log("[Standby] Requesting model power-down via backend...");
+    // Silent — only log if models were actually unloaded
 
     let resp;
     try {
@@ -53,10 +53,12 @@ async function _doPowerDown(store) {
       store._poweredDownModels = data.unloaded || [];
       const vram = data.vram_freed_bytes || 0;
       const ram = data.ram_freed_bytes || 0;
-      console.log(
-        `[Standby] Done — unloaded ${store._poweredDownModels.length} model(s), ` +
-        `freed ~${Math.round(vram / 1048576)}MB VRAM, ~${Math.round(ram / 1048576)}MB RAM`
-      );
+      if (store._poweredDownModels.length > 0) {
+        console.log(
+          `[Standby] Done — unloaded ${store._poweredDownModels.length} model(s), ` +
+          `freed ~${Math.round(vram / 1048576)}MB VRAM, ~${Math.round(ram / 1048576)}MB RAM`
+        );
+      }
       return;
     }
 
@@ -202,8 +204,6 @@ const model = {
   _powerDownModels() {
     if (this.modelsPoweredDown) return;
     this.modelsPoweredDown = true;
-
-    console.log("[Standby] Powering down running models to free GPU/RAM");
 
     // Capture store ref — 'this' may not survive inside async chains
     // with the Alpine proxy, so we use the module-level _powerDown helper.

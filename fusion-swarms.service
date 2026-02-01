@@ -6,7 +6,7 @@ After=network.target
 Type=simple
 User=blackarch
 WorkingDirectory=/run/media/blackarch/My_System_Backup/0_Fusion_Swarms_Of_Agents
-ExecStart=/usr/bin/python3 run_ui.py --host 0.0.0.0 --port 5000
+ExecStart=/home/blackarch/.pyenv/versions/3.12.8/bin/python run_ui.py --host 0.0.0.0 --port 9009
 Restart=always
 RestartSec=5
 Environment=PYTHONUNBUFFERED=1

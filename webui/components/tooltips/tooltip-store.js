@@ -30,10 +30,17 @@ function ensureBootstrapTooltip(element) {
   element.setAttribute("data-bs-toggle", "tooltip");
   element.setAttribute("data-bs-trigger", "hover");
   element.setAttribute("data-bs-tooltip-initialized", "true");
-  new bs.Tooltip(element, {
+  const tooltip = new bs.Tooltip(element, {
     delay: { show: 0, hide: 0 },
     trigger: "hover",
   });
+
+  // Patch: guard against null tip element during in-flight animations
+  // when the parent DOM node is removed before the show() callback fires.
+  const origShow = tooltip.show.bind(tooltip);
+  tooltip.show = function () {
+    try { origShow(); } catch { /* element removed mid-animation */ }
+  };
 }
 
 function initBootstrapTooltips(root = document) {
@@ -65,7 +72,13 @@ function observeBootstrapTooltips() {
           tooltipElements.forEach((el) => {
             const instance = globalThis.bootstrap?.Tooltip?.getInstance(el);
             if (instance) {
-              instance.dispose();
+              try {
+                instance.hide();
+                instance.dispose();
+              } catch {
+                // Tooltip may already be in a partial state if a show()
+                // animation was in-flight when the element was removed.
+              }
             }
           });
         });

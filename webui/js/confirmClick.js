@@ -65,6 +65,9 @@ function resetButton(button, state) {
   }
 }
 
+// Expose globally so Alpine expressions can always resolve it
+globalThis.confirmClick = confirmClick;
+
 // Register Alpine magic helper
 export function registerAlpineMagic() {
   if (globalThis.Alpine) {

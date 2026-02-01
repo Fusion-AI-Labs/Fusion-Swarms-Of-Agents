@@ -73,7 +73,7 @@ TOOL_EXAMPLES: Dict[str, List[Dict[str, Any]]] = {
     "fusion_browser": [
         {
             "description": "Take a screenshot",
-            "input": {"method": "screenshot", "url": "http://localhost:5000"},
+            "input": {"method": "screenshot", "url": "http://localhost:9009"},
             "expected_output": {"screenshot_path": "/tmp/screenshot.png"},
         },
         {

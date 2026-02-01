@@ -56,7 +56,7 @@ class DeploymentManager:
     def __init__(self, project_root: str = "."):
         self.project_root = project_root
         self.environments: Dict[str, Environment] = {
-            "dev": Environment(name="dev", port=5000, docker_tag="dev"),
+            "dev": Environment(name="dev", port=9009, docker_tag="dev"),
             "staging": Environment(name="staging", port=5001, docker_tag="staging"),
             "prod": Environment(name="prod", port=80, docker_tag="latest"),
         }
