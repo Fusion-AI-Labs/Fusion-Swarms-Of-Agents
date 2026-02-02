@@ -73,11 +73,11 @@ function observeBootstrapTooltips() {
             const instance = globalThis.bootstrap?.Tooltip?.getInstance(el);
             if (instance) {
               try {
-                instance.hide();
+                // Just dispose, don't hide() as element is already removed
+                // calling hide() on removed element can cause Bootstrap errors
                 instance.dispose();
               } catch {
-                // Tooltip may already be in a partial state if a show()
-                // animation was in-flight when the element was removed.
+                // Ignore errors during disposal of removed elements
               }
             }
           });

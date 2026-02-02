@@ -475,6 +475,10 @@ export async function poll() {
 globalThis.poll = poll;
 
 function afterMessagesUpdate(logs) {
+  // Only speak from poll if socket is NOT connected
+  // to avoid double-speaking (socket event + poll)
+  if (socket && socket.connected) return;
+
   if (localStorage.getItem("speech") == "true") {
     speakMessages(logs);
   }
