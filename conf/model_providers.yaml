@@ -33,6 +33,16 @@ chat:
   deepseek:
     name: DeepSeek
     litellm_provider: deepseek
+  moonshot:
+    name: Moonshot AI (Kimi)
+    litellm_provider: openai
+    kwargs:
+      api_base: https://api.moonshot.ai/v1
+  kimi:
+    name: Kimi AI
+    litellm_provider: openai
+    kwargs:
+      api_base: https://api.moonshot.ai/v1
   github_copilot:
     name: GitHub Copilot
     litellm_provider: github_copilot

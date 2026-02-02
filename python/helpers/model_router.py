@@ -126,8 +126,10 @@ class ModelRouter:
         self._route_cache: Dict[str, tuple] = {}  # sig -> (model_name, timestamp)
         self._cache_ttl_s = 60.0
         self._register_defaults()
-        self._discover_local_models()
-        self._discover_moonshot_models()
+        # Run discovery in background threads to avoid blocking the event loop
+        import threading
+        threading.Thread(target=self._discover_local_models, daemon=True).start()
+        threading.Thread(target=self._discover_moonshot_models, daemon=True).start()
 
     def _discover_moonshot_models(self):
         """Discover models from Moonshot AI API."""
@@ -144,8 +146,8 @@ class ModelRouter:
 
             import requests
             headers = {"Authorization": f"Bearer {api_key}"}
-            # Use standard OpenAI-compatible endpoints
-            resp = requests.get("https://api.moonshot.ai/v1/models", headers=headers, timeout=3.0)
+            # Use standard OpenAI-compatible endpoints (short timeout to avoid blocking startup)
+            resp = requests.get("https://api.moonshot.ai/v1/models", headers=headers, timeout=1.5)
             if resp.status_code == 200:
                 data = resp.json()
                 for model in data.get("data", []):

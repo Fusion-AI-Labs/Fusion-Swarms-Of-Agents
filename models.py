@@ -900,11 +900,12 @@ def _adjust_call_args(provider_name: str, model_name: str, kwargs: dict):
     if provider_name == "other":
         provider_name = "openai"
 
-    # Moonshot AI optimizations for faster responses
-    if provider_name == "moonshot":
-        # Increase retries for reliability
-        kwargs.setdefault("num_retries", 5)
-        kwargs.setdefault("timeout", 60)
+    # Moonshot / Kimi AI optimizations for faster responses
+    if provider_name in ("moonshot", "kimi"):
+        # Keep retries low to avoid exponential backoff stacking (was 5, caused 3-5 min delays)
+        kwargs.setdefault("num_retries", 1)
+        kwargs.setdefault("timeout", 120)  # connection + first-byte timeout
+        kwargs.setdefault("stream_timeout", 30)  # max gap between streamed chunks
         # Optimize temperature for faster, more focused responses
         if "temperature" not in kwargs:
             kwargs["temperature"] = 0.3  # Lower temperature = faster, more deterministic
