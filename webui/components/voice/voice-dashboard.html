@@ -1,106 +1,437 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <script type="module">
-    import { store } from "/components/voice/voice-store.js";
-  </script>
-  <link rel="stylesheet" href="/css/voice.css">
-</head>
-<body>
-  <div x-data="{
-    fontSize: 'M',
-    setFontSize(size) {
-      this.fontSize = size;
-      const scales = { S: 0.85, M: 1, L: 1.15, XL: 1.3 };
-      document.documentElement.style.setProperty('--vc-font-scale', scales[size] || 1);
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice & Audio - Fusion Swarms</title>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <style>
+    .voice-visualizer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 40px;
     }
-  }" x-init="$store.voiceStore.init()" x-destroy="$store.voiceStore.destroy()">
-    <template x-if="$store.voiceStore">
-      <div class="voice-dashboard">
-
-        <!-- Header with glassmorphism -->
-        <div class="voice-header">
-          <h2>
-            <span class="material-symbols-outlined">record_voice_over</span>
-            Voice &amp; Companion
-          </h2>
-          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-            <div class="voice-header-status">
-              <span class="voice-badge" :class="$store.voiceStore.voiceReady ? 'voice-badge-ready' : 'voice-badge-offline'">
-                <span class="material-symbols-outlined" x-text="$store.voiceStore.voiceReady ? 'mic' : 'mic_off'"></span>
-                <span x-text="$store.voiceStore.voiceReady ? 'Voice Ready' : 'Voice Offline'"></span>
-              </span>
-              <span class="voice-badge" :class="$store.voiceStore.isListening ? 'voice-badge-active' : ''" x-show="$store.voiceStore.wakeWord.enabled">
-                <span class="material-symbols-outlined">hearing</span>
-                Listening
-              </span>
+    .voice-bar {
+      width: 4px;
+      background: var(--dp-accent-primary);
+      border-radius: 2px;
+      animation: voice-dance 0.5s ease-in-out infinite alternate;
+    }
+    .voice-bar:nth-child(1) { animation-delay: 0ms; height: 30%; }
+    .voice-bar:nth-child(2) { animation-delay: 100ms; height: 50%; }
+    .voice-bar:nth-child(3) { animation-delay: 50ms; height: 70%; }
+    .voice-bar:nth-child(4) { animation-delay: 150ms; height: 90%; }
+    .voice-bar:nth-child(5) { animation-delay: 75ms; height: 100%; }
+    .voice-bar:nth-child(6) { animation-delay: 125ms; height: 80%; }
+    .voice-bar:nth-child(7) { animation-delay: 25ms; height: 60%; }
+    @keyframes voice-dance {
+      0% { opacity: 0.3; transform: scaleY(0.8); }
+      100% { opacity: 1; transform: scaleY(1); }
+    }
+    .dp-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--dp-bg-hover);
+      border-radius: 3px;
+      outline: none;
+    }
+    .dp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--dp-accent-primary);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="dp-app">
+  
+  <main class="dp-main" style="margin-left: 0;" x-data="{ 
+    activeTab: 'tts',
+    isListening: false,
+    ttsEnabled: true,
+    sttEnabled: true,
+    wakeEnabled: false,
+    testText: 'Hello, this is a voice test.'
+  }" x-init="$store.voiceStore?.init()">
+    
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <h1 class="dp-header-title">Voice & Audio</h1>
+        <span class="dp-header-subtitle">TTS / STT / Wake Word Configuration</span>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-ghost" @click="$store.voiceStore?.refresh()">
+          <span class="material-symbols-outlined" :class="$store.voiceStore?.loading ? 'dp-spinner' : ''">refresh</span>
+        </button>
+        <button class="dp-btn dp-btn-primary" @click="$store.voiceStore?.testAudio()">
+          <span class="material-symbols-outlined">play_arrow</span>
+          Test Audio
+        </button>
+      </div>
+    </header>
+    
+    <!-- Content -->
+    <div class="dp-content">
+      
+      <!-- Status Panel -->
+      <div class="dp-card" style="margin-bottom: var(--dp-space-5);">
+        <div class="dp-card-body">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--dp-space-5);">
+            
+            <!-- Voice Status -->
+            <div style="display: flex; align-items: center; gap: var(--dp-space-4);">
+              <div style="position: relative; width: 80px; height: 80px;">
+                <div style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--dp-border-default); display: flex; align-items: center; justify-content: center;"
+                     :style="isListening ? 'border-color: var(--dp-accent-success); box-shadow: 0 0 0 4px rgba(46, 160, 67, 0.2);' : ''">
+                  <span class="material-symbols-outlined" style="font-size: 36px; color: var(--dp-text-secondary);" 
+                        :style="isListening ? 'color: var(--dp-accent-success);' : ''" x-text="isListening ? 'mic' : 'mic_off'">mic_off</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-size: var(--dp-font-lg); font-weight: 600; margin-bottom: 4px;" 
+                     :style="isListening ? 'color: var(--dp-accent-success);' : 'color: var(--dp-text-primary);'" 
+                     x-text="isListening ? 'Listening...' : 'Voice Idle'">Voice Idle</div>
+                <div style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);" 
+                     x-text="isListening ? 'Say &quot;Hey Fusion&quot; to activate' : 'Click mic or enable wake word'">Click mic or enable wake word</div>
+              </div>
             </div>
-            <!-- Font Size Control -->
-            <div class="vc-font-control">
-              <template x-for="s in ['S','M','L','XL']" :key="s">
-                <button class="vc-font-btn"
-                  :class="{'vc-font-active': fontSize === s}"
-                  @click="setFontSize(s)"
-                  x-text="s">
+            
+            <!-- Visualizer -->
+            <div style="flex: 1; max-width: 200px;">
+              <div class="voice-visualizer">
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+              </div>
+            </div>
+            
+            <!-- Quick Metrics -->
+            <div style="display: flex; gap: var(--dp-space-4);">
+              <div style="text-align: center; padding: var(--dp-space-3) var(--dp-space-4); background: var(--dp-bg-elevated); border-radius: 8px; border: 1px solid var(--dp-border-default);">
+                <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); margin-bottom: 4px;">Volume</div>
+                <div style="font-size: var(--dp-font-lg); font-weight: 600; color: var(--dp-accent-primary);">85%</div>
+              </div>
+              <div style="text-align: center; padding: var(--dp-space-3) var(--dp-space-4); background: var(--dp-bg-elevated); border-radius: 8px; border: 1px solid var(--dp-border-default);">
+                <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); margin-bottom: 4px;">Model</div>
+                <div style="font-size: var(--dp-font-lg); font-weight: 600; color: var(--dp-text-success);">Base</div>
+              </div>
+            </div>
+            
+          </div>
+          
+          <!-- Service Toggles -->
+          <div style="display: flex; gap: var(--dp-space-4); margin-top: var(--dp-space-5); padding-top: var(--dp-space-4); border-top: 1px solid var(--dp-border-default);">
+            
+            <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; padding: var(--dp-space-3) var(--dp-space-4); background: var(--dp-bg-elevated); border-radius: 8px; border: 1px solid var(--dp-border-default);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 36px; height: 36px; background: rgba(88, 166, 255, 0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                  <span class="material-symbols-outlined" style="color: var(--dp-accent-primary);">volume_up</span>
+                </div>
+                <div>
+                  <div style="font-weight: 600; font-size: var(--dp-font-sm);">Text to Speech</div>
+                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Voice synthesis</div>
+                </div>
+              </div>
+              <div class="dp-toggle" :class="{ 'active': ttsEnabled }" @click="ttsEnabled = !ttsEnabled; $store.voiceStore?.saveSettings('tts');">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            
+            <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; padding: var(--dp-space-3) var(--dp-space-4); background: var(--dp-bg-elevated); border-radius: 8px; border: 1px solid var(--dp-border-default);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 36px; height: 36px; background: rgba(46, 160, 67, 0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                  <span class="material-symbols-outlined" style="color: var(--dp-text-success);">mic</span>
+                </div>
+                <div>
+                  <div style="font-weight: 600; font-size: var(--dp-font-sm);">Speech to Text</div>
+                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Voice recognition</div>
+                </div>
+              </div>
+              <div class="dp-toggle" :class="{ 'active': sttEnabled }" @click="sttEnabled = !sttEnabled; $store.voiceStore?.saveSettings('stt');">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            
+            <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; padding: var(--dp-space-3) var(--dp-space-4); background: var(--dp-bg-elevated); border-radius: 8px; border: 1px solid var(--dp-border-default);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 36px; height: 36px; background: rgba(240, 136, 62, 0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                  <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">notifications_active</span>
+                </div>
+                <div>
+                  <div style="font-weight: 600; font-size: var(--dp-font-sm);">Wake Word</div>
+                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Voice activation</div>
+                </div>
+              </div>
+              <div class="dp-toggle" :class="{ 'active': wakeEnabled }" @click="wakeEnabled = !wakeEnabled; $store.voiceStore?.toggleWakeWord();">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tabs -->
+      <div class="dp-tabs">
+        <button class="dp-tab" :class="{ 'active': activeTab === 'tts' }" @click="activeTab = 'tts'">
+          <span class="material-symbols-outlined">volume_up</span>
+          Text to Speech
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'stt' }" @click="activeTab = 'stt'">
+          <span class="material-symbols-outlined">mic</span>
+          Speech to Text
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'wake' }" @click="activeTab = 'wake'">
+          <span class="material-symbols-outlined">notifications_active</span>
+          Wake Word
+        </button>
+      </div>
+      
+      <!-- TTS Tab -->
+      <div x-show="activeTab === 'tts'" x-transition.opacity.duration.150ms>
+        <div class="dp-grid dp-grid-2">
+          
+          <!-- Voice Settings -->
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div class="dp-card-title">
+                <span class="material-symbols-outlined">tune</span>
+                Voice Settings
+              </div>
+            </div>
+            <div class="dp-card-body">
+              <div style="display: flex; flex-direction: column; gap: var(--dp-space-4);">
+                
+                <div>
+                  <label class="dp-label">Voice Model</label>
+                  <select class="dp-input" x-model="$store.voiceStore.tts.voice">
+                    <option value="nova">Nova (Female)</option>
+                    <option value="echo">Echo (Male)</option>
+                    <option value="onyx">Onyx (Male)</option>
+                    <option value="shimmer">Shimmer (Female)</option>
+                    <option value="alloy">Alloy (Neutral)</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: var(--dp-space-2);">
+                    <label class="dp-label" style="margin: 0;">Speed</label>
+                    <span style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);" x-text="$store.voiceStore?.tts?.speed?.toFixed(1) + 'x' || '1.0x'">1.0x</span>
+                  </div>
+                  <input type="range" class="dp-slider" min="0.5" max="2.0" step="0.1" x-model="$store.voiceStore.tts.speed">
+                </div>
+                
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: var(--dp-space-2);">
+                    <label class="dp-label" style="margin: 0;">Pitch</label>
+                    <span style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);" x-text="$store.voiceStore?.tts?.pitch?.toFixed(1) || '1.0'">1.0</span>
+                  </div>
+                  <input type="range" class="dp-slider" min="0.5" max="2.0" step="0.1" x-model="$store.voiceStore.tts.pitch">
+                </div>
+                
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: var(--dp-space-2);">
+                    <label class="dp-label" style="margin: 0;">Volume</label>
+                    <span style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);">85%</span>
+                  </div>
+                  <input type="range" class="dp-slider" min="0" max="100" value="85">
+                </div>
+                
+              </div>
+            </div>
+          </div>
+          
+          <!-- Test Voice -->
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div class="dp-card-title">
+                <span class="material-symbols-outlined">play_circle</span>
+                Test Voice
+              </div>
+            </div>
+            <div class="dp-card-body">
+              <div style="display: flex; flex-direction: column; gap: var(--dp-space-4);">
+                <textarea class="dp-input" rows="4" x-model="testText" placeholder="Enter text to test..." style="height: 100px; resize: vertical;"></textarea>
+                
+                <button class="dp-btn dp-btn-primary" @click="$store.voiceStore?.testTTS(testText)">
+                  <span class="material-symbols-outlined">play_arrow</span>
+                  Play Test
                 </button>
-              </template>
+                
+                <div style="padding: var(--dp-space-3); background: var(--dp-bg-elevated); border-radius: 6px; border: 1px solid var(--dp-border-default);">
+                  <div style="display: flex; align-items: center; gap: var(--dp-space-2); margin-bottom: var(--dp-space-2); font-size: var(--dp-font-xs); color: var(--dp-text-muted);">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">history</span>
+                    Recent Tests
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: var(--dp-space-1);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: var(--dp-space-2); background: var(--dp-bg-canvas); border-radius: 4px;">
+                      <span style="font-size: var(--dp-font-sm);">Hello, this is a voice test.</span>
+                      <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.voiceStore?.testTTS('Hello, this is a voice test.')">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+      <!-- STT Tab -->
+      <div x-show="activeTab === 'stt'" x-transition.opacity.duration.150ms style="display: none;">
+        <div class="dp-grid dp-grid-2">
+          
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div class="dp-card-title">
+                <span class="material-symbols-outlined">settings_voice</span>
+                Recognition Settings
+              </div>
+            </div>
+            <div class="dp-card-body">
+              <div style="display: flex; flex-direction: column; gap: var(--dp-space-4);">
+                
+                <div>
+                  <label class="dp-label">Model Size</label>
+                  <select class="dp-input" x-model="$store.voiceStore.stt.model">
+                    <option value="tiny">Tiny (Fastest)</option>
+                    <option value="base">Base (Balanced)</option>
+                    <option value="small">Small (Better)</option>
+                    <option value="medium">Medium (Best)</option>
+                    <option value="large">Large (Accuracy)</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label class="dp-label">Language</label>
+                  <select class="dp-input" x-model="$store.voiceStore.stt.language">
+                    <option value="en">English</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="it">Italian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="zh">Chinese</option>
+                    <option value="ja">Japanese</option>
+                    <option value="auto">Auto-detect</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: var(--dp-space-2);">
+                    <label class="dp-label" style="margin: 0;">Silence Threshold</label>
+                    <span style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);">0.3</span>
+                  </div>
+                  <input type="range" class="dp-slider" min="0.1" max="1.0" step="0.1" value="0.3">
+                </div>
+                
+              </div>
+            </div>
+          </div>
+          
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div class="dp-card-title">
+                <span class="material-symbols-outlined">graphic_eq</span>
+                Microphone Test
+              </div>
+            </div>
+            <div class="dp-card-body" style="text-align: center; padding: var(--dp-space-8);">
+              <div style="width: 64px; height: 64px; background: var(--dp-bg-hover); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--dp-space-4);">
+                <span class="material-symbols-outlined" style="font-size: 32px; color: var(--dp-accent-primary);">mic</span>
+              </div>
+              <button class="dp-btn dp-btn-primary" style="margin-bottom: var(--dp-space-3);" @click="isListening = !isListening">
+                <span class="material-symbols-outlined">mic</span>
+                <span x-text="isListening ? 'Stop Test' : 'Test Microphone'">Test Microphone</span>
+              </button>
+              <p style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);">Click to test your microphone and adjust levels</p>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+      <!-- Wake Word Tab -->
+      <div x-show="activeTab === 'wake'" x-transition.opacity.duration.150ms style="display: none;">
+        <div class="dp-card" style="max-width: 600px; margin: 0 auto;">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
+              <span class="material-symbols-outlined">notifications_active</span>
+              Wake Word Configuration
+            </div>
+          </div>
+          <div class="dp-card-body">
+            <div style="display: flex; flex-direction: column; gap: var(--dp-space-5);">
+              
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: var(--dp-space-4); background: var(--dp-bg-elevated); border-radius: 8px; border: 1px solid var(--dp-border-default);">
+                <div>
+                  <div style="font-weight: 600; margin-bottom: 4px;">Enable Wake Word</div>
+                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Activate voice control with a phrase</div>
+                </div>
+                <div class="dp-toggle" :class="{ 'active': wakeEnabled }" @click="wakeEnabled = !wakeEnabled; $store.voiceStore?.toggleWakeWord();">
+                  <div class="dp-toggle-thumb"></div>
+                </div>
+              </div>
+              
+              <div>
+                <label class="dp-label">Wake Phrase</label>
+                <input type="text" class="dp-input" x-model="$store.voiceStore.wakeWord.phrase" value="Hey Fusion">
+              </div>
+              
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: var(--dp-space-2);">
+                  <label class="dp-label" style="margin: 0;">Sensitivity</label>
+                  <span style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);">Medium</span>
+                </div>
+                <input type="range" class="dp-slider" min="0" max="100" value="50" x-model="$store.voiceStore.wakeWord.sensitivity">
+                <div style="display: flex; justify-content: space-between; font-size: var(--dp-font-xs); color: var(--dp-text-muted); margin-top: 4px;">
+                  <span>Low</span>
+                  <span>High</span>
+                </div>
+              </div>
+              
+              <div>
+                <label class="dp-label">Detection Engine</label>
+                <select class="dp-input" x-model="$store.voiceStore.wakeWord.engine">
+                  <option value="porcupine">Porcupine (Default)</option>
+                  <option value="snowboy">Snowboy</option>
+                  <option value="pocketsphinx">PocketSphinx</option>
+                </select>
+              </div>
+              
+              <div>
+                <label class="dp-label">Quick Presets</label>
+                <div style="display: flex; flex-wrap: wrap; gap: var(--dp-space-2);">
+                  <button class="dp-btn dp-btn-secondary dp-btn-sm" @click="$store.voiceStore.wakeWord.phrase = 'Hey Fusion'">Hey Fusion</button>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.voiceStore.wakeWord.phrase = 'Hey Assistant'">Hey Assistant</button>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.voiceStore.wakeWord.phrase = 'Computer'">Computer</button>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.voiceStore.wakeWord.phrase = 'Jarvis'">Jarvis</button>
+                </div>
+              </div>
+              
             </div>
           </div>
         </div>
-
-        <!-- Tabs with glassmorphism pill -->
-        <div class="voice-tabs">
-          <template x-for="tab in [
-            {id: 'profiles', icon: 'person', label: 'Profiles'},
-            {id: 'wakeword', icon: 'hearing', label: 'Wake Word'},
-            {id: 'stt', icon: 'mic', label: 'STT'},
-            {id: 'tts', icon: 'volume_up', label: 'TTS'},
-            {id: 'realtime', icon: 'call', label: 'Realtime'},
-            {id: 'camera', icon: 'videocam', label: 'Camera'},
-            {id: 'screen', icon: 'screen_share', label: 'Screen'},
-            {id: 'location', icon: 'location_on', label: 'Location'},
-            {id: 'notifications', icon: 'notifications', label: 'Push'},
-          ]" :key="tab.id">
-            <button class="voice-tab" :class="{'voice-tab-active': $store.voiceStore.activeTab === tab.id}"
-              @click="$store.voiceStore.setTab(tab.id)">
-              <span class="material-symbols-outlined" x-text="tab.icon"></span>
-              <span x-text="tab.label"></span>
-            </button>
-          </template>
-        </div>
-
-        <!-- Tab Content -->
-        <div class="voice-content">
-          <template x-if="$store.voiceStore.activeTab === 'profiles'">
-            <x-component path="voice/profiles/profile-grid.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'wakeword'">
-            <x-component path="voice/wake-word/wake-word-panel.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'stt'">
-            <x-component path="voice/stt/stt-panel.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'tts'">
-            <x-component path="voice/tts/tts-panel.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'realtime'">
-            <x-component path="voice/realtime/realtime-panel.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'camera'">
-            <x-component path="voice/camera/camera-panel.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'screen'">
-            <x-component path="voice/screen/screen-panel.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'location'">
-            <x-component path="voice/location/location-panel.html"></x-component>
-          </template>
-          <template x-if="$store.voiceStore.activeTab === 'notifications'">
-            <x-component path="voice/notifications/notify-panel.html"></x-component>
-          </template>
-        </div>
-
       </div>
-    </template>
-  </div>
+      
+    </div>
+  </main>
+  
+  <script type="module">
+    import { store as voiceStore } from "/components/voice/voice-store.js";
+  </script>
 </body>
 </html>

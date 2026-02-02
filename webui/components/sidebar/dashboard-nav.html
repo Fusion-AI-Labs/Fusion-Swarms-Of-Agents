@@ -128,6 +128,11 @@
             <span class="material-symbols-outlined">design_services</span>
             <span>Stitch</span>
           </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('swarms') }"
+            @click="$store.dashboardNav.navigate('swarms'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">hive</span>
+            <span>Swarms</span>
+          </div>
         </div>
       </div>
 

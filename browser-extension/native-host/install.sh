@@ -11,8 +11,10 @@ sed -i "s|\"path\":.*|\"path\": \"$SCRIPT_DIR/server-control.sh\",|" "$MANIFEST"
 # Chrome native messaging hosts directory
 CHROME_DIR="$HOME/.config/google-chrome/NativeMessagingHosts"
 CHROMIUM_DIR="$HOME/.config/chromium/NativeMessagingHosts"
+BRAVE_DIR="$HOME/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts"
+VIVALDI_DIR="$HOME/.config/vivaldi/NativeMessagingHosts"
 
-for DIR in "$CHROME_DIR" "$CHROMIUM_DIR"; do
+for DIR in "$CHROME_DIR" "$CHROMIUM_DIR" "$BRAVE_DIR" "$VIVALDI_DIR"; do
   mkdir -p "$DIR"
   cp "$MANIFEST" "$DIR/com.fusionswarms.server.json"
   echo "Installed to $DIR"

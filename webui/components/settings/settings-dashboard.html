@@ -5,513 +5,1025 @@
     import { store as settingsDashStore } from "/components/settings/settings-dash-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/settings-dash.css">
+  <link rel="stylesheet" href="/css/fusion-plasma-theme.css">
 </head>
 
 <body>
-  <div x-data="{ fontSize: 'm' }" x-init="$store.settingsDashStore.init()">
-    <div class="sdash-dashboard" :class="'sdash-font-' + fontSize">
-
-      <!-- Header -->
-      <div class="sdash-header">
-        <div>
-          <h2>
-            <span class="material-symbols-outlined">settings_input_component</span>
-            Settings &amp; Configuration
-          </h2>
-          <div class="sdash-status-live" x-show="!$store.settingsDashStore.loading">
-            <span class="sdash-status-dot"></span>
-            <span>System Ready</span>
-          </div>
+  <div class="fusion-plasma" x-data="{ 
+    fontSize: 'm',
+    activeCategory: 'agent',
+    activeSubTab: 'general'
+  }" x-init="$store.settingsDashStore.init()">
+    
+    <div class="kde-settings-layout" :class="'kde-font-' + fontSize">
+      
+      <!-- Acrylic Header -->
+      <header class="fp-header ">
+        <!-- Left: Settings Icon -->
+        <div class="fp-header-icon">
+          <span class="material-symbols-outlined" style="font-size: 28px;">settings</span>
         </div>
-        <div class="sdash-header-actions">
+        
+        <!-- Center: Title & Subtitle -->
+        <div class="fp-header-title">
+          <h1>Settings</h1>
+          <span class="fp-header-subtitle">System Configuration</span>
+        </div>
+        
+        <!-- Right: Actions -->
+        <div class="fp-header-actions">
           <!-- Font Size Control -->
-          <div class="sdash-font-control">
-            <button class="sdash-font-btn" :class="fontSize === 's' ? 'active' : ''" @click="fontSize = 's'">S</button>
-            <button class="sdash-font-btn" :class="fontSize === 'm' ? 'active' : ''" @click="fontSize = 'm'">M</button>
-            <button class="sdash-font-btn" :class="fontSize === 'l' ? 'active' : ''" @click="fontSize = 'l'">L</button>
-            <button class="sdash-font-btn" :class="fontSize === 'xl' ? 'active' : ''" @click="fontSize = 'xl'">XL</button>
+          <div class="kde-font-size-control">
+            <button class="fp-btn fp-btn-sm fp-btn-ghost" :class="fontSize === 's' ? 'active' : ''" @click="fontSize = 's'">S</button>
+            <button class="fp-btn fp-btn-sm fp-btn-ghost" :class="fontSize === 'm' ? 'active' : ''" @click="fontSize = 'm'">M</button>
+            <button class="fp-btn fp-btn-sm fp-btn-ghost" :class="fontSize === 'l' ? 'active' : ''" @click="fontSize = 'l'">L</button>
+            <button class="fp-btn fp-btn-sm fp-btn-ghost" :class="fontSize === 'xl' ? 'active' : ''" @click="fontSize = 'xl'">XL</button>
           </div>
-          <button class="sdash-btn" @click="$store.settingsDashStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.settingsDashStore.loading ? 'spin' : ''">refresh</span>
-            Refresh
+          <div class="kde-divider-vertical"></div>
+          <button class="fp-btn fp-btn-secondary" @click="$store.settingsDashStore.refresh()">
+            <span class="material-symbols-outlined" :class="$store.settingsDashStore.loading ? 'fp-spin' : ''">refresh</span>
+            Reset
+          </button>
+          <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.saveAll()">
+            <span class="material-symbols-outlined">save</span>
+            Save
           </button>
         </div>
-      </div>
+      </header>
 
-      <!-- Stats Bar -->
-      <div class="sdash-stats-bar">
-        <div class="sdash-stat-badge">
-          <span class="sdash-stat-badge-label">Rules</span>
-          <span class="sdash-stat-badge-value" x-text="$store.settingsDashStore.rules.length || 0"></span>
-        </div>
-        <div class="sdash-stat-badge">
-          <span class="sdash-stat-badge-label">Hooks</span>
-          <span class="sdash-stat-badge-value" x-text="$store.settingsDashStore.hooks.length || 0"></span>
-        </div>
-        <div class="sdash-stat-badge">
-          <span class="sdash-stat-badge-label">Skills</span>
-          <span class="sdash-stat-badge-value text-primary" x-text="$store.settingsDashStore.skills.length || 0"></span>
-        </div>
-        <div class="sdash-stat-badge">
-          <span class="sdash-stat-badge-label">Cache</span>
-          <span class="sdash-stat-badge-value text-green" x-text="$store.settingsDashStore.cacheConfig.enabled ? 'ON' : 'OFF'"></span>
-        </div>
-        <div class="sdash-stat-badge">
-          <span class="sdash-stat-badge-label">Vector</span>
-          <span class="sdash-stat-badge-value" x-text="$store.settingsDashStore.vectorConfig.indexStatus || 'idle'"></span>
-        </div>
-      </div>
-
-      <!-- Tabs -->
-      <div class="sdash-tabs">
-        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'rules' ? 'active' : ''"
-          @click="$store.settingsDashStore.setTab('rules')">
-          <span class="material-symbols-outlined">description</span>
-          Rules
-        </button>
-        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'hooks' ? 'active' : ''"
-          @click="$store.settingsDashStore.setTab('hooks')">
-          <span class="material-symbols-outlined">webhook</span>
-          Hooks
-        </button>
-        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'skills' ? 'active' : ''"
-          @click="$store.settingsDashStore.setTab('skills')">
-          <span class="material-symbols-outlined">psychology</span>
-          Skills
-        </button>
-        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'modes' ? 'active' : ''"
-          @click="$store.settingsDashStore.setTab('modes')">
-          <span class="material-symbols-outlined">tune</span>
-          Modes
-        </button>
-        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'verify' ? 'active' : ''"
-          @click="$store.settingsDashStore.setTab('verify')">
-          <span class="material-symbols-outlined">verified</span>
-          Verification
-        </button>
-        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'cache' ? 'active' : ''"
-          @click="$store.settingsDashStore.setTab('cache')">
-          <span class="material-symbols-outlined">cached</span>
-          Cache
-        </button>
-        <button class="sdash-tab" :class="$store.settingsDashStore.activeTab === 'vector' ? 'active' : ''"
-          @click="$store.settingsDashStore.setTab('vector')">
-          <span class="material-symbols-outlined">hub</span>
-          Vector
-        </button>
-      </div>
-
-      <!-- Content -->
-      <div class="sdash-content">
-
-        <!-- ========== RULES TAB ========== -->
-        <template x-if="$store.settingsDashStore.activeTab === 'rules'">
-          <div>
-            <!-- Section Header -->
-            <div class="sdash-section-header">
-              <div class="sdash-section-title">
-                <span class="sdash-live-dot"></span>
-                System Behavioral Rules
+      <!-- Main Layout: Sidebar + Content -->
+      <div class="kde-settings-container">
+        
+        <!-- Left Sidebar: Settings Categories -->
+        <aside class="kde-settings-sidebar">
+          <nav class="kde-nav kde-settings-nav">
+            
+            <!-- System Section -->
+            <div class="kde-nav-section">
+              <div class="kde-section-header">
+                <span class="kde-section-title">System</span>
               </div>
-              <span class="sdash-section-badge">ENFORCED</span>
+              <div class="kde-nav-item" :class="activeCategory === 'agent' ? 'active' : ''" @click="activeCategory = 'agent'; activeSubTab = 'general'">
+                <span class="material-symbols-outlined">smart_toy</span>
+                <span>Agent</span>
+                <span class="fp-badge fp-badge-primary" style="margin-left: auto; font-size: 10px;">3</span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'models' ? 'active' : ''" @click="activeCategory = 'models'; activeSubTab = 'providers'">
+                <span class="material-symbols-outlined">model_training</span>
+                <span>Models</span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'memory' ? 'active' : ''" @click="activeCategory = 'memory'; activeSubTab = 'settings'">
+                <span class="material-symbols-outlined">memory</span>
+                <span>Memory</span>
+              </div>
             </div>
 
-            <!-- Empty state -->
-            <template x-if="$store.settingsDashStore.rules.length === 0 && !$store.settingsDashStore.loading">
-              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
-                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">description</span>
-                <div style="margin-top: 0.5rem;">No rules configured</div>
-                <button class="sdash-btn sdash-btn-primary" style="margin-top: 1rem;"
-                  @click="$store.settingsDashStore.saveRule({ name: 'New Rule', enabled: true, priority: 0.5, description: '' })">
-                  <span class="material-symbols-outlined">add</span>
-                  Add Rule
+            <div class="kde-divider"></div>
+
+            <!-- Features Section -->
+            <div class="kde-nav-section">
+              <div class="kde-section-header">
+                <span class="kde-section-title">Features</span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'speech' ? 'active' : ''" @click="activeCategory = 'speech'; activeSubTab = 'voice'">
+                <span class="material-symbols-outlined">record_voice_over</span>
+                <span>Speech</span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'rules' ? 'active' : ''" @click="activeCategory = 'rules'; activeSubTab = 'list'">
+                <span class="material-symbols-outlined">rule</span>
+                <span>Rules</span>
+                <span class="fp-badge fp-badge-muted" style="margin-left: auto; font-size: 10px;" x-text="$store.settingsDashStore.rules.length || 0"></span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'hooks' ? 'active' : ''" @click="activeCategory = 'hooks'; activeSubTab = 'list'">
+                <span class="material-symbols-outlined">webhook</span>
+                <span>Hooks</span>
+                <span class="fp-badge fp-badge-muted" style="margin-left: auto; font-size: 10px;" x-text="$store.settingsDashStore.hooks.length || 0"></span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'skills' ? 'active' : ''" @click="activeCategory = 'skills'; activeSubTab = 'grid'">
+                <span class="material-symbols-outlined">psychology</span>
+                <span>Skills</span>
+                <span class="fp-badge fp-badge-success" style="margin-left: auto; font-size: 10px;" x-text="$store.settingsDashStore.skills.length || 0"></span>
+              </div>
+            </div>
+
+            <div class="kde-divider"></div>
+
+            <!-- Data Section -->
+            <div class="kde-nav-section">
+              <div class="kde-section-header">
+                <span class="kde-section-title">Data & Storage</span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'cache' ? 'active' : ''" @click="activeCategory = 'cache'; activeSubTab = 'config'">
+                <span class="material-symbols-outlined">cached</span>
+                <span>Cache</span>
+                <span class="kde-status-dot online" style="margin-left: auto;" x-show="$store.settingsDashStore.cacheConfig.enabled"></span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'vector' ? 'active' : ''" @click="activeCategory = 'vector'; activeSubTab = 'config'">
+                <span class="material-symbols-outlined">hub</span>
+                <span>Vector DB</span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'verify' ? 'active' : ''" @click="activeCategory = 'verify'; activeSubTab = 'status'">
+                <span class="material-symbols-outlined">verified</span>
+                <span>Verification</span>
+              </div>
+            </div>
+
+            <div class="kde-divider"></div>
+
+            <!-- Execution Section -->
+            <div class="kde-nav-section">
+              <div class="kde-section-header">
+                <span class="kde-section-title">Execution</span>
+              </div>
+              <div class="kde-nav-item" :class="activeCategory === 'modes' ? 'active' : ''" @click="activeCategory = 'modes'; activeSubTab = 'list'">
+                <span class="material-symbols-outlined">tune</span>
+                <span>Modes</span>
+              </div>
+            </div>
+
+          </nav>
+
+          <!-- Sidebar Footer: System Status -->
+          <div class="kde-sidebar-footer">
+            <div class="kde-system-status">
+              <span class="kde-status-dot online"></span>
+              <span class="kde-status-text">System Ready</span>
+            </div>
+            <div class="kde-system-version">v2.4.0</div>
+          </div>
+        </aside>
+
+        <!-- Right Content Area -->
+        <main class="kde-settings-content">
+          
+          <!-- ========== AGENT CATEGORY ========== -->
+          <template x-if="activeCategory === 'agent'">
+            <div class="kde-fade-in">
+              <!-- Sub-tabs -->
+              <div class="fp-tabs" style="margin-bottom: var(--kde-space-lg);">
+                <button class="fp-tab" :class="activeSubTab === 'general' ? 'active' : ''" @click="activeSubTab = 'general'">
+                  <span class="material-symbols-outlined">settings</span>
+                  General
+                </button>
+                <button class="fp-tab" :class="activeSubTab === 'behavior' ? 'active' : ''" @click="activeSubTab = 'behavior'">
+                  <span class="material-symbols-outlined">psychology</span>
+                  Behavior
+                </button>
+                <button class="fp-tab" :class="activeSubTab === 'advanced' ? 'active' : ''" @click="activeSubTab = 'advanced'">
+                  <span class="material-symbols-outlined">tune</span>
+                  Advanced
                 </button>
               </div>
-            </template>
 
-            <!-- Rules List -->
-            <div class="sdash-rule-list" x-show="$store.settingsDashStore.rules.length > 0">
-              <template x-for="(rule, idx) in $store.settingsDashStore.rules" :key="rule.id || idx">
-                <div class="sdash-rule-item"
-                  :class="$store.settingsDashStore.selectedRule === (rule.id || idx) ? 'active' : ''"
-                  @click="$store.settingsDashStore.selectedRule = (rule.id || idx)">
-                  <div class="sdash-rule-left">
-                    <div class="sdash-rule-icon" :class="rule.enabled ? 'primary' : 'muted'">
-                      <span class="material-symbols-outlined"
-                        x-text="rule.icon || 'settings_input_component'"></span>
+              <!-- General Settings -->
+              <template x-if="activeSubTab === 'general'">
+                <div class="kde-settings-panel">
+                  <div class="kde-section-header">
+                    <div>
+                      <span class="kde-section-title">General Settings</span>
+                      <p class="kde-section-description">Configure basic agent behavior and identity</p>
                     </div>
-                    <div class="sdash-rule-info">
-                      <div class="sdash-rule-name" x-text="rule.name || 'Unnamed Rule'"></div>
-                      <div class="sdash-rule-desc" x-text="rule.description || ''"></div>
-                      <!-- Priority bar -->
-                      <div class="sdash-rule-priority">
-                        <div class="sdash-rule-priority-head">
-                          <span class="sdash-rule-priority-label">Rule Priority</span>
-                          <span class="sdash-rule-priority-value"
-                            :class="(rule.priority || 0) > 0.7 ? 'high' : ((rule.priority || 0) > 0.3 ? 'medium' : 'low')"
-                            x-text="((rule.priority || 0) > 0.7 ? 'High' : ((rule.priority || 0) > 0.3 ? 'Medium' : 'Low')) + ' (' + (rule.priority || 0).toFixed(2) + ')'"></span>
+                  </div>
+
+                  <div class="fp-card">
+                    <div class="fp-card-header">
+                      <div class="fp-card-title">
+                        <span class="material-symbols-outlined">person</span>
+                        Agent Identity
+                      </div>
+                    </div>
+                    <div class="fp-card-content">
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Agent Name</label>
+                        <input type="text" class="fp-input" placeholder="Enter agent name..." value="Fusion Agent">
+                      </div>
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Description</label>
+                        <textarea class="fp-input" rows="3" placeholder="Enter description..."></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="fp-card" style="margin-top: var(--kde-space-lg);">
+                    <div class="fp-card-header">
+                      <div class="fp-card-title">
+                        <span class="material-symbols-outlined">toggle_on</span>
+                        Basic Options
+                      </div>
+                    </div>
+                    <div class="fp-card-content">
+                      <div class="kde-form-row">
+                        <div class="kde-form-info">
+                          <span class="kde-form-label">Auto-start on boot</span>
+                          <span class="kde-form-hint">Automatically start the agent when system boots</span>
                         </div>
-                        <div class="sdash-rule-priority-bar">
-                          <div class="sdash-rule-priority-fill"
-                            :class="(rule.priority || 0) > 0.7 ? 'high' : ((rule.priority || 0) > 0.3 ? 'medium' : 'low')"
-                            :style="'width: ' + ((rule.priority || 0) * 100) + '%'"></div>
+                        <div class="fp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
+                          <div class="fp-toggle-thumb"></div>
+                        </div>
+                      </div>
+                      <div class="kde-divider"></div>
+                      <div class="kde-form-row">
+                        <div class="kde-form-info">
+                          <span class="kde-form-label">Enable notifications</span>
+                          <span class="kde-form-hint">Show desktop notifications for important events</span>
+                        </div>
+                        <div class="fp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
+                          <div class="fp-toggle-thumb"></div>
+                        </div>
+                      </div>
+                      <div class="kde-divider"></div>
+                      <div class="kde-form-row">
+                        <div class="kde-form-info">
+                          <span class="kde-form-label">Debug mode</span>
+                          <span class="kde-form-hint">Enable detailed logging for troubleshooting</span>
+                        </div>
+                        <div class="fp-toggle" @click="$event.currentTarget.classList.toggle('active')">
+                          <div class="fp-toggle-thumb"></div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <!-- Toggle -->
-                  <div style="flex-shrink: 0; padding-top: 0.25rem;">
-                    <label class="sdash-toggle" @click.stop>
-                      <input type="checkbox" :checked="rule.enabled"
-                        @change="rule.enabled = !rule.enabled; $store.settingsDashStore.saveRule(rule)">
-                      <span class="sdash-toggle-slider"></span>
-                    </label>
-                  </div>
                 </div>
               </template>
-            </div>
 
-            <!-- Add Rule button -->
-            <div style="display: flex; justify-content: flex-end; margin-top: 0.75rem;" x-show="$store.settingsDashStore.rules.length > 0">
-              <button class="sdash-btn sdash-btn-primary"
-                @click="$store.settingsDashStore.saveRule({ name: 'New Rule', enabled: true, priority: 0.5, description: '' })">
-                <span class="material-symbols-outlined">add</span>
-                Add Rule
-              </button>
-            </div>
-          </div>
-        </template>
-
-        <!-- ========== HOOKS TAB ========== -->
-        <template x-if="$store.settingsDashStore.activeTab === 'hooks'">
-          <div>
-            <div class="sdash-section-header">
-              <div class="sdash-section-title">
-                <span class="sdash-live-dot"></span>
-                Registered System Hooks
-              </div>
-              <span class="sdash-section-badge" style="display: flex; align-items: center; gap: 0.3rem;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">filter_list</span>
-                FILTER
-              </span>
-            </div>
-
-            <!-- Empty state -->
-            <template x-if="$store.settingsDashStore.hooks.length === 0 && !$store.settingsDashStore.loading">
-              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
-                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">webhook</span>
-                <div style="margin-top: 0.5rem;">No hooks registered</div>
-                <button class="sdash-btn sdash-btn-primary" style="margin-top: 1rem;"
-                  @click="$store.settingsDashStore.saveHook({ name: 'new_hook', enabled: true, trigger: 'manual' })">
-                  <span class="material-symbols-outlined">add</span>
-                  Add Hook
-                </button>
-              </div>
-            </template>
-
-            <!-- Hooks List -->
-            <div class="sdash-hook-list" x-show="$store.settingsDashStore.hooks.length > 0">
-              <template x-for="(hook, idx) in $store.settingsDashStore.hooks" :key="hook.id || idx">
-                <div class="sdash-hook-item"
-                  :class="$store.settingsDashStore.selectedRule === 'hook-' + (hook.id || idx) ? 'active' : ''"
-                  @click="$store.settingsDashStore.selectedRule = 'hook-' + (hook.id || idx)">
-                  <div class="sdash-hook-icon" :class="hook.enabled ? 'active' : 'inactive'">
-                    <span class="material-symbols-outlined" x-text="hook.icon || 'analytics'"></span>
-                  </div>
-                  <div class="sdash-hook-info">
-                    <div class="sdash-hook-name" x-text="hook.name || 'unnamed_hook'"></div>
-                    <div class="sdash-hook-trigger" x-text="'Trigger: ' + (hook.trigger || hook.event || 'manual')"></div>
-                  </div>
-                  <label class="sdash-toggle" @click.stop>
-                    <input type="checkbox" :checked="hook.enabled"
-                      @change="hook.enabled = !hook.enabled; $store.settingsDashStore.saveHook(hook)">
-                    <span class="sdash-toggle-slider"></span>
-                  </label>
-                </div>
-              </template>
-            </div>
-
-            <!-- Actions -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
-              <div style="font-size: var(--sdash-tiny); font-family: 'JetBrains Mono', monospace; color: #64748b;">
-                CONFIG: /etc/hooks.conf
-              </div>
-              <div style="display: flex; gap: 0.5rem;">
-                <button class="sdash-btn"
-                  @click="$store.settingsDashStore.testHook($store.settingsDashStore.selectedRule?.replace('hook-', ''))">
-                  <span class="material-symbols-outlined">play_arrow</span>
-                  Test Hook
-                </button>
-                <button class="sdash-btn sdash-btn-primary"
-                  @click="$store.settingsDashStore.saveHook({ name: 'new_hook', enabled: true, trigger: 'manual' })">
-                  <span class="material-symbols-outlined">add</span>
-                  Add
-                </button>
-              </div>
-            </div>
-          </div>
-        </template>
-
-        <!-- ========== SKILLS TAB ========== -->
-        <template x-if="$store.settingsDashStore.activeTab === 'skills'">
-          <div>
-            <!-- Search -->
-            <div class="sdash-search">
-              <span class="material-symbols-outlined">search</span>
-              <input type="text" placeholder="Search agent capabilities..." x-data="{ q: '' }" x-model="q">
-            </div>
-
-            <!-- Filter Chips -->
-            <div class="sdash-chip-bar" x-data="{ filter: 'all' }">
-              <button class="sdash-chip" :class="filter === 'all' ? 'active' : ''" @click="filter = 'all'">All</button>
-              <button class="sdash-chip" :class="filter === 'active' ? 'active' : ''" @click="filter = 'active'">Active</button>
-              <button class="sdash-chip" :class="filter === 'restricted' ? 'active' : ''" @click="filter = 'restricted'">Restricted</button>
-              <button class="sdash-chip" :class="filter === 'legacy' ? 'active' : ''" @click="filter = 'legacy'">Legacy</button>
-            </div>
-
-            <!-- Empty state -->
-            <template x-if="$store.settingsDashStore.skills.length === 0 && !$store.settingsDashStore.loading">
-              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
-                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">psychology</span>
-                <div style="margin-top: 0.5rem;">No skills configured</div>
-              </div>
-            </template>
-
-            <!-- Skill Cards Grid -->
-            <div class="sdash-skill-grid">
-              <template x-for="(skill, idx) in $store.settingsDashStore.skills" :key="skill.name || idx">
-                <div class="sdash-skill-card">
-                  <div class="sdash-skill-head">
+              <!-- Behavior Settings -->
+              <template x-if="activeSubTab === 'behavior'">
+                <div class="kde-settings-panel">
+                  <div class="kde-section-header">
                     <div>
-                      <div class="sdash-skill-name" x-text="skill.displayName || skill.name || 'Unnamed Skill'"></div>
-                      <div class="sdash-skill-id" x-text="'ID: ' + (skill.name || skill.id || 'unknown')"></div>
+                      <span class="kde-section-title">Behavior Configuration</span>
+                      <p class="kde-section-description">Customize how the agent responds and interacts</p>
                     </div>
-                    <label class="sdash-toggle" @click.stop>
-                      <input type="checkbox" :checked="skill.enabled"
-                        @change="$store.settingsDashStore.toggleSkill(skill.name)">
-                      <span class="sdash-toggle-slider"></span>
-                    </label>
                   </div>
-                  <div class="sdash-skill-tags">
-                    <span class="sdash-skill-tag"
-                      :class="skill.status === 'stable' ? 'stable' : (skill.status === 'experimental' ? 'experimental' : (skill.status === 'restricted' ? 'restricted' : (skill.status === 'legacy' ? 'legacy' : 'active')))"
-                      x-text="(skill.status || 'active').toUpperCase()"></span>
-                    <span class="sdash-skill-version" x-text="skill.version || ''"></span>
-                  </div>
-                </div>
-              </template>
-            </div>
-          </div>
-        </template>
 
-        <!-- ========== MODES TAB ========== -->
-        <template x-if="$store.settingsDashStore.activeTab === 'modes'">
-          <div>
-            <div class="sdash-section-header">
-              <div class="sdash-section-title">Execution Modes</div>
-              <span class="sdash-section-badge">SELECT ACTIVE</span>
-            </div>
-
-            <!-- Empty state -->
-            <template x-if="$store.settingsDashStore.executionModes.length === 0 && !$store.settingsDashStore.loading">
-              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
-                <span class="material-symbols-outlined" style="font-size: 48px; opacity: 0.3;">tune</span>
-                <div style="margin-top: 0.5rem;">No execution modes configured</div>
-              </div>
-            </template>
-
-            <div class="sdash-mode-grid">
-              <template x-for="(mode, idx) in $store.settingsDashStore.executionModes" :key="mode.name || idx">
-                <div class="sdash-mode-card" :class="mode.active ? 'active' : ''"
-                  @click="$store.settingsDashStore.setMode(mode.name)">
-                  <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <div class="sdash-mode-name" x-text="mode.displayName || mode.name || 'Mode'"></div>
-                    <span class="material-symbols-outlined"
-                      :style="mode.active ? 'color: #137fec;' : 'color: #64748b;'"
-                      x-text="mode.active ? 'radio_button_checked' : 'radio_button_unchecked'"></span>
-                  </div>
-                  <div class="sdash-mode-desc" x-text="mode.description || ''"></div>
-                  <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                    <template x-for="tag in (mode.tags || [])" :key="tag">
-                      <span class="sdash-event-badge" x-text="tag"></span>
-                    </template>
+                  <div class="fp-card">
+                    <div class="fp-card-header">
+                      <div class="fp-card-title">
+                        <span class="material-symbols-outlined">chat</span>
+                        Response Settings
+                      </div>
+                    </div>
+                    <div class="fp-card-content">
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Response Style</label>
+                        <select class="fp-input kde-select">
+                          <option>Concise</option>
+                          <option selected>Balanced</option>
+                          <option>Detailed</option>
+                          <option>Technical</option>
+                        </select>
+                      </div>
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Max Tokens</label>
+                        <div class="fp-input-group">
+                          <input type="number" class="fp-input" value="2048">
+                          <span class="fp-input-suffix">tokens</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </template>
             </div>
-          </div>
-        </template>
+          </template>
 
-        <!-- ========== VERIFICATION TAB ========== -->
-        <template x-if="$store.settingsDashStore.activeTab === 'verify'">
-          <div>
-            <x-component path="/components/settings/verify/verify-settings.html"></x-component>
-
-            <!-- Verification Status -->
-            <div class="sdash-verify-panel" style="margin-top: 1rem;">
-              <div class="sdash-verify-icon">
-                <span class="material-symbols-outlined">verified_user</span>
+          <!-- ========== MODELS CATEGORY ========== -->
+          <template x-if="activeCategory === 'models'">
+            <div class="kde-fade-in">
+              <div class="fp-tabs" style="margin-bottom: var(--kde-space-lg);">
+                <button class="fp-tab" :class="activeSubTab === 'providers' ? 'active' : ''" @click="activeSubTab = 'providers'">
+                  <span class="material-symbols-outlined">cloud</span>
+                  Providers
+                </button>
+                <button class="fp-tab" :class="activeSubTab === 'defaults' ? 'active' : ''" @click="activeSubTab = 'defaults'">
+                  <span class="material-symbols-outlined">star</span>
+                  Defaults
+                </button>
               </div>
-              <div class="sdash-verify-title">System Verified</div>
-              <div class="sdash-verify-desc">
-                System parameters are currently operating within stable bounds.
-                Verification level: <strong x-text="$store.settingsDashStore.verificationConfig.level"></strong>
-              </div>
-              <button class="sdash-btn sdash-btn-primary"
-                @click="$store.settingsDashStore.updateVerification($store.settingsDashStore.verificationConfig)">
-                <span class="material-symbols-outlined">refresh</span>
-                Re-Validate System
-              </button>
-            </div>
 
-            <!-- Terminal Log -->
-            <div class="sdash-terminal">
-              <div class="sdash-terminal-header">
-                <div class="sdash-terminal-title">
-                  <span class="material-symbols-outlined">terminal</span>
-                  Verification Log
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Model Providers</span>
+                    <p class="kde-section-description">Configure LLM providers and API settings</p>
+                  </div>
+                  <button class="fp-btn fp-btn-primary fp-btn-sm">
+                    <span class="material-symbols-outlined">add</span>
+                    Add Provider
+                  </button>
                 </div>
-                <span style="font-size: var(--sdash-tiny); font-family: 'JetBrains Mono', monospace; color: #64748b;">SESSION</span>
-              </div>
-              <div class="sdash-terminal-body">
-                <div class="sdash-terminal-line">-- START LOG SESSION --</div>
-                <div class="sdash-terminal-line"><span class="t-ok">[INFO]</span> Verifying system integrity...</div>
-                <div class="sdash-terminal-line"><span class="t-info">[VERIFY]</span> All rules: OK</div>
-                <div class="sdash-terminal-line"><span class="t-ok">[SUCCESS]</span> Configuration validated</div>
-              </div>
-            </div>
-          </div>
-        </template>
 
-        <!-- ========== CACHE TAB ========== -->
-        <template x-if="$store.settingsDashStore.activeTab === 'cache'">
-          <div>
-            <!-- Cache Stats -->
-            <div class="sdash-cache-stats">
-              <div class="sdash-cache-stat">
-                <span class="sdash-cache-stat-label">Hit Rate</span>
-                <span class="sdash-cache-stat-value" x-text="($store.settingsDashStore.cacheConfig.stats.hitRate || 0) + '%'"></span>
-              </div>
-              <div class="sdash-cache-stat">
-                <span class="sdash-cache-stat-label">Entries</span>
-                <span class="sdash-cache-stat-value" x-text="$store.settingsDashStore.cacheConfig.stats.entries || 0"></span>
-              </div>
-              <div class="sdash-cache-stat">
-                <span class="sdash-cache-stat-label">Size</span>
-                <span class="sdash-cache-stat-value" x-text="$store.settingsDashStore.cacheConfig.stats.size || '0 MB'"></span>
-              </div>
-              <div class="sdash-cache-stat">
-                <span class="sdash-cache-stat-label">Tokens Saved</span>
-                <span class="sdash-cache-stat-value" x-text="$store.settingsDashStore.cacheConfig.stats.tokensSaved || 0"></span>
-              </div>
-            </div>
+                <div class="kde-widget-grid">
+                  <div class="fp-card">
+                    <div class="fp-card-header">
+                      <div class="fp-card-title">
+                        <span class="material-symbols-outlined">smart_toy</span>
+                        OpenAI
+                      </div>
+                      <span class="fp-badge fp-badge-success">Active</span>
+                    </div>
+                    <div class="fp-card-content">
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">API Key</label>
+                        <input type="password" class="fp-input" value="sk-••••••••••••••••">
+                      </div>
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Default Model</label>
+                        <select class="fp-input kde-select">
+                          <option selected>GPT-4</option>
+                          <option>GPT-4 Turbo</option>
+                          <option>GPT-3.5 Turbo</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="fp-card-footer">
+                      <button class="fp-btn fp-btn-ghost fp-btn-sm">Test</button>
+                      <button class="fp-btn fp-btn-secondary fp-btn-sm">Configure</button>
+                    </div>
+                  </div>
 
-            <!-- Cache sub-components -->
-            <x-component path="/components/settings/cache/cache-settings.html"></x-component>
-            <div style="margin-top: 1rem;">
-              <x-component path="/components/settings/cache/cache-analytics.html"></x-component>
-            </div>
-
-            <!-- Quick actions -->
-            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-              <button class="sdash-btn sdash-btn-primary"
-                @click="$store.settingsDashStore.updateCache($store.settingsDashStore.cacheConfig)">
-                <span class="material-symbols-outlined">save</span>
-                Save Config
-              </button>
-              <button class="sdash-btn sdash-btn-danger"
-                @click="$store.settingsDashStore.clearCache()">
-                <span class="material-symbols-outlined">cleaning_services</span>
-                Flush Cache
-              </button>
-            </div>
-          </div>
-        </template>
-
-        <!-- ========== VECTOR TAB ========== -->
-        <template x-if="$store.settingsDashStore.activeTab === 'vector'">
-          <div>
-            <!-- Vector Stats -->
-            <div class="sdash-vector-stats">
-              <div class="sdash-vector-stat">
-                <span class="sdash-vector-stat-label">Embedding Dims</span>
-                <span class="sdash-vector-stat-value" x-text="$store.settingsDashStore.vectorConfig.chunkSize || 512"></span>
-                <div class="sdash-vector-stat-trend up">
-                  <span class="material-symbols-outlined">check_circle</span>
-                  Standard
+                  <div class="fp-card">
+                    <div class="fp-card-header">
+                      <div class="fp-card-title">
+                        <span class="material-symbols-outlined">smart_toy</span>
+                        Anthropic
+                      </div>
+                      <span class="fp-badge fp-badge-muted">Inactive</span>
+                    </div>
+                    <div class="fp-card-content">
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">API Key</label>
+                        <input type="password" class="fp-input" placeholder="Enter API key...">
+                      </div>
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Default Model</label>
+                        <select class="fp-input kde-select">
+                          <option selected>Claude 3 Opus</option>
+                          <option>Claude 3 Sonnet</option>
+                          <option>Claude 3 Haiku</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="fp-card-footer">
+                      <button class="fp-btn fp-btn-ghost fp-btn-sm">Test</button>
+                      <button class="fp-btn fp-btn-secondary fp-btn-sm">Configure</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="sdash-vector-stat">
-                <span class="sdash-vector-stat-label">Index Status</span>
-                <span class="sdash-vector-stat-value" x-text="$store.settingsDashStore.vectorConfig.indexStatus || 'idle'"></span>
-                <div class="sdash-vector-stat-trend"
-                  :class="$store.settingsDashStore.vectorConfig.indexStatus === 'ready' ? 'up' : ''">
-                  <span class="material-symbols-outlined"
-                    x-text="$store.settingsDashStore.vectorConfig.indexStatus === 'ready' ? 'check_circle' : 'pending'"></span>
-                  <span x-text="$store.settingsDashStore.vectorConfig.indexStatus || 'idle'"></span>
-                </div>
+            </div>
+          </template>
+
+          <!-- ========== MEMORY CATEGORY ========== -->
+          <template x-if="activeCategory === 'memory'">
+            <div class="kde-fade-in">
+              <div class="fp-tabs" style="margin-bottom: var(--kde-space-lg);">
+                <button class="fp-tab" :class="activeSubTab === 'settings' ? 'active' : ''" @click="activeSubTab = 'settings'">
+                  <span class="material-symbols-outlined">settings</span>
+                  Settings
+                </button>
+                <button class="fp-tab" :class="activeSubTab === 'context' ? 'active' : ''" @click="activeSubTab = 'context'">
+                  <span class="material-symbols-outlined">format_quote</span>
+                  Context
+                </button>
               </div>
-              <div class="sdash-vector-stat">
-                <span class="sdash-vector-stat-label">Collections</span>
-                <span class="sdash-vector-stat-value" x-text="($store.settingsDashStore.vectorConfig.collections || []).length"></span>
+
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Memory Configuration</span>
+                    <p class="kde-section-description">Manage conversation memory and context window</p>
+                  </div>
+                </div>
+
+                <div class="fp-card">
+                  <div class="fp-card-header">
+                    <div class="fp-card-title">
+                      <span class="material-symbols-outlined">storage</span>
+                      Memory Settings
+                    </div>
+                  </div>
+                  <div class="fp-card-content">
+                    <div class="kde-form-row">
+                      <div class="kde-form-info">
+                        <span class="kde-form-label">Enable persistent memory</span>
+                        <span class="kde-form-hint">Remember conversations across sessions</span>
+                      </div>
+                      <div class="fp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
+                        <div class="fp-toggle-thumb"></div>
+                      </div>
+                    </div>
+                    <div class="kde-divider"></div>
+                    <div class="kde-form-group">
+                      <label class="kde-form-label">Context Window</label>
+                      <div class="fp-input-group">
+                        <input type="number" class="fp-input" value="8192">
+                        <span class="fp-input-suffix">tokens</span>
+                      </div>
+                    </div>
+                    <div class="kde-form-group">
+                      <label class="kde-form-label">Memory Limit</label>
+                      <div class="kde-progress-wrapper">
+                        <div class="kde-progress kde-mb-md">
+                          <div class="kde-progress-bar" style="width: 65%;"></div>
+                        </div>
+                        <div class="kde-flex kde-justify-between">
+                          <span class="kde-form-hint">65% used (6.5 GB / 10 GB)</span>
+                          <button class="fp-btn fp-btn-ghost fp-btn-sm">Clear</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
+          </template>
 
-            <!-- Vector sub-component -->
-            <x-component path="/components/settings/vector/vector-config.html"></x-component>
+          <!-- ========== SPEECH CATEGORY ========== -->
+          <template x-if="activeCategory === 'speech'">
+            <div class="kde-fade-in">
+              <div class="fp-tabs" style="margin-bottom: var(--kde-space-lg);">
+                <button class="fp-tab" :class="activeSubTab === 'voice' ? 'active' : ''" @click="activeSubTab = 'voice'">
+                  <span class="material-symbols-outlined">mic</span>
+                  Voice
+                </button>
+                <button class="fp-tab" :class="activeSubTab === 'tts' ? 'active' : ''" @click="activeSubTab = 'tts'">
+                  <span class="material-symbols-outlined">volume_up</span>
+                  Text to Speech
+                </button>
+              </div>
 
-            <!-- Info rows -->
-            <div class="sdash-info-list" style="margin-top: 1rem;">
-              <div class="sdash-info-row">
-                <div class="sdash-info-row-left">
-                  <span class="material-symbols-outlined">memory</span>
-                  <span class="sdash-info-row-label">Embedding Model</span>
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Speech Settings</span>
+                    <p class="kde-section-description">Configure voice recognition and synthesis</p>
+                  </div>
                 </div>
-                <span class="sdash-info-row-value" x-text="$store.settingsDashStore.vectorConfig.embeddingModel || 'Not set'"></span>
-              </div>
-              <div class="sdash-info-row">
-                <div class="sdash-info-row-left">
-                  <span class="material-symbols-outlined">folder_open</span>
-                  <span class="sdash-info-row-label">Chunk Size</span>
+
+                <div class="kde-widget-grid">
+                  <div class="fp-card">
+                    <div class="fp-card-header">
+                      <div class="fp-card-title">
+                        <span class="material-symbols-outlined">mic</span>
+                        Voice Recognition
+                      </div>
+                    </div>
+                    <div class="fp-card-content">
+                      <div class="kde-form-row">
+                        <div class="kde-form-info">
+                          <span class="kde-form-label">Enable voice input</span>
+                          <span class="kde-form-hint">Use microphone for text input</span>
+                        </div>
+                        <div class="fp-toggle" @click="$event.currentTarget.classList.toggle('active')">
+                          <div class="fp-toggle-thumb"></div>
+                        </div>
+                      </div>
+                      <div class="kde-divider"></div>
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Recognition Language</label>
+                        <select class="fp-input kde-select">
+                          <option selected>English (US)</option>
+                          <option>English (UK)</option>
+                          <option>Spanish</option>
+                          <option>French</option>
+                          <option>German</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="fp-card">
+                    <div class="fp-card-header">
+                      <div class="fp-card-title">
+                        <span class="material-symbols-outlined">volume_up</span>
+                        Text to Speech
+                      </div>
+                    </div>
+                    <div class="fp-card-content">
+                      <div class="kde-form-row">
+                        <div class="kde-form-info">
+                          <span class="kde-form-label">Enable TTS</span>
+                          <span class="kde-form-hint">Read responses aloud</span>
+                        </div>
+                        <div class="fp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
+                          <div class="fp-toggle-thumb"></div>
+                        </div>
+                      </div>
+                      <div class="kde-divider"></div>
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Voice</label>
+                        <select class="fp-input kde-select">
+                          <option selected>Natural (Female)</option>
+                          <option>Natural (Male)</option>
+                          <option>Neural 1</option>
+                          <option>Neural 2</option>
+                        </select>
+                      </div>
+                      <div class="kde-form-group">
+                        <label class="kde-form-label">Speed</label>
+                        <input type="range" class="kde-range" min="0.5" max="2" step="0.1" value="1">
+                        <div class="kde-flex kde-justify-between kde-form-hint">
+                          <span>Slow</span>
+                          <span>1.0x</span>
+                          <span>Fast</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <span class="sdash-info-row-value" x-text="$store.settingsDashStore.vectorConfig.chunkSize || 512"></span>
-              </div>
-              <div class="sdash-info-row">
-                <div class="sdash-info-row-left">
-                  <span class="material-symbols-outlined">layers</span>
-                  <span class="sdash-info-row-label">Overlap</span>
-                </div>
-                <span class="sdash-info-row-value" x-text="$store.settingsDashStore.vectorConfig.overlap || 64"></span>
               </div>
             </div>
+          </template>
 
-            <!-- Actions -->
-            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-              <button class="sdash-btn sdash-btn-primary"
-                @click="$store.settingsDashStore.updateVector($store.settingsDashStore.vectorConfig)">
-                <span class="material-symbols-outlined">save</span>
-                Save Config
-              </button>
-              <button class="sdash-btn"
-                @click="$store.settingsDashStore.reindex()"
-                :disabled="$store.settingsDashStore.vectorConfig.indexStatus === 'indexing'">
-                <span class="material-symbols-outlined" :class="$store.settingsDashStore.vectorConfig.indexStatus === 'indexing' ? 'spin' : ''">sync</span>
-                Reindex
-              </button>
+          <!-- ========== RULES CATEGORY ========== -->
+          <template x-if="activeCategory === 'rules'">
+            <div class="kde-fade-in">
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">System Behavioral Rules</span>
+                    <p class="kde-section-description">Define rules that govern agent behavior</p>
+                  </div>
+                  <span class="fp-badge fp-badge-primary">ENFORCED</span>
+                </div>
+
+                <!-- Empty state -->
+                <template x-if="$store.settingsDashStore.rules.length === 0 && !$store.settingsDashStore.loading">
+                  <div class="fp-card kde-empty-state">
+                    <span class="material-symbols-outlined">rule</span>
+                    <div class="kde-empty-title">No rules configured</div>
+                    <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.saveRule({ name: 'New Rule', enabled: true, priority: 0.5, description: '' })">
+                      <span class="material-symbols-outlined">add</span>
+                      Add Rule
+                    </button>
+                  </div>
+                </template>
+
+                <!-- Rules List -->
+                <div class="fp-card-list" x-show="$store.settingsDashStore.rules.length > 0">
+                  <template x-for="(rule, idx) in $store.settingsDashStore.rules" :key="rule.id || idx">
+                    <div class="fp-card kde-rule-card" :class="$store.settingsDashStore.selectedRule === (rule.id || idx) ? 'fp-card-selected' : ''" @click="$store.settingsDashStore.selectedRule = (rule.id || idx)">
+                      <div class="kde-rule-header">
+                        <div class="kde-rule-icon" :class="rule.enabled ? 'kde-rule-icon-active' : 'kde-rule-icon-inactive'">
+                          <span class="material-symbols-outlined" x-text="rule.icon || 'settings'"></span>
+                        </div>
+                        <div class="kde-rule-info">
+                          <div class="kde-rule-name" x-text="rule.name || 'Unnamed Rule'"></div>
+                          <div class="kde-rule-desc" x-text="rule.description || 'No description'"></div>
+                        </div>
+                        <div class="fp-toggle" :class="rule.enabled ? 'active' : ''" @click.stop="rule.enabled = !rule.enabled; $store.settingsDashStore.saveRule(rule)">
+                          <div class="fp-toggle-thumb"></div>
+                        </div>
+                      </div>
+                      <div class="kde-rule-priority">
+                        <div class="kde-flex kde-justify-between">
+                          <span class="kde-form-hint">Priority</span>
+                          <span class="fp-badge" :class="(rule.priority || 0) > 0.7 ? 'fp-badge-danger' : ((rule.priority || 0) > 0.3 ? 'fp-badge-warning' : 'fp-badge-muted')" x-text="((rule.priority || 0) > 0.7 ? 'High' : ((rule.priority || 0) > 0.3 ? 'Medium' : 'Low'))"></span>
+                        </div>
+                        <div class="kde-progress" style="margin-top: var(--kde-space-sm);">
+                          <div class="kde-progress-bar" :class="(rule.priority || 0) > 0.7 ? 'kde-progress-high' : ((rule.priority || 0) > 0.3 ? 'kde-progress-medium' : 'kde-progress-low')" :style="'width: ' + ((rule.priority || 0) * 100) + '%'"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+
+                <!-- Add Button -->
+                <div class="kde-flex kde-justify-between kde-mt-lg" x-show="$store.settingsDashStore.rules.length > 0">
+                  <div class="kde-form-hint kde-font-mono">CONFIG: /etc/rules.conf</div>
+                  <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.saveRule({ name: 'New Rule', enabled: true, priority: 0.5, description: '' })">
+                    <span class="material-symbols-outlined">add</span>
+                    Add Rule
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </template>
+          </template>
 
+          <!-- ========== HOOKS CATEGORY ========== -->
+          <template x-if="activeCategory === 'hooks'">
+            <div class="kde-fade-in">
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Registered System Hooks</span>
+                    <p class="kde-section-description">Event triggers and webhook handlers</p>
+                  </div>
+                  <button class="fp-btn fp-btn-ghost fp-btn-sm">
+                    <span class="material-symbols-outlined">filter_list</span>
+                    Filter
+                  </button>
+                </div>
+
+                <!-- Empty state -->
+                <template x-if="$store.settingsDashStore.hooks.length === 0 && !$store.settingsDashStore.loading">
+                  <div class="fp-card kde-empty-state">
+                    <span class="material-symbols-outlined">webhook</span>
+                    <div class="kde-empty-title">No hooks registered</div>
+                    <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.saveHook({ name: 'new_hook', enabled: true, trigger: 'manual' })">
+                      <span class="material-symbols-outlined">add</span>
+                      Add Hook
+                    </button>
+                  </div>
+                </template>
+
+                <!-- Hooks Grid -->
+                <div class="kde-widget-grid" x-show="$store.settingsDashStore.hooks.length > 0">
+                  <template x-for="(hook, idx) in $store.settingsDashStore.hooks" :key="hook.id || idx">
+                    <div class="fp-card kde-hook-card">
+                      <div class="fp-card-header">
+                        <div class="fp-card-title">
+                          <span class="material-symbols-outlined" x-text="hook.icon || 'webhook'"></span>
+                          <span x-text="hook.name || 'unnamed_hook'"></span>
+                        </div>
+                        <div class="fp-toggle" :class="hook.enabled ? 'active' : ''" @click="hook.enabled = !hook.enabled; $store.settingsDashStore.saveHook(hook)">
+                          <div class="fp-toggle-thumb"></div>
+                        </div>
+                      </div>
+                      <div class="fp-card-content">
+                        <div class="kde-form-info">
+                          <span class="kde-form-label">Trigger</span>
+                          <span class="kde-form-value" x-text="hook.trigger || hook.event || 'manual'"></span>
+                        </div>
+                      </div>
+                      <div class="fp-card-footer">
+                        <button class="fp-btn fp-btn-ghost fp-btn-sm" @click="$store.settingsDashStore.testHook(hook.id)">
+                          <span class="material-symbols-outlined">play_arrow</span>
+                          Test
+                        </button>
+                        <button class="fp-btn fp-btn-secondary fp-btn-sm">Edit</button>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+
+                <!-- Add Button -->
+                <div class="kde-flex kde-justify-end kde-mt-lg" x-show="$store.settingsDashStore.hooks.length > 0">
+                  <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.saveHook({ name: 'new_hook', enabled: true, trigger: 'manual' })">
+                    <span class="material-symbols-outlined">add</span>
+                    Add Hook
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- ========== SKILLS CATEGORY ========== -->
+          <template x-if="activeCategory === 'skills'">
+            <div class="kde-fade-in">
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Agent Skills</span>
+                    <p class="kde-section-description">Manage available capabilities and tools</p>
+                  </div>
+                </div>
+
+                <!-- Search & Filter -->
+                <div class="fp-card kde-search-card">
+                  <div class="kde-search-input-wrapper">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="text" class="fp-input" placeholder="Search skills..." x-data="{ q: '' }" x-model="q">
+                  </div>
+                  <div class="fp-chip-bar">
+                    <button class="fp-chip active">All</button>
+                    <button class="fp-chip">Active</button>
+                    <button class="fp-chip">Restricted</button>
+                    <button class="fp-chip">Legacy</button>
+                  </div>
+                </div>
+
+                <!-- Empty state -->
+                <template x-if="$store.settingsDashStore.skills.length === 0 && !$store.settingsDashStore.loading">
+                  <div class="fp-card kde-empty-state">
+                    <span class="material-symbols-outlined">psychology</span>
+                    <div class="kde-empty-title">No skills configured</div>
+                  </div>
+                </template>
+
+                <!-- Skills Grid -->
+                <div class="kde-widget-grid" x-show="$store.settingsDashStore.skills.length > 0">
+                  <template x-for="(skill, idx) in $store.settingsDashStore.skills" :key="skill.name || idx">
+                    <div class="fp-card kde-skill-card">
+                      <div class="fp-card-header">
+                        <div class="fp-card-title">
+                          <span class="material-symbols-outlined">extension</span>
+                          <span x-text="skill.displayName || skill.name || 'Unnamed'"></span>
+                        </div>
+                        <div class="fp-toggle" :class="skill.enabled ? 'active' : ''" @click="$store.settingsDashStore.toggleSkill(skill.name)">
+                          <div class="fp-toggle-thumb"></div>
+                        </div>
+                      </div>
+                      <div class="fp-card-content">
+                        <div class="kde-skill-meta">
+                          <span class="fp-badge" :class="skill.status === 'stable' ? 'fp-badge-success' : (skill.status === 'experimental' ? 'fp-badge-warning' : 'fp-badge-muted')" x-text="(skill.status || 'active').toUpperCase()"></span>
+                          <span class="kde-form-hint" x-text="skill.version || 'v1.0'"></span>
+                        </div>
+                        <div class="kde-form-hint kde-mt-md" x-text="skill.description || 'No description available'"></div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- ========== MODES CATEGORY ========== -->
+          <template x-if="activeCategory === 'modes'">
+            <div class="kde-fade-in">
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Execution Modes</span>
+                    <p class="kde-section-description">Select active execution mode</p>
+                  </div>
+                  <span class="fp-badge fp-badge-primary">SELECT ACTIVE</span>
+                </div>
+
+                <!-- Empty state -->
+                <template x-if="$store.settingsDashStore.executionModes.length === 0 && !$store.settingsDashStore.loading">
+                  <div class="fp-card kde-empty-state">
+                    <span class="material-symbols-outlined">tune</span>
+                    <div class="kde-empty-title">No execution modes configured</div>
+                  </div>
+                </template>
+
+                <!-- Modes Grid -->
+                <div class="kde-widget-grid" x-show="$store.settingsDashStore.executionModes.length > 0">
+                  <template x-for="(mode, idx) in $store.settingsDashStore.executionModes" :key="mode.name || idx">
+                    <div class="fp-card kde-mode-card" :class="mode.active ? 'kde-mode-active' : ''" @click="$store.settingsDashStore.setMode(mode.name)">
+                      <div class="fp-card-header">
+                        <div class="fp-card-title">
+                          <span class="material-symbols-outlined" x-text="mode.active ? 'radio_button_checked' : 'radio_button_unchecked'" :style="mode.active ? 'color: var(--kde-primary)' : ''"></span>
+                          <span x-text="mode.displayName || mode.name || 'Mode'"></span>
+                        </div>
+                        <span class="fp-badge fp-badge-success" x-show="mode.active">Active</span>
+                      </div>
+                      <div class="fp-card-content">
+                        <p class="kde-form-hint" x-text="mode.description || ''"></p>
+                        <div class="fp-chip-bar kde-mt-md">
+                          <template x-for="tag in (mode.tags || [])" :key="tag">
+                            <span class="fp-chip" x-text="tag"></span>
+                          </template>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- ========== VERIFICATION CATEGORY ========== -->
+          <template x-if="activeCategory === 'verify'">
+            <div class="kde-fade-in">
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">System Verification</span>
+                    <p class="kde-section-description">Validate system integrity and configuration</p>
+                  </div>
+                </div>
+
+                <x-component path="/components/settings/verify/verify-settings.html"></x-component>
+
+                <!-- Verification Status Card -->
+                <div class="fp-card kde-verify-card">
+                  <div class="kde-verify-icon">
+                    <span class="material-symbols-outlined">verified_user</span>
+                  </div>
+                  <div class="kde-verify-title">System Verified</div>
+                  <div class="kde-verify-desc">
+                    System parameters are operating within stable bounds.
+                    Verification level: <span class="kde-verify-level" x-text="$store.settingsDashStore.verificationConfig.level"></span>
+                  </div>
+                  <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.updateVerification($store.settingsDashStore.verificationConfig)">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Re-Validate System
+                  </button>
+                </div>
+
+                <!-- Terminal Log -->
+                <div class="fp-card kde-terminal-card">
+                  <div class="fp-card-header">
+                    <div class="fp-card-title">
+                      <span class="material-symbols-outlined">terminal</span>
+                      Verification Log
+                    </div>
+                    <span class="kde-section-meta">SESSION</span>
+                  </div>
+                  <div class="kde-terminal-body">
+                    <div class="kde-terminal-line">-- START LOG SESSION --</div>
+                    <div class="kde-terminal-line"><span class="kde-term-info">[INFO]</span> Verifying system integrity...</div>
+                    <div class="kde-terminal-line"><span class="kde-term-ok">[VERIFY]</span> All rules: OK</div>
+                    <div class="kde-terminal-line"><span class="kde-term-ok">[SUCCESS]</span> Configuration validated</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- ========== CACHE CATEGORY ========== -->
+          <template x-if="activeCategory === 'cache'">
+            <div class="kde-fade-in">
+              <div class="fp-tabs" style="margin-bottom: var(--kde-space-lg);">
+                <button class="fp-tab" :class="activeSubTab === 'config' ? 'active' : ''" @click="activeSubTab = 'config'">
+                  <span class="material-symbols-outlined">settings</span>
+                  Configuration
+                </button>
+                <button class="fp-tab" :class="activeSubTab === 'analytics' ? 'active' : ''" @click="activeSubTab = 'analytics'">
+                  <span class="material-symbols-outlined">analytics</span>
+                  Analytics
+                </button>
+              </div>
+
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Cache Configuration</span>
+                    <p class="kde-section-description">Manage response caching and performance</p>
+                  </div>
+                  <span class="fp-badge fp-badge-success" x-show="$store.settingsDashStore.cacheConfig.enabled">ENABLED</span>
+                  <span class="fp-badge fp-badge-muted" x-show="!$store.settingsDashStore.cacheConfig.enabled">DISABLED</span>
+                </div>
+
+                <!-- Cache Stats -->
+                <div class="kde-metric-grid">
+                  <div class="fp-metric-card">
+                    <div class="kde-metric-header">
+                      <span class="kde-metric-title">Hit Rate</span>
+                      <span class="material-symbols-outlined">speed</span>
+                    </div>
+                    <div class="kde-metric-value" x-text="($store.settingsDashStore.cacheConfig.stats.hitRate || 0) + '%'"></div>
+                    <div class="kde-metric-subtitle">Cache efficiency</div>
+                  </div>
+                  <div class="fp-metric-card">
+                    <div class="kde-metric-header">
+                      <span class="kde-metric-title">Entries</span>
+                      <span class="material-symbols-outlined">storage</span>
+                    </div>
+                    <div class="kde-metric-value" x-text="$store.settingsDashStore.cacheConfig.stats.entries || 0"></div>
+                    <div class="kde-metric-subtitle">Cached items</div>
+                  </div>
+                  <div class="fp-metric-card">
+                    <div class="kde-metric-header">
+                      <span class="kde-metric-title">Size</span>
+                      <span class="material-symbols-outlined">save</span>
+                    </div>
+                    <div class="kde-metric-value" x-text="$store.settingsDashStore.cacheConfig.stats.size || '0 MB'"></div>
+                    <div class="kde-metric-subtitle">Disk usage</div>
+                  </div>
+                  <div class="fp-metric-card">
+                    <div class="kde-metric-header">
+                      <span class="kde-metric-title">Tokens Saved</span>
+                      <span class="material-symbols-outlined">token</span>
+                    </div>
+                    <div class="kde-metric-value" x-text="$store.settingsDashStore.cacheConfig.stats.tokensSaved || 0"></div>
+                    <div class="kde-metric-subtitle">Cost savings</div>
+                  </div>
+                </div>
+
+                <!-- Cache Config Component -->
+                <div class="kde-mt-lg">
+                  <x-component path="/components/settings/cache/cache-settings.html"></x-component>
+                </div>
+                <div class="kde-mt-lg">
+                  <x-component path="/components/settings/cache/cache-analytics.html"></x-component>
+                </div>
+
+                <!-- Actions -->
+                <div class="kde-flex kde-gap-md kde-mt-lg">
+                  <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.updateCache($store.settingsDashStore.cacheConfig)">
+                    <span class="material-symbols-outlined">save</span>
+                    Save Config
+                  </button>
+                  <button class="fp-btn fp-btn-secondary" @click="$store.settingsDashStore.clearCache()">
+                    <span class="material-symbols-outlined">cleaning_services</span>
+                    Flush Cache
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- ========== VECTOR CATEGORY ========== -->
+          <template x-if="activeCategory === 'vector'">
+            <div class="kde-fade-in">
+              <div class="fp-tabs" style="margin-bottom: var(--kde-space-lg);">
+                <button class="fp-tab" :class="activeSubTab === 'config' ? 'active' : ''" @click="activeSubTab = 'config'">
+                  <span class="material-symbols-outlined">settings</span>
+                  Configuration
+                </button>
+                <button class="fp-tab" :class="activeSubTab === 'collections' ? 'active' : ''" @click="activeSubTab = 'collections'">
+                  <span class="material-symbols-outlined">folder</span>
+                  Collections
+                </button>
+              </div>
+
+              <div class="kde-settings-panel">
+                <div class="kde-section-header">
+                  <div>
+                    <span class="kde-section-title">Vector Database</span>
+                    <p class="kde-section-description">Configure embeddings and vector search</p>
+                  </div>
+                  <span class="fp-badge" :class="$store.settingsDashStore.vectorConfig.indexStatus === 'ready' ? 'fp-badge-success' : 'fp-badge-warning'" x-text="($store.settingsDashStore.vectorConfig.indexStatus || 'idle').toUpperCase()"></span>
+                </div>
+
+                <!-- Vector Stats -->
+                <div class="kde-metric-grid">
+                  <div class="fp-metric-card">
+                    <div class="kde-metric-header">
+                      <span class="kde-metric-title">Embedding Dims</span>
+                      <span class="material-symbols-outlined">straighten</span>
+                    </div>
+                    <div class="kde-metric-value" x-text="$store.settingsDashStore.vectorConfig.chunkSize || 512"></div>
+                    <div class="kde-metric-subtitle">Vector dimensions</div>
+                  </div>
+                  <div class="fp-metric-card">
+                    <div class="kde-metric-header">
+                      <span class="kde-metric-title">Collections</span>
+                      <span class="material-symbols-outlined">collections</span>
+                    </div>
+                    <div class="kde-metric-value" x-text="($store.settingsDashStore.vectorConfig.collections || []).length"></div>
+                    <div class="kde-metric-subtitle">Active collections</div>
+                  </div>
+                  <div class="fp-metric-card">
+                    <div class="kde-metric-header">
+                      <span class="kde-metric-title">Chunk Overlap</span>
+                      <span class="material-symbols-outlined">layers</span>
+                    </div>
+                    <div class="kde-metric-value" x-text="$store.settingsDashStore.vectorConfig.overlap || 64"></div>
+                    <div class="kde-metric-subtitle">Token overlap</div>
+                  </div>
+                </div>
+
+                <!-- Vector Config Component -->
+                <div class="kde-mt-lg">
+                  <x-component path="/components/settings/vector/vector-config.html"></x-component>
+                </div>
+
+                <!-- Info Table -->
+                <div class="fp-card kde-mt-lg">
+                  <div class="fp-card-header">
+                    <div class="fp-card-title">
+                      <span class="material-symbols-outlined">info</span>
+                      Configuration Details
+                    </div>
+                  </div>
+                  <div class="fp-card-content">
+                    <div class="kde-info-row">
+                      <div class="kde-info-label">
+                        <span class="material-symbols-outlined">memory</span>
+                        Embedding Model
+                      </div>
+                      <span class="kde-info-value" x-text="$store.settingsDashStore.vectorConfig.embeddingModel || 'Not set'"></span>
+                    </div>
+                    <div class="kde-divider"></div>
+                    <div class="kde-info-row">
+                      <div class="kde-info-label">
+                        <span class="material-symbols-outlined">folder_open</span>
+                        Chunk Size
+                      </div>
+                      <span class="kde-info-value" x-text="$store.settingsDashStore.vectorConfig.chunkSize || 512"></span>
+                    </div>
+                    <div class="kde-divider"></div>
+                    <div class="kde-info-row">
+                      <div class="kde-info-label">
+                        <span class="material-symbols-outlined">layers</span>
+                        Overlap
+                      </div>
+                      <span class="kde-info-value" x-text="$store.settingsDashStore.vectorConfig.overlap || 64"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="kde-flex kde-gap-md kde-mt-lg">
+                  <button class="fp-btn fp-btn-primary" @click="$store.settingsDashStore.updateVector($store.settingsDashStore.vectorConfig)">
+                    <span class="material-symbols-outlined">save</span>
+                    Save Config
+                  </button>
+                  <button class="fp-btn fp-btn-secondary" @click="$store.settingsDashStore.reindex()" :disabled="$store.settingsDashStore.vectorConfig.indexStatus === 'indexing'">
+                    <span class="material-symbols-outlined" :class="$store.settingsDashStore.vectorConfig.indexStatus === 'indexing' ? 'fp-spin' : ''">sync</span>
+                    Reindex
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+
+        </main>
       </div>
 
       <!-- Error Display -->
       <template x-if="$store.settingsDashStore.error">
-        <div class="sdash-card" style="border-color: #ef4444; margin-top: 1rem;">
-          <div style="color: #ef4444; font-size: var(--sdash-label); font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
-            <span x-text="$store.settingsDashStore.error"></span>
-          </div>
+        <div class="kde-error-toast">
+          <span class="material-symbols-outlined">error</span>
+          <span x-text="$store.settingsDashStore.error"></span>
+          <button class="fp-btn fp-btn-ghost fp-btn-sm" @click="$store.settingsDashStore.error = null">
+            <span class="material-symbols-outlined">close</span>
+          </button>
         </div>
       </template>
 
@@ -520,11 +1032,504 @@
 </body>
 
 <style>
-  @keyframes spin {
+  /* Layout Styles */
+  .kde-settings-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-color: var(--fp-bg-base);
+  }
+
+  .kde-settings-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Sidebar Styles */
+  .kde-settings-sidebar {
+    width: 250px;
+    background-color: var(--kde-bg-secondary);
+    border-right: 1px solid var(--fp-glass-border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .kde-settings-nav {
+    flex: 1;
+    padding: var(--kde-space-md);
+  }
+
+  .kde-nav-section {
+    margin-bottom: var(--kde-space-md);
+  }
+
+  .kde-nav-section .kde-section-header {
+    margin-bottom: var(--kde-space-sm);
+    padding: 0 var(--kde-space-sm);
+  }
+
+  .kde-sidebar-footer {
+    padding: var(--kde-space-md);
+    border-top: 1px solid var(--fp-glass-border);
+    background-color: var(--fp-bg-card);
+  }
+
+  .kde-system-status {
+    display: flex;
+    align-items: center;
+    gap: var(--kde-space-sm);
+    margin-bottom: var(--kde-space-xs);
+  }
+
+  .kde-status-text {
+    font-size: var(--kde-text-sm);
+    color: var(--fp-text-secondary);
+  }
+
+  .kde-system-version {
+    font-size: var(--kde-text-xs);
+    color: var(--fp-text-muted);
+    font-family: var(--kde-font-mono);
+  }
+
+  /* Content Area */
+  .kde-settings-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--kde-space-xl);
+  }
+
+  .kde-settings-panel {
+    max-width: 1200px;
+  }
+
+  /* Section Header Extensions */
+  .kde-section-description {
+    font-size: var(--kde-text-sm);
+    color: var(--fp-text-muted);
+    margin-top: var(--kde-space-xs);
+    font-weight: var(--kde-font-normal);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  /* Header Actions Extensions */
+  .kde-font-size-control {
+    display: flex;
+    gap: var(--kde-space-xs);
+    padding: var(--kde-space-xs);
+    background-color: var(--fp-bg-card);
+    border-radius: var(--kde-radius-md);
+  }
+
+  .kde-font-size-control .fp-btn {
+    min-width: 28px;
+    padding: var(--kde-space-xs);
+  }
+
+  .kde-font-size-control .fp-btn.active {
+    background-color: var(--kde-primary);
+    color: white;
+  }
+
+  .kde-divider-vertical {
+    width: 1px;
+    height: 24px;
+    background-color: var(--fp-glass-border);
+    margin: 0 var(--kde-space-sm);
+  }
+
+  /* Form Elements Extensions */
+  .kde-form-group {
+    margin-bottom: var(--kde-space-md);
+  }
+
+  .kde-form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .kde-form-label {
+    display: block;
+    font-size: var(--kde-text-sm);
+    font-weight: var(--kde-font-medium);
+    color: var(--fp-text-primary);
+    margin-bottom: var(--kde-space-sm);
+  }
+
+  .kde-form-hint {
+    font-size: var(--kde-text-xs);
+    color: var(--fp-text-muted);
+  }
+
+  .kde-form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--kde-space-md) 0;
+  }
+
+  .kde-form-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kde-space-xs);
+  }
+
+  .kde-form-value {
+    font-size: var(--kde-text-sm);
+    color: var(--fp-text-primary);
+    font-family: var(--kde-font-mono);
+  }
+
+  .fp-input-suffix {
+    font-size: var(--kde-text-sm);
+    color: var(--fp-text-muted);
+    font-family: var(--kde-font-mono);
+    padding: 0 var(--kde-space-sm);
+  }
+
+  .kde-range {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    background: var(--fp-bg-hover);
+    border-radius: var(--kde-radius-full);
+    margin: var(--kde-space-md) 0;
+  }
+
+  .kde-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: var(--kde-primary);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: var(--kde-shadow-sm);
+  }
+
+  /* Card Extensions */
+  .fp-card-selected {
+    border-color: var(--kde-primary);
+    box-shadow: 0 0 0 1px var(--kde-primary), var(--kde-shadow-md);
+  }
+
+  /* Search Card */
+  .kde-search-card {
+    margin-bottom: var(--kde-space-lg);
+    padding: var(--kde-space-md);
+  }
+
+  .kde-search-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--kde-space-sm);
+    background-color: var(--kde-bg-secondary);
+    border-radius: var(--kde-radius-md);
+    padding: var(--kde-space-sm) var(--kde-space-md);
+    margin-bottom: var(--kde-space-md);
+  }
+
+  .kde-search-input-wrapper .material-symbols-outlined {
+    color: var(--fp-text-muted);
+  }
+
+  .kde-search-input-wrapper .fp-input {
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  .kde-search-input-wrapper .fp-input:focus {
+    box-shadow: none;
+  }
+
+  /* Chip Bar */
+  .fp-chip-bar {
+    display: flex;
+    gap: var(--kde-space-sm);
+    flex-wrap: wrap;
+  }
+
+  /* Metric Grid */
+  .kde-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--kde-space-lg);
+    margin-bottom: var(--kde-space-lg);
+  }
+
+  /* Progress Variants */
+  .kde-progress-high {
+    background-color: var(--kde-danger);
+  }
+
+  .kde-progress-medium {
+    background-color: var(--kde-warning);
+  }
+
+  .kde-progress-low {
+    background-color: var(--kde-success);
+  }
+
+  /* Rule Card */
+  .kde-rule-card {
+    cursor: pointer;
+    transition: all var(--kde-transition-base);
+  }
+
+  .kde-rule-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kde-space-md);
+    margin-bottom: var(--kde-space-md);
+  }
+
+  .kde-rule-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--kde-radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .kde-rule-icon-active {
+    background-color: rgba(61, 174, 233, 0.15);
+    color: var(--kde-primary);
+  }
+
+  .kde-rule-icon-inactive {
+    background-color: var(--fp-bg-hover);
+    color: var(--fp-text-muted);
+  }
+
+  .kde-rule-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .kde-rule-name {
+    font-size: var(--kde-text-sm);
+    font-weight: var(--kde-font-semibold);
+    color: var(--fp-text-primary);
+    margin-bottom: var(--kde-space-xs);
+  }
+
+  .kde-rule-desc {
+    font-size: var(--kde-text-xs);
+    color: var(--fp-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Skill Card */
+  .kde-skill-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--kde-space-sm);
+  }
+
+  /* Mode Card */
+  .kde-mode-card {
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--kde-transition-base);
+  }
+
+  .kde-mode-active {
+    border-color: var(--kde-primary);
+  }
+
+  /* Verification Card */
+  .kde-verify-card {
+    text-align: center;
+    padding: var(--kde-space-2xl);
+    margin-bottom: var(--kde-space-lg);
+  }
+
+  .kde-verify-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: rgba(39, 174, 96, 0.15);
+    color: var(--kde-success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--kde-space-lg);
+  }
+
+  .kde-verify-icon .material-symbols-outlined {
+    font-size: 32px;
+  }
+
+  .kde-verify-title {
+    font-size: var(--kde-text-xl);
+    font-weight: var(--kde-font-bold);
+    color: var(--fp-text-primary);
+    margin-bottom: var(--kde-space-sm);
+  }
+
+  .kde-verify-desc {
+    font-size: var(--kde-text-sm);
+    color: var(--fp-text-secondary);
+    margin-bottom: var(--kde-space-lg);
+  }
+
+  .kde-verify-level {
+    font-family: var(--kde-font-mono);
+    color: var(--kde-primary);
+    font-weight: var(--kde-font-semibold);
+  }
+
+  /* Terminal */
+  .kde-terminal-card {
+    font-family: var(--kde-font-mono);
+  }
+
+  .kde-terminal-body {
+    padding: var(--kde-space-md);
+    background-color: var(--kde-bg-secondary);
+    font-size: var(--kde-text-sm);
+  }
+
+  .kde-terminal-line {
+    padding: var(--kde-space-xs) 0;
+    color: var(--fp-text-secondary);
+  }
+
+  .kde-term-info {
+    color: var(--kde-info);
+  }
+
+  .kde-term-ok {
+    color: var(--kde-success);
+  }
+
+  /* Empty State */
+  .kde-empty-state {
+    text-align: center;
+    padding: var(--kde-space-3xl) var(--kde-space-lg);
+  }
+
+  .kde-empty-state .material-symbols-outlined {
+    font-size: 48px;
+    color: var(--fp-text-muted);
+    opacity: 0.5;
+    margin-bottom: var(--kde-space-md);
+  }
+
+  .kde-empty-title {
+    font-size: var(--kde-text-lg);
+    color: var(--fp-text-secondary);
+    margin-bottom: var(--kde-space-lg);
+  }
+
+  /* Card List */
+  .fp-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kde-space-md);
+  }
+
+  /* Info Row */
+  .kde-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--kde-space-sm) 0;
+  }
+
+  .kde-info-label {
+    display: flex;
+    align-items: center;
+    gap: var(--kde-space-sm);
+    font-size: var(--kde-text-sm);
+    color: var(--fp-text-secondary);
+  }
+
+  .kde-info-value {
+    font-size: var(--kde-text-sm);
+    color: var(--fp-text-primary);
+    font-family: var(--kde-font-mono);
+  }
+
+  /* Error Toast */
+  .kde-error-toast {
+    position: fixed;
+    bottom: var(--kde-space-lg);
+    right: var(--kde-space-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--kde-space-md);
+    padding: var(--kde-space-md) var(--kde-space-lg);
+    background-color: var(--kde-danger);
+    color: white;
+    border-radius: var(--kde-radius-lg);
+    box-shadow: var(--kde-shadow-lg);
+    z-index: var(--kde-z-toast);
+    animation: kde-slide-up 200ms ease-out;
+  }
+
+  @keyframes kde-slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .kde-error-toast .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  /* Utility Classes */
+  .kde-mt-md { margin-top: var(--kde-space-md); }
+  .kde-mt-lg { margin-top: var(--kde-space-lg); }
+  .kde-mb-md { margin-bottom: var(--kde-space-md); }
+  .kde-justify-end { justify-content: flex-end; }
+
+  /* Spin Animation */
+  @keyframes fp-spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
-  .spin { animation: spin 1s linear infinite; }
+
+  .fp-spin {
+    animation: fp-spin 1s linear infinite;
+  }
+
+  /* Font Size Variants */
+  .kde-font-s { font-size: 0.875rem; }
+  .kde-font-m { font-size: 1rem; }
+  .kde-font-l { font-size: 1.125rem; }
+  .kde-font-xl { font-size: 1.25rem; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .kde-settings-sidebar {
+      position: fixed;
+      left: -250px;
+      top: 0;
+      bottom: 0;
+      z-index: var(--kde-z-fixed);
+      transition: left var(--kde-transition-base);
+    }
+
+    .kde-settings-sidebar.open {
+      left: 0;
+    }
+
+    .kde-metric-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 </style>
 
 </html>

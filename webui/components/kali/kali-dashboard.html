@@ -1,1959 +1,893 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kali Linux Security Dashboard</title>
+  
+  <!-- Desktop Pro Theme CSS -->
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  
+  <!-- Alpine.js Store imports -->
   <script type="module">
     import { store as kaliStore } from "/components/kali/kali-store.js";
-    import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
 </head>
 
 <body>
-  <div x-data x-init="$store.kaliStore.init()">
-    <div class="kl-dashboard">
+  <div class="dp-app" x-data x-init="$store.kaliStore.init()">
+    
+    <!-- ==================== HEADER ==================== -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <div class="kali-logo">
+          <span class="material-symbols-outlined kali-icon">security</span>
+        </div>
+        <div>
+          <h1 class="dp-header-title">Kali Security Dashboard</h1>
+          <span class="dp-header-subtitle">Penetration Testing & Vulnerability Assessment</span>
+        </div>
+      </div>
+      
+      <div class="dp-header-right">
+        <button 
+          class="dp-btn dp-btn-primary"
+          @click="$store.kaliStore.refreshScan()"
+          :disabled="$store.kaliStore.isScanning">
+          <span class="material-symbols-outlined" :class="$store.kaliStore.isScanning ? 'spin' : ''">sync</span>
+          <span x-text="$store.kaliStore.isScanning ? 'Scanning...' : 'New Scan'">New Scan</span>
+        </button>
+      </div>
+    </header>
 
-      <!-- ==================== HEADER ==================== -->
-      <div class="kl-header">
-        <div class="kl-header-left">
-          <div class="kl-header-icon">
+    <!-- ==================== CONTENT ==================== -->
+    <div class="dp-content">
+      
+      <!-- Stats Row -->
+      <div class="dp-stats-grid kali-stats">
+        <div class="dp-stat-card kali-stat-card">
+          <div class="dp-stat-icon kali-icon-blue">
+            <span class="material-symbols-outlined">build</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Pentest Tools</div>
+            <div class="dp-stat-value" x-text="$store.kaliStore.totalTools || '600+'">600+</div>
+          </div>
+        </div>
+
+        <div class="dp-stat-card kali-stat-card">
+          <div class="dp-stat-icon kali-icon-green">
             <span class="material-symbols-outlined">terminal</span>
           </div>
-          <div class="kl-header-text">
-            <h2>Kali Linux Toolkit</h2>
-            <span class="kl-header-subtitle">600+ Security Tools</span>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Active Sessions</div>
+            <div class="dp-stat-value" x-text="$store.kaliStore.activeSessions || '3'">3</div>
           </div>
         </div>
-        <div class="kl-header-actions">
-          <button class="kl-header-btn" title="Search tools"
-            @click="$store.kaliStore.setTab('tools'); $nextTick(() => { const el = document.querySelector('.kl-search-input'); if(el) el.focus(); })">
-            <span class="material-symbols-outlined">search</span>
-          </button>
-          <button class="kl-header-btn" title="Notifications">
-            <span class="material-symbols-outlined">notifications</span>
-          </button>
-          <button class="kl-btn kl-btn-outline-purple"
-            @click="$store.kaliStore.updateRepo()"
-            :disabled="$store.kaliStore.isUpdating">
-            <span class="material-symbols-outlined" :class="$store.kaliStore.isUpdating ? 'kl-spin' : ''"
-              style="font-size: 15px;">sync</span>
-            <span x-text="$store.kaliStore.isUpdating ? 'Updating...' : 'Update Repo'"></span>
-          </button>
-          <button class="kl-btn kl-btn-outline"
-            @click="$store.kaliStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.kaliStore.loading ? 'kl-spin' : ''"
-              style="font-size: 15px;">refresh</span>
-            Refresh
-          </button>
-        </div>
-      </div>
 
-      <!-- ==================== FONT SIZE CONTROL ==================== -->
-      <div class="kl-a11y-bar"
-        x-data="{
-          sizes: { S: 14, M: 16, L: 18, XL: 20 },
-          current: localStorage.getItem('kl-font-size') || 'M',
-          apply(key) {
-            this.current = key;
-            localStorage.setItem('kl-font-size', key);
-            const root = document.querySelector('.kl-dashboard');
-            root.style.setProperty('--kl-font-base', this.sizes[key] + 'px');
-            root.style.setProperty('--kl-font-sm', (this.sizes[key] - 2) + 'px');
-            root.style.setProperty('--kl-font-xs', (this.sizes[key] - 4) + 'px');
-            root.style.setProperty('--kl-font-lg', (this.sizes[key] + 4) + 'px');
-            root.style.setProperty('--kl-font-xl', (this.sizes[key] + 8) + 'px');
-            root.style.setProperty('--kl-font-2xl', (this.sizes[key] + 12) + 'px');
-          }
-        }"
-        x-init="apply(current)">
-        <span class="material-symbols-outlined" style="font-size: 20px; color: var(--kl-text-muted);">text_fields</span>
-        <span class="kl-a11y-label">Text Size</span>
-        <template x-for="key in ['S','M','L','XL']" :key="key">
-          <button class="kl-a11y-btn"
-            :class="current === key ? 'kl-a11y-active' : ''"
-            @click="apply(key)"
-            x-text="key"></button>
-        </template>
-      </div>
-
-      <!-- ==================== STATS ROW ==================== -->
-      <div class="kl-stats-row">
-        <!-- Total Tools -->
-        <div class="kl-stat-card">
-          <div class="kl-stat-label">Total Tools</div>
-          <div class="kl-stat-value">600+</div>
+        <div class="dp-stat-card kali-stat-card">
+          <div class="dp-stat-icon kali-icon-orange">
+            <span class="material-symbols-outlined">bug_report</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Vulns Found</div>
+            <div class="dp-stat-value" x-text="$store.kaliStore.vulnerabilitiesFound || '12'">12</div>
+          </div>
         </div>
 
-        <!-- Categories -->
-        <div class="kl-stat-card">
-          <div class="kl-stat-label">Categories</div>
-          <div class="kl-stat-value" x-text="$store.kaliStore.categoryCount">14</div>
-        </div>
-
-        <!-- Installed -->
-        <div class="kl-stat-card">
-          <div class="kl-stat-label">Installed</div>
-          <div class="kl-stat-value" x-text="$store.kaliStore.installedCount">0</div>
-        </div>
-
-        <!-- Repository -->
-        <div class="kl-stat-card">
-          <div class="kl-stat-label">Repository</div>
-          <div class="kl-stat-value" style="display: flex; align-items: center; gap: 0.4rem;">
-            <span x-text="$store.kaliStore.repoConfigured ? 'Stable' : 'Not Set'"></span>
-            <template x-if="$store.kaliStore.repoConfigured">
-              <span class="kl-pulse-dot"></span>
-            </template>
+        <div class="dp-stat-card kali-stat-card">
+          <div class="dp-stat-icon kali-icon-red">
+            <span class="material-symbols-outlined">bolt</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Exploits Ready</div>
+            <div class="dp-stat-value" x-text="$store.kaliStore.exploitsReady || '8'">8</div>
           </div>
         </div>
       </div>
 
-      <!-- ==================== TAB BAR ==================== -->
-      <div class="kl-tab-bar">
-        <button class="kl-tab" :class="$store.kaliStore.activeTab === 'categories' ? 'kl-tab-active' : ''"
-          @click="$store.kaliStore.setTab('categories')">
-          Categories
+      <!-- Tabs -->
+      <nav class="dp-tabs kali-tabs">
+        <button 
+          class="dp-tab" 
+          :class="$store.kaliStore.activeTab === 'dashboard' ? 'active' : ''"
+          @click="$store.kaliStore.setTab('dashboard')">
+          <span class="material-symbols-outlined">dashboard</span>
+          Dashboard
         </button>
-        <button class="kl-tab" :class="$store.kaliStore.activeTab === 'tools' ? 'kl-tab-active' : ''"
-          @click="$store.kaliStore.setTab('tools')">
-          Tools
+        <button 
+          class="dp-tab" 
+          :class="$store.kaliStore.activeTab === 'targets' ? 'active' : ''"
+          @click="$store.kaliStore.setTab('targets')">
+          <span class="material-symbols-outlined">devices</span>
+          Targets
         </button>
-        <button class="kl-tab" :class="$store.kaliStore.activeTab === 'installed' ? 'kl-tab-active' : ''"
-          @click="$store.kaliStore.setTab('installed')">
-          Installed
+        <button 
+          class="dp-tab" 
+          :class="$store.kaliStore.activeTab === 'exploits' ? 'active' : ''"
+          @click="$store.kaliStore.setTab('exploits')">
+          <span class="material-symbols-outlined">flash_on</span>
+          Exploits
         </button>
-        <button class="kl-tab" :class="$store.kaliStore.activeTab === 'suggest' ? 'kl-tab-active' : ''"
-          @click="$store.kaliStore.setTab('suggest')">
-          Suggest
+        <button 
+          class="dp-tab" 
+          :class="$store.kaliStore.activeTab === 'sessions' ? 'active' : ''"
+          @click="$store.kaliStore.setTab('sessions')">
+          <span class="material-symbols-outlined">terminal</span>
+          Sessions
         </button>
-        <button class="kl-tab" :class="$store.kaliStore.activeTab === 'terminal' ? 'kl-tab-active' : ''"
-          @click="$store.kaliStore.setTab('terminal')">
-          Terminal
+        <button 
+          class="dp-tab" 
+          :class="$store.kaliStore.activeTab === 'reports' ? 'active' : ''"
+          @click="$store.kaliStore.setTab('reports')">
+          <span class="material-symbols-outlined">description</span>
+          Reports
         </button>
-      </div>
+      </nav>
 
-      <!-- ==================== TAB CONTENT ==================== -->
-      <div class="kl-content">
-
-        <!-- Loading overlay -->
-        <template x-if="$store.kaliStore.loading">
-          <div class="kl-loading-overlay">
-            <span class="material-symbols-outlined kl-spin" style="font-size: 32px; color: #37b0f6;">hourglass_empty</span>
-            <div>Loading...</div>
-          </div>
-        </template>
-
-        <!-- ==================== CATEGORIES TAB ==================== -->
-        <template x-if="$store.kaliStore.activeTab === 'categories'">
-          <div class="kl-categories-list">
-            <template x-for="cat in $store.kaliStore.categories" :key="cat.name || cat">
-              <div class="kl-cat-card"
-                @click="$store.kaliStore.selectCategory(cat.name || cat)"
-                :style="'border-left-color: ' + $store.kaliStore.getCategoryColor(cat.name || cat)">
-                <div class="kl-cat-icon-circle"
-                  :style="'background: ' + $store.kaliStore.getCategoryColor(cat.name || cat) + '18; color: ' + $store.kaliStore.getCategoryColor(cat.name || cat)">
-                  <span class="material-symbols-outlined"
-                    x-text="$store.kaliStore.getCategoryIcon(cat.name || cat)"></span>
-                </div>
-                <div class="kl-cat-body">
-                  <div class="kl-cat-name"
-                    x-text="$store.kaliStore.formatCategoryName(cat.name || cat)"></div>
-                  <div class="kl-cat-count">
-                    <span x-text="(cat.tool_count || cat.count || '...') + ' tools available'"></span>
-                  </div>
-                </div>
-                <span class="material-symbols-outlined kl-cat-chevron">chevron_right</span>
-              </div>
-            </template>
-
-            <!-- Empty state -->
-            <template x-if="$store.kaliStore.categories.length === 0 && !$store.kaliStore.loading">
-              <div class="kl-empty-state">
-                <span class="material-symbols-outlined" style="font-size: 48px; color: #37b0f630;">grid_view</span>
-                <div class="kl-empty-title">No Categories Loaded</div>
-                <div class="kl-empty-desc">Check API connection or update the repository.</div>
-                <button class="kl-btn kl-btn-primary" @click="$store.kaliStore.refresh()">
-                  <span class="material-symbols-outlined" style="font-size: 15px;">refresh</span>
-                  Retry
+      <!-- ==================== DASHBOARD TAB ==================== -->
+      <template x-if="$store.kaliStore.activeTab === 'dashboard'">
+        <div class="kali-dashboard-content">
+          <div class="dp-grid dp-grid-2">
+            <!-- Recent Targets Card -->
+            <div class="dp-card">
+              <div class="dp-card-header">
+                <h3 class="dp-card-title">
+                  <span class="material-symbols-outlined">devices</span>
+                  Recent Targets
+                </h3>
+                <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.setTab('targets')">
+                  View All
                 </button>
               </div>
-            </template>
-          </div>
-        </template>
-
-        <!-- ==================== TOOLS TAB ==================== -->
-        <template x-if="$store.kaliStore.activeTab === 'tools'">
-          <div class="kl-tools-panel">
-            <!-- Search bar -->
-            <div class="kl-search-bar">
-              <span class="material-symbols-outlined kl-search-icon">search</span>
-              <input type="text" class="kl-search-input"
-                placeholder="Search tools by name, description..."
-                x-model="$store.kaliStore.searchQuery"
-                @keydown.enter="$store.kaliStore.searchTools()">
-              <button class="kl-btn kl-btn-primary kl-btn-sm"
-                @click="$store.kaliStore.searchTools()">
-                Search
-              </button>
+              <div class="dp-card-body">
+                <div class="dp-table-container">
+                  <table class="dp-table kali-table">
+                    <thead>
+                      <tr>
+                        <th>Target</th>
+                        <th>Status</th>
+                        <th>Ports</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="target in ($store.kaliStore.recentTargets || []).slice(0, 5)" :key="target.id">
+                        <tr>
+                          <td>
+                            <div class="kali-target-cell">
+                              <span class="material-symbols-outlined kali-target-icon">computer</span>
+                              <span x-text="target.host">192.168.1.1</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span class="dp-badge" :class="'dp-badge-' + target.statusClass" x-text="target.status">Scanning</span>
+                          </td>
+                          <td x-text="target.ports">22, 80, 443</td>
+                        </tr>
+                      </template>
+                      <tr x-show="!($store.kaliStore.recentTargets || []).length">
+                        <td colspan="3" class="kali-empty-row">No recent targets</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
 
-            <!-- Sub-tabs -->
-            <div class="kl-sub-tabs">
-              <button class="kl-sub-tab kl-sub-tab-active">All Tools</button>
-              <button class="kl-sub-tab" @click="$store.kaliStore.setTab('installed')">Installed</button>
-              <button class="kl-sub-tab">Updates</button>
-              <button class="kl-sub-tab">Pending</button>
-            </div>
-
-            <!-- Category filter chips -->
-            <div class="kl-filter-chips">
-              <template x-if="$store.kaliStore.selectedCategory">
-                <button class="kl-chip kl-chip-active"
-                  @click="$store.kaliStore.selectedCategory = null; $store.kaliStore.tools = [];">
-                  <span class="material-symbols-outlined" style="font-size: 14px;"
-                    x-text="$store.kaliStore.getCategoryIcon($store.kaliStore.selectedCategory)"></span>
-                  <span x-text="$store.kaliStore.formatCategoryName($store.kaliStore.selectedCategory)"></span>
-                  <span class="material-symbols-outlined" style="font-size: 13px;">close</span>
+            <!-- Active Exploits Card -->
+            <div class="dp-card">
+              <div class="dp-card-header">
+                <h3 class="dp-card-title">
+                  <span class="material-symbols-outlined">bolt</span>
+                  Active Exploits
+                </h3>
+                <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.setTab('exploits')">
+                  View All
                 </button>
-              </template>
-              <template x-if="!$store.kaliStore.selectedCategory">
-                <div class="kl-chips-scroll">
-                  <template x-for="cat in $store.kaliStore.categories" :key="cat.name || cat">
-                    <button class="kl-chip"
-                      @click="$store.kaliStore.selectCategory(cat.name || cat)"
-                      :style="'border-color: ' + $store.kaliStore.getCategoryColor(cat.name || cat) + '50'">
-                      <span class="material-symbols-outlined" style="font-size: 13px;"
-                        :style="'color: ' + $store.kaliStore.getCategoryColor(cat.name || cat)"
-                        x-text="$store.kaliStore.getCategoryIcon(cat.name || cat)"></span>
-                      <span x-text="$store.kaliStore.formatCategoryName(cat.name || cat)"></span>
-                    </button>
-                  </template>
-                </div>
-              </template>
-            </div>
-
-            <!-- Tool cards -->
-            <div class="kl-tool-cards">
-              <template x-for="tool in $store.kaliStore.displayTools" :key="tool.name || tool">
-                <div class="kl-tool-card">
-                  <div class="kl-tool-card-top">
-                    <div class="kl-tool-icon-circle"
-                      :style="'background: ' + $store.kaliStore.getCategoryColor(tool.category || '') + '18; color: ' + $store.kaliStore.getCategoryColor(tool.category || '')">
-                      <span class="material-symbols-outlined" style="font-size: 20px;"
-                        x-text="$store.kaliStore.getCategoryIcon(tool.category || '')"></span>
-                    </div>
-                    <div class="kl-tool-card-info">
-                      <div class="kl-tool-card-name">
-                        <a href="#" class="kl-tool-link"
-                          @click.prevent="$store.kaliStore.selectTool(tool.name || tool)"
-                          x-text="tool.name || tool"></a>
-                        <template x-if="tool.version">
-                          <span class="kl-tool-version" x-text="tool.version"></span>
-                        </template>
-                      </div>
-                      <div class="kl-tool-card-meta">
-                        <span class="kl-cat-pill"
-                          :style="'border-color: ' + $store.kaliStore.getCategoryColor(tool.category || '') + '60; color: ' + $store.kaliStore.getCategoryColor(tool.category || '')"
-                          x-text="$store.kaliStore.formatCategoryName(tool.category || '')"></span>
-                        <span class="kl-install-indicator"
-                          :class="$store.kaliStore.isToolInstalled(tool.name || tool) ? 'kl-installed' : 'kl-not-installed'">
-                          <span class="kl-install-dot"></span>
-                          <span x-text="$store.kaliStore.isToolInstalled(tool.name || tool) ? 'Installed' : 'Not Installed'"></span>
-                        </span>
-                      </div>
-                    </div>
-                    <div class="kl-tool-card-actions">
-                      <template x-if="$store.kaliStore.isToolInstalled(tool.name || tool)">
-                        <button class="kl-btn kl-btn-outline-blue kl-btn-sm"
-                          @click.stop="$store.kaliStore.selectTool(tool.name || tool)">
-                          <span class="material-symbols-outlined" style="font-size: 14px;">play_arrow</span>
-                          Run
-                        </button>
-                      </template>
-                      <template x-if="!$store.kaliStore.isToolInstalled(tool.name || tool)">
-                        <button class="kl-btn kl-btn-outline-green kl-btn-sm"
-                          @click.stop="$store.kaliStore.installTool(tool.name || tool)"
-                          :disabled="$store.kaliStore.isInstalling">
-                          <span class="material-symbols-outlined" style="font-size: 14px;">download</span>
-                          Install
-                        </button>
-                      </template>
-                      <button class="kl-icon-btn"
-                        @click.stop="$store.kaliStore.selectTool(tool.name || tool)"
-                        title="Tool details">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">info</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="kl-tool-card-desc"
-                    x-text="tool.description || 'No description available'"></div>
-                </div>
-              </template>
-
-              <!-- Empty state -->
-              <template x-if="$store.kaliStore.displayTools.length === 0 && !$store.kaliStore.loading">
-                <div class="kl-empty-state">
-                  <span class="material-symbols-outlined" style="font-size: 48px; color: #37b0f630;">search_off</span>
-                  <div class="kl-empty-title">No Tools Found</div>
-                  <div class="kl-empty-desc">Try a different search or select a category.</div>
-                </div>
-              </template>
-            </div>
-          </div>
-        </template>
-
-        <!-- ==================== INSTALLED TAB ==================== -->
-        <template x-if="$store.kaliStore.activeTab === 'installed'">
-          <div class="kl-installed-panel">
-            <div class="kl-installed-header-row">
-              <div class="kl-installed-title">
-                <span class="material-symbols-outlined" style="font-size: 20px; color: #22c55e;">verified</span>
-                Installed Tools
-                <span class="kl-installed-count" x-text="'(' + $store.kaliStore.installedCount + ')'"></span>
               </div>
-            </div>
-
-            <div class="kl-tool-cards">
-              <template x-for="tool in $store.kaliStore.installedTools" :key="tool.name || tool">
-                <div class="kl-tool-card">
-                  <div class="kl-tool-card-top">
-                    <div class="kl-tool-icon-circle"
-                      :style="'background: ' + $store.kaliStore.getCategoryColor(tool.category || '') + '18; color: ' + $store.kaliStore.getCategoryColor(tool.category || '')">
-                      <span class="material-symbols-outlined" style="font-size: 20px;"
-                        x-text="$store.kaliStore.getCategoryIcon(tool.category || '')"></span>
-                    </div>
-                    <div class="kl-tool-card-info">
-                      <div class="kl-tool-card-name">
-                        <a href="#" class="kl-tool-link"
-                          @click.prevent="$store.kaliStore.selectTool(tool.name || tool)"
-                          x-text="tool.name || tool"></a>
-                        <template x-if="tool.version">
-                          <span class="kl-tool-version" x-text="tool.version"></span>
-                        </template>
+              <div class="dp-card-body">
+                <div class="kali-exploit-list">
+                  <template x-for="exploit in ($store.kaliStore.activeExploits || []).slice(0, 4)" :key="exploit.id">
+                    <div class="kali-exploit-item">
+                      <div class="kali-exploit-info">
+                        <span class="material-symbols-outlined kali-exploit-icon">flash_on</span>
+                        <div>
+                          <div class="kali-exploit-name" x-text="exploit.name">MS17-010</div>
+                          <div class="kali-exploit-target" x-text="exploit.target">192.168.1.10</div>
+                        </div>
                       </div>
-                      <div class="kl-tool-card-meta">
-                        <span class="kl-cat-pill"
-                          :style="'border-color: ' + $store.kaliStore.getCategoryColor(tool.category || '') + '60; color: ' + $store.kaliStore.getCategoryColor(tool.category || '')"
-                          x-text="$store.kaliStore.formatCategoryName(tool.category || '')"></span>
-                        <span class="kl-install-indicator kl-installed">
-                          <span class="kl-install-dot"></span>
-                          Installed
-                        </span>
-                      </div>
-                    </div>
-                    <div class="kl-tool-card-actions">
-                      <button class="kl-btn kl-btn-outline-blue kl-btn-sm"
-                        @click.stop="$store.kaliStore.selectTool(tool.name || tool)">
-                        <span class="material-symbols-outlined" style="font-size: 14px;">play_arrow</span>
-                        Run
-                      </button>
-                      <button class="kl-icon-btn"
-                        @click.stop="$store.kaliStore.selectTool(tool.name || tool)"
-                        title="Tool details">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">settings</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="kl-tool-card-desc"
-                    x-text="tool.description || 'No description available'"></div>
-                </div>
-              </template>
-
-              <!-- Empty state -->
-              <template x-if="$store.kaliStore.installedTools.length === 0 && !$store.kaliStore.loading">
-                <div class="kl-empty-state">
-                  <span class="material-symbols-outlined" style="font-size: 48px; color: #37b0f630;">inventory_2</span>
-                  <div class="kl-empty-title">No Tools Installed</div>
-                  <div class="kl-empty-desc">Browse categories or search to find tools to install.</div>
-                  <button class="kl-btn kl-btn-primary" @click="$store.kaliStore.setTab('categories')">
-                    <span class="material-symbols-outlined" style="font-size: 15px;">grid_view</span>
-                    Browse Categories
-                  </button>
-                </div>
-              </template>
-            </div>
-          </div>
-        </template>
-
-        <!-- ==================== SUGGEST TAB ==================== -->
-        <template x-if="$store.kaliStore.activeTab === 'suggest'">
-          <div class="kl-suggest-panel">
-            <div class="kl-suggest-header">
-              <span class="material-symbols-outlined" style="color: #37b0f6; font-size: 28px;">auto_awesome</span>
-              <div>
-                <div class="kl-suggest-title">AI Tool Advisor</div>
-                <div class="kl-suggest-subtitle">Describe your security task and get tool recommendations</div>
-              </div>
-            </div>
-
-            <div class="kl-suggest-input-group">
-              <textarea class="kl-suggest-textarea"
-                rows="3"
-                placeholder="Describe your task... e.g., 'Scan a web application for vulnerabilities' or 'Perform digital forensics on a disk image'"
-                x-model="$store.kaliStore.taskDescription"
-                @keydown.ctrl.enter="$store.kaliStore.suggestTools()"></textarea>
-              <button class="kl-btn kl-btn-primary"
-                @click="$store.kaliStore.suggestTools()"
-                :disabled="!$store.kaliStore.taskDescription.trim() || $store.kaliStore.loading">
-                <span class="material-symbols-outlined" style="font-size: 16px;">auto_awesome</span>
-                Get Suggestions
-              </button>
-            </div>
-
-            <!-- Example prompts -->
-            <div class="kl-suggest-examples">
-              <div class="kl-suggest-examples-label">Try these:</div>
-              <button class="kl-example-chip"
-                @click="$store.kaliStore.taskDescription = 'Scan a web application for vulnerabilities'; $store.kaliStore.suggestTools()">
-                Web app vulnerability scan
-              </button>
-              <button class="kl-example-chip"
-                @click="$store.kaliStore.taskDescription = 'Crack WPA2 wireless password'; $store.kaliStore.suggestTools()">
-                Crack WPA2 password
-              </button>
-              <button class="kl-example-chip"
-                @click="$store.kaliStore.taskDescription = 'Perform digital forensics on a disk image'; $store.kaliStore.suggestTools()">
-                Disk image forensics
-              </button>
-              <button class="kl-example-chip"
-                @click="$store.kaliStore.taskDescription = 'Exploit a remote service vulnerability'; $store.kaliStore.suggestTools()">
-                Remote exploitation
-              </button>
-              <button class="kl-example-chip"
-                @click="$store.kaliStore.taskDescription = 'Enumerate Active Directory users'; $store.kaliStore.suggestTools()">
-                AD user enumeration
-              </button>
-            </div>
-
-            <!-- Suggestion results -->
-            <template x-if="$store.kaliStore.suggestions.length > 0">
-              <div class="kl-suggestion-results">
-                <div class="kl-suggestion-results-title">
-                  <span class="material-symbols-outlined" style="font-size: 16px; color: #37b0f6;">lightbulb</span>
-                  Recommended Tools
-                </div>
-                <template x-for="sug in $store.kaliStore.suggestions" :key="sug.name || sug">
-                  <div class="kl-suggestion-card">
-                    <div class="kl-suggestion-card-top">
-                      <div class="kl-tool-icon-circle"
-                        :style="'background: ' + $store.kaliStore.getCategoryColor(sug.category || '') + '18; color: ' + $store.kaliStore.getCategoryColor(sug.category || '')">
-                        <span class="material-symbols-outlined" style="font-size: 20px;"
-                          x-text="$store.kaliStore.getCategoryIcon(sug.category || '')"></span>
-                      </div>
-                      <div class="kl-suggestion-card-info">
-                        <div class="kl-suggestion-card-name" x-text="sug.name || sug"></div>
-                        <span class="kl-cat-pill"
-                          :style="'border-color: ' + $store.kaliStore.getCategoryColor(sug.category || '') + '60; color: ' + $store.kaliStore.getCategoryColor(sug.category || '')"
-                          x-text="$store.kaliStore.formatCategoryName(sug.category || '')"></span>
-                      </div>
-                      <div class="kl-tool-card-actions">
-                        <template x-if="!$store.kaliStore.isToolInstalled(sug.name || sug)">
-                          <button class="kl-btn kl-btn-outline-green kl-btn-sm"
-                            @click="$store.kaliStore.installTool(sug.name || sug)"
-                            :disabled="$store.kaliStore.isInstalling">
-                            <span class="material-symbols-outlined" style="font-size: 14px;">download</span>
-                            Install
-                          </button>
-                        </template>
-                        <template x-if="$store.kaliStore.isToolInstalled(sug.name || sug)">
-                          <button class="kl-btn kl-btn-outline-blue kl-btn-sm"
-                            @click="$store.kaliStore.selectTool(sug.name || sug)">
-                            <span class="material-symbols-outlined" style="font-size: 14px;">play_arrow</span>
-                            Run
-                          </button>
-                        </template>
-                        <button class="kl-icon-btn"
-                          @click="$store.kaliStore.selectTool(sug.name || sug)"
-                          title="Details">
-                          <span class="material-symbols-outlined" style="font-size: 16px;">info</span>
-                        </button>
-                      </div>
-                    </div>
-                    <div class="kl-suggestion-card-desc"
-                      x-text="sug.description || sug.reason || ''"></div>
-                  </div>
-                </template>
-              </div>
-            </template>
-          </div>
-        </template>
-
-        <!-- ==================== TERMINAL TAB ==================== -->
-        <template x-if="$store.kaliStore.activeTab === 'terminal'">
-          <div class="kl-terminal-panel">
-            <div class="kl-terminal-window">
-              <div class="kl-terminal-chrome">
-                <span class="kl-terminal-dot kl-dot-red"></span>
-                <span class="kl-terminal-dot kl-dot-yellow"></span>
-                <span class="kl-terminal-dot kl-dot-green"></span>
-                <span class="kl-terminal-chrome-title">kali@toolkit ~ terminal</span>
-              </div>
-              <div class="kl-terminal-body">
-                <template x-if="$store.kaliStore.runOutput">
-                  <div>
-                    <span class="kl-terminal-prompt">kali@toolkit:</span><span class="kl-terminal-path">~</span><span class="kl-terminal-dollar">$</span>
-                    <pre class="kl-terminal-output"><code x-text="$store.kaliStore.runOutput"></code></pre>
-                  </div>
-                </template>
-                <template x-if="$store.kaliStore.runError">
-                  <div>
-                    <span class="kl-terminal-prompt">kali@toolkit:</span><span class="kl-terminal-path">~</span><span class="kl-terminal-dollar">$</span>
-                    <pre class="kl-terminal-output kl-terminal-err"><code x-text="$store.kaliStore.runError"></code></pre>
-                  </div>
-                </template>
-                <template x-if="!$store.kaliStore.runOutput && !$store.kaliStore.runError">
-                  <div class="kl-terminal-empty">
-                    <span class="kl-terminal-prompt">kali@toolkit:</span><span class="kl-terminal-path">~</span><span class="kl-terminal-dollar">$</span>
-                    <span class="kl-terminal-cursor"></span>
-                    <div class="kl-terminal-hint">Run a tool to see output here. Select a tool from the Tools or Installed tabs.</div>
-                  </div>
-                </template>
-              </div>
-            </div>
-          </div>
-        </template>
-
-      </div>
-
-      <!-- ==================== TOOL DETAIL MODAL ==================== -->
-      <template x-if="$store.kaliStore.selectedTool">
-        <div class="kl-modal-overlay" @click.self="$store.kaliStore.closeToolDetail()">
-          <div class="kl-modal">
-            <!-- Modal header -->
-            <div class="kl-modal-header">
-              <div class="kl-modal-title-row">
-                <div class="kl-tool-icon-circle"
-                  :style="'background: ' + $store.kaliStore.getCategoryColor($store.kaliStore.selectedTool.category || '') + '18; color: ' + $store.kaliStore.getCategoryColor($store.kaliStore.selectedTool.category || '')">
-                  <span class="material-symbols-outlined" style="font-size: 20px;"
-                    x-text="$store.kaliStore.getCategoryIcon($store.kaliStore.selectedTool.category || '')"></span>
-                </div>
-                <div>
-                  <h3 x-text="$store.kaliStore.selectedTool.name"></h3>
-                  <div class="kl-modal-subtitle">
-                    <template x-if="$store.kaliStore.selectedTool.version">
-                      <span class="kl-tool-version" x-text="'v' + $store.kaliStore.selectedTool.version"></span>
-                    </template>
-                    <span x-text="$store.kaliStore.selectedTool.description || 'Security tool'"></span>
-                  </div>
-                </div>
-              </div>
-              <button class="kl-modal-close" @click="$store.kaliStore.closeToolDetail()">
-                <span class="material-symbols-outlined">close</span>
-              </button>
-            </div>
-
-            <!-- Modal body -->
-            <div class="kl-modal-body">
-              <!-- Description -->
-              <div class="kl-modal-section">
-                <div class="kl-modal-section-title">Description</div>
-                <div class="kl-modal-desc"
-                  x-text="$store.kaliStore.selectedTool.description || 'No description available'"></div>
-              </div>
-
-              <!-- Metadata grid -->
-              <div class="kl-modal-meta-grid">
-                <template x-if="$store.kaliStore.selectedTool.version">
-                  <div class="kl-meta-item">
-                    <span class="material-symbols-outlined" style="font-size: 15px;">tag</span>
-                    <div>
-                      <div class="kl-meta-label">Version</div>
-                      <div class="kl-meta-value" x-text="$store.kaliStore.selectedTool.version"></div>
-                    </div>
-                  </div>
-                </template>
-                <div class="kl-meta-item">
-                  <span class="material-symbols-outlined" style="font-size: 15px;"
-                    :style="'color: ' + $store.kaliStore.getCategoryColor($store.kaliStore.selectedTool.category || '')"
-                    x-text="$store.kaliStore.getCategoryIcon($store.kaliStore.selectedTool.category || '')"></span>
-                  <div>
-                    <div class="kl-meta-label">Category</div>
-                    <div class="kl-meta-value">
-                      <span class="kl-cat-pill"
-                        :style="'border-color: ' + $store.kaliStore.getCategoryColor($store.kaliStore.selectedTool.category || '') + '60; color: ' + $store.kaliStore.getCategoryColor($store.kaliStore.selectedTool.category || '')"
-                        x-text="$store.kaliStore.formatCategoryName($store.kaliStore.selectedTool.category || '')"></span>
-                    </div>
-                  </div>
-                </div>
-                <template x-if="$store.kaliStore.selectedTool.size">
-                  <div class="kl-meta-item">
-                    <span class="material-symbols-outlined" style="font-size: 15px;">hard_drive</span>
-                    <div>
-                      <div class="kl-meta-label">Size</div>
-                      <div class="kl-meta-value" x-text="$store.kaliStore.selectedTool.size"></div>
-                    </div>
-                  </div>
-                </template>
-                <template x-if="$store.kaliStore.selectedTool.license">
-                  <div class="kl-meta-item">
-                    <span class="material-symbols-outlined" style="font-size: 15px;">license</span>
-                    <div>
-                      <div class="kl-meta-label">License</div>
-                      <div class="kl-meta-value" x-text="$store.kaliStore.selectedTool.license"></div>
-                    </div>
-                  </div>
-                </template>
-                <template x-if="$store.kaliStore.selectedTool.url">
-                  <div class="kl-meta-item">
-                    <span class="material-symbols-outlined" style="font-size: 15px;">link</span>
-                    <div>
-                      <div class="kl-meta-label">Homepage</div>
-                      <a class="kl-meta-link" :href="$store.kaliStore.selectedTool.url"
-                        target="_blank" rel="noopener"
-                        x-text="$store.kaliStore.selectedTool.url"></a>
-                    </div>
-                  </div>
-                </template>
-              </div>
-
-              <!-- Status -->
-              <div class="kl-modal-section">
-                <div class="kl-modal-section-title">Status</div>
-                <div class="kl-modal-status-row">
-                  <span class="kl-install-indicator"
-                    :class="$store.kaliStore.isToolInstalled($store.kaliStore.selectedTool.name) ? 'kl-installed' : 'kl-not-installed'"
-                    style="font-size: var(--kl-font-sm);">
-                    <span class="kl-install-dot"></span>
-                    <span x-text="$store.kaliStore.isToolInstalled($store.kaliStore.selectedTool.name) ? 'Installed' : 'Not Installed'"></span>
-                  </span>
-                </div>
-              </div>
-
-              <!-- Install button (if not installed) -->
-              <template x-if="!$store.kaliStore.isToolInstalled($store.kaliStore.selectedTool.name)">
-                <div class="kl-modal-section">
-                  <button class="kl-btn kl-btn-primary kl-btn-full"
-                    @click="$store.kaliStore.installTool($store.kaliStore.selectedTool.name)"
-                    :disabled="$store.kaliStore.isInstalling">
-                    <span class="material-symbols-outlined" style="font-size: 16px;"
-                      :class="$store.kaliStore.isInstalling ? 'kl-spin' : ''">download</span>
-                    <span x-text="$store.kaliStore.isInstalling ? 'Installing...' : 'Install Tool'"></span>
-                  </button>
-                  <template x-if="$store.kaliStore.installProgress">
-                    <div class="kl-install-progress" x-text="$store.kaliStore.installProgress"></div>
-                  </template>
-                </div>
-              </template>
-
-              <!-- Run interface (if installed) -->
-              <template x-if="$store.kaliStore.isToolInstalled($store.kaliStore.selectedTool.name)">
-                <div class="kl-modal-section">
-                  <div class="kl-modal-section-title">Execute</div>
-                  <div class="kl-run-input-row">
-                    <span class="kl-run-prompt">$</span>
-                    <span class="kl-run-cmd" x-text="$store.kaliStore.selectedTool.name"></span>
-                    <input type="text" class="kl-run-args"
-                      placeholder="arguments..."
-                      x-model="$store.kaliStore.runArgs"
-                      @keydown.enter="$store.kaliStore.runTool($store.kaliStore.selectedTool.name, $store.kaliStore.runArgs)">
-                    <button class="kl-btn kl-btn-primary kl-btn-sm"
-                      @click="$store.kaliStore.runTool($store.kaliStore.selectedTool.name, $store.kaliStore.runArgs)"
-                      :disabled="$store.kaliStore.isRunning">
-                      <span class="material-symbols-outlined" style="font-size: 14px;"
-                        :class="$store.kaliStore.isRunning ? 'kl-spin' : ''">play_arrow</span>
-                      <span x-text="$store.kaliStore.isRunning ? 'Running...' : 'Run'"></span>
-                    </button>
-                  </div>
-
-                  <!-- Output terminal -->
-                  <template x-if="$store.kaliStore.runOutput !== null || $store.kaliStore.runError !== null">
-                    <div class="kl-terminal-window" style="margin-top: 0.75rem;">
-                      <div class="kl-terminal-chrome">
-                        <span class="kl-terminal-dot kl-dot-red"></span>
-                        <span class="kl-terminal-dot kl-dot-yellow"></span>
-                        <span class="kl-terminal-dot kl-dot-green"></span>
-                        <span class="kl-terminal-chrome-title"
-                          x-text="$store.kaliStore.selectedTool.name + ' output'"></span>
-                      </div>
-                      <div class="kl-terminal-body">
-                        <template x-if="$store.kaliStore.runOutput">
-                          <pre class="kl-terminal-output"><code x-text="$store.kaliStore.runOutput"></code></pre>
-                        </template>
-                        <template x-if="$store.kaliStore.runError">
-                          <pre class="kl-terminal-output kl-terminal-err"><code x-text="$store.kaliStore.runError"></code></pre>
-                        </template>
-                      </div>
+                      <span class="dp-badge" :class="'dp-badge-' + exploit.severityClass" x-text="exploit.severity">Critical</span>
                     </div>
                   </template>
+                  <div class="kali-empty-row" x-show="!($store.kaliStore.activeExploits || []).length">No active exploits</div>
                 </div>
-              </template>
+              </div>
             </div>
           </div>
         </div>
       </template>
 
-      <!-- ==================== ERROR BAR ==================== -->
-      <template x-if="$store.kaliStore.error">
-        <div class="kl-error-bar">
-          <span class="material-symbols-outlined" style="font-size: 16px; color: #ef4444;">error</span>
-          <span x-text="$store.kaliStore.error"></span>
-          <button class="kl-error-close" @click="$store.kaliStore.error = null">
-            <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
-          </button>
+      <!-- ==================== TARGETS TAB ==================== -->
+      <template x-if="$store.kaliStore.activeTab === 'targets'">
+        <div class="kali-targets-content">
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <h3 class="dp-card-title">
+                <span class="material-symbols-outlined">devices</span>
+                Target Inventory
+              </h3>
+              <div class="dp-flex dp-gap-2">
+                <input 
+                  type="text" 
+                  class="dp-input kali-search-input" 
+                  placeholder="Search targets..."
+                  x-model="$store.kaliStore.targetSearch">
+                <button class="dp-btn dp-btn-primary" @click="$store.kaliStore.addTarget()">
+                  <span class="material-symbols-outlined">add</span>
+                  Add Target
+                </button>
+              </div>
+            </div>
+            <div class="dp-card-body dp-p-0">
+              <div class="dp-table-container">
+                <table class="dp-table kali-table kali-target-table">
+                  <thead>
+                    <tr>
+                      <th>Target</th>
+                      <th>Status</th>
+                      <th>Open Ports</th>
+                      <th>Last Scan</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="target in $store.kaliStore.filteredTargets || []" :key="target.id">
+                      <tr>
+                        <td>
+                          <div class="kali-target-cell">
+                            <span class="material-symbols-outlined kali-target-icon">computer</span>
+                            <div>
+                              <div class="kali-target-host" x-text="target.host">192.168.1.1</div>
+                              <div class="kali-target-os" x-text="target.os || 'Unknown OS'">Linux</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="dp-badge kali-badge" :class="'kali-badge-' + target.status" x-text="target.status">Scanning</span>
+                        </td>
+                        <td>
+                          <span class="kali-ports" x-text="target.openPorts || target.ports || '-'">22, 80, 443</span>
+                        </td>
+                        <td>
+                          <span class="kali-last-scan" x-text="target.lastScan || 'Never'">2 min ago</span>
+                        </td>
+                        <td>
+                          <div class="kali-actions">
+                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.scanTarget(target.id)" title="Scan">
+                              <span class="material-symbols-outlined">radar</span>
+                            </button>
+                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.exploitTarget(target.id)" title="Exploit">
+                              <span class="material-symbols-outlined">bolt</span>
+                            </button>
+                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.viewTarget(target.id)" title="Details">
+                              <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+                    <tr x-show="!($store.kaliStore.filteredTargets || []).length">
+                      <td colspan="5" class="kali-empty-row">
+                        <div class="dp-empty">
+                          <span class="material-symbols-outlined dp-empty-icon">devices_off</span>
+                          <div class="dp-empty-title">No Targets Found</div>
+                          <div class="dp-empty-desc">Add a target to begin penetration testing</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ==================== EXPLOITS TAB ==================== -->
+      <template x-if="$store.kaliStore.activeTab === 'exploits'">
+        <div class="kali-exploits-content">
+          <div class="dp-content-grid">
+            <template x-for="exploit in $store.kaliStore.exploits || []" :key="exploit.id">
+              <div class="dp-card kali-exploit-card">
+                <div class="dp-card-header">
+                  <h3 class="dp-card-title">
+                    <span class="material-symbols-outlined">flash_on</span>
+                    <span x-text="exploit.name">Exploit Name</span>
+                  </h3>
+                  <span class="dp-badge" :class="'dp-badge-' + exploit.severityClass" x-text="exploit.severity">Critical</span>
+                </div>
+                <div class="dp-card-body">
+                  <p class="kali-exploit-desc" x-text="exploit.description">Exploit description goes here...</p>
+                  <div class="kali-exploit-meta">
+                    <div class="kali-meta-item">
+                      <span class="material-symbols-outlined">label</span>
+                      <span x-text="exploit.cve || 'N/A'">CVE-2023-1234</span>
+                    </div>
+                    <div class="kali-meta-item">
+                      <span class="material-symbols-outlined">devices</span>
+                      <span x-text="exploit.platform">Windows</span>
+                    </div>
+                    <div class="kali-meta-item">
+                      <span class="material-symbols-outlined">speed</span>
+                      <span x-text="exploit.successRate || '95%'">95%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="dp-card-footer">
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.viewExploit(exploit.id)">
+                    <span class="material-symbols-outlined">info</span>
+                    Details
+                  </button>
+                  <button class="dp-btn dp-btn-primary dp-btn-sm" @click="$store.kaliStore.runExploit(exploit.id)">
+                    <span class="material-symbols-outlined">play_arrow</span>
+                    Launch
+                  </button>
+                </div>
+              </div>
+            </template>
+            
+            <!-- Empty State -->
+            <div class="dp-card kali-empty-card" x-show="!($store.kaliStore.exploits || []).length">
+              <div class="dp-card-body">
+                <div class="dp-empty">
+                  <span class="material-symbols-outlined dp-empty-icon">bolt</span>
+                  <div class="dp-empty-title">No Exploits Available</div>
+                  <div class="dp-empty-desc">Scan targets to discover vulnerabilities and available exploits</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ==================== SESSIONS TAB ==================== -->
+      <template x-if="$store.kaliStore.activeTab === 'sessions'">
+        <div class="kali-sessions-content">
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <h3 class="dp-card-title">
+                <span class="material-symbols-outlined">terminal</span>
+                Active Sessions
+              </h3>
+              <button class="dp-btn dp-btn-primary dp-btn-sm" @click="$store.kaliStore.newSession()">
+                <span class="material-symbols-outlined">add</span>
+                New Session
+              </button>
+            </div>
+            <div class="dp-card-body dp-p-0">
+              <div class="dp-table-container">
+                <table class="dp-table kali-table">
+                  <thead>
+                    <tr>
+                      <th>Session ID</th>
+                      <th>Type</th>
+                      <th>Target</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="session in $store.kaliStore.sessions || []" :key="session.id">
+                      <tr>
+                        <td>
+                          <span class="kali-session-id" x-text="session.id">sess-001</span>
+                        </td>
+                        <td x-text="session.type">Meterpreter</td>
+                        <td x-text="session.target">192.168.1.10</td>
+                        <td>
+                          <div class="dp-status">
+                            <span class="dp-status-dot" :class="session.status === 'active' ? 'online' : 'offline'"></span>
+                            <span x-text="session.status">Active</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="kali-actions">
+                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.interactSession(session.id)" title="Interact">
+                              <span class="material-symbols-outlined">chat</span>
+                            </button>
+                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.killSession(session.id)" title="Kill">
+                              <span class="material-symbols-outlined">close</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+                    <tr x-show="!($store.kaliStore.sessions || []).length">
+                      <td colspan="5" class="kali-empty-row">
+                        <div class="dp-empty">
+                          <span class="material-symbols-outlined dp-empty-icon">terminal</span>
+                          <div class="dp-empty-title">No Active Sessions</div>
+                          <div class="dp-empty-desc">Exploit a target to establish a session</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ==================== REPORTS TAB ==================== -->
+      <template x-if="$store.kaliStore.activeTab === 'reports'">
+        <div class="kali-reports-content">
+          <div class="dp-content-grid">
+            <template x-for="report in $store.kaliStore.reports || []" :key="report.id">
+              <div class="dp-card kali-report-card">
+                <div class="dp-card-header">
+                  <h3 class="dp-card-title">
+                    <span class="material-symbols-outlined">description</span>
+                    <span x-text="report.name">Report Name</span>
+                  </h3>
+                </div>
+                <div class="dp-card-body">
+                  <div class="kali-report-meta">
+                    <div class="kali-meta-item">
+                      <span class="material-symbols-outlined">schedule</span>
+                      <span x-text="report.date">2024-01-15</span>
+                    </div>
+                    <div class="kali-meta-item">
+                      <span class="material-symbols-outlined">devices</span>
+                      <span x-text="report.targets + ' targets'">5 targets</span>
+                    </div>
+                  </div>
+                  <div class="kali-report-stats">
+                    <div class="kali-rstat">
+                      <span class="kali-rstat-value kali-text-danger" x-text="report.critical">2</span>
+                      <span class="kali-rstat-label">Critical</span>
+                    </div>
+                    <div class="kali-rstat">
+                      <span class="kali-rstat-value kali-text-warning" x-text="report.high">5</span>
+                      <span class="kali-rstat-label">High</span>
+                    </div>
+                    <div class="kali-rstat">
+                      <span class="kali-rstat-value kali-text-info" x-text="report.medium">8</span>
+                      <span class="kali-rstat-label">Medium</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="dp-card-footer">
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.viewReport(report.id)">
+                    <span class="material-symbols-outlined">visibility</span>
+                    View
+                  </button>
+                  <button class="dp-btn dp-btn-secondary dp-btn-sm" @click="$store.kaliStore.downloadReport(report.id)">
+                    <span class="material-symbols-outlined">download</span>
+                    Download
+                  </button>
+                </div>
+              </div>
+            </template>
+            <div class="dp-card kali-empty-card" x-show="!($store.kaliStore.reports || []).length">
+              <div class="dp-card-body">
+                <div class="dp-empty">
+                  <span class="material-symbols-outlined dp-empty-icon">description</span>
+                  <div class="dp-empty-title">No Reports</div>
+                  <div class="dp-empty-desc">Generate a report from scan results</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </template>
 
     </div>
+
+    <!-- ==================== ERROR TOAST ==================== -->
+    <template x-if="$store.kaliStore.error">
+      <div class="kali-error-toast">
+        <span class="material-symbols-outlined">error</span>
+        <span x-text="$store.kaliStore.error">Error message</span>
+        <button class="kali-error-close" @click="$store.kaliStore.error = null">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </template>
+
   </div>
-</body>
 
-<style>
-  /* ================================================================
-     KALI LINUX TOOLKIT DASHBOARD - Stitch Template Design
-     Font: Space Grotesk | Glass effects | Category-colored borders
-     ================================================================ */
-
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
-
-  /* Animations */
-  @keyframes kl-spin-anim {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .kl-spin {
-    animation: kl-spin-anim 1s linear infinite;
-  }
-
-  @keyframes kl-pulse-anim {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.85); }
-  }
-
-  @keyframes kl-cursor-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-
-  /* ===== ROOT ===== */
-  .kl-dashboard {
-    --kl-bg: #0b0f19;
-    --kl-card-bg: #161b26;
-    --kl-card-hover: #1c2333;
-    --kl-border: #282e39;
-    --kl-primary: #37b0f6;
-    --kl-primary-dim: rgba(55, 176, 246, 0.12);
-    --kl-primary-dark: #377df6;
-    --kl-green: #22c55e;
-    --kl-green-dim: rgba(34, 197, 94, 0.12);
-    --kl-purple: #8b5cf6;
-    --kl-purple-dim: rgba(139, 92, 246, 0.12);
-    --kl-red: #ef4444;
-    --kl-red-dim: rgba(239, 68, 68, 0.12);
-    --kl-text: #f1f5f9;
-    --kl-text-dim: #e2e8f0;
-    --kl-text-muted: #94a3b8;
-    /* Font size custom properties - toggled by the size control widget */
-    --kl-font-base: 16px;
-    --kl-font-sm: 14px;
-    --kl-font-xs: 12px;
-    --kl-font-lg: 20px;
-    --kl-font-xl: 24px;
-    --kl-font-2xl: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    color: var(--kl-text);
-    font-size: var(--kl-font-base);
-  }
-
-  /* Custom scrollbar - hidden (Stitch template) */
-  .kl-dashboard ::-webkit-scrollbar {
-    width: 0px;
-    height: 0px;
-  }
-  .kl-dashboard ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .kl-dashboard ::-webkit-scrollbar-thumb {
-    background: transparent;
-  }
-  .kl-dashboard * {
-    scrollbar-width: none;
-    scrollbar-color: transparent transparent;
-  }
-
-  /* ===== HEADER (Glass effect) ===== */
-  .kl-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: rgba(11, 15, 25, 0.8);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--kl-border);
-    border-radius: 12px;
-  }
-
-  .kl-header-left {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-
-  .kl-header-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, rgba(55, 176, 246, 0.15), rgba(55, 125, 246, 0.15));
-    flex-shrink: 0;
-  }
-  .kl-header-icon .material-symbols-outlined {
-    font-size: 22px;
-    background: linear-gradient(135deg, #37b0f6, #377df6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .kl-header-text h2 {
-    margin: 0;
-    font-size: var(--kl-font-2xl);
-    font-weight: 700;
-    color: #fff;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    font-family: 'Space Grotesk', sans-serif;
-  }
-
-  .kl-header-subtitle {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-text-dim);
-    font-weight: 400;
-  }
-
-  .kl-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .kl-header-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--kl-border);
-    border-radius: 8px;
-    color: var(--kl-text-dim);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .kl-header-btn .material-symbols-outlined { font-size: 18px; }
-  .kl-header-btn:hover {
-    color: var(--kl-primary);
-    background: var(--kl-primary-dim);
-    border-color: rgba(55, 176, 246, 0.3);
-  }
-
-  /* ===== BUTTONS ===== */
-  .kl-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.42rem 0.8rem;
-    font-size: var(--kl-font-sm);
-    font-weight: 600;
-    font-family: 'Space Grotesk', sans-serif;
-    color: var(--kl-text);
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 7px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-    line-height: 1.3;
-  }
-  .kl-btn:hover {
-    background: var(--kl-card-hover);
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-  .kl-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .kl-btn-sm {
-    padding: 0.28rem 0.55rem;
-    font-size: var(--kl-font-xs);
-  }
-
-  .kl-btn-primary {
-    background: var(--kl-primary);
-    border-color: var(--kl-primary);
-    color: #fff;
-  }
-  .kl-btn-primary:hover {
-    background: #2d9ee0;
-    border-color: #2d9ee0;
-  }
-
-  .kl-btn-outline {
-    background: transparent;
-    border-color: var(--kl-border);
-    color: var(--kl-text-dim);
-  }
-  .kl-btn-outline:hover {
-    color: var(--kl-text);
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .kl-btn-outline-purple {
-    background: transparent;
-    border-color: rgba(139, 92, 246, 0.3);
-    color: var(--kl-purple);
-  }
-  .kl-btn-outline-purple:hover {
-    border-color: rgba(139, 92, 246, 0.55);
-    background: rgba(139, 92, 246, 0.08);
-  }
-
-  .kl-btn-outline-blue {
-    background: transparent;
-    border-color: rgba(55, 176, 246, 0.3);
-    color: var(--kl-primary);
-  }
-  .kl-btn-outline-blue:hover {
-    border-color: var(--kl-primary);
-    background: var(--kl-primary-dim);
-  }
-
-  .kl-btn-outline-green {
-    background: transparent;
-    border-color: rgba(34, 197, 94, 0.3);
-    color: var(--kl-green);
-  }
-  .kl-btn-outline-green:hover {
-    border-color: var(--kl-green);
-    background: var(--kl-green-dim);
-  }
-
-  .kl-btn-full {
-    width: 100%;
-    justify-content: center;
-    padding: 0.6rem 1rem;
-  }
-
-  .kl-icon-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    background: transparent;
-    border: 1px solid var(--kl-border);
-    border-radius: 6px;
-    color: var(--kl-text-muted);
-    cursor: pointer;
-    transition: all 0.15s ease;
-    flex-shrink: 0;
-  }
-  .kl-icon-btn:hover {
-    color: var(--kl-primary);
-    border-color: rgba(55, 176, 246, 0.3);
-    background: var(--kl-primary-dim);
-  }
-
-  /* ===== STATS ROW (Simplified: label on top, value below, no icon circles) ===== */
-  .kl-stats-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.75rem;
-  }
-  @media (max-width: 900px) {
-    .kl-stats-row { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 500px) {
-    .kl-stats-row { grid-template-columns: 1fr; }
-  }
-
-  .kl-stat-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.85rem 1rem;
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 12px;
-    transition: all 0.2s ease;
-  }
-  .kl-stat-card:hover {
-    border-color: rgba(255, 255, 255, 0.12);
-    transform: translateY(-1px);
-  }
-
-  .kl-stat-label {
-    font-size: var(--kl-font-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--kl-text-muted);
-  }
-
-  .kl-stat-value {
-    font-size: var(--kl-font-xl);
-    font-weight: 700;
-    color: #fff;
-    font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.02em;
-  }
-
-  .kl-pulse-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--kl-green);
-    animation: kl-pulse-anim 2s ease-in-out infinite;
-    flex-shrink: 0;
-  }
-
-  /* ===== TAB BAR (Bold tracking-tight, no icons) ===== */
-  .kl-tab-bar {
-    display: flex;
-    gap: 0;
-    border-bottom: 1px solid var(--kl-border);
-    overflow-x: auto;
-  }
-
-  .kl-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.65rem 1.1rem;
-    font-size: var(--kl-font-base);
-    font-weight: 700;
-    font-family: 'Space Grotesk', sans-serif;
-    color: var(--kl-text-dim);
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-    letter-spacing: -0.01em;
-  }
-  .kl-tab:hover {
-    color: var(--kl-text);
-  }
-  .kl-tab-active {
-    color: var(--kl-primary);
-    border-bottom-color: var(--kl-primary);
-  }
-  .kl-tab-active:hover {
-    color: var(--kl-primary);
-  }
-
-  /* ===== CONTENT AREA ===== */
-  .kl-content {
-    min-height: 240px;
-    position: relative;
-  }
-
-  /* ===== LOADING OVERLAY ===== */
-  .kl-loading-overlay {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    padding: 3rem;
-    color: var(--kl-text-dim);
-    font-size: var(--kl-font-sm);
-    position: absolute;
-    inset: 0;
-    background: rgba(11, 15, 25, 0.75);
-    border-radius: 8px;
-    z-index: 10;
-    backdrop-filter: blur(2px);
-  }
-
-  /* ===== EMPTY STATES ===== */
-  .kl-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    padding: 3.5rem 1.5rem;
-    text-align: center;
-  }
-  .kl-empty-title {
-    font-size: var(--kl-font-lg);
-    font-weight: 600;
-    color: var(--kl-text-dim);
-  }
-  .kl-empty-desc {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-text-muted);
-    max-width: 360px;
-  }
-
-  /* ===== CATEGORIES TAB (48px icon circles, colored left border) ===== */
-  .kl-categories-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .kl-cat-card {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 0.85rem 1rem;
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-left: 3px solid transparent;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  .kl-cat-card:hover {
-    background: var(--kl-card-hover);
-    border-color: rgba(255, 255, 255, 0.1);
-    transform: translateX(2px);
-  }
-
-  .kl-cat-icon-circle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .kl-cat-icon-circle .material-symbols-outlined { font-size: 24px; }
-
-  .kl-cat-body {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .kl-cat-name {
-    font-size: var(--kl-font-base);
-    font-weight: 600;
-    color: var(--kl-text);
-    letter-spacing: -0.01em;
-  }
-
-  .kl-cat-count {
-    font-size: var(--kl-font-xs);
-    color: var(--kl-text-muted);
-    margin-top: 0.15rem;
-  }
-
-  .kl-cat-chevron {
-    font-size: 20px;
-    color: var(--kl-text-muted);
-    flex-shrink: 0;
-    transition: transform 0.15s;
-  }
-  .kl-cat-card:hover .kl-cat-chevron {
-    transform: translateX(2px);
-    color: var(--kl-text-dim);
-  }
-
-  /* ===== TOOLS TAB ===== */
-  .kl-tools-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  /* Search bar (card-dark bg, rounded-lg) */
-  .kl-search-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 0.85rem;
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 10px;
-    transition: border-color 0.15s;
-  }
-  .kl-search-bar:focus-within {
-    border-color: rgba(55, 176, 246, 0.4);
-  }
-  .kl-search-icon {
-    font-size: 20px;
-    color: var(--kl-text-muted);
-    flex-shrink: 0;
-  }
-  .kl-search-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: var(--kl-text);
-    font-size: var(--kl-font-base);
-    font-family: 'Space Grotesk', sans-serif;
-    outline: none;
-    min-width: 0;
-  }
-  .kl-search-input::placeholder { color: var(--kl-text-muted); }
-
-  /* Sub-tabs */
-  .kl-sub-tabs {
-    display: flex;
-    gap: 0.25rem;
-  }
-  .kl-sub-tab {
-    padding: 0.3rem 0.7rem;
-    font-size: var(--kl-font-sm);
-    font-weight: 600;
-    font-family: 'Space Grotesk', sans-serif;
-    color: var(--kl-text-muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .kl-sub-tab:hover {
-    color: var(--kl-text);
-    background: rgba(255, 255, 255, 0.03);
-  }
-  .kl-sub-tab-active {
-    color: var(--kl-primary);
-    background: var(--kl-primary-dim);
-    border-color: rgba(55, 176, 246, 0.2);
-  }
-
-  /* Filter chips (fully rounded pills) */
-  .kl-filter-chips {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    overflow-x: auto;
-    padding-bottom: 0.25rem;
-  }
-  .kl-chips-scroll {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    overflow-x: auto;
-    padding-bottom: 0.1rem;
-  }
-  .kl-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.22rem 0.55rem;
-    font-size: var(--kl-font-xs);
-    font-weight: 600;
-    font-family: 'Space Grotesk', sans-serif;
-    color: var(--kl-text-dim);
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 9999px;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .kl-chip:hover {
-    color: var(--kl-text);
-    border-color: rgba(255, 255, 255, 0.15);
-    background: var(--kl-card-hover);
-  }
-  .kl-chip-active {
-    color: var(--kl-primary);
-    background: var(--kl-primary-dim);
-    border-color: rgba(55, 176, 246, 0.3);
-  }
-  .kl-chip-active:hover {
-    color: var(--kl-primary);
-  }
-
-  /* Tool cards (rounded-xl = 12px, 16px padding) */
-  .kl-tool-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .kl-tool-card {
-    padding: 1rem;
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 12px;
-    transition: all 0.18s ease;
-  }
-  .kl-tool-card:hover {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: var(--kl-card-hover);
-  }
-
-  .kl-tool-card-top {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .kl-tool-icon-circle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .kl-tool-card-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .kl-tool-card-name {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-
-  .kl-tool-link {
-    font-size: var(--kl-font-base);
-    font-weight: 600;
-    color: var(--kl-primary);
-    text-decoration: none;
-    transition: color 0.1s;
-    letter-spacing: -0.01em;
-  }
-  .kl-tool-link:hover {
-    color: #5ec3ff;
-    text-decoration: underline;
-  }
-
-  .kl-tool-version {
-    font-size: var(--kl-font-xs);
-    color: var(--kl-text-muted);
-    background: rgba(255, 255, 255, 0.04);
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
-  }
-
-  .kl-tool-card-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
-    flex-wrap: wrap;
-  }
-
-  /* Category pills on tool cards (fully rounded, colored border) */
-  .kl-cat-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.12rem 0.5rem;
-    font-size: var(--kl-font-xs);
-    font-weight: 600;
-    border: 1px solid;
-    border-radius: 9999px;
-    white-space: nowrap;
-    font-family: 'Space Grotesk', sans-serif;
-  }
-
-  /* Install indicators (small, right-aligned dot + text) */
-  .kl-install-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: var(--kl-font-xs);
-    font-weight: 500;
-  }
-  .kl-install-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-  }
-  .kl-installed .kl-install-dot { background: var(--kl-green); }
-  .kl-installed { color: var(--kl-green); }
-  .kl-not-installed .kl-install-dot { background: var(--kl-text-muted); }
-  .kl-not-installed { color: var(--kl-text-muted); }
-
-  .kl-tool-card-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    flex-shrink: 0;
-  }
-
-  .kl-tool-card-desc {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-text-dim);
-    margin-top: 0.55rem;
-    padding-left: calc(40px + 0.75rem);
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* ===== INSTALLED TAB ===== */
-  .kl-installed-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .kl-installed-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .kl-installed-title {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: var(--kl-font-lg);
-    font-weight: 700;
-    color: var(--kl-text);
-    letter-spacing: -0.01em;
-  }
-  .kl-installed-count {
-    font-size: var(--kl-font-sm);
-    font-weight: 500;
-    color: var(--kl-text-muted);
-  }
-
-  /* ===== SUGGEST TAB ===== */
-  .kl-suggest-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .kl-suggest-header {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-  .kl-suggest-title {
-    font-size: var(--kl-font-lg);
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: -0.01em;
-  }
-  .kl-suggest-subtitle {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-text-dim);
-    margin-top: 0.1rem;
-  }
-
-  .kl-suggest-input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .kl-suggest-textarea {
-    width: 100%;
-    padding: 0.7rem 0.9rem;
-    font-size: var(--kl-font-base);
-    font-family: 'Space Grotesk', sans-serif;
-    color: var(--kl-text);
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 10px;
-    resize: vertical;
-    outline: none;
-    transition: border-color 0.15s;
-    box-sizing: border-box;
-  }
-  .kl-suggest-textarea:focus { border-color: var(--kl-primary); }
-  .kl-suggest-textarea::placeholder { color: var(--kl-text-muted); }
-
-  .kl-suggest-examples {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .kl-suggest-examples-label {
-    font-size: var(--kl-font-xs);
-    color: var(--kl-text-muted);
-    font-weight: 600;
-    margin-right: 0.2rem;
-  }
-  .kl-example-chip {
-    padding: 0.25rem 0.6rem;
-    font-size: var(--kl-font-xs);
-    font-family: 'Space Grotesk', sans-serif;
-    color: var(--kl-text-dim);
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 9999px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .kl-example-chip:hover {
-    color: var(--kl-primary);
-    border-color: rgba(55, 176, 246, 0.35);
-    background: var(--kl-primary-dim);
-  }
-
-  /* Suggestion results */
-  .kl-suggestion-results {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .kl-suggestion-results-title {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: var(--kl-font-base);
-    font-weight: 700;
-    color: var(--kl-text);
-    padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--kl-border);
-    letter-spacing: -0.01em;
-  }
-
-  .kl-suggestion-card {
-    padding: 1rem;
-    background: var(--kl-card-bg);
-    border: 1px solid var(--kl-border);
-    border-radius: 12px;
-    transition: all 0.18s ease;
-  }
-  .kl-suggestion-card:hover {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: var(--kl-card-hover);
-  }
-
-  .kl-suggestion-card-top {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .kl-suggestion-card-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .kl-suggestion-card-name {
-    font-size: var(--kl-font-base);
-    font-weight: 700;
-    color: var(--kl-text);
-    margin-bottom: 0.15rem;
-    letter-spacing: -0.01em;
-  }
-  .kl-suggestion-card-desc {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-text-dim);
-    margin-top: 0.45rem;
-    padding-left: calc(40px + 0.75rem);
-    line-height: 1.5;
-  }
-
-  /* ===== TERMINAL TAB ===== */
-  .kl-terminal-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .kl-terminal-window {
-    background: #060A12;
-    border: 1px solid var(--kl-border);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .kl-terminal-chrome {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.5rem 0.75rem;
-    background: rgba(255, 255, 255, 0.025);
-    border-bottom: 1px solid var(--kl-border);
-  }
-  .kl-terminal-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-  }
-  .kl-dot-red { background: #ef4444; }
-  .kl-dot-yellow { background: #eab308; }
-  .kl-dot-green { background: #22c55e; }
-  .kl-terminal-chrome-title {
-    font-size: var(--kl-font-xs);
-    color: var(--kl-text-muted);
-    margin-left: 0.4rem;
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  }
-
-  .kl-terminal-body {
-    padding: 1rem;
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-    font-size: var(--kl-font-sm);
-    line-height: 1.6;
-    color: var(--kl-text-dim);
-    min-height: 200px;
-    max-height: 500px;
-    overflow-y: auto;
-  }
-
-  .kl-terminal-prompt {
-    color: var(--kl-primary);
-    font-weight: 700;
-  }
-  .kl-terminal-path {
-    color: var(--kl-green);
-    font-weight: 600;
-  }
-  .kl-terminal-dollar {
-    color: var(--kl-text-muted);
-    margin: 0 0.35rem;
-  }
-
-  .kl-terminal-output {
-    margin: 0.35rem 0 0 0;
-    font-family: inherit;
-    font-size: inherit;
-    color: #7eb8da;
-    white-space: pre-wrap;
-    word-break: break-all;
-    line-height: 1.55;
-  }
-  .kl-terminal-err {
-    color: var(--kl-red);
-  }
-
-  .kl-terminal-cursor {
-    display: inline-block;
-    width: 8px;
-    height: 14px;
-    background: var(--kl-primary);
-    animation: kl-cursor-blink 1s step-end infinite;
-    vertical-align: text-bottom;
-    margin-left: 0.15rem;
-  }
-
-  .kl-terminal-hint {
-    margin-top: 1rem;
-    color: var(--kl-text-muted);
-    font-size: var(--kl-font-sm);
-    font-style: italic;
-  }
-
-  .kl-terminal-empty {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-  }
-
-  /* ===== MODAL ===== */
-  .kl-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 1.5rem;
-  }
-
-  .kl-modal {
-    width: 100%;
-    max-width: 660px;
-    max-height: 85vh;
-    background: #0E1525;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(55, 176, 246, 0.06);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .kl-modal-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 1.1rem 1.25rem;
-    border-bottom: 1px solid var(--kl-border);
-    flex-shrink: 0;
-    gap: 0.75rem;
-  }
-
-  .kl-modal-title-row {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    flex-wrap: wrap;
-    flex: 1;
-    min-width: 0;
-  }
-  .kl-modal-title-row h3 {
-    margin: 0;
-    font-size: var(--kl-font-xl);
-    font-weight: 700;
-    color: #fff;
-    font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.01em;
-  }
-  .kl-modal-subtitle {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-text-dim);
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-    margin-top: 0.15rem;
-  }
-
-  .kl-modal-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: transparent;
-    border: 1px solid var(--kl-border);
-    border-radius: 8px;
-    color: var(--kl-text-muted);
-    cursor: pointer;
-    transition: all 0.15s;
-    flex-shrink: 0;
-  }
-  .kl-modal-close:hover {
-    color: var(--kl-text);
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-  .kl-modal-close .material-symbols-outlined { font-size: 18px; }
-
-  .kl-modal-body {
-    padding: 1.1rem 1.25rem;
-    overflow-y: auto;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-  }
-
-  .kl-modal-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .kl-modal-section-title {
-    font-size: var(--kl-font-sm);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--kl-text-muted);
-    font-family: 'Space Grotesk', sans-serif;
-  }
-  .kl-modal-desc {
-    font-size: var(--kl-font-base);
-    color: var(--kl-text-dim);
-    line-height: 1.55;
-  }
-
-  .kl-modal-status-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  /* Meta grid */
-  .kl-modal-meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 0.65rem;
-  }
-  .kl-meta-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.45rem;
-    padding: 0.5rem 0.65rem;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-    border-radius: 10px;
-    color: var(--kl-text-dim);
-  }
-  .kl-meta-item .material-symbols-outlined {
-    color: var(--kl-text-muted);
-    margin-top: 0.1rem;
-    flex-shrink: 0;
-  }
-  .kl-meta-label {
-    font-size: var(--kl-font-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--kl-text-muted);
-    margin-bottom: 0.1rem;
-    font-family: 'Space Grotesk', sans-serif;
-  }
-  .kl-meta-value {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-text);
-  }
-  .kl-meta-link {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-primary);
-    text-decoration: none;
-    word-break: break-all;
-  }
-  .kl-meta-link:hover {
-    text-decoration: underline;
-  }
-
-  .kl-install-progress {
-    font-size: var(--kl-font-sm);
-    color: var(--kl-green);
-    padding: 0.25rem 0;
-  }
-
-  /* Run interface */
-  .kl-run-input-row {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.45rem 0.7rem;
-    background: #060A12;
-    border: 1px solid var(--kl-border);
-    border-radius: 8px;
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  }
-  .kl-run-prompt {
-    color: var(--kl-green);
-    font-size: var(--kl-font-base);
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-  .kl-run-cmd {
-    color: var(--kl-primary);
-    font-size: var(--kl-font-sm);
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-  .kl-run-args {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: var(--kl-text);
-    font-size: var(--kl-font-sm);
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-    outline: none;
-    min-width: 0;
-  }
-  .kl-run-args::placeholder { color: var(--kl-text-muted); }
-
-  /* ===== ERROR BAR ===== */
-  .kl-error-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 0.85rem;
-    background: var(--kl-red-dim);
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    border-radius: 10px;
-    font-size: var(--kl-font-sm);
-    color: #fca5a5;
-  }
-  .kl-error-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: auto;
-    background: transparent;
-    border: none;
-    color: #fca5a5;
-    cursor: pointer;
-    padding: 0.15rem;
-    border-radius: 4px;
-    transition: all 0.15s;
-  }
-  .kl-error-close:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  /* ===== RESPONSIVE ===== */
-  @media (max-width: 640px) {
-    .kl-header {
-      flex-direction: column;
-      align-items: flex-start;
+  <!-- ==================== KALI SECURITY THEME STYLES ==================== -->
+  <style>
+    /* ============================================
+       KALI SECURITY DASHBOARD - DESKTOP PRO THEME
+       ============================================ */
+
+    /* Logo & Branding */
+    .kali-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #367bf0 0%, #1e4db3 100%);
+      border-radius: 8px;
     }
-    .kl-header-actions {
-      width: 100%;
-      justify-content: flex-end;
+
+    .kali-icon {
+      font-size: 24px;
+      color: white;
     }
-    .kl-tool-card-top {
+
+    /* Stats Customization */
+    .kali-stats .dp-stat-icon {
+      border-radius: 8px;
+    }
+
+    .kali-icon-blue {
+      background: rgba(54, 123, 240, 0.2) !important;
+      color: #367bf0 !important;
+    }
+
+    .kali-icon-green {
+      background: rgba(46, 160, 67, 0.2) !important;
+      color: #3fb950 !important;
+    }
+
+    .kali-icon-orange {
+      background: rgba(210, 153, 34, 0.2) !important;
+      color: #d29922 !important;
+    }
+
+    .kali-icon-red {
+      background: rgba(248, 81, 73, 0.2) !important;
+      color: #f85149 !important;
+    }
+
+    .kali-stat-card {
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .kali-stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kali-stat-card:nth-child(1) { border-left-color: #367bf0; }
+    .kali-stat-card:nth-child(2) { border-left-color: #3fb950; }
+    .kali-stat-card:nth-child(3) { border-left-color: #d29922; }
+    .kali-stat-card:nth-child(4) { border-left-color: #f85149; }
+
+    /* Tabs Customization */
+    .kali-tabs {
+      background: var(--dp-bg-surface);
+      padding: 0 var(--dp-space-4);
+      border-radius: 8px 8px 0 0;
+      margin-bottom: 0;
+    }
+
+    .kali-tabs .dp-tab {
+      padding: var(--dp-space-3) var(--dp-space-4);
+    }
+
+    .kali-tabs .dp-tab.active {
+      color: #367bf0 !important;
+      border-bottom-color: #367bf0;
+    }
+
+    /* Table Customization */
+    .kali-table {
+      font-size: 13px;
+    }
+
+    .kali-target-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kali-target-icon {
+      color: var(--dp-text-muted);
+      font-size: 20px;
+    }
+
+    .kali-target-host {
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .kali-target-os {
+      font-size: 11px;
+      color: var(--dp-text-muted);
+    }
+
+    .kali-ports {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 12px;
+      color: var(--dp-text-secondary);
+    }
+
+    .kali-last-scan {
+      font-size: 12px;
+      color: var(--dp-text-muted);
+    }
+
+    /* Status Badges */
+    .kali-badge {
+      text-transform: capitalize;
+    }
+
+    .kali-badge-scanning {
+      background: rgba(88, 166, 255, 0.15) !important;
+      color: #58a6ff !important;
+      border-color: rgba(88, 166, 255, 0.3) !important;
+    }
+
+    .kali-badge-compromised {
+      background: rgba(248, 81, 73, 0.15) !important;
+      color: #f85149 !important;
+      border-color: rgba(248, 81, 73, 0.3) !important;
+    }
+
+    .kali-badge-safe {
+      background: rgba(46, 160, 67, 0.15) !important;
+      color: #3fb950 !important;
+      border-color: rgba(46, 160, 67, 0.3) !important;
+    }
+
+    .kali-badge-pending {
+      background: rgba(210, 153, 34, 0.15) !important;
+      color: #d29922 !important;
+      border-color: rgba(210, 153, 34, 0.3) !important;
+    }
+
+    /* Action Buttons */
+    .kali-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .kali-actions .dp-btn-icon {
+      color: var(--dp-text-muted);
+    }
+
+    .kali-actions .dp-btn-icon:hover {
+      color: var(--dp-text-primary);
+      background: var(--dp-bg-hover);
+    }
+
+    /* Exploit Cards */
+    .kali-exploit-card {
+      border-left: 3px solid;
+    }
+
+    .kali-exploit-card:has(.dp-badge-danger) {
+      border-left-color: #f85149;
+    }
+
+    .kali-exploit-card:has(.dp-badge-warning) {
+      border-left-color: #d29922;
+    }
+
+    .kali-exploit-card:has(.dp-badge-info) {
+      border-left-color: #58a6ff;
+    }
+
+    .kali-exploit-desc {
+      font-size: 13px;
+      color: var(--dp-text-secondary);
+      margin-bottom: var(--dp-space-3);
+      line-height: 1.5;
+    }
+
+    .kali-exploit-meta {
+      display: flex;
       flex-wrap: wrap;
+      gap: var(--dp-space-3);
     }
-    .kl-tool-card-actions {
-      width: 100%;
-      justify-content: flex-end;
-      margin-top: 0.5rem;
-    }
-    .kl-modal {
-      max-height: 92vh;
-    }
-    .kl-modal-meta-grid {
-      grid-template-columns: 1fr;
-    }
-    .kl-tab {
-      padding: 0.55rem 0.65rem;
-      font-size: var(--kl-font-sm);
-    }
-  }
 
-  /* ===== Accessibility Bar ===== */
-  .kl-a11y-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem 0.6rem;
-    background: rgba(22, 27, 38, 0.6);
-    border: 1px solid var(--kl-border);
-    border-radius: 10px;
-  }
-  .kl-a11y-label {
-    font-size: var(--kl-font-sm);
-    font-weight: 600;
-    color: var(--kl-text-muted);
-    margin-right: 0.15rem;
-  }
-  .kl-a11y-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 32px;
-    height: 30px;
-    padding: 0 0.45rem;
-    font-size: var(--kl-font-sm);
-    font-weight: 700;
-    color: var(--kl-text-dim);
-    background: transparent;
-    border: 1px solid var(--kl-border);
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.15s;
-    font-family: 'Space Grotesk', sans-serif;
-  }
-  .kl-a11y-btn:hover, .kl-a11y-btn.kl-a11y-active {
-    color: var(--kl-primary);
-    border-color: var(--kl-primary);
-    background: var(--kl-primary-dim);
-  }
-</style>
+    .kali-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--dp-text-muted);
+    }
 
+    .kali-meta-item .material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    /* Exploit List (Dashboard) */
+    .kali-exploit-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kali-exploit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--dp-space-3) 0;
+      border-bottom: 1px solid var(--dp-border-default);
+    }
+
+    .kali-exploit-item:last-child {
+      border-bottom: none;
+    }
+
+    .kali-exploit-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kali-exploit-icon {
+      color: var(--dp-text-muted);
+      font-size: 20px;
+    }
+
+    .kali-exploit-name {
+      font-weight: 500;
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .kali-exploit-target {
+      font-size: 11px;
+      color: var(--dp-text-muted);
+    }
+
+    /* Report Cards */
+    .kali-report-stats {
+      display: flex;
+      gap: var(--dp-space-4);
+      margin-top: var(--dp-space-3);
+      padding-top: var(--dp-space-3);
+      border-top: 1px solid var(--dp-border-default);
+    }
+
+    .kali-rstat {
+      text-align: center;
+    }
+
+    .kali-rstat-value {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .kali-rstat-label {
+      font-size: 11px;
+      color: var(--dp-text-muted);
+      text-transform: uppercase;
+    }
+
+    .kali-text-danger { color: #f85149; }
+    .kali-text-warning { color: #d29922; }
+    .kali-text-info { color: #58a6ff; }
+
+    /* Session ID */
+    .kali-session-id {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 12px;
+      color: var(--dp-text-accent);
+    }
+
+    /* Search Input */
+    .kali-search-input {
+      width: 200px;
+    }
+
+    /* Empty States */
+    .kali-empty-row {
+      text-align: center;
+      padding: var(--dp-space-6);
+    }
+
+    .kali-empty-row .dp-empty {
+      padding: 0;
+    }
+
+    .kali-empty-card {
+      grid-column: 1 / -1;
+    }
+
+    /* Error Toast */
+    .kali-error-toast {
+      position: fixed;
+      bottom: var(--dp-space-4);
+      right: var(--dp-space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-2);
+      padding: var(--dp-space-3) var(--dp-space-4);
+      background: rgba(248, 81, 73, 0.15);
+      border: 1px solid rgba(248, 81, 73, 0.3);
+      border-radius: 8px;
+      color: #ff7b72;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      animation: kali-slide-in 0.3s ease;
+    }
+
+    @keyframes kali-slide-in {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .kali-error-toast .material-symbols-outlined {
+      color: #f85149;
+    }
+
+    .kali-error-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: var(--dp-space-2);
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: var(--dp-space-1);
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+
+    .kali-error-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Spin Animation */
+    .spin {
+      animation: kali-spin 1s linear infinite;
+    }
+
+    @keyframes kali-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dp-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      
+      .kali-search-input {
+        width: 150px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dp-header {
+        flex-direction: column;
+        gap: var(--dp-space-3);
+        padding: var(--dp-space-3);
+      }
+
+      .kali-tabs {
+        overflow-x: auto;
+        padding: 0 var(--dp-space-2);
+      }
+
+      .kali-tabs .dp-tab {
+        padding: var(--dp-space-2) var(--dp-space-3);
+        font-size: 12px;
+      }
+
+      .kali-search-input {
+        width: 120px;
+      }
+    }
+  </style>
+</body>
 </html>

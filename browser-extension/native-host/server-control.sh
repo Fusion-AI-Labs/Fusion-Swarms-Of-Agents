@@ -3,10 +3,17 @@
 # Called by the browser extension via native messaging protocol
 # Protocol: 4-byte little-endian length prefix + JSON payload on stdin/stdout
 
-PROJECT_DIR="/run/media/blackarch/My_System_Backup/0_Fusion_Swarms_Of_Agents"
-# Use the pyenv python that has all dependencies installed
-# The venv python is a broken symlink; the actual working python is from pyenv
+# Determine project directory dynamically
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+# Python interpreter configuration
+# Use the pyenv python if available (fix for broken venv symlinks), otherwise fallback to system python3
 VENV_PYTHON="/home/blackarch/.pyenv/versions/3.12.8/bin/python"
+if [ ! -x "$VENV_PYTHON" ]; then
+    VENV_PYTHON="python3"
+fi
+
 LOG_FILE="$PROJECT_DIR/logs/server.log"
 PORT=9009
 

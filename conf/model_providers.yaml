@@ -103,6 +103,11 @@ embedding:
   mistral:
     name: Mistral AI
     litellm_provider: mistral
+  moonshot:
+    name: Moonshot AI (Kimi)
+    litellm_provider: openai
+    kwargs:
+      api_base: https://api.moonshot.ai/v1
   ollama:
     name: Ollama
     litellm_provider: ollama

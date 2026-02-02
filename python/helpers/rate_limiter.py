@@ -54,4 +54,4 @@ class RateLimiter:
             if not should_wait:
                 break
 
-            await asyncio.sleep(1)
+            await asyncio.sleep(0.1)

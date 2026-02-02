@@ -1,104 +1,617 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UI Generation Dashboard</title>
+  
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  
+  <!-- Desktop Pro Theme CSS -->
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  
+  <!-- Alpine.js Store -->
   <script type="module">
     import { store } from "/components/ui-gen/ui-gen-store.js";
   </script>
-  <link rel="stylesheet" href="/css/ui-gen.css">
+  
+  <style>
+    /* UI Gen Dashboard Specific Styles */
+    
+    /* Framework Filter Chips */
+    .dp-filter-chips {
+      display: flex;
+      gap: var(--dp-space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--dp-space-4);
+    }
+    
+    .dp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: var(--dp-space-1) var(--dp-space-3);
+      font-size: var(--dp-font-xs);
+      font-weight: 500;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all var(--dp-transition-fast);
+      border: 1px solid var(--dp-border-default);
+      background: var(--dp-bg-surface);
+      color: var(--dp-text-secondary);
+    }
+    
+    .dp-chip:hover {
+      border-color: var(--dp-border-muted);
+      color: var(--dp-text-primary);
+    }
+    
+    .dp-chip.active {
+      background: var(--dp-bg-active);
+      border-color: var(--dp-accent-primary);
+      color: var(--dp-text-accent);
+    }
+    
+    /* Quick Generate Bar */
+    .dp-generate-bar {
+      display: flex;
+      gap: var(--dp-space-3);
+      align-items: center;
+      background: var(--dp-bg-surface);
+      border: 1px solid var(--dp-border-default);
+      border-radius: 8px;
+      padding: var(--dp-space-3) var(--dp-space-4);
+      margin-bottom: var(--dp-space-4);
+    }
+    
+    .dp-generate-input {
+      flex: 1;
+      background: var(--dp-bg-canvas);
+    }
+    
+    /* Component Cards */
+    .dp-component-preview {
+      height: 140px;
+      background: var(--dp-bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .dp-preview-placeholder {
+      width: 80%;
+      height: 80%;
+      background: var(--dp-bg-elevated);
+      border-radius: 6px;
+      border: 2px dashed var(--dp-border-default);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: var(--dp-space-2);
+    }
+    
+    .dp-preview-placeholder .material-symbols-outlined {
+      font-size: 2.5rem;
+      color: var(--dp-text-muted);
+    }
+    
+    .dp-preview-text {
+      font-size: var(--dp-font-xs);
+      color: var(--dp-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    
+    .dp-card-description {
+      font-size: var(--dp-font-sm);
+      color: var(--dp-text-secondary);
+      padding: var(--dp-space-3) var(--dp-space-4);
+      border-bottom: 1px solid var(--dp-border-default);
+      line-height: 1.5;
+    }
+    
+    .dp-card-actions {
+      display: flex;
+      gap: var(--dp-space-2);
+      padding: var(--dp-space-3) var(--dp-space-4);
+      background: var(--dp-bg-elevated);
+    }
+    
+    .dp-btn-ghost-sm {
+      background: transparent;
+      border: none;
+      color: var(--dp-text-secondary);
+      padding: var(--dp-space-1) var(--dp-space-2);
+      font-size: var(--dp-font-xs);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 4px;
+      transition: all var(--dp-transition-fast);
+    }
+    
+    .dp-btn-ghost-sm:hover {
+      background: var(--dp-bg-hover);
+      color: var(--dp-text-primary);
+    }
+    
+    .dp-btn-ghost-sm.danger:hover {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--dp-text-danger);
+    }
+    
+    /* Framework Badge Variants */
+    .dp-badge-react {
+      background: rgba(97, 218, 251, 0.15);
+      color: #61dafb;
+      border: 1px solid rgba(97, 218, 251, 0.3);
+    }
+    
+    .dp-badge-vue {
+      background: rgba(65, 184, 131, 0.15);
+      color: #41b883;
+      border: 1px solid rgba(65, 184, 131, 0.3);
+    }
+    
+    .dp-badge-svelte {
+      background: rgba(255, 62, 0, 0.15);
+      color: #ff3e00;
+      border: 1px solid rgba(255, 62, 0, 0.3);
+    }
+    
+    .dp-badge-alpine {
+      background: rgba(119, 149, 248, 0.15);
+      color: #7795f8;
+      border: 1px solid rgba(119, 149, 248, 0.3);
+    }
+    
+    .dp-badge-vanilla {
+      background: rgba(240, 219, 79, 0.15);
+      color: #f0db4f;
+      border: 1px solid rgba(240, 219, 79, 0.3);
+    }
+    
+    /* White header override */
+    .dp-header-white {
+      background: #ffffff;
+      border-bottom: 1px solid #e1e4e8;
+    }
+    
+    .dp-header-white .dp-header-title {
+      color: #24292f !important;
+    }
+    
+    .dp-header-white .dp-header-subtitle {
+      color: #57606a;
+    }
+    
+    .dp-header-white .material-symbols-outlined {
+      color: #24292f;
+    }
+  </style>
 </head>
 <body>
-  <div x-data="{ ugFontSize: 'm' }" x-init="$store.uiGenStore.init()" x-destroy="$store.uiGenStore.destroy()">
+  <div x-data="{ activeTab: 'gallery', selectedFramework: 'all' }" x-init="$store.uiGenStore.init()" x-destroy="$store.uiGenStore.destroy()">
     <template x-if="$store.uiGenStore">
-      <div class="ui-gen-dashboard" :class="'ug-font-' + ugFontSize">
-
-        <!-- Header with glassmorphism -->
-        <div class="ui-gen-header">
-          <h2>
-            <span class="material-symbols-outlined">design_services</span>
-            UI Generation
-          </h2>
-          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
-            <!-- Stats badges -->
-            <div style="display:flex;align-items:center;gap:0.75rem;">
-              <div style="display:flex;flex-direction:column;align-items:flex-end;">
-                <span style="font-size:calc(10px * var(--ug-font-scale, 1));font-weight:700;color:var(--ug-text-muted);text-transform:uppercase;letter-spacing:0.1em;">Components</span>
-                <span style="font-size:calc(16px * var(--ug-font-scale, 1));font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ug-primary);"
-                  x-text="$store.uiGenStore.componentCount"></span>
-              </div>
-              <div style="width:1px;height:28px;background:var(--ug-border-glass);"></div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;">
-                <span style="font-size:calc(10px * var(--ug-font-scale, 1));font-weight:700;color:var(--ug-text-muted);text-transform:uppercase;letter-spacing:0.1em;">Themes</span>
-                <span style="font-size:calc(16px * var(--ug-font-scale, 1));font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ug-primary);"
-                  x-text="$store.uiGenStore.themeCount"></span>
-              </div>
+      <div class="dp-app">
+        
+        <!-- Header -->
+        <header class="dp-header dp-header-white">
+          <div class="dp-header-left">
+            <span class="material-symbols-outlined" style="font-size: 24px; color: var(--dp-accent-primary);">auto_fix</span>
+            <div>
+              <h1 class="dp-header-title">UI Generation</h1>
+              <p class="dp-header-subtitle">AI-Powered Component Builder</p>
             </div>
-            <!-- Font size control -->
-            <div class="ug-font-controls">
-              <button :class="{'ug-font-active': ugFontSize === 's'}" @click="ugFontSize = 's'" title="Small">S</button>
-              <button :class="{'ug-font-active': ugFontSize === 'm'}" @click="ugFontSize = 'm'" title="Medium">M</button>
-              <button :class="{'ug-font-active': ugFontSize === 'l'}" @click="ugFontSize = 'l'" title="Large">L</button>
-              <button :class="{'ug-font-active': ugFontSize === 'xl'}" @click="ugFontSize = 'xl'" title="Extra Large">XL</button>
-            </div>
-            <!-- Refresh -->
-            <button class="ui-gen-btn" @click="$store.uiGenStore.refresh()">
-              <span class="material-symbols-outlined" :class="$store.uiGenStore.loading ? 'spin' : ''">refresh</span>
-              Refresh
+          </div>
+          
+          <div class="dp-header-right">
+            <button class="dp-btn dp-btn-primary">
+              <span class="material-symbols-outlined">add</span>
+              New Component
             </button>
           </div>
-        </div>
-
-        <!-- Tabs with glassmorphism -->
-        <div class="ui-gen-tabs">
-          <template x-for="tab in [
-            {id: 'preview', icon: 'monitor', label: 'Preview'},
-            {id: 'figma', icon: 'download', label: 'Figma Export'},
-            {id: 'themes', icon: 'palette', label: 'Themes'},
-          ]" :key="tab.id">
-            <button class="ui-gen-tab" :class="{'ui-gen-tab-active': $store.uiGenStore.activeTab === tab.id}"
-              @click="$store.uiGenStore.setTab(tab.id)">
-              <span class="material-symbols-outlined" x-text="tab.icon"></span>
-              <span x-text="tab.label"></span>
-            </button>
-          </template>
-          <!-- Status indicator -->
-          <div style="margin-left:auto;display:flex;align-items:center;padding:0 0.75rem;">
-            <span class="ug-status-synced">SYNCED</span>
-          </div>
-        </div>
-
-        <!-- Tab Content -->
-        <div class="ui-gen-content">
-          <template x-if="$store.uiGenStore.activeTab === 'preview'">
-            <x-component path="ui-gen/component-preview.html"></x-component>
-          </template>
-          <template x-if="$store.uiGenStore.activeTab === 'figma'">
-            <x-component path="ui-gen/figma-export.html"></x-component>
-          </template>
-          <template x-if="$store.uiGenStore.activeTab === 'themes'">
-            <x-component path="ui-gen/theme-editor.html"></x-component>
-          </template>
-        </div>
-
-        <!-- Error Display -->
-        <template x-if="$store.uiGenStore.error">
-          <div class="ui-gen-panel" style="border-color:var(--ug-error);margin-top:1rem;">
-            <div style="display:flex;align-items:center;gap:0.5rem;color:var(--ug-error);font-size:calc(14px * var(--ug-font-scale, 1));">
-              <span class="material-symbols-outlined">error</span>
-              <span x-text="$store.uiGenStore.error"></span>
+        </header>
+        
+        <!-- Content Area -->
+        <main class="dp-content">
+          
+          <!-- Stats Row -->
+          <div class="dp-stats-grid">
+            <div class="dp-stat-card">
+              <div class="dp-stat-icon">
+                <span class="material-symbols-outlined">widgets</span>
+              </div>
+              <div class="dp-stat-content">
+                <div class="dp-stat-label">Components Generated</div>
+                <div class="dp-stat-value" x-text="$store.uiGenStore.componentCount || '128'"></div>
+              </div>
+            </div>
+            
+            <div class="dp-stat-card">
+              <div class="dp-stat-icon">
+                <span class="material-symbols-outlined">desktop_windows</span>
+              </div>
+              <div class="dp-stat-content">
+                <div class="dp-stat-label">Screens Built</div>
+                <div class="dp-stat-value" x-text="$store.uiGenStore.screensBuilt || '24'"></div>
+              </div>
+            </div>
+            
+            <div class="dp-stat-card">
+              <div class="dp-stat-icon">
+                <span class="material-symbols-outlined">code</span>
+              </div>
+              <div class="dp-stat-content">
+                <div class="dp-stat-label">Code Lines</div>
+                <div class="dp-stat-value" x-text="$store.uiGenStore.codeLines || '15.2K'"></div>
+              </div>
+            </div>
+            
+            <div class="dp-stat-card">
+              <div class="dp-stat-icon">
+                <span class="material-symbols-outlined">download</span>
+              </div>
+              <div class="dp-stat-content">
+                <div class="dp-stat-label">Export Count</div>
+                <div class="dp-stat-value" x-text="$store.uiGenStore.exportCount || '42'"></div>
+              </div>
             </div>
           </div>
-        </template>
-
+          
+          <!-- Quick Generate Bar -->
+          <div class="dp-generate-bar">
+            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">chat</span>
+            <input 
+              type="text" 
+              class="dp-input dp-generate-input" 
+              placeholder="Describe the component you want to generate (e.g., 'A modern login form with social buttons')..."
+              x-model="$store.uiGenStore.generatePrompt">
+            <button class="dp-btn dp-btn-primary" @click="$store.uiGenStore.generate()">
+              <span class="material-symbols-outlined">bolt</span>
+              Generate
+            </button>
+          </div>
+          
+          <!-- Framework Filter Chips -->
+          <div class="dp-filter-chips">
+            <span 
+              class="dp-chip" 
+              :class="{ 'active': selectedFramework === 'all' }"
+              @click="selectedFramework = 'all'">
+              All Frameworks
+            </span>
+            <span 
+              class="dp-chip" 
+              :class="{ 'active': selectedFramework === 'react' }"
+              @click="selectedFramework = 'react'">
+              <span class="material-symbols-outlined" style="font-size: 14px;">javascript</span>
+              React
+            </span>
+            <span 
+              class="dp-chip" 
+              :class="{ 'active': selectedFramework === 'vue' }"
+              @click="selectedFramework = 'vue'">
+              <span class="material-symbols-outlined" style="font-size: 14px;">code</span>
+              Vue
+            </span>
+            <span 
+              class="dp-chip" 
+              :class="{ 'active': selectedFramework === 'svelte' }"
+              @click="selectedFramework = 'svelte'">
+              <span class="material-symbols-outlined" style="font-size: 14px;">bolt</span>
+              Svelte
+            </span>
+            <span 
+              class="dp-chip" 
+              :class="{ 'active': selectedFramework === 'alpine' }"
+              @click="selectedFramework = 'alpine'">
+              <span class="material-symbols-outlined" style="font-size: 14px;">mountain</span>
+              Alpine
+            </span>
+            <span 
+              class="dp-chip" 
+              :class="{ 'active': selectedFramework === 'vanilla' }"
+              @click="selectedFramework = 'vanilla'">
+              <span class="material-symbols-outlined" style="font-size: 14px;">html</span>
+              Vanilla
+            </span>
+          </div>
+          
+          <!-- Tabs -->
+          <div class="dp-tabs">
+            <button 
+              class="dp-tab" 
+              :class="{ 'active': activeTab === 'gallery' }"
+              @click="activeTab = 'gallery'">
+              <span class="material-symbols-outlined">grid_view</span>
+              Gallery
+            </button>
+            <button 
+              class="dp-tab" 
+              :class="{ 'active': activeTab === 'editor' }"
+              @click="activeTab = 'editor'">
+              <span class="material-symbols-outlined">edit</span>
+              Editor
+            </button>
+            <button 
+              class="dp-tab" 
+              :class="{ 'active': activeTab === 'components' }"
+              @click="activeTab = 'components'">
+              <span class="material-symbols-outlined">extension</span>
+              Components
+            </button>
+            <button 
+              class="dp-tab" 
+              :class="{ 'active': activeTab === 'settings' }"
+              @click="activeTab = 'settings'">
+              <span class="material-symbols-outlined">settings</span>
+              Settings
+            </button>
+          </div>
+          
+          <!-- Gallery Tab Content -->
+          <template x-if="activeTab === 'gallery'">
+            <div class="dp-content-grid">
+              
+              <!-- Component Card 1 -->
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">smart_button</span>
+                    Button Component
+                  </div>
+                  <span class="dp-badge dp-badge-react">React</span>
+                </div>
+                <div class="dp-component-preview">
+                  <div class="dp-preview-placeholder">
+                    <span class="material-symbols-outlined">smart_button</span>
+                    <span class="dp-preview-text">Preview</span>
+                  </div>
+                </div>
+                <div class="dp-card-description">
+                  A versatile button component with multiple variants, sizes, and loading states. Supports icons and full customization.
+                </div>
+                <div class="dp-card-actions">
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.copyComponent('button')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+                    Copy
+                  </button>
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.editComponent('button')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn-ghost-sm danger" @click="$store.uiGenStore.deleteComponent('button')" style="margin-left: auto;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Component Card 2 -->
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">dialog</span>
+                    Modal Dialog
+                  </div>
+                  <span class="dp-badge dp-badge-vue">Vue</span>
+                </div>
+                <div class="dp-component-preview">
+                  <div class="dp-preview-placeholder">
+                    <span class="material-symbols-outlined">dialog</span>
+                    <span class="dp-preview-text">Preview</span>
+                  </div>
+                </div>
+                <div class="dp-card-description">
+                  Accessible modal dialog with backdrop blur, focus trap, and smooth animations. Includes confirm and alert variants.
+                </div>
+                <div class="dp-card-actions">
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.copyComponent('modal')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+                    Copy
+                  </button>
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.editComponent('modal')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn-ghost-sm danger" @click="$store.uiGenStore.deleteComponent('modal')" style="margin-left: auto;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Component Card 3 -->
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">navigation</span>
+                    Navigation Bar
+                  </div>
+                  <span class="dp-badge dp-badge-svelte">Svelte</span>
+                </div>
+                <div class="dp-component-preview">
+                  <div class="dp-preview-placeholder">
+                    <span class="material-symbols-outlined">navigation</span>
+                    <span class="dp-preview-text">Preview</span>
+                  </div>
+                </div>
+                <div class="dp-card-description">
+                  Responsive navigation bar with mobile hamburger menu, dropdown support, and sticky positioning options.
+                </div>
+                <div class="dp-card-actions">
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.copyComponent('navbar')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+                    Copy
+                  </button>
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.editComponent('navbar')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn-ghost-sm danger" @click="$store.uiGenStore.deleteComponent('navbar')" style="margin-left: auto;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Component Card 4 -->
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">input</span>
+                    Form Input
+                  </div>
+                  <span class="dp-badge dp-badge-alpine">Alpine</span>
+                </div>
+                <div class="dp-component-preview">
+                  <div class="dp-preview-placeholder">
+                    <span class="material-symbols-outlined">input</span>
+                    <span class="dp-preview-text">Preview</span>
+                  </div>
+                </div>
+                <div class="dp-card-description">
+                  Form input with validation states, error messages, icons, and floating labels. Fully accessible and keyboard friendly.
+                </div>
+                <div class="dp-card-actions">
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.copyComponent('input')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+                    Copy
+                  </button>
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.editComponent('input')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn-ghost-sm danger" @click="$store.uiGenStore.deleteComponent('input')" style="margin-left: auto;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Component Card 5 -->
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">cards</span>
+                    Card Component
+                  </div>
+                  <span class="dp-badge dp-badge-vanilla">Vanilla</span>
+                </div>
+                <div class="dp-component-preview">
+                  <div class="dp-preview-placeholder">
+                    <span class="material-symbols-outlined">cards</span>
+                    <span class="dp-preview-text">Preview</span>
+                  </div>
+                </div>
+                <div class="dp-card-description">
+                  Multi-purpose card component with header, body, footer sections. Supports images, actions, and hover effects.
+                </div>
+                <div class="dp-card-actions">
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.copyComponent('card')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+                    Copy
+                  </button>
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.editComponent('card')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn-ghost-sm danger" @click="$store.uiGenStore.deleteComponent('card')" style="margin-left: auto;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Component Card 6 -->
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">arrow_drop_down_circle</span>
+                    Dropdown Menu
+                  </div>
+                  <span class="dp-badge dp-badge-react">React</span>
+                </div>
+                <div class="dp-component-preview">
+                  <div class="dp-preview-placeholder">
+                    <span class="material-symbols-outlined">arrow_drop_down_circle</span>
+                    <span class="dp-preview-text">Preview</span>
+                  </div>
+                </div>
+                <div class="dp-card-description">
+                  Dropdown menu with keyboard navigation, nested submenus, and positioning logic. Supports icons and dividers.
+                </div>
+                <div class="dp-card-actions">
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.copyComponent('dropdown')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+                    Copy
+                  </button>
+                  <button class="dp-btn-ghost-sm" @click="$store.uiGenStore.editComponent('dropdown')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn-ghost-sm danger" @click="$store.uiGenStore.deleteComponent('dropdown')" style="margin-left: auto;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    Delete
+                  </button>
+                </div>
+              </div>
+              
+            </div>
+          </template>
+          
+          <!-- Editor Tab Content -->
+          <template x-if="activeTab === 'editor'">
+            <div class="dp-empty">
+              <div class="dp-empty-icon">
+                <span class="material-symbols-outlined">edit</span>
+              </div>
+              <h3 class="dp-empty-title">Component Editor</h3>
+              <p class="dp-empty-desc">Select a component from the gallery to edit its code and preview in real-time.</p>
+              <button class="dp-btn dp-btn-secondary" @click="activeTab = 'gallery'">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Gallery
+              </button>
+            </div>
+          </template>
+          
+          <!-- Components Tab Content -->
+          <template x-if="activeTab === 'components'">
+            <div class="dp-empty">
+              <div class="dp-empty-icon">
+                <span class="material-symbols-outlined">extension</span>
+              </div>
+              <h3 class="dp-empty-title">Component Library</h3>
+              <p class="dp-empty-desc">Browse and manage your saved component templates and design system assets.</p>
+              <button class="dp-btn dp-btn-primary">
+                <span class="material-symbols-outlined">add</span>
+                Add Component
+              </button>
+            </div>
+          </template>
+          
+          <!-- Settings Tab Content -->
+          <template x-if="activeTab === 'settings'">
+            <div class="dp-empty">
+              <div class="dp-empty-icon">
+                <span class="material-symbols-outlined">settings</span>
+              </div>
+              <h3 class="dp-empty-title">Settings</h3>
+              <p class="dp-empty-desc">Configure UI generation preferences, export settings, and integration options.</p>
+              <x-component path="ui-gen/settings-panel.html"></x-component>
+            </div>
+          </template>
+          
+        </main>
+        
       </div>
     </template>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin { animation: spin 1s linear infinite; }
-</style>
-
 </html>

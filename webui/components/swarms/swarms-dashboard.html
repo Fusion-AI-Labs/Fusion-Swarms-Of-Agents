@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <script type="module">
+    import { store as swarmsStore } from "/components/swarms/swarms-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+</head>
+
+<body>
+  <div class="dp-app" x-data
+       x-init="$store.swarmsStore.init()"
+       x-destroy="$store.swarmsStore.destroy()">
+
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <span class="material-symbols-outlined" style="font-size: 24px; color: var(--dp-text-accent);">swarm</span>
+        <div>
+          <div class="dp-header-title">Swarm Orchestration</div>
+          <div class="dp-header-subtitle">Multi-Worker Plans & Executions</div>
+        </div>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-ghost" @click="$store.swarmsStore.refresh()" :disabled="$store.swarmsStore.loading">
+          <span class="material-symbols-outlined" :class="{'spin': $store.swarmsStore.loading}" style="font-size: 16px;">refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="dp-content">
+
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon">
+            <span class="material-symbols-outlined">play_circle</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Active</div>
+            <div class="dp-stat-value" x-text="$store.swarmsStore.activeCount">0</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Completed</div>
+            <div class="dp-stat-value" x-text="$store.swarmsStore.completedCount">0</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(248, 81, 73, 0.2); color: var(--dp-text-danger);">
+            <span class="material-symbols-outlined">error</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Failed</div>
+            <div class="dp-stat-value" x-text="$store.swarmsStore.failedCount">0</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(168, 85, 247, 0.2); color: #a855f7;">
+            <span class="material-symbols-outlined">hub</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Workers Online</div>
+            <div class="dp-stat-value" x-text="$store.swarmsStore.totalWorkers">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Plan Card -->
+      <div class="dp-card dp-mb-4">
+        <div class="dp-card-header">
+          <span class="material-symbols-outlined" style="font-size: 18px;">add_circle</span>
+          <span>Create New Plan</span>
+        </div>
+        <div class="dp-card-body" style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 250px;">
+            <label class="dp-label">Task Description</label>
+            <input type="text" class="dp-input" placeholder="e.g. Write a Python function that sorts a list"
+                   x-model="$store.swarmsStore.newTask"
+                   @keydown.enter="$store.swarmsStore.createPlan()">
+          </div>
+          <div style="width: 140px;">
+            <label class="dp-label">Priority</label>
+            <select class="dp-input" x-model="$store.swarmsStore.newPriority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+          <button class="dp-btn dp-btn-primary"
+                  @click="$store.swarmsStore.createPlan()"
+                  :disabled="$store.swarmsStore.creatingPlan || !$store.swarmsStore.newTask.trim()">
+            <span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
+            <span x-text="$store.swarmsStore.creatingPlan ? 'Creating...' : 'Create Plan'"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <template x-if="$store.swarmsStore.error">
+        <div class="dp-card dp-mb-4" style="border-color: var(--dp-text-danger);">
+          <div class="dp-card-body" style="color: var(--dp-text-danger);">
+            <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">warning</span>
+            <span x-text="$store.swarmsStore.error"></span>
+          </div>
+        </div>
+      </template>
+
+      <!-- Tabs -->
+      <div class="dp-tabs dp-mb-4">
+        <button class="dp-tab" :class="{'active': $store.swarmsStore.activeTab === 'executions'}"
+                @click="$store.swarmsStore.setTab('executions')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">play_circle</span> Executions
+        </button>
+        <button class="dp-tab" :class="{'active': $store.swarmsStore.activeTab === 'plans'}"
+                @click="$store.swarmsStore.setTab('plans')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">description</span> Plans
+        </button>
+        <button class="dp-tab" :class="{'active': $store.swarmsStore.activeTab === 'workers'}"
+                @click="$store.swarmsStore.setTab('workers')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">hub</span> Workers
+        </button>
+      </div>
+
+      <!-- EXECUTIONS TAB -->
+      <template x-if="$store.swarmsStore.activeTab === 'executions'">
+        <div>
+          <template x-if="$store.swarmsStore.executions.length === 0">
+            <div class="dp-card">
+              <div class="dp-card-body dp-text-muted" style="text-align: center; padding: 2rem;">
+                No executions yet. Create a plan and execute it to get started.
+              </div>
+            </div>
+          </template>
+
+          <template x-for="ex in $store.swarmsStore.executions" :key="ex.id">
+            <div class="dp-card dp-mb-3" style="cursor: pointer;"
+                 :class="{'dp-card-selected': $store.swarmsStore.selectedExecution && $store.swarmsStore.selectedExecution.id === ex.id}"
+                 @click="$store.swarmsStore.selectExecution(ex)">
+              <div class="dp-card-header" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="material-symbols-outlined"
+                        :style="`color: ${$store.swarmsStore.stepStatusColor(ex.status)}; font-size: 18px;`"
+                        x-text="$store.swarmsStore.stepStatusIcon(ex.status)"></span>
+                  <span x-text="ex.plan ? ex.plan.task.substring(0, 60) : ex.plan_id" style="font-weight: 600;"></span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="dp-badge" x-text="ex.status"
+                        :style="`background: ${$store.swarmsStore.stepStatusColor(ex.status)}20; color: ${$store.swarmsStore.stepStatusColor(ex.status)};`"></span>
+                  <template x-if="ex.status === 'executing'">
+                    <button class="dp-btn dp-btn-ghost dp-btn-sm" @click.stop="$store.swarmsStore.cancelExecution(ex.id)" title="Cancel">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">cancel</span>
+                    </button>
+                  </template>
+                </div>
+              </div>
+
+              <!-- Expanded view -->
+              <template x-if="$store.swarmsStore.selectedExecution && $store.swarmsStore.selectedExecution.id === ex.id && ex.plan">
+                <div class="dp-card-body">
+                  <!-- Steps -->
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <template x-for="step in ex.plan.steps" :key="step.id">
+                      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: var(--dp-bg-secondary, rgba(255,255,255,0.03));">
+                        <span class="material-symbols-outlined"
+                              :style="`font-size: 16px; color: ${$store.swarmsStore.stepStatusColor(step.status)}`"
+                              x-text="$store.swarmsStore.stepStatusIcon(step.status)"></span>
+                        <span style="flex: 1; font-size: 0.85rem;" x-text="step.description"></span>
+                        <span class="dp-badge" style="font-size: 0.7rem; padding: 2px 6px;"
+                              :style="`background: ${$store.swarmsStore.workerBadgeColor(step.worker_type)}30; color: ${$store.swarmsStore.workerBadgeColor(step.worker_type)};`"
+                              x-text="step.worker_type + (step.model ? ':' + step.model.substring(0, 20) : '')"></span>
+                        <span class="dp-badge" style="font-size: 0.7rem; padding: 2px 6px; background: rgba(255,255,255,0.05);"
+                              x-text="step.worker_mode"></span>
+                      </div>
+                    </template>
+                  </div>
+
+                  <!-- Logs -->
+                  <template x-if="ex.logs && ex.logs.length > 0">
+                    <div style="margin-top: 12px;">
+                      <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: var(--dp-text-muted);">Recent Logs</div>
+                      <div style="max-height: 150px; overflow-y: auto; font-size: 0.75rem; font-family: monospace; background: var(--dp-bg-secondary, rgba(0,0,0,0.2)); border-radius: 6px; padding: 8px;">
+                        <template x-for="log in (ex.logs || []).slice(-10)" :key="log.timestamp">
+                          <div style="padding: 1px 0;">
+                            <span :style="`color: ${log.level === 'error' ? 'var(--dp-text-danger)' : log.level === 'warning' ? '#f0a020' : 'var(--dp-text-muted)'}`"
+                                  x-text="'[' + log.level + ']'"></span>
+                            <span x-text="log.message"></span>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- PLANS TAB -->
+      <template x-if="$store.swarmsStore.activeTab === 'plans'">
+        <div>
+          <template x-if="$store.swarmsStore.plans.length === 0">
+            <div class="dp-card">
+              <div class="dp-card-body dp-text-muted" style="text-align: center; padding: 2rem;">
+                No plans yet. Create one above.
+              </div>
+            </div>
+          </template>
+
+          <template x-for="plan in $store.swarmsStore.plans" :key="plan.id">
+            <div class="dp-card dp-mb-3">
+              <div class="dp-card-header" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="material-symbols-outlined" style="font-size: 18px; color: var(--dp-text-accent);">description</span>
+                  <span x-text="plan.task.substring(0, 60)" style="font-weight: 600;"></span>
+                </div>
+                <div style="display: flex; gap: 4px;">
+                  <span class="dp-badge" x-text="plan.priority"
+                        :style="`background: ${plan.priority === 'critical' ? 'rgba(248,81,73,0.2)' : plan.priority === 'high' ? 'rgba(240,160,32,0.2)' : 'rgba(88,166,255,0.2)'}; color: ${plan.priority === 'critical' ? 'var(--dp-text-danger)' : plan.priority === 'high' ? '#f0a020' : 'var(--dp-text-accent)'};`"></span>
+                  <span class="dp-badge" x-text="plan.status" style="background: rgba(255,255,255,0.05);"></span>
+                </div>
+              </div>
+              <div class="dp-card-body">
+                <div style="font-size: 0.8rem; color: var(--dp-text-muted); margin-bottom: 8px;"
+                     x-text="plan.steps.length + ' steps'"></div>
+                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px;">
+                  <template x-for="step in plan.steps" :key="step.id">
+                    <span class="dp-badge" style="font-size: 0.7rem; padding: 2px 6px;"
+                          :style="`background: ${$store.swarmsStore.workerBadgeColor(step.worker_type)}25; color: ${$store.swarmsStore.workerBadgeColor(step.worker_type)};`"
+                          x-text="step.worker_type + ':' + step.worker_mode"></span>
+                  </template>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                  <template x-if="plan.status === 'ready' || plan.status === 'draft'">
+                    <button class="dp-btn dp-btn-primary dp-btn-sm"
+                            @click="$store.swarmsStore.executePlan(plan.id)"
+                            :disabled="$store.swarmsStore.executingPlan">
+                      <span class="material-symbols-outlined" style="font-size: 14px;">play_arrow</span>
+                      Execute
+                    </button>
+                  </template>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.swarmsStore.deletePlan(plan.id)">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- WORKERS TAB -->
+      <template x-if="$store.swarmsStore.activeTab === 'workers'">
+        <div>
+          <!-- Core Workers Section -->
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--dp-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
+            Core Workers
+          </div>
+
+          <template x-for="[wtype, wdata] in $store.swarmsStore.coreWorkers" :key="wtype">
+            <div class="dp-card dp-mb-3">
+              <div class="dp-card-header" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="dp-badge"
+                        :style="`background: ${$store.swarmsStore.workerBadgeColor(wtype)}30; color: ${$store.swarmsStore.workerBadgeColor(wtype)}; font-weight: 700; text-transform: uppercase;`"
+                        x-text="wtype"></span>
+                  <span style="font-weight: 600; text-transform: capitalize;" x-text="wtype + ' Worker'"></span>
+                  <span class="dp-badge" style="font-size: 0.65rem; padding: 1px 5px; background: rgba(255,255,255,0.04);"
+                        x-text="wdata.type || 'builtin'"></span>
+                </div>
+                <span class="dp-badge"
+                      :style="`background: ${wdata.available ? 'rgba(46,160,67,0.2)' : 'rgba(248,81,73,0.2)'}; color: ${wdata.available ? 'var(--dp-text-success)' : 'var(--dp-text-danger)'};`"
+                      x-text="wdata.available ? 'Online' : 'Offline'"></span>
+              </div>
+              <div class="dp-card-body">
+                <template x-if="wdata.error">
+                  <div style="color: var(--dp-text-danger); font-size: 0.8rem; margin-bottom: 8px;" x-text="wdata.error"></div>
+                </template>
+                <template x-if="wdata.models && wdata.models.length > 0">
+                  <div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--dp-text-muted); margin-bottom: 6px;">
+                      Models (<span x-text="wdata.models.length"></span>)
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                      <template x-for="m in (typeof wdata.models[0] === 'string' ? wdata.models : wdata.models.map(x => x.name || x))" :key="m">
+                        <span class="dp-badge" style="font-size: 0.7rem; padding: 2px 8px; background: rgba(255,255,255,0.06);"
+                              x-text="typeof m === 'string' ? m : m.name"></span>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+                <template x-if="!wdata.models || wdata.models.length === 0">
+                  <div style="font-size: 0.8rem; color: var(--dp-text-muted);">No models available</div>
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <!-- LLM Providers Section -->
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--dp-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 16px 0 8px 0; display: flex; align-items: center; gap: 8px;">
+            LLM Providers
+            <span class="dp-badge" style="font-size: 0.7rem; padding: 1px 6px; background: rgba(168,85,247,0.15); color: #a855f7;"
+                  x-text="$store.swarmsStore.configuredProviderCount + '/' + $store.swarmsStore.providerWorkers.length + ' configured'"></span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px;">
+            <template x-for="[wtype, wdata] in $store.swarmsStore.providerWorkers" :key="wtype">
+              <div class="dp-card" style="margin-bottom: 0;">
+                <div class="dp-card-header" style="justify-content: space-between; padding: 8px 12px;">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="dp-badge" style="font-size: 0.65rem; padding: 1px 5px; min-width: 20px; text-align: center;"
+                          :style="`background: ${$store.swarmsStore.workerBadgeColor(wtype)}30; color: ${$store.swarmsStore.workerBadgeColor(wtype)}; font-weight: 700; text-transform: uppercase;`"
+                          x-text="wtype"></span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 4px;">
+                    <span style="font-size: 0.7rem; color: var(--dp-text-muted);"
+                          x-text="(wdata.models || []).length + ' models'"></span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"
+                          :style="`background: ${(wdata.available || wdata.has_api_key) ? '#2ea043' : '#484f58'};`"></span>
+                  </div>
+                </div>
+                <template x-if="wdata.models && wdata.models.length > 0">
+                  <div style="padding: 4px 12px 8px 12px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 3px;">
+                      <template x-for="m in (wdata.models || []).slice(0, 6)" :key="m">
+                        <span class="dp-badge" style="font-size: 0.65rem; padding: 1px 5px; background: rgba(255,255,255,0.04);"
+                              x-text="typeof m === 'string' ? m : (m.name || m.id || m)"></span>
+                      </template>
+                      <template x-if="(wdata.models || []).length > 6">
+                        <span style="font-size: 0.65rem; color: var(--dp-text-muted);" x-text="'+' + ((wdata.models || []).length - 6) + ' more'"></span>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+
+          <template x-if="Object.keys($store.swarmsStore.workers).length === 0">
+            <div class="dp-card">
+              <div class="dp-card-body dp-text-muted" style="text-align: center; padding: 2rem;">
+                Loading worker information...
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+    </div>
+  </div>
+</body>
+
+<style>
+  .spin {
+    animation: dp-spin 1s linear infinite;
+  }
+  @keyframes dp-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .dp-card-selected {
+    border-color: var(--dp-text-accent, #58a6ff) !important;
+  }
+</style>
+
+</html>

@@ -3,6 +3,7 @@
 <head>
   <script type="module">
     import { store } from "/components/sidebar/right-sidebar-store.js";
+    import { store as modelSelectorStore } from "/components/modals/model-selector/model-selector-store.js";
   </script>
 </head>
 
@@ -19,32 +20,62 @@
           </button>
         </div>
 
-        <!-- Model Status Section -->
+        <!-- Providers Button -->
+        <div class="right-sidebar-section">
+          <button class="quick-action-btn" @click="openModal('providers/providers-dashboard.html')" style="width: 100%;">
+            <span class="material-symbols-outlined">cloud</span>
+            Providers
+          </button>
+        </div>
+
+        <!-- Active Models Section -->
         <div class="right-sidebar-section">
           <div class="section-title-small">
             <span class="material-symbols-outlined">smart_toy</span>
             Active Models
           </div>
           <div class="model-info" x-data="{ settings: {} }" x-init="
-            fetch('/settings_get', {
+            let loadSettings = () => fetch('/settings_get', {
               headers: { 'Origin': window.location.origin }
-            }).then(r => r.json()).then(d => settings = d.settings || {}).catch(() => {})
+            }).then(r => r.json()).then(d => settings = d.settings || {}).catch(() => {});
+            loadSettings();
+            document.addEventListener('model-selector-changed', () => loadSettings());
+            document.addEventListener('settings-updated', () => loadSettings());
           ">
-            <div class="model-item">
-              <span class="model-label">Chat:</span>
-              <span class="model-value" x-text="settings.chat_model_name || 'Loading...'"></span>
+            <!-- Chat -->
+            <div class="model-item clickable"
+              @click="$store.modelSelectorStore.openSync('chat', settings.chat_model_name); openModal('modals/model-selector/model-selector.html')">
+              <span class="material-symbols-outlined item-icon">smart_toy</span>
+              <span class="model-label">Chat</span>
+              <span class="model-value" x-text="settings.chat_model_name || 'Not set'"></span>
+              <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
-            <div class="model-item">
-              <span class="model-label">Utility:</span>
-              <span class="model-value" x-text="settings.util_model_name || 'Loading...'"></span>
+
+            <!-- Utility -->
+            <div class="model-item clickable"
+              @click="$store.modelSelectorStore.openSync('utility', settings.util_model_name); openModal('modals/model-selector/model-selector.html')">
+              <span class="material-symbols-outlined item-icon">smart_toy</span>
+              <span class="model-label">Utility</span>
+              <span class="model-value" x-text="settings.util_model_name || 'Not set'"></span>
+              <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
-            <div class="model-item">
-              <span class="model-label">Browser:</span>
-              <span class="model-value" x-text="settings.browser_model_name || 'Loading...'"></span>
+
+            <!-- Browser -->
+            <div class="model-item clickable"
+              @click="$store.modelSelectorStore.openSync('browser', settings.browser_model_name); openModal('modals/model-selector/model-selector.html')">
+              <span class="material-symbols-outlined item-icon">smart_toy</span>
+              <span class="model-label">Browser</span>
+              <span class="model-value" x-text="settings.browser_model_name || 'Not set'"></span>
+              <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
-            <div class="model-item">
-              <span class="model-label">Embedding:</span>
-              <span class="model-value" x-text="settings.embed_model_name || 'Loading...'"></span>
+
+            <!-- Embedding -->
+            <div class="model-item clickable"
+              @click="$store.modelSelectorStore.openSync('embedding', settings.embed_model_name); openModal('modals/model-selector/model-selector.html')">
+              <span class="material-symbols-outlined item-icon">smart_toy</span>
+              <span class="model-label">Embedding</span>
+              <span class="model-value" x-text="settings.embed_model_name || 'Not set'"></span>
+              <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
           </div>
         </div>
@@ -207,29 +238,63 @@
     .status-info {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .model-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 6px 8px;
+      gap: 6px;
+      padding: 6px 10px;
       background: var(--color-input);
-      border-radius: 6px;
-      font-size: 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: 5px;
+      font-size: 0.8rem;
+      color: var(--color-text);
+      transition: all 0.2s ease;
+    }
+
+    .model-item .item-icon {
+      font-size: 14px;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+    }
+
+    .model-item.clickable {
+      cursor: pointer;
+    }
+
+    .model-item.clickable:hover {
+      background: var(--color-background-hover);
+      border-color: var(--color-primary);
+    }
+
+    .model-edit-icon {
+      font-size: 13px;
+      opacity: 0;
+      color: var(--color-text-muted);
+      transition: opacity 0.15s ease;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .model-item.clickable:hover .model-edit-icon {
+      opacity: 0.7;
     }
 
     .model-label {
-      color: var(--color-text-muted);
-      font-weight: 500;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      flex-shrink: 0;
+      min-width: 52px;
     }
 
     .model-value {
       color: var(--color-text);
       font-family: var(--font-family-code);
-      font-size: 0.7rem;
-      max-width: 150px;
+      font-size: 0.72rem;
+      flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

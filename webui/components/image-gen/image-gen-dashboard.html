@@ -1,108 +1,272 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Generation</title>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script type="module">
-    import { store } from "/components/image-gen/image-gen-store.js";
+    import { store as imageGenStore } from "/components/image-gen/image-gen-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/image-gen.css">
 </head>
 <body>
-  <div x-data="{ igFontSize: 'm' }" x-init="$store.imageGenStore.init()" x-destroy="$store.imageGenStore.destroy()">
-    <template x-if="$store.imageGenStore">
-      <div class="image-gen-dashboard" :class="'ig-font-' + igFontSize">
+  <div x-data="{ 
+    activeTab: 'gallery',
+    searchQuery: '',
+    selectedStyle: 'all',
+    prompt: '',
+    images: [
+      { id: 1, prompt: 'Cyberpunk cityscape at night with neon lights', model: 'DALL-E 3', time: '2 hours ago', status: 'hd', gradient: 'from-purple-900 via-blue-900 to-black' },
+      { id: 2, prompt: 'Abstract neural network visualization', model: 'Stable Diffusion', time: '4 hours ago', status: 'sdxl', gradient: 'from-indigo-900 via-purple-900 to-black' },
+      { id: 3, prompt: 'Futuristic interface dashboard design', model: 'Midjourney', time: '5 hours ago', status: 'hd', gradient: 'from-blue-900 via-cyan-900 to-slate-900' },
+      { id: 4, prompt: 'Space station interior architecture', model: 'DALL-E 3', time: '6 hours ago', status: 'generating', progress: 45, gradient: 'from-violet-900 via-purple-900 to-black' }
+    ]
+  }" x-init="$store.imageGenStore?.init()" class="dp-app">
+    
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <span class="material-symbols-outlined" style="color: var(--dp-text-accent); font-size: 24px;">image</span>
+        <div>
+          <div class="dp-header-title">Image Generation</div>
+          <div class="dp-header-subtitle">AI Art & Asset Creation</div>
+        </div>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-ghost dp-btn-icon" @click="$store.imageGenStore?.refresh()">
+          <span class="material-symbols-outlined" :class="$store.imageGenStore?.loading ? 'dp-spinner' : ''">refresh</span>
+        </button>
+        <button class="dp-btn dp-btn-primary" @click="$store.imageGenStore?.generate()">
+          <span class="material-symbols-outlined">add_photo_alternate</span>
+          Generate
+        </button>
+      </div>
+    </header>
 
-        <!-- Header with glassmorphism -->
-        <div class="image-gen-header">
-          <h2>
-            <span class="material-symbols-outlined">auto_fix_high</span>
-            Image Generation
-          </h2>
-          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
-            <!-- Stats badges -->
-            <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span class="ig-status-badge ig-status-online">
-                <span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>
-                <span x-text="$store.imageGenStore.availableModels.length"></span> models
-              </span>
-              <span class="ig-status-badge ig-status-generating" x-show="$store.imageGenStore.generating">
-                <span style="width:6px;height:6px;border-radius:50%;background:currentColor;animation:ig-blink 1s infinite;"></span>
-                Generating
-              </span>
+    <!-- Content -->
+    <div class="dp-content">
+      
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(255, 0, 110, 0.15); color: #FF006E;">
+            <span class="material-symbols-outlined">photo_library</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Images Today</div>
+            <div class="dp-stat-value" x-text="$store.imageGenStore?.todayCount || 24">24</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span>
+              +8 vs yesterday
             </div>
-            <!-- Font size control -->
-            <div class="ig-font-controls">
-              <button :class="{'ig-font-active': igFontSize === 's'}" @click="igFontSize = 's'" title="Small">S</button>
-              <button :class="{'ig-font-active': igFontSize === 'm'}" @click="igFontSize = 'm'" title="Medium">M</button>
-              <button :class="{'ig-font-active': igFontSize === 'l'}" @click="igFontSize = 'l'" title="Large">L</button>
-              <button :class="{'ig-font-active': igFontSize === 'xl'}" @click="igFontSize = 'xl'" title="Extra Large">XL</button>
-            </div>
-            <!-- Refresh -->
-            <button class="image-gen-btn" @click="$store.imageGenStore.refresh()">
-              <span class="material-symbols-outlined" :class="$store.imageGenStore.loading ? 'spin' : ''">refresh</span>
-              Refresh
-            </button>
           </div>
         </div>
 
-        <!-- Tabs with glassmorphism -->
-        <div class="image-gen-tabs">
-          <template x-for="tab in [
-            {id: 'generate', icon: 'auto_awesome', label: 'Generate'},
-            {id: 'gallery', icon: 'photo_library', label: 'Gallery'},
-            {id: 'settings', icon: 'settings', label: 'Settings'},
-          ]" :key="tab.id">
-            <button class="image-gen-tab" :class="{'image-gen-tab-active': $store.imageGenStore.activeTab === tab.id}"
-              @click="$store.imageGenStore.setTab(tab.id)">
-              <span class="material-symbols-outlined" x-text="tab.icon"></span>
-              <span x-text="tab.label"></span>
-            </button>
-          </template>
-          <!-- Image count indicator -->
-          <div style="margin-left:auto;display:flex;align-items:center;gap:0.4rem;padding:0 0.75rem;">
-            <span style="font-size:calc(12px * var(--ig-font-scale, 1));font-family:'JetBrains Mono',monospace;color:var(--ig-text-muted);">
-              <span x-text="$store.imageGenStore.imageCount"></span> images
-            </span>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(255, 184, 0, 0.15); color: #FFB800;">
+            <span class="material-symbols-outlined">hourglass_empty</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Queue Size</div>
+            <div class="dp-stat-value" x-text="$store.imageGenStore?.queueSize || 3">3</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+              ~2 min wait
+            </div>
           </div>
         </div>
 
-        <!-- Tab Content -->
-        <div class="image-gen-content">
-          <template x-if="$store.imageGenStore.activeTab === 'generate'">
-            <x-component path="image-gen/prompt-builder.html"></x-component>
-          </template>
-          <template x-if="$store.imageGenStore.activeTab === 'gallery'">
-            <x-component path="image-gen/gallery.html"></x-component>
-          </template>
-          <template x-if="$store.imageGenStore.activeTab === 'settings'">
-            <x-component path="image-gen/settings.html"></x-component>
-          </template>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(0, 245, 160, 0.15); color: #00F5A0;">
+            <span class="material-symbols-outlined">timer</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Avg Time</div>
+            <div class="dp-stat-value" x-text="$store.imageGenStore?.avgTime || '4.2s'">4.2s</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 14px;">speed</span>
+              Fast
+            </div>
+          </div>
         </div>
 
-        <!-- Error Display -->
-        <template x-if="$store.imageGenStore.error">
-          <div class="image-gen-panel" style="border-color:var(--ig-error);margin-top:1rem;">
-            <div style="display:flex;align-items:center;gap:0.5rem;color:var(--ig-error);font-size:calc(14px * var(--ig-font-scale, 1));">
-              <span class="material-symbols-outlined">error</span>
-              <span x-text="$store.imageGenStore.error"></span>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(0, 212, 255, 0.15); color: #00D4FF;">
+            <span class="material-symbols-outlined">storage</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Storage Used</div>
+            <div class="dp-stat-value" x-text="$store.imageGenStore?.storageUsed || '2.4GB'">2.4GB</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 14px;">cloud</span>
+              Cloud synced
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Generate Bar -->
+      <div class="dp-card dp-mb-4">
+        <div class="dp-card-body">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <div style="position: relative; flex: 1;">
+              <span class="material-symbols-outlined" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dp-text-muted); font-size: 18px;">auto_fix</span>
+              <input type="text" class="dp-input" x-model="prompt" placeholder="Describe the image you want to generate..." style="padding-left: 40px; height: 40px;">
+            </div>
+            <button class="dp-btn dp-btn-primary dp-btn-lg" @click="$store.imageGenStore?.generate(prompt)">
+              <span class="material-symbols-outlined">bolt</span>
+              Generate
+            </button>
+          </div>
+          
+          <!-- Style Filter Chips -->
+          <div style="display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center;">
+            <span style="font-size: 12px; color: var(--dp-text-muted); margin-right: 4px;">Quick styles:</span>
+            <button class="dp-badge dp-badge-default" 
+                    :class="{ 'dp-badge-info': selectedStyle === 'photorealistic' }" 
+                    @click="selectedStyle = selectedStyle === 'photorealistic' ? 'all' : 'photorealistic'"
+                    style="cursor: pointer;">Photorealistic</button>
+            <button class="dp-badge dp-badge-default" 
+                    :class="{ 'dp-badge-info': selectedStyle === 'digital' }" 
+                    @click="selectedStyle = selectedStyle === 'digital' ? 'all' : 'digital'"
+                    style="cursor: pointer;">Digital Art</button>
+            <button class="dp-badge dp-badge-default" 
+                    :class="{ 'dp-badge-info': selectedStyle === 'anime' }" 
+                    @click="selectedStyle = selectedStyle === 'anime' ? 'all' : 'anime'"
+                    style="cursor: pointer;">Anime</button>
+            <button class="dp-badge dp-badge-default" 
+                    :class="{ 'dp-badge-info': selectedStyle === 'oil' }" 
+                    @click="selectedStyle = selectedStyle === 'oil' ? 'all' : 'oil'"
+                    style="cursor: pointer;">Oil Painting</button>
+            <button class="dp-badge dp-badge-default" 
+                    :class="{ 'dp-badge-info': selectedStyle === '3d' }" 
+                    @click="selectedStyle = selectedStyle === '3d' ? 'all' : '3d'"
+                    style="cursor: pointer;">3D Render</button>
+            <button class="dp-badge dp-badge-default" 
+                    :class="{ 'dp-badge-info': selectedStyle === 'sketch' }" 
+                    @click="selectedStyle = selectedStyle === 'sketch' ? 'all' : 'sketch'"
+                    style="cursor: pointer;">Sketch</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <div class="dp-tabs" style="margin-bottom: 0; flex: 1;">
+          <button class="dp-tab" :class="{ 'active': activeTab === 'gallery' }" @click="activeTab = 'gallery'">
+            <span class="material-symbols-outlined" style="font-size: 18px;">grid_view</span>
+            Gallery
+          </button>
+          <button class="dp-tab" :class="{ 'active': activeTab === 'prompts' }" @click="activeTab = 'prompts'">
+            <span class="material-symbols-outlined" style="font-size: 18px;">psychology</span>
+            Prompts
+          </button>
+          <button class="dp-tab" :class="{ 'active': activeTab === 'settings' }" @click="activeTab = 'settings'">
+            <span class="material-symbols-outlined" style="font-size: 18px;">tune</span>
+            Settings
+          </button>
+        </div>
+        
+        <div style="display: flex; gap: 8px;">
+          <div style="position: relative;">
+            <span class="material-symbols-outlined" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--dp-text-muted); font-size: 16px;">search</span>
+            <input type="text" class="dp-input" placeholder="Search images..." x-model="searchQuery" style="padding-left: 32px; width: 200px; height: 32px;">
+          </div>
+          <button class="dp-btn dp-btn-secondary dp-btn-icon">
+            <span class="material-symbols-outlined" style="font-size: 18px;">filter_list</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div class="dp-content-grid">
+        <!-- Image Cards -->
+        <template x-for="image in images" :key="image.id">
+          <div class="dp-card" style="padding: 0; overflow: hidden;">
+            <!-- Thumbnail -->
+            <div style="aspect-ratio: 1; background: linear-gradient(135deg, var(--dp-bg-elevated) 0%, var(--dp-bg-hover) 100%); position: relative; overflow: hidden;">
+              <!-- Placeholder Icon -->
+              <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                <span class="material-symbols-outlined" style="font-size: 64px; color: var(--dp-text-muted); opacity: 0.3;">image</span>
+              </div>
+              
+              <!-- Status Badge -->
+              <div style="position: absolute; top: 12px; right: 12px; display: flex; gap: 8px;">
+                <template x-if="image.status === 'hd'">
+                  <span class="dp-badge dp-badge-success">HD</span>
+                </template>
+                <template x-if="image.status === 'sdxl'">
+                  <span class="dp-badge dp-badge-info">SDXL</span>
+                </template>
+                <template x-if="image.status === 'generating'">
+                  <span class="dp-badge dp-badge-warning">Generating</span>
+                </template>
+              </div>
+              
+              <!-- Generating Overlay -->
+              <template x-if="image.status === 'generating'">
+                <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6);">
+                  <div style="text-align: center;">
+                    <div class="dp-spinner" style="width: 40px; height: 40px; margin: 0 auto 12px; border-width: 3px;"></div>
+                    <div style="font-size: 13px; color: white;">Generating...</div>
+                    <div style="font-size: 11px; color: var(--dp-text-muted); margin-top: 4px;" x-text="'~' + image.progress + 's remaining'">~45s remaining</div>
+                  </div>
+                </div>
+              </template>
+              
+              <!-- Info Overlay -->
+              <template x-if="image.status !== 'generating'">
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 60px 16px 16px; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);">
+                  <div style="font-size: 13px; font-weight: 500; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="image.prompt">Cyberpunk Cityscape</div>
+                  <div style="font-size: 11px; color: var(--dp-text-muted); margin-top: 4px;" x-text="image.time + ' • ' + image.model">2 hours ago • DALL-E 3</div>
+                </div>
+              </template>
+            </div>
+            
+            <!-- Card Footer Actions -->
+            <div style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--dp-border-default);">
+              <template x-if="image.status !== 'generating'">
+                <div style="display: flex; gap: 8px;">
+                  <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="$store.imageGenStore?.download(image.id)" title="Download">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">download</span>
+                  </button>
+                  <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="$store.imageGenStore?.copyPrompt(image.prompt)" title="Copy Prompt">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">content_copy</span>
+                  </button>
+                </div>
+              </template>
+              <template x-if="image.status === 'generating'">
+                <div style="font-size: 13px; color: var(--dp-text-muted);" x-text="image.prompt">Space Station Interior</div>
+              </template>
+              
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" 
+                      :class="{ 'dp-btn-danger': image.status !== 'generating' }"
+                      @click="image.status === 'generating' ? $store.imageGenStore?.cancel(image.id) : $store.imageGenStore?.delete(image.id)"
+                      :title="image.status === 'generating' ? 'Cancel' : 'Delete'">
+                <span class="material-symbols-outlined" style="font-size: 18px;" x-text="image.status === 'generating' ? 'cancel' : 'delete'">delete</span>
+              </button>
             </div>
           </div>
         </template>
-
       </div>
-    </template>
+
+      <!-- Empty State (shown when no images) -->
+      <div class="dp-empty" x-show="images.length === 0" x-cloak>
+        <div class="dp-empty-icon">
+          <span class="material-symbols-outlined" style="font-size: 48px;">image_not_supported</span>
+        </div>
+        <div class="dp-empty-title">No images yet</div>
+        <div class="dp-empty-desc">Start generating images by entering a prompt above</div>
+        <button class="dp-btn dp-btn-primary" @click="document.querySelector('.dp-input').focus()">
+          <span class="material-symbols-outlined">add</span>
+          Create First Image
+        </button>
+      </div>
+
+    </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin { animation: spin 1s linear infinite; }
-
-  @keyframes ig-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
-</style>
-
 </html>

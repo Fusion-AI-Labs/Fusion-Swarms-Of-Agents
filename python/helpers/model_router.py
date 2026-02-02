@@ -126,6 +126,89 @@ class ModelRouter:
         self._route_cache: Dict[str, tuple] = {}  # sig -> (model_name, timestamp)
         self._cache_ttl_s = 60.0
         self._register_defaults()
+        self._discover_local_models()
+        self._discover_moonshot_models()
+
+    def _discover_moonshot_models(self):
+        """Discover models from Moonshot AI API."""
+        try:
+            from python.helpers import models
+            api_key = models.get_api_key("moonshot")
+            if not api_key or api_key == "None" or api_key == "************":
+                # Check environment directly if models return placeholder
+                import os
+                api_key = os.getenv("MOONSHOT_API_KEY")
+                
+            if not api_key:
+                return
+
+            import requests
+            headers = {"Authorization": f"Bearer {api_key}"}
+            # Use standard OpenAI-compatible endpoints
+            resp = requests.get("https://api.moonshot.ai/v1/models", headers=headers, timeout=3.0)
+            if resp.status_code == 200:
+                data = resp.json()
+                for model in data.get("data", []):
+                    name = model["id"]
+                    # Heuristics for classification
+                    tier = ModelTier.CLOUD_STANDARD
+                    if "k2" in name or "8k" in name:
+                        tier = ModelTier.CLOUD_STRONG
+                    elif "preview" in name:
+                        tier = ModelTier.CLOUD_FAST
+                    
+                    if not any(m.name == name for m in self._models):
+                        self.register_model(ModelCandidate(
+                            name=name,
+                            tier=tier,
+                            provider="moonshot",
+                            cost_per_1k=0.0, # Unknown
+                            speed_score=0.8,
+                            quality_score=0.9,
+                            available=True,
+                            tags=["moonshot", "cloud", "kimi"]
+                        ))
+        except Exception as e:
+            logger.debug(f"Could not discover Moonshot models: {e}")
+
+    def _discover_local_models(self):
+        """Discover local Ollama models."""
+        try:
+            import requests
+            # Attempt to connect to default Ollama port
+            resp = requests.get("http://localhost:11434/api/tags", timeout=1.0)
+            if resp.status_code == 200:
+                data = resp.json()
+                for model in data.get("models", []):
+                    name = model["name"]
+                    lower = name.lower()
+                    
+                    # Heuristics for classification
+                    tier = ModelTier.LOCAL_MEDIUM
+                    tags = ["local"]
+                    
+                    if "70b" in lower or "deepseek-r1" in lower:
+                        tier = ModelTier.LOCAL_LARGE
+                        tags.append("reasoning")
+                    elif "coder" in lower or "code" in lower:
+                        tags.append("code")
+                    elif "1b" in lower or "3b" in lower or "phi" in lower:
+                        tier = ModelTier.LOCAL_SMALL
+                    
+                    # avoid duplicates
+                    if not any(m.name == name for m in self._models):
+                        self.register_model(ModelCandidate(
+                            name=name,
+                            tier=tier,
+                            provider="ollama",
+                            cost_per_1k=0.0,
+                            speed_score=0.9, # Local is usually fast(er) latency-wise
+                            quality_score=0.8 if tier == ModelTier.LOCAL_LARGE else 0.6,
+                            available=True,
+                            tags=tags
+                        ))
+        except Exception as e:
+            logger.debug(f"Could not discover local models: {e}")
 
     def _register_defaults(self):
         """Register known default models."""

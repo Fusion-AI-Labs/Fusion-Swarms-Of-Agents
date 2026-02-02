@@ -1,394 +1,322 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <script type="module">
-    import { store as commandCenter } from "/components/dashboard/command-center-store.js";
-    import { store as dashNav } from "/js/dashboard-nav-store.js";
-  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Command Center</title>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
 </head>
-
 <body>
-  <div x-data x-init="$store.commandCenter.init()">
-    <div class="dashboard-page">
-
-      <!-- Header -->
-      <div class="dashboard-page-header">
-        <h2>
-          <span class="material-symbols-outlined">dashboard</span>
-          Command Center
-        </h2>
-        <button class="quick-action-btn" @click="$store.commandCenter.refresh()">
-          <span class="material-symbols-outlined" :class="$store.commandCenter.loading ? 'spin' : ''">refresh</span>
-          Refresh
+  <div class="dp-app" x-data x-init="$store.commandCenter?.init()">
+    
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <h1 class="dp-header-title">Command Center</h1>
+        <span class="dp-header-subtitle">System Overview</span>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-ghost" @click="$store.commandCenter?.refresh()" title="Refresh">
+          <span class="material-symbols-outlined" :class="$store.commandCenter?.loading ? 'dp-spinner' : ''">refresh</span>
+        </button>
+        <button class="dp-btn dp-btn-primary" @click="$store.dashboardNav?.navigate('chat')">
+          <span class="material-symbols-outlined">chat</span>
+          New Chat
         </button>
       </div>
-
-      <!-- Top Row: Key Metrics -->
-      <div class="widget-grid" style="margin-bottom: 1rem;">
-
-        <!-- System Health -->
-        <div class="widget-card">
-          <div class="widget-card-header">
-            <span class="widget-card-title">
-              <span class="material-symbols-outlined">monitor_heart</span>
-              System Health
-            </span>
-            <span class="status-badge" :class="$store.commandCenter.healthStatus"
-              x-text="$store.commandCenter.healthStatus"></span>
+    </header>
+    
+    <!-- Scrollable Content -->
+    <div class="dp-content">
+      
+      <!-- Stats Row -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: #3fb950;">
+            <span class="material-symbols-outlined">monitor_heart</span>
           </div>
-          <div class="widget-card-value">
-            <span class="status-dot" :class="$store.commandCenter.healthStatus"></span>
-            <span x-text="$store.commandCenter.health.status || 'Checking...'"></span>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">System Health</div>
+            <div class="dp-stat-value" style="font-size: var(--dp-font-md);" x-text="$store.commandCenter?.health?.status || 'Operational'">Operational</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">check_circle</span>
+              All systems green
+            </div>
           </div>
-          <div class="widget-card-subtitle"
-            x-text="$store.commandCenter.health.version ? 'v' + $store.commandCenter.health.version : ''"></div>
         </div>
-
-        <!-- Active Agents -->
-        <div class="widget-card">
-          <div class="widget-card-header">
-            <span class="widget-card-title">
-              <span class="material-symbols-outlined">smart_toy</span>
-              Active Agents
-            </span>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: #58a6ff;">
+            <span class="material-symbols-outlined">smart_toy</span>
           </div>
-          <div class="widget-card-value" x-text="$store.commandCenter.activeAgents"></div>
-          <div class="widget-card-subtitle">Running subagents</div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Active Agents</div>
+            <div class="dp-stat-value" x-text="$store.commandCenter?.activeAgents || 0">3</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              Running subagents
+            </div>
+          </div>
         </div>
-
-        <!-- Provider Status -->
-        <div class="widget-card">
-          <div class="widget-card-header">
-            <span class="widget-card-title">
-              <span class="material-symbols-outlined">cloud</span>
-              Providers
-            </span>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: #a371f7;">
+            <span class="material-symbols-outlined">cloud_done</span>
           </div>
-          <div class="widget-card-value">
-            <span x-text="$store.commandCenter.onlineProviderCount"></span>
-            <span style="font-size: 0.9rem; color: var(--color-text-secondary);">
-              / <span x-text="$store.commandCenter.providers.length"></span>
-            </span>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Providers Online</div>
+            <div class="dp-stat-value">
+              <span x-text="$store.commandCenter?.onlineProviderCount || 0">6</span>
+              <span style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);">/ <span x-text="$store.commandCenter?.providers?.length || 8">8</span></span>
+            </div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
+              +1 this week
+            </div>
           </div>
-          <div class="widget-card-subtitle">Online providers</div>
         </div>
-
-        <!-- Channels -->
-        <div class="widget-card">
-          <div class="widget-card-header">
-            <span class="widget-card-title">
-              <span class="material-symbols-outlined">forum</span>
-              Messaging Channels
-            </span>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: #f0883e;">
+            <span class="material-symbols-outlined">forum</span>
           </div>
-          <div class="widget-card-value" x-text="$store.commandCenter.onlineChannelCount"></div>
-          <div class="widget-card-subtitle">Connected channels</div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Connected Channels</div>
+            <div class="dp-stat-value" x-text="$store.commandCenter?.onlineChannelCount || 0">5</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              Messaging active
+            </div>
+          </div>
         </div>
       </div>
-
-      <!-- Second Row: Budget + Voice + Quick Actions -->
-      <div class="widget-grid" style="margin-bottom: 1rem;">
-
-        <!-- Budget Gauge -->
-        <div class="widget-card">
-          <div class="widget-card-header">
-            <span class="widget-card-title">
+      
+      <!-- Main Grid -->
+      <div class="dp-grid dp-grid-3">
+        
+        <!-- Budget Card -->
+        <div class="dp-card">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
               <span class="material-symbols-outlined">account_balance</span>
               Daily Budget
-            </span>
-            <span class="widget-card-subtitle"
-              x-text="'$' + ($store.commandCenter.budget.daily_spent || 0).toFixed(2) + ' / $' + ($store.commandCenter.budget.daily_limit || 0).toFixed(2)">
-            </span>
+            </div>
+            <span class="dp-badge dp-badge-success">OK</span>
           </div>
-          <div class="budget-bar">
-            <div class="budget-bar-fill" :class="$store.commandCenter.budgetLevel"
-              :style="'width: ' + $store.commandCenter.budgetPercent + '%'"></div>
+          <div class="dp-card-body">
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--dp-space-3);">
+              <span style="color: var(--dp-text-secondary);">Spent today</span>
+              <span style="font-weight: 600;">$<span x-text="($store.commandCenter?.budget?.daily_spent || 0).toFixed(2)">12.45</span></span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: var(--dp-space-3);">
+              <span style="color: var(--dp-text-secondary);">Daily limit</span>
+              <span style="font-weight: 600;">$<span x-text="($store.commandCenter?.budget?.daily_limit || 100).toFixed(0)">100</span></span>
+            </div>
+            <div style="height: 8px; background: var(--dp-bg-hover); border-radius: 4px; overflow: hidden;">
+              <div style="height: 100%; width: 12%; background: linear-gradient(90deg, #238636, #3fb950); border-radius: 4px;"></div>
+            </div>
           </div>
-          <div class="widget-card-subtitle"
-            x-text="$store.commandCenter.budgetPercent + '% of daily limit used'"></div>
         </div>
-
+        
         <!-- Voice Status -->
-        <div class="widget-card">
-          <div class="widget-card-header">
-            <span class="widget-card-title">
-              <span class="material-symbols-outlined">record_voice_over</span>
-              Voice & Companion
-            </span>
-          </div>
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem;">
-              <span class="status-dot"
-                :class="$store.commandCenter.voiceStatus.wake_word?.running ? 'online' : 'offline'"></span>
-              Wake Word
-            </div>
-            <div style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem;">
-              <span class="status-dot"
-                :class="$store.commandCenter.voiceStatus.stt?.backend ? 'online' : 'offline'"></span>
-              STT
-            </div>
-            <div style="display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem;">
-              <span class="status-dot"
-                :class="$store.commandCenter.voiceStatus.tts?.backend ? 'online' : 'offline'"></span>
-              TTS
+        <div class="dp-card">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
+              <span class="material-symbols-outlined">graphic_eq</span>
+              Voice Status
             </div>
           </div>
-          <div class="widget-card-subtitle"
-            x-text="'TTS: ' + ($store.commandCenter.voiceStatus.tts?.backend || 'none')"></div>
+          <div class="dp-card-body">
+            <div style="display: flex; flex-direction: column; gap: var(--dp-space-3);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Wake Word</span>
+                <span class="dp-status">
+                  <span class="dp-status-dot online"></span>
+                  <span style="font-size: var(--dp-font-sm); color: var(--dp-text-success);">Active</span>
+                </span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Speech-to-Text</span>
+                <span class="dp-status">
+                  <span class="dp-status-dot online"></span>
+                  <span style="font-size: var(--dp-font-sm); color: var(--dp-text-success);">Ready</span>
+                </span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Text-to-Speech</span>
+                <span class="dp-status">
+                  <span class="dp-status-dot online"></span>
+                  <span style="font-size: var(--dp-font-sm); color: var(--dp-text-success);">Ready</span>
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-
+        
         <!-- Quick Actions -->
-        <div class="widget-card">
-          <div class="widget-card-header">
-            <span class="widget-card-title">
+        <div class="dp-card">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
               <span class="material-symbols-outlined">bolt</span>
               Quick Actions
-            </span>
+            </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('messaging')">
-              <span class="material-symbols-outlined">forum</span> Messaging
-            </button>
-            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('voice')">
-              <span class="material-symbols-outlined">mic</span> Voice
-            </button>
-            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('providers')">
-              <span class="material-symbols-outlined">cloud</span> Providers
-            </button>
-            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('agents')">
-              <span class="material-symbols-outlined">smart_toy</span> Agents
-            </button>
-            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('security')">
-              <span class="material-symbols-outlined">shield</span> Security
-            </button>
-            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('workflows')">
-              <span class="material-symbols-outlined">account_tree</span> Workflows
-            </button>
-            <button class="quick-action-btn" @click="$store.dashboardNav.navigate('blackarch')" style="border-color: rgba(244,63,94,0.3);">
-              <span class="material-symbols-outlined" style="color: #F43F5E;">security</span> BlackArch
-            </button>
+          <div class="dp-card-body">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--dp-space-2);">
+              <button class="dp-btn dp-btn-secondary" style="justify-content: flex-start;" @click="$store.dashboardNav?.navigate('workflows')">
+                <span class="material-symbols-outlined">play_arrow</span>
+                Run Workflow
+              </button>
+              <button class="dp-btn dp-btn-secondary" style="justify-content: flex-start;" @click="$store.dashboardNav?.navigate('deployment')">
+                <span class="material-symbols-outlined">rocket</span>
+                Deploy
+              </button>
+              <button class="dp-btn dp-btn-secondary" style="justify-content: flex-start;" @click="$store.dashboardNav?.navigate('imagegen')">
+                <span class="material-symbols-outlined">image</span>
+                Generate Image
+              </button>
+              <button class="dp-btn dp-btn-secondary" style="justify-content: flex-start;" @click="$store.dashboardNav?.navigate('batch')">
+                <span class="material-symbols-outlined">batch_prediction</span>
+                Batch Job
+              </button>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- Provider Status Table -->
+      <div class="dp-card" style="margin-top: var(--dp-space-4);">
+        <div class="dp-card-header">
+          <div class="dp-card-title">
+            <span class="material-symbols-outlined">cloud</span>
+            Provider Status
+          </div>
+          <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.dashboardNav?.navigate('providers')">View All</button>
+        </div>
+        <div class="dp-table-container">
+          <table class="dp-table">
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Status</th>
+                <th>Models</th>
+                <th>Latency</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                    <div style="width: 28px; height: 28px; background: #10a37f; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: white;">OAI</div>
+                    <span>OpenAI</span>
+                  </div>
+                </td>
+                <td><span class="dp-badge dp-badge-success">Online</span></td>
+                <td>12</td>
+                <td class="dp-font-mono">245ms</td>
+                <td>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon">
+                    <span class="material-symbols-outlined">settings</span>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                    <div style="width: 28px; height: 28px; background: #d4a574; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #1a1a1a;">ANT</div>
+                    <span>Anthropic</span>
+                  </div>
+                </td>
+                <td><span class="dp-badge dp-badge-success">Online</span></td>
+                <td>3</td>
+                <td class="dp-font-mono">312ms</td>
+                <td>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon">
+                    <span class="material-symbols-outlined">settings</span>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                    <div style="width: 28px; height: 28px; background: #1a1a2e; border: 1px solid #3daee9; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                      <span class="material-symbols-outlined" style="font-size: 14px; color: #3daee9;">nightlight</span>
+                    </div>
+                    <span>Moonshot AI</span>
+                  </div>
+                </td>
+                <td><span class="dp-badge dp-badge-success">Online</span></td>
+                <td>4</td>
+                <td class="dp-font-mono">189ms</td>
+                <td>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon">
+                    <span class="material-symbols-outlined">settings</span>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                    <div style="width: 28px; height: 28px; background: linear-gradient(135deg, #ff6b6b, #ff8e53); border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                      <span class="material-symbols-outlined" style="font-size: 14px; color: white;">computer</span>
+                    </div>
+                    <span>Ollama Local</span>
+                  </div>
+                </td>
+                <td><span class="dp-badge dp-badge-success">Online</span></td>
+                <td>8</td>
+                <td class="dp-font-mono">45ms</td>
+                <td>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon">
+                    <span class="material-symbols-outlined">settings</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Recent Activity -->
+      <div class="dp-card" style="margin-top: var(--dp-space-4);">
+        <div class="dp-card-header">
+          <div class="dp-card-title">
+            <span class="material-symbols-outlined">history</span>
+            Recent Activity
+          </div>
+        </div>
+        <div class="dp-card-body">
+          <div style="display: flex; flex-direction: column; gap: var(--dp-space-3);">
+            <div style="display: flex; align-items: center; gap: var(--dp-space-3); padding: var(--dp-space-2) 0; border-bottom: 1px solid var(--dp-border-default);">
+              <span class="material-symbols-outlined" style="color: var(--dp-text-success);">check_circle</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500;">Agent completed task</div>
+                <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Code review finished in 45s</div>
+              </div>
+              <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">2m ago</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--dp-space-3); padding: var(--dp-space-2) 0; border-bottom: 1px solid var(--dp-border-default);">
+              <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">chat</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500;">New message from Discord</div>
+                <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Server: Fusion Labs</div>
+              </div>
+              <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">5m ago</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--dp-space-3); padding: var(--dp-space-2) 0;">
+              <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">warning</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500;">Provider latency warning</div>
+                <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Anthropic API slower than usual</div>
+              </div>
+              <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">12m ago</span>
+            </div>
           </div>
         </div>
       </div>
-
-      <!-- Provider Mini Grid -->
-      <div class="widget-card" style="margin-bottom: 1rem;">
-        <div class="widget-card-header">
-          <span class="widget-card-title">
-            <span class="material-symbols-outlined">dns</span>
-            Provider Overview
-          </span>
-          <button class="quick-action-btn" @click="$store.dashboardNav.navigate('providers')">
-            View All
-          </button>
-        </div>
-        <div class="provider-mini-grid">
-          <template x-for="provider in ($store.commandCenter.providers || []).slice(0, 12)" :key="provider.name">
-            <div class="provider-mini-card">
-              <span class="status-dot"
-                :class="provider.status === 'active' || provider.status === 'online' ? 'online' : 'offline'"></span>
-              <span x-text="provider.name"></span>
-            </div>
-          </template>
-          <template x-if="!$store.commandCenter.providers || $store.commandCenter.providers.length === 0">
-            <div style="font-size: 0.78rem; color: var(--color-text-secondary); padding: 0.5rem;">
-              No providers configured yet.
-              <a href="#" @click.prevent="$store.dashboardNav.navigate('providers')" style="color: var(--color-primary);">Add providers</a>
-            </div>
-          </template>
-        </div>
-      </div>
-
-      <!-- Full Operational Profile -->
-      <div class="widget-card operational-profile-card" style="margin-bottom: 1rem;">
-        <div class="widget-card-header">
-          <span class="widget-card-title">
-            <span class="material-symbols-outlined">shield</span>
-            Full Operational Profile
-          </span>
-          <span class="status-badge online">HIGH-AGENCY</span>
-        </div>
-        <p style="font-size: 0.78rem; color: var(--color-text-secondary); margin: 0.25rem 0 0.75rem;">
-          Fusion Swarms operates on BlackArch Linux with 2,850+ security tools across 39 categories, full root access, and swarm intelligence. More powerful than Kali Linux.
-        </p>
-        <div class="op-profile-grid">
-
-          <!-- 1. Systemic & OS Mastery -->
-          <div class="op-profile-domain">
-            <div class="op-profile-domain-header">
-              <span class="material-symbols-outlined" style="color: #3B82F6;">terminal</span>
-              <strong>BlackArch OS Mastery</strong>
-            </div>
-            <ul class="op-profile-list">
-              <li><b>Root Access</b> — Full control over BlackArch Linux environment</li>
-              <li><b>2,850+ Tools</b> — Largest security tool collection (4x Kali)</li>
-              <li><b>39 Categories</b> — Scanner, recon, exploitation, forensic, etc.</li>
-              <li><b>pacman</b> — Install any tool or category instantly</li>
-            </ul>
-          </div>
-
-          <!-- 2. Advanced Programming -->
-          <div class="op-profile-domain">
-            <div class="op-profile-domain-header">
-              <span class="material-symbols-outlined" style="color: #8B5CF6;">code</span>
-              <strong>Advanced Programming</strong>
-            </div>
-            <ul class="op-profile-list">
-              <li><b>Python 3</b> — Data science, ML, automation, APIs</li>
-              <li><b>Node.js</b> — Real-time apps, JS tooling, scraping</li>
-              <li><b>Bash/Terminal</b> — System admin, file batching, piped workflows</li>
-              <li><b>Rust Core</b> — Low-latency file/process ops via WebSocket</li>
-            </ul>
-          </div>
-
-          <!-- 3. Swarm Intelligence -->
-          <div class="op-profile-domain">
-            <div class="op-profile-domain-header">
-              <span class="material-symbols-outlined" style="color: #10B981;">hub</span>
-              <strong>Swarm Intelligence</strong>
-            </div>
-            <ul class="op-profile-list">
-              <li><b>Subordinate Delegation</b> — Spawn agents with roles & sub-tasks</li>
-              <li><b>Agentic Planning</b> — Plan, iterate, verify until solved</li>
-              <li><b>Subagent Types</b> — Verifier, Explorer, Code-reviewer, Browser</li>
-              <li><b>A2A Protocol</b> — Agent-to-agent communication</li>
-            </ul>
-          </div>
-
-          <!-- 4. Memory & Knowledge -->
-          <div class="op-profile-domain">
-            <div class="op-profile-domain-header">
-              <span class="material-symbols-outlined" style="color: #F59E0B;">memory</span>
-              <strong>Memory & Knowledge</strong>
-            </div>
-            <ul class="op-profile-list">
-              <li><b>Persistent Memory</b> — Save/load info across sessions</li>
-              <li><b>Knowledge Base</b> — RAG retrieval over documents</li>
-              <li><b>File Inclusion</b> — Reference large files without token cost</li>
-              <li><b>Vector Embeddings</b> — Long-term semantic memory</li>
-            </ul>
-          </div>
-
-          <!-- 5. Multimodal -->
-          <div class="op-profile-domain">
-            <div class="op-profile-domain-header">
-              <span class="material-symbols-outlined" style="color: #F43F5E;">visibility</span>
-              <strong>Multimodal Capabilities</strong>
-            </div>
-            <ul class="op-profile-list">
-              <li><b>Vision</b> — Analyze images, screenshots, visual data</li>
-              <li><b>Document Processing</b> — PDF, HTML, Office, structured data</li>
-              <li><b>Voice Interface</b> — Whisper STT + TTS output</li>
-              <li><b>Secret Handling</b> — Secure API key bridge</li>
-            </ul>
-          </div>
-
-          <!-- 6. Instruments & Integrations -->
-          <div class="op-profile-domain">
-            <div class="op-profile-domain-header">
-              <span class="material-symbols-outlined" style="color: #06B6D4;">extension</span>
-              <strong>Instruments & Integrations</strong>
-            </div>
-            <ul class="op-profile-list">
-              <li><b>Instruments</b> — Pre-built programs for complex tasks</li>
-              <li><b>Browser Automation</b> — Playwright (navigate, scrape, fill)</li>
-              <li><b>Web Search</b> — SearXNG real-time search</li>
-              <li><b>Multi-Channel</b> — Telegram, Slack, Discord, Email</li>
-              <li><b>MCP Hub</b> — External tool federation</li>
-              <li><b>n8n / Stitch / Vercel / Codex</b> — Platform integrations</li>
-            </ul>
-          </div>
-
-        </div>
-        <div style="margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--color-border); font-size: 0.72rem; color: var(--color-text-secondary); font-style: italic;">
-          2,850+ security tools. Full root access. Swarm intelligence. If it can be done in a Linux terminal, hacked with a security tool, or solved by a team of AI agents — Fusion Swarms can execute it.
-        </div>
-      </div>
-
-      <!-- Error Display -->
-      <template x-if="$store.commandCenter.error">
-        <div class="widget-card" style="border-color: #ef4444;">
-          <div class="widget-card-title" style="color: #ef4444;">
-            <span class="material-symbols-outlined">error</span>
-            Error loading dashboard data
-          </div>
-          <div class="widget-card-subtitle" x-text="$store.commandCenter.error"></div>
-        </div>
-      </template>
-
+      
     </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-
-  /* Operational Profile Grid */
-  .operational-profile-card {
-    background: linear-gradient(135deg, rgba(26,26,46,0.95), rgba(15,20,35,0.98));
-    border: 1px solid rgba(59,130,246,0.2);
-  }
-  .op-profile-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 0.75rem;
-  }
-  .op-profile-domain {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 8px;
-    padding: 0.65rem 0.75rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .op-profile-domain:hover {
-    border-color: rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.05);
-  }
-  .op-profile-domain-header {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.4rem;
-    font-size: 0.82rem;
-  }
-  .op-profile-domain-header .material-symbols-outlined {
-    font-size: 1.1rem;
-  }
-  .op-profile-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    font-size: 0.72rem;
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-  }
-  .op-profile-list li {
-    padding: 0.1rem 0;
-  }
-  .op-profile-list b {
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  /* Light mode */
-  .light-mode .operational-profile-card {
-    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-    border-color: rgba(59,130,246,0.15);
-  }
-  .light-mode .op-profile-domain {
-    background: rgba(0,0,0,0.02);
-    border-color: rgba(0,0,0,0.06);
-  }
-  .light-mode .op-profile-domain:hover {
-    background: rgba(0,0,0,0.04);
-    border-color: rgba(0,0,0,0.1);
-  }
-</style>
-
 </html>

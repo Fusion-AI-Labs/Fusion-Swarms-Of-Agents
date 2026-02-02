@@ -86,8 +86,14 @@ function initSocket() {
           } catch (_e) { /* store not loaded yet */ }
         }
 
+        // Only speak from socket when message is finished to avoid
+        // speaking incomplete chunks (speech latency issue)
         if (localStorage.getItem("speech") == "true") {
-          speakMessages([log]);
+          const isFinished = log.type === "response" && log.kvps?.finished === true;
+          const isToolResult = log.type === "agent" && log.kvps?.headline && log.kvps?.tool_args;
+          if (isFinished || isToolResult) {
+            speakMessages([log]);
+          }
         }
 
         updateProgress(data.progress, data.progress_active);
@@ -475,9 +481,9 @@ export async function poll() {
 globalThis.poll = poll;
 
 function afterMessagesUpdate(logs) {
-  // Only speak from poll if socket is NOT connected
+  // Only speak from poll if socket is NOT available at all
   // to avoid double-speaking (socket event + poll)
-  if (socket && socket.connected) return;
+  if (typeof io !== 'undefined' && socket) return;
 
   if (localStorage.getItem("speech") == "true") {
     speakMessages(logs);

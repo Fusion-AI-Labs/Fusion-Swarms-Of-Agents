@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html>
 
 <head>
@@ -5,117 +6,386 @@
     import { store as batchStore } from "/components/batch/batch-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/batch.css">
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 </head>
 
 <body>
-  <div x-data="{ bpFontSize: localStorage.getItem('bp-font-size') || 'M' }"
+  <div class="dp-app" x-data="{ bpFontSize: localStorage.getItem('bp-font-size') || 'M' }"
        x-init="$store.batchStore.init(); $watch('bpFontSize', v => { localStorage.setItem('bp-font-size', v); document.documentElement.style.setProperty('--bp-font-scale', v === 'S' ? '0.85' : v === 'L' ? '1.15' : v === 'XL' ? '1.3' : '1') }); document.documentElement.style.setProperty('--bp-font-scale', bpFontSize === 'S' ? '0.85' : bpFontSize === 'L' ? '1.15' : bpFontSize === 'XL' ? '1.3' : '1')"
        x-destroy="$store.batchStore.destroy()">
-    <div class="bp-dashboard">
+    
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <span class="material-symbols-outlined" style="font-size: 24px; color: var(--dp-text-accent);">batch_prediction</span>
+        <div>
+          <div class="dp-header-title">Batch Processing</div>
+          <div class="dp-header-subtitle">Queue & History</div>
+        </div>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-primary" @click="$store.batchStore.createNewBatch()">
+          <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+          <span>New Batch Job</span>
+        </button>
+      </div>
+    </header>
 
-      <!-- Glassmorphic Header -->
-      <div class="bp-header">
-        <div class="bp-header-left">
-          <div class="bp-header-icon">
-            <span class="material-symbols-outlined">batch_prediction</span>
+    <!-- Content -->
+    <div class="dp-content">
+      
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon">
+            <span class="material-symbols-outlined">schedule</span>
           </div>
-          <div class="bp-header-titles">
-            <h2>Batch Processing</h2>
-            <span class="bp-header-sub">Pipeline Control Center</span>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Pending Jobs</div>
+            <div class="dp-stat-value" x-text="$store.batchStore.pendingCount || 0">0</div>
           </div>
         </div>
-        <div class="bp-header-right">
-          <!-- Stats Badges -->
-          <div class="bp-stat-badges">
-            <div class="bp-stat-badge bp-stat-active">
-              <span class="bp-stat-dot bp-dot-active"></span>
-              <span class="bp-stat-label">Active</span>
-              <span class="bp-stat-value" x-text="$store.batchStore.activeCount">0</span>
-            </div>
-            <div class="bp-stat-badge bp-stat-queued">
-              <span class="bp-stat-dot bp-dot-queued"></span>
-              <span class="bp-stat-label">Queued</span>
-              <span class="bp-stat-value" x-text="$store.batchStore.queuedCount">0</span>
-            </div>
-            <div class="bp-stat-badge bp-stat-done">
-              <span class="bp-stat-dot bp-dot-done"></span>
-              <span class="bp-stat-label">Done</span>
-              <span class="bp-stat-value" x-text="$store.batchStore.completedCount">0</span>
-            </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.2); color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">play_circle</span>
           </div>
-          <!-- Font Size Control -->
-          <div class="bp-font-ctrl">
-            <span class="bp-font-ctrl-label">Aa</span>
-            <template x-for="sz in ['S','M','L','XL']" :key="sz">
-              <button class="bp-font-btn"
-                      :class="bpFontSize === sz ? 'bp-font-btn-active' : ''"
-                      @click="bpFontSize = sz"
-                      x-text="sz"></button>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Running</div>
+            <div class="dp-stat-value" x-text="$store.batchStore.runningCount || 0">0</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Completed Today</div>
+            <div class="dp-stat-value" x-text="$store.batchStore.completedTodayCount || 0">0</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(248, 81, 73, 0.2); color: var(--dp-text-danger);">
+            <span class="material-symbols-outlined">error</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Failed</div>
+            <div class="dp-stat-value" x-text="$store.batchStore.failedCount || 0">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="dp-card dp-mb-4">
+        <div class="dp-card-header">
+          <div class="dp-card-title">
+            <span class="material-symbols-outlined" style="font-size: 18px;">bolt</span>
+            Quick Actions
+          </div>
+        </div>
+        <div class="dp-card-body">
+          <div class="dp-flex dp-gap-3">
+            <button class="dp-btn dp-btn-primary" @click="$store.batchStore.createNewBatch()">
+              <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+              New Batch Job
+            </button>
+            <button class="dp-btn dp-btn-secondary" @click="$store.batchStore.refresh()">
+              <span class="material-symbols-outlined" style="font-size: 16px;" :class="$store.batchStore.loading ? 'dp-spinner' : ''">refresh</span>
+              Refresh
+            </button>
+            <button class="dp-btn dp-btn-ghost" @click="$store.batchStore.clearCompleted()">
+              <span class="material-symbols-outlined" style="font-size: 16px;">cleanup</span>
+              Clear Completed
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="dp-tabs">
+        <button class="dp-tab" :class="$store.batchStore.activeTab === 'queue' ? 'active' : ''"
+                @click="$store.batchStore.setTab('queue')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">queue</span>
+          <span>Queue</span>
+        </button>
+        <button class="dp-tab" :class="$store.batchStore.activeTab === 'templates' ? 'active' : ''"
+                @click="$store.batchStore.setTab('templates')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">dashboard</span>
+          <span>Templates</span>
+        </button>
+        <button class="dp-tab" :class="$store.batchStore.activeTab === 'history' ? 'active' : ''"
+                @click="$store.batchStore.setTab('history')">
+          <span class="material-symbols-outlined" style="font-size: 16px;">history</span>
+          <span>History</span>
+        </button>
+      </div>
+
+      <!-- Queue Tab -->
+      <template x-if="$store.batchStore.activeTab === 'queue'">
+        <div>
+          <!-- Job Queue Table -->
+          <div class="dp-table-container" x-show="$store.batchStore.queueJobs && $store.batchStore.queueJobs.length > 0">
+            <table class="dp-table">
+              <thead>
+                <tr>
+                  <th>Job ID</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Progress</th>
+                  <th>Created</th>
+                  <th>ETA</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="job in $store.batchStore.queueJobs" :key="job.id">
+                  <tr>
+                    <td>
+                      <span class="dp-font-mono" x-text="'#' + job.id" style="color: var(--dp-text-secondary);">#0000</span>
+                    </td>
+                    <td>
+                      <span x-text="job.name || 'Unnamed Job'">Unnamed Job</span>
+                    </td>
+                    <td>
+                      <span class="dp-badge" 
+                            :class="{
+                              'dp-badge-default': job.status === 'pending',
+                              'dp-badge-info': job.status === 'running' || job.status === 'processing',
+                              'dp-badge-success': job.status === 'completed',
+                              'dp-badge-danger': job.status === 'failed',
+                              'dp-badge-warning': job.status === 'paused'
+                            }"
+                            x-text="job.status || 'pending'">pending</span>
+                    </td>
+                    <td>
+                      <span class="dp-badge dp-badge-default" x-text="job.priority || 'Normal'">Normal</span>
+                    </td>
+                    <td style="width: 150px;">
+                      <div class="dp-progress-container">
+                        <div class="dp-progress-bar" :style="'width: ' + ((job.processed / job.total) * 100 || 0) + '%'"></div>
+                      </div>
+                      <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); margin-top: 4px;" x-text="Math.round((job.processed / job.total) * 100 || 0) + '%'">0%</div>
+                    </td>
+                    <td>
+                      <span x-text="job.createdAt || job.timestamp || 'Just now'">Just now</span>
+                    </td>
+                    <td>
+                      <span x-text="job.eta || '--'">--</span>
+                    </td>
+                    <td>
+                      <div class="dp-flex dp-gap-2">
+                        <button class="dp-btn dp-btn-sm dp-btn-icon" @click="$store.batchStore.pauseJob(job.id)" x-show="job.status === 'running' || job.status === 'processing'" title="Pause">
+                          <span class="material-symbols-outlined" style="font-size: 14px;">pause</span>
+                        </button>
+                        <button class="dp-btn dp-btn-sm dp-btn-icon" @click="$store.batchStore.cancelJob(job.id)" x-show="job.status !== 'completed' && job.status !== 'failed'" title="Cancel">
+                          <span class="material-symbols-outlined" style="font-size: 14px;">cancel</span>
+                        </button>
+                        <button class="dp-btn dp-btn-sm dp-btn-icon" @click="$store.batchStore.retryJob(job.id)" x-show="job.status === 'failed'" title="Retry">
+                          <span class="material-symbols-outlined" style="font-size: 14px;">replay</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Empty State -->
+          <div class="dp-empty" x-show="!$store.batchStore.queueJobs || $store.batchStore.queueJobs.length === 0">
+            <div class="dp-empty-icon">
+              <span class="material-symbols-outlined" style="font-size: 48px;">inbox</span>
+            </div>
+            <div class="dp-empty-title">No jobs in queue</div>
+            <div class="dp-empty-desc">Create a new batch job to get started</div>
+            <button class="dp-btn dp-btn-primary" @click="$store.batchStore.createNewBatch()">
+              <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+              Create New Batch
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- Templates Tab -->
+      <template x-if="$store.batchStore.activeTab === 'templates'">
+        <div>
+          <!-- Batch Templates Grid -->
+          <div class="dp-grid dp-grid-3" x-show="$store.batchStore.templates && $store.batchStore.templates.length > 0">
+            <template x-for="template in $store.batchStore.templates" :key="template.id">
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">description</span>
+                    <span x-text="template.name || 'Template'">Template</span>
+                  </div>
+                </div>
+                <div class="dp-card-body">
+                  <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0 0 var(--dp-space-3) 0;" x-text="template.description || 'No description'">No description</p>
+                  <div class="dp-flex dp-gap-2" style="flex-wrap: wrap;">
+                    <span class="dp-badge dp-badge-default" x-text="template.type || 'Batch'">Batch</span>
+                    <span class="dp-badge dp-badge-info" x-text="(template.itemCount || 0) + ' items'">0 items</span>
+                  </div>
+                </div>
+                <div class="dp-card-footer">
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.batchStore.editTemplate(template.id)">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn dp-btn-primary dp-btn-sm" @click="$store.batchStore.createFromTemplate(template.id)">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">play_arrow</span>
+                    Use
+                  </button>
+                </div>
+              </div>
             </template>
           </div>
-          <!-- Refresh -->
-          <button class="bp-action-btn" @click="$store.batchStore.refresh()"
-                  :title="$store.batchStore.loading ? 'Refreshing...' : 'Refresh'">
-            <span class="material-symbols-outlined" :class="$store.batchStore.loading ? 'spin' : ''">refresh</span>
-          </button>
+          
+          <!-- Empty State -->
+          <div class="dp-empty" x-show="!$store.batchStore.templates || $store.batchStore.templates.length === 0">
+            <div class="dp-empty-icon">
+              <span class="material-symbols-outlined" style="font-size: 48px;">dashboard</span>
+            </div>
+            <div class="dp-empty-title">No templates yet</div>
+            <div class="dp-empty-desc">Save batch configurations as templates for quick reuse</div>
+            <button class="dp-btn dp-btn-primary" @click="$store.batchStore.createTemplate()">
+              <span class="material-symbols-outlined" style="font-size: 16px;">add</span>
+              Create Template
+            </button>
+          </div>
         </div>
-      </div>
+      </template>
 
-      <!-- Acrylic Tab Bar -->
-      <div class="bp-tab-bar">
-        <div class="bp-tab-container">
-          <button class="bp-tab" :class="$store.batchStore.activeTab === 'queue' ? 'bp-tab-active' : ''"
-                  @click="$store.batchStore.setTab('queue')">
-            <span class="material-symbols-outlined">queue</span>
-            <span>Queue</span>
-          </button>
-          <button class="bp-tab" :class="$store.batchStore.activeTab === 'history' ? 'bp-tab-active' : ''"
-                  @click="$store.batchStore.setTab('history')">
-            <span class="material-symbols-outlined">history</span>
-            <span>History</span>
-          </button>
-          <button class="bp-tab" :class="$store.batchStore.activeTab === 'config' ? 'bp-tab-active' : ''"
-                  @click="$store.batchStore.setTab('config')">
-            <span class="material-symbols-outlined">settings</span>
-            <span>Config</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Content Area -->
-      <div class="bp-content">
-        <template x-if="$store.batchStore.activeTab === 'queue'">
-          <x-component path="/components/batch/batch-queue.html"></x-component>
-        </template>
-        <template x-if="$store.batchStore.activeTab === 'history'">
-          <x-component path="/components/batch/batch-history.html"></x-component>
-        </template>
-        <template x-if="$store.batchStore.activeTab === 'config'">
-          <x-component path="/components/batch/batch-config.html"></x-component>
-        </template>
-      </div>
-
-      <!-- Error Display -->
-      <template x-if="$store.batchStore.error">
-        <div class="bp-error-card">
-          <div class="bp-error-inner">
-            <span class="material-symbols-outlined">error</span>
-            <span x-text="$store.batchStore.error"></span>
+      <!-- History Tab -->
+      <template x-if="$store.batchStore.activeTab === 'history'">
+        <div>
+          <div class="dp-table-container" x-show="$store.batchStore.historyJobs && $store.batchStore.historyJobs.length > 0">
+            <table class="dp-table">
+              <thead>
+                <tr>
+                  <th>Job ID</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Items</th>
+                  <th>Completed</th>
+                  <th>Duration</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="job in $store.batchStore.historyJobs" :key="job.id">
+                  <tr>
+                    <td>
+                      <span class="dp-font-mono" x-text="'#' + job.id" style="color: var(--dp-text-secondary);">#0000</span>
+                    </td>
+                    <td>
+                      <span x-text="job.name || 'Unnamed Job'">Unnamed Job</span>
+                    </td>
+                    <td>
+                      <span class="dp-badge" 
+                            :class="{
+                              'dp-badge-success': job.status === 'completed',
+                              'dp-badge-danger': job.status === 'failed',
+                              'dp-badge-warning': job.status === 'cancelled'
+                            }"
+                            x-text="job.status || 'completed'">completed</span>
+                    </td>
+                    <td>
+                      <span x-text="(job.processed || 0) + ' items'">0 items</span>
+                    </td>
+                    <td>
+                      <span x-text="job.completedAt || 'Unknown'">Unknown</span>
+                    </td>
+                    <td>
+                      <span x-text="job.duration || '--'">--</span>
+                    </td>
+                    <td>
+                      <div class="dp-flex dp-gap-2">
+                        <button class="dp-btn dp-btn-sm dp-btn-icon" @click="$store.batchStore.viewJobDetails(job.id)" title="View Details">
+                          <span class="material-symbols-outlined" style="font-size: 14px;">visibility</span>
+                        </button>
+                        <button class="dp-btn dp-btn-sm dp-btn-icon" @click="$store.batchStore.downloadResults(job.id)" x-show="job.status === 'completed'" title="Download">
+                          <span class="material-symbols-outlined" style="font-size: 14px;">download</span>
+                        </button>
+                        <button class="dp-btn dp-btn-sm dp-btn-icon dp-btn-danger" @click="$store.batchStore.deleteJob(job.id)" title="Delete">
+                          <span class="material-symbols-outlined" style="font-size: 14px;">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Empty State -->
+          <div class="dp-empty" x-show="!$store.batchStore.historyJobs || $store.batchStore.historyJobs.length === 0">
+            <div class="dp-empty-icon">
+              <span class="material-symbols-outlined" style="font-size: 48px;">history</span>
+            </div>
+            <div class="dp-empty-title">No history yet</div>
+            <div class="dp-empty-desc">Completed jobs will appear here</div>
           </div>
         </div>
       </template>
 
     </div>
-  </div>
-</body>
 
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin { animation: spin 1s linear infinite; }
-</style>
+    <!-- Error Toast -->
+    <template x-if="$store.batchStore.error">
+      <div style="position: fixed; bottom: var(--dp-space-4); right: var(--dp-space-4); display: flex; align-items: center; gap: var(--dp-space-3); padding: var(--dp-space-3) var(--dp-space-4); background: var(--dp-accent-danger); color: white; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 1000; animation: slide-in 0.2s ease;">
+        <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+        <span x-text="$store.batchStore.error"></span>
+        <button class="dp-btn dp-btn-icon dp-btn-sm" @click="$store.batchStore.clearError()" style="color: white;">
+          <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+        </button>
+      </div>
+    </template>
+
+  </div>
+
+  <style>
+    /* Progress Bar Styles */
+    .dp-progress-container {
+      height: 6px;
+      background: var(--dp-bg-hover);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .dp-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--dp-accent-primary), var(--dp-text-accent));
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    /* Tab content animation */
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .dp-tab + div {
+      animation: fade-in 0.2s ease;
+    }
+    
+    /* Error slide-in animation */
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    /* Spinner animation for refresh button */
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .dp-spinner {
+      animation: spin 1s linear infinite;
+    }
+  </style>
+</body>
 
 </html>

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluation Dashboard</title>
+  
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  
+  <!-- Desktop Pro Theme CSS -->
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  
+  <script type="module">
+    import { store as evaluationStore } from "/components/evaluation/eval-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+  
+  <style>
+    /* Custom styles for evaluation dashboard */
+    .dp-suite-card {
+      background: var(--dp-bg-surface);
+      border: 1px solid var(--dp-border-default);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all var(--dp-transition-fast);
+    }
+    
+    .dp-suite-card:hover {
+      border-color: var(--dp-border-muted);
+      background: var(--dp-bg-elevated);
+    }
+    
+    .dp-suite-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: var(--dp-space-4);
+      border-bottom: 1px solid var(--dp-border-default);
+    }
+    
+    .dp-suite-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dp-space-1);
+    }
+    
+    .dp-suite-name {
+      font-size: var(--dp-font-md);
+      font-weight: 600;
+      color: #ffffff;
+    }
+    
+    .dp-suite-description {
+      font-size: var(--dp-font-sm);
+      color: var(--dp-text-secondary);
+      line-height: 1.4;
+    }
+    
+    .dp-suite-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-3);
+      padding: var(--dp-space-3) var(--dp-space-4);
+      border-bottom: 1px solid var(--dp-border-default);
+      background: var(--dp-bg-elevated);
+    }
+    
+    .dp-suite-stat {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-1);
+      font-size: var(--dp-font-sm);
+    }
+    
+    .dp-suite-stat.pass {
+      color: var(--dp-text-success);
+    }
+    
+    .dp-suite-stat.fail {
+      color: var(--dp-text-danger);
+    }
+    
+    .dp-suite-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--dp-space-3) var(--dp-space-4);
+      font-size: var(--dp-font-xs);
+      color: var(--dp-text-muted);
+      border-bottom: 1px solid var(--dp-border-default);
+    }
+    
+    .dp-suite-meta-left {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-2);
+    }
+    
+    .dp-suite-actions {
+      display: flex;
+      gap: var(--dp-space-2);
+      padding: var(--dp-space-3) var(--dp-space-4);
+    }
+    
+    .dp-suite-actions .dp-btn {
+      flex: 1;
+      justify-content: center;
+    }
+    
+    .dp-progress-section {
+      padding: var(--dp-space-3) var(--dp-space-4);
+      border-bottom: 1px solid var(--dp-border-default);
+    }
+    
+    .dp-progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--dp-space-2);
+      font-size: var(--dp-font-xs);
+    }
+    
+    .dp-progress-label {
+      color: var(--dp-text-secondary);
+    }
+    
+    .dp-progress-value {
+      color: var(--dp-text-primary);
+      font-weight: 600;
+    }
+    
+    .dp-progress-bar {
+      height: 6px;
+      background: var(--dp-bg-hover);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .dp-progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    .dp-progress-fill.high {
+      background: var(--dp-accent-success);
+    }
+    
+    .dp-progress-fill.medium {
+      background: var(--dp-accent-warning);
+    }
+    
+    .dp-progress-fill.low {
+      background: var(--dp-accent-danger);
+    }
+    
+    /* Table status badges */
+    .dp-table .dp-badge {
+      font-size: var(--dp-font-xs);
+    }
+    
+    /* Empty state styling */
+    .dp-empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--dp-space-8) var(--dp-space-4);
+      color: var(--dp-text-muted);
+      text-align: center;
+    }
+    
+    .dp-empty-state .material-symbols-outlined {
+      font-size: 48px;
+      margin-bottom: var(--dp-space-3);
+      opacity: 0.5;
+    }
+    
+    .dp-empty-title {
+      font-size: var(--dp-font-lg);
+      font-weight: 600;
+      color: var(--dp-text-secondary);
+      margin-bottom: var(--dp-space-2);
+    }
+    
+    .dp-empty-desc {
+      font-size: var(--dp-font-sm);
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+  <div x-data="{ activeTab: 'suites' }" x-init="$store.evalStore?.init()" class="dp-app">
+    
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <div>
+          <div class="dp-header-title">Evaluation</div>
+          <div class="dp-header-subtitle">Test Suites & Benchmarks</div>
+        </div>
+      </div>
+      
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-primary" @click="$store.evalStore?.runBenchmark({})">
+          <span class="material-symbols-outlined" style="font-size: 18px;">play_arrow</span>
+          Run All
+        </button>
+      </div>
+    </header>
+    
+    <!-- Scrollable Content -->
+    <div class="dp-content">
+      
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.2); color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">folder_copy</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Test Suites</div>
+            <div class="dp-stat-value" x-text="$store.evalStore?.suiteCount || '12'">12</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">layers</span>
+              Active
+            </div>
+          </div>
+        </div>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Pass Rate</div>
+            <div class="dp-stat-value">
+              <span x-text="$store.evalStore?.passRate || '94'">94</span>%
+            </div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
+              +2.3%
+            </div>
+          </div>
+        </div>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.2); color: var(--dp-text-warning);">
+            <span class="material-symbols-outlined">replay</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Total Runs</div>
+            <div class="dp-stat-value" x-text="$store.evalStore?.totalTests || '1,247'">1,247</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">schedule</span>
+              Last: 2h ago
+            </div>
+          </div>
+        </div>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(139, 148, 158, 0.2); color: var(--dp-text-secondary);">
+            <span class="material-symbols-outlined">analytics</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Coverage</div>
+            <div class="dp-stat-value">87%</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">track_changes</span>
+              3 modules
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tabs -->
+      <div class="dp-tabs">
+        <button class="dp-tab" :class="{ 'active': activeTab === 'suites' }" @click="activeTab = 'suites'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">folder_copy</span>
+          Suites
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'results' }" @click="activeTab = 'results'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">fact_check</span>
+          Results
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'reports' }" @click="activeTab = 'reports'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">assessment</span>
+          Reports
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'compare' }" @click="activeTab = 'compare'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">compare_arrows</span>
+          Compare
+        </button>
+      </div>
+      
+      <!-- Suites Tab Content -->
+      <div x-show="activeTab === 'suites'" x-cloak>
+        <div class="dp-content-grid">
+          
+          <!-- Suite Card 1 -->
+          <div class="dp-suite-card">
+            <div class="dp-suite-header">
+              <div class="dp-suite-title-group">
+                <div class="dp-suite-name">LLM Reasoning Test</div>
+                <div class="dp-suite-description">Evaluates logical reasoning and problem-solving capabilities across various domains.</div>
+              </div>
+              <span class="dp-badge dp-badge-success">Active</span>
+            </div>
+            
+            <div class="dp-progress-section">
+              <div class="dp-progress-header">
+                <span class="dp-progress-label">Pass Rate</span>
+                <span class="dp-progress-value">92%</span>
+              </div>
+              <div class="dp-progress-bar">
+                <div class="dp-progress-fill high" style="width: 92%"></div>
+              </div>
+            </div>
+            
+            <div class="dp-suite-stats">
+              <div class="dp-suite-stat pass">
+                <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+                <span>46 passed</span>
+              </div>
+              <div class="dp-suite-stat fail">
+                <span class="material-symbols-outlined" style="font-size: 16px;">cancel</span>
+                <span>4 failed</span>
+              </div>
+            </div>
+            
+            <div class="dp-suite-meta">
+              <div class="dp-suite-meta-left">
+                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                <span>Last run: Today, 10:23 AM</span>
+              </div>
+              <span>50 tests</span>
+            </div>
+            
+            <div class="dp-suite-actions">
+              <button class="dp-btn dp-btn-primary" @click="$store.evalStore?.runSuite('reasoning')">
+                <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+                Run
+              </button>
+              <button class="dp-btn dp-btn-secondary" @click="$store.evalStore?.selectSuite({id: 'reasoning', name: 'LLM Reasoning Test'})">
+                <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+                View
+              </button>
+            </div>
+          </div>
+          
+          <!-- Suite Card 2 -->
+          <div class="dp-suite-card">
+            <div class="dp-suite-header">
+              <div class="dp-suite-title-group">
+                <div class="dp-suite-name">Code Generation Eval</div>
+                <div class="dp-suite-description">Tests code generation quality, syntax correctness, and functional accuracy.</div>
+              </div>
+              <span class="dp-badge dp-badge-warning">Running</span>
+            </div>
+            
+            <div class="dp-progress-section">
+              <div class="dp-progress-header">
+                <span class="dp-progress-label">Progress</span>
+                <span class="dp-progress-value">67%</span>
+              </div>
+              <div class="dp-progress-bar">
+                <div class="dp-progress-fill medium" style="width: 67%"></div>
+              </div>
+            </div>
+            
+            <div class="dp-suite-stats">
+              <div class="dp-suite-stat pass">
+                <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+                <span>20 passed</span>
+              </div>
+              <div class="dp-suite-stat fail">
+                <span class="material-symbols-outlined" style="font-size: 16px;">cancel</span>
+                <span>3 failed</span>
+              </div>
+            </div>
+            
+            <div class="dp-suite-meta">
+              <div class="dp-suite-meta-left">
+                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                <span>Started: Today, 11:45 AM</span>
+              </div>
+              <span>30 tests</span>
+            </div>
+            
+            <div class="dp-suite-actions">
+              <button class="dp-btn dp-btn-secondary">
+                <span class="material-symbols-outlined" style="font-size: 16px;">pause</span>
+                Pause
+              </button>
+              <button class="dp-btn dp-btn-secondary" @click="$store.evalStore?.selectSuite({id: 'code-gen', name: 'Code Generation Eval'})">
+                <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+                View
+              </button>
+            </div>
+          </div>
+          
+          <!-- Suite Card 3 -->
+          <div class="dp-suite-card">
+            <div class="dp-suite-header">
+              <div class="dp-suite-title-group">
+                <div class="dp-suite-name">Multi-Agent Coordination</div>
+                <div class="dp-suite-description">Evaluates collaboration and task distribution between multiple agent instances.</div>
+              </div>
+              <span class="dp-badge dp-badge-danger">Failed</span>
+            </div>
+            
+            <div class="dp-progress-section">
+              <div class="dp-progress-header">
+                <span class="dp-progress-label">Pass Rate</span>
+                <span class="dp-progress-value">45%</span>
+              </div>
+              <div class="dp-progress-bar">
+                <div class="dp-progress-fill low" style="width: 45%"></div>
+              </div>
+            </div>
+            
+            <div class="dp-suite-stats">
+              <div class="dp-suite-stat pass">
+                <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+                <span>9 passed</span>
+              </div>
+              <div class="dp-suite-stat fail">
+                <span class="material-symbols-outlined" style="font-size: 16px;">cancel</span>
+                <span>11 failed</span>
+              </div>
+            </div>
+            
+            <div class="dp-suite-meta">
+              <div class="dp-suite-meta-left">
+                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                <span>Last run: Yesterday, 4:30 PM</span>
+              </div>
+              <span>20 tests</span>
+            </div>
+            
+            <div class="dp-suite-actions">
+              <button class="dp-btn dp-btn-primary" @click="$store.evalStore?.runSuite('multi-agent')">
+                <span class="material-symbols-outlined" style="font-size: 16px;">replay</span>
+                Re-run
+              </button>
+              <button class="dp-btn dp-btn-secondary" @click="$store.evalStore?.selectSuite({id: 'multi-agent', name: 'Multi-Agent Coordination'})">
+                <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+                View
+              </button>
+            </div>
+          </div>
+          
+          <!-- Suite Card 4 -->
+          <div class="dp-suite-card">
+            <div class="dp-suite-header">
+              <div class="dp-suite-title-group">
+                <div class="dp-suite-name">Context Window Test</div>
+                <div class="dp-suite-description">Tests ability to maintain context across long conversations and large inputs.</div>
+              </div>
+              <span class="dp-badge dp-badge-success">Active</span>
+            </div>
+            
+            <div class="dp-progress-section">
+              <div class="dp-progress-header">
+                <span class="dp-progress-label">Pass Rate</span>
+                <span class="dp-progress-value">88%</span>
+              </div>
+              <div class="dp-progress-bar">
+                <div class="dp-progress-fill high" style="width: 88%"></div>
+              </div>
+            </div>
+            
+            <div class="dp-suite-stats">
+              <div class="dp-suite-stat pass">
+                <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+                <span>35 passed</span>
+              </div>
+              <div class="dp-suite-stat fail">
+                <span class="material-symbols-outlined" style="font-size: 16px;">cancel</span>
+                <span>5 failed</span>
+              </div>
+            </div>
+            
+            <div class="dp-suite-meta">
+              <div class="dp-suite-meta-left">
+                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                <span>Last run: Today, 9:15 AM</span>
+              </div>
+              <span>40 tests</span>
+            </div>
+            
+            <div class="dp-suite-actions">
+              <button class="dp-btn dp-btn-primary" @click="$store.evalStore?.runSuite('context')">
+                <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+                Run
+              </button>
+              <button class="dp-btn dp-btn-secondary" @click="$store.evalStore?.selectSuite({id: 'context', name: 'Context Window Test'})">
+                <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+                View
+              </button>
+            </div>
+          </div>
+          
+          <!-- Suite Card 5 -->
+          <div class="dp-suite-card">
+            <div class="dp-suite-header">
+              <div class="dp-suite-title-group">
+                <div class="dp-suite-name">Tool Use Accuracy</div>
+                <div class="dp-suite-description">Evaluates correct selection and usage of available tools and functions.</div>
+              </div>
+              <span class="dp-badge dp-badge-default">Scheduled</span>
+            </div>
+            
+            <div class="dp-progress-section">
+              <div class="dp-progress-header">
+                <span class="dp-progress-label">Pass Rate</span>
+                <span class="dp-progress-value">--</span>
+              </div>
+              <div class="dp-progress-bar">
+                <div class="dp-progress-fill" style="width: 0%; background: var(--dp-bg-hover);"></div>
+              </div>
+            </div>
+            
+            <div class="dp-suite-stats">
+              <div class="dp-suite-stat pass">
+                <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+                <span>0 passed</span>
+              </div>
+              <div class="dp-suite-stat fail">
+                <span class="material-symbols-outlined" style="font-size: 16px;">cancel</span>
+                <span>0 failed</span>
+              </div>
+            </div>
+            
+            <div class="dp-suite-meta">
+              <div class="dp-suite-meta-left">
+                <span class="material-symbols-outlined" style="font-size: 14px;">event</span>
+                <span>Scheduled: Tomorrow, 8:00 AM</span>
+              </div>
+              <span>25 tests</span>
+            </div>
+            
+            <div class="dp-suite-actions">
+              <button class="dp-btn dp-btn-primary" @click="$store.evalStore?.runSuite('tool-use')">
+                <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+                Run Now
+              </button>
+              <button class="dp-btn dp-btn-secondary">
+                <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                Edit
+              </button>
+            </div>
+          </div>
+          
+          <!-- Suite Card 6 -->
+          <div class="dp-suite-card">
+            <div class="dp-suite-header">
+              <div class="dp-suite-title-group">
+                <div class="dp-suite-name">Response Latency</div>
+                <div class="dp-suite-description">Measures response time and performance benchmarks across different query types.</div>
+              </div>
+              <span class="dp-badge dp-badge-success">Active</span>
+            </div>
+            
+            <div class="dp-progress-section">
+              <div class="dp-progress-header">
+                <span class="dp-progress-label">Avg Latency</span>
+                <span class="dp-progress-value">124ms</span>
+              </div>
+              <div class="dp-progress-bar">
+                <div class="dp-progress-fill high" style="width: 95%"></div>
+              </div>
+            </div>
+            
+            <div class="dp-suite-stats">
+              <div class="dp-suite-stat pass">
+                <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+                <span>100 passed</span>
+              </div>
+              <div class="dp-suite-stat fail">
+                <span class="material-symbols-outlined" style="font-size: 16px;">cancel</span>
+                <span>0 failed</span>
+              </div>
+            </div>
+            
+            <div class="dp-suite-meta">
+              <div class="dp-suite-meta-left">
+                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                <span>Last run: Today, 8:00 AM</span>
+              </div>
+              <span>100 tests</span>
+            </div>
+            
+            <div class="dp-suite-actions">
+              <button class="dp-btn dp-btn-primary" @click="$store.evalStore?.runSuite('latency')">
+                <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+                Run
+              </button>
+              <button class="dp-btn dp-btn-secondary" @click="$store.evalStore?.selectSuite({id: 'latency', name: 'Response Latency'})">
+                <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+                View
+              </button>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+      <!-- Results Tab Content -->
+      <div x-show="activeTab === 'results'" x-cloak style="display: none;">
+        <div class="dp-table-container">
+          <table class="dp-table">
+            <thead>
+              <tr>
+                <th>Test Name</th>
+                <th>Suite</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>Run Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Logical reasoning - Set A</td>
+                <td>LLM Reasoning Test</td>
+                <td><span class="dp-badge dp-badge-success">Passed</span></td>
+                <td>245ms</td>
+                <td>Today, 10:23 AM</td>
+              </tr>
+              <tr>
+                <td>Math word problems</td>
+                <td>LLM Reasoning Test</td>
+                <td><span class="dp-badge dp-badge-success">Passed</span></td>
+                <td>189ms</td>
+                <td>Today, 10:23 AM</td>
+              </tr>
+              <tr>
+                <td>Pattern recognition complex</td>
+                <td>LLM Reasoning Test</td>
+                <td><span class="dp-badge dp-badge-danger">Failed</span></td>
+                <td>312ms</td>
+                <td>Today, 10:23 AM</td>
+              </tr>
+              <tr>
+                <td>Python function generation</td>
+                <td>Code Generation Eval</td>
+                <td><span class="dp-badge dp-badge-warning">Running</span></td>
+                <td>--</td>
+                <td>Today, 11:45 AM</td>
+              </tr>
+              <tr>
+                <td>SQL query generation</td>
+                <td>Code Generation Eval</td>
+                <td><span class="dp-badge dp-badge-success">Passed</span></td>
+                <td>456ms</td>
+                <td>Today, 11:46 AM</td>
+              </tr>
+              <tr>
+                <td>Agent task delegation</td>
+                <td>Multi-Agent Coordination</td>
+                <td><span class="dp-badge dp-badge-danger">Failed</span></td>
+                <td>1.2s</td>
+                <td>Yesterday, 4:30 PM</td>
+              </tr>
+              <tr>
+                <td>Consensus building</td>
+                <td>Multi-Agent Coordination</td>
+                <td><span class="dp-badge dp-badge-danger">Failed</span></td>
+                <td>890ms</td>
+                <td>Yesterday, 4:28 PM</td>
+              </tr>
+              <tr>
+                <td>Long context retrieval</td>
+                <td>Context Window Test</td>
+                <td><span class="dp-badge dp-badge-success">Passed</span></td>
+                <td>567ms</td>
+                <td>Today, 9:15 AM</td>
+              </tr>
+              <tr>
+                <td>Multi-turn conversation</td>
+                <td>Context Window Test</td>
+                <td><span class="dp-badge dp-badge-success">Passed</span></td>
+                <td>423ms</td>
+                <td>Today, 9:12 AM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Reports Tab Content -->
+      <div x-show="activeTab === 'reports'" x-cloak style="display: none;">
+        <div class="dp-empty-state">
+          <span class="material-symbols-outlined">assessment</span>
+          <div class="dp-empty-title">Reports</div>
+          <div class="dp-empty-desc">Generate detailed evaluation reports and export results. Feature coming soon.</div>
+          <button class="dp-btn dp-btn-primary" style="margin-top: var(--dp-space-4);">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            Create Report
+          </button>
+        </div>
+      </div>
+      
+      <!-- Compare Tab Content -->
+      <div x-show="activeTab === 'compare'" x-cloak style="display: none;">
+        <div class="dp-empty-state">
+          <span class="material-symbols-outlined">compare_arrows</span>
+          <div class="dp-empty-title">Compare Results</div>
+          <div class="dp-empty-desc">Compare test results across different runs, models, or configurations.</div>
+          <button class="dp-btn dp-btn-primary" style="margin-top: var(--dp-space-4);">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            New Comparison
+          </button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</body>
+</html>

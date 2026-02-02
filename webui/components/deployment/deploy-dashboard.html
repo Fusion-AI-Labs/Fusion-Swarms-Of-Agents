@@ -1,14 +1,23 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deployment Dashboard</title>
+  
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  
+  <!-- KDE Plasma Design System CSS -->
+  <link rel="stylesheet" href="/css/fusion-plasma-theme.css">
+  
   <script type="module">
     import { store as deployStore } from "/components/deployment/deploy-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/deployment.css">
 </head>
 
-<body>
+<body class="fusion-plasma">
   <div x-data="{
     fontScale: 'M',
     get fsVars() {
@@ -26,168 +35,153 @@
     <div class="deploy-dashboard" style="font-size: var(--fs-base, 16px);">
 
       <!-- ========== HEADER BAR ========== -->
-      <div class="dd-header">
-        <div class="dd-header-left">
-          <div class="dd-header-icon">
-            <span class="material-symbols-outlined" style="font-size: 28px; color: #3daee9;">rocket_launch</span>
+      <header class="fp-header ">
+        <div class="fp-header-left">
+          <div class="fp-header-icon">
+            <span class="material-symbols-outlined">rocket_launch</span>
           </div>
-          <div>
-            <h1 class="dd-title" style="font-size: var(--fs-h1, 24px);">Deployments</h1>
-            <div class="dd-subtitle">
-              <span class="dd-active-badge" x-text="$store.deployStore.activeCount + ' active'"></span>
-              <span class="dd-uptime-label" style="font-size: var(--fs-xs, 12px);">
-                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                Auto-refresh: 30s
-              </span>
-            </div>
+          <div class="fp-header-titles">
+            <h1 class="fp-header-title" style="font-size: var(--fs-h1, 24px);">Deployment</h1>
+            <p class="fp-header-subtitle" style="font-size: var(--fs-xs, 12px);">Vercel & Docker</p>
           </div>
         </div>
-        <div class="dd-header-right">
-          <!-- Font Size Control -->
-          <div class="dd-font-control">
-            <span style="font-size: var(--fs-xs, 12px); color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">Size</span>
-            <template x-for="s in ['S','M','L','XL']" :key="s">
-              <button class="dd-font-btn"
-                :class="fontScale === s ? 'active' : ''"
-                @click="fontScale = s"
-                x-text="s"
-                style="font-size: var(--fs-xs, 12px);"></button>
-            </template>
-          </div>
-          <button class="dd-refresh-btn" @click="$store.deployStore.refresh()"
-            :disabled="$store.deployStore.loading">
-            <span class="material-symbols-outlined"
-              :class="$store.deployStore.loading ? 'spin' : ''"
-              style="font-size: 20px;">refresh</span>
-            <span style="font-size: var(--fs-label, 14px);">Refresh</span>
+        <div class="fp-header-right">
+          <button class="fp-btn fp-btn-primary">
+            <span class="material-symbols-outlined">add</span>
+            New Deployment
           </button>
         </div>
+      </header>
+
+      <!-- ========== STATS ROW ========== -->
+      <div class="kde-metrics-row">
+        <div class="fp-metric-card">
+          <div class="kde-metric-icon kde-metric-icon-blue">
+            <span class="material-symbols-outlined">cloud_sync</span>
+          </div>
+          <div class="kde-metric-content">
+            <span class="kde-metric-value" x-text="$store.deployStore.activeCount || 0">0</span>
+            <span class="kde-metric-label" style="font-size: var(--fs-xs, 12px);">Active Deployments</span>
+          </div>
+        </div>
+
+        <div class="fp-metric-card">
+          <div class="kde-metric-icon kde-metric-icon-green">
+            <span class="material-symbols-outlined">trending_up</span>
+          </div>
+          <div class="kde-metric-content">
+            <span class="kde-metric-value">98.5%</span>
+            <span class="kde-metric-label" style="font-size: var(--fs-xs, 12px);">Success Rate</span>
+          </div>
+        </div>
+
+        <div class="fp-metric-card">
+          <div class="kde-metric-icon kde-metric-icon-amber">
+            <span class="material-symbols-outlined">schedule</span>
+          </div>
+          <div class="kde-metric-content">
+            <span class="kde-metric-value">2m ago</span>
+            <span class="kde-metric-label" style="font-size: var(--fs-xs, 12px);">Last Deploy</span>
+          </div>
+        </div>
+
+        <div class="fp-metric-card">
+          <div class="kde-metric-icon kde-metric-icon-purple">
+            <span class="material-symbols-outlined">dns</span>
+          </div>
+          <div class="kde-metric-content">
+            <span class="kde-metric-value" x-text="$store.deployStore.environments.length || 0">0</span>
+            <span class="kde-metric-label" style="font-size: var(--fs-xs, 12px);">Environments</span>
+          </div>
+        </div>
       </div>
 
-      <!-- ========== STATUS CHIPS ========== -->
-      <div class="dd-status-row">
-        <div class="dd-chip dd-chip-blue">
-          <span class="material-symbols-outlined" style="font-size: 18px;">cloud_sync</span>
-          <span style="font-size: var(--fs-label, 14px); font-weight: 600;">Pipeline</span>
-          <span class="dd-chip-value" style="font-size: var(--fs-xs, 12px);">Ready</span>
-        </div>
-        <div class="dd-chip dd-chip-green">
-          <span class="material-symbols-outlined" style="font-size: 18px;">shield_with_heart</span>
-          <span style="font-size: var(--fs-label, 14px); font-weight: 600;">Health</span>
-          <span class="dd-chip-value" style="font-size: var(--fs-xs, 12px);">OK</span>
-        </div>
-        <div class="dd-chip dd-chip-amber">
-          <span class="material-symbols-outlined" style="font-size: 18px;">dns</span>
-          <span style="font-size: var(--fs-label, 14px); font-weight: 600;">Envs</span>
-          <span class="dd-chip-value" style="font-size: var(--fs-xs, 12px);"
-            x-text="$store.deployStore.environments.length || '0'"></span>
-        </div>
-      </div>
-
-      <!-- ========== TABS ========== -->
-      <div class="dd-tabs">
-        <button class="dd-tab"
+      <!-- ========== TAB BAR ========== -->
+      <nav class="fp-tabs">
+        <button class="fp-tab" 
           :class="$store.deployStore.activeTab === 'overview' ? 'active' : ''"
-          @click="$store.deployStore.setTab('overview')"
-          style="font-size: var(--fs-label, 14px);">
-          <span class="material-symbols-outlined" style="font-size: 18px;">grid_view</span>
+          @click="$store.deployStore.setTab('overview')">
+          <span class="material-symbols-outlined">grid_view</span>
           Overview
         </button>
-        <button class="dd-tab"
+        <button class="fp-tab"
           :class="$store.deployStore.activeTab === 'environments' ? 'active' : ''"
-          @click="$store.deployStore.setTab('environments')"
-          style="font-size: var(--fs-label, 14px);">
-          <span class="material-symbols-outlined" style="font-size: 18px;">dns</span>
+          @click="$store.deployStore.setTab('environments')">
+          <span class="material-symbols-outlined">dns</span>
           Environments
         </button>
-        <button class="dd-tab"
+        <button class="fp-tab"
           :class="$store.deployStore.activeTab === 'logs' ? 'active' : ''"
-          @click="$store.deployStore.setTab('logs')"
-          style="font-size: var(--fs-label, 14px);">
-          <span class="material-symbols-outlined" style="font-size: 18px;">terminal</span>
+          @click="$store.deployStore.setTab('logs')">
+          <span class="material-symbols-outlined">terminal</span>
           Logs
         </button>
-      </div>
+      </nav>
 
       <!-- ========== CONTENT AREA ========== -->
-      <div class="dd-content">
+      <main class="kde-content">
 
         <!-- ===== OVERVIEW TAB ===== -->
         <template x-if="$store.deployStore.activeTab === 'overview'">
           <div>
             <!-- Loading State -->
             <template x-if="$store.deployStore.loading && $store.deployStore.deployments.length === 0">
-              <div class="dd-empty">
-                <span class="material-symbols-outlined spin" style="font-size: 48px; color: #3daee9;">progress_activity</span>
-                <div style="font-size: var(--fs-label, 14px); color: #cbd5e1;">Loading deployments...</div>
+              <div class="kde-empty-state">
+                <span class="material-symbols-outlined fp-spin">progress_activity</span>
+                <div style="font-size: var(--fs-label, 14px);">Loading deployments...</div>
               </div>
             </template>
 
             <!-- Empty State -->
             <template x-if="$store.deployStore.deployments.length === 0 && !$store.deployStore.loading">
-              <div class="dd-empty">
-                <span class="material-symbols-outlined" style="font-size: 56px; color: #334155;">rocket_launch</span>
-                <div style="font-size: var(--fs-h2, 20px); color: #f1f5f9; font-weight: 600;">No Deployments Found</div>
-                <div style="font-size: var(--fs-label, 14px); color: #94a3b8;">Deploy your first service to get started.</div>
+              <div class="kde-empty-state">
+                <span class="material-symbols-outlined" style="font-size: 56px;">rocket_launch</span>
+                <div style="font-size: var(--fs-h2, 20px); font-weight: 600;">No Deployments Found</div>
+                <div style="font-size: var(--fs-label, 14px);">Deploy your first service to get started.</div>
               </div>
             </template>
 
             <!-- Deployment Cards Grid -->
-            <div class="dd-card-grid">
+            <div class="fp-card-grid">
               <template x-for="dep in $store.deployStore.deployments" :key="dep.id">
-                <div class="dd-deploy-card" @click="$store.deployStore.selectDeployment(dep)">
+                <div class="fp-card fp-card-hover" @click="$store.deployStore.selectDeployment(dep)">
                   <!-- Card Header -->
-                  <div class="dd-deploy-card-header">
+                  <div class="fp-card-header">
                     <div>
-                      <div class="dd-deploy-name" x-text="dep.name" style="font-size: var(--fs-h2, 20px);"></div>
-                      <div class="dd-deploy-id" x-text="'ID: ' + dep.id" style="font-size: var(--fs-xs, 12px);"></div>
+                      <div class="fp-card-title" x-text="dep.name" style="font-size: var(--fs-h2, 20px);"></div>
+                      <div class="fp-card-subtitle" x-text="dep.environment || 'N/A'" style="font-size: var(--fs-xs, 12px);"></div>
                     </div>
-                    <div class="dd-deploy-status-badge"
-                      :class="dep.status === 'running' || dep.status === 'active' ? 'healthy' : (dep.status === 'failed' ? 'failed' : 'stopped')">
-                      <span class="dd-status-dot"
+                    <div class="kde-status-badge"
+                      :class="dep.status === 'running' || dep.status === 'active' ? 'kde-status-success' : (dep.status === 'failed' ? 'kde-status-error' : 'kde-status-neutral')">
+                      <span class="kde-status-dot"
                         :class="dep.status === 'running' || dep.status === 'active' ? 'online' : (dep.status === 'failed' ? 'error' : 'offline')"></span>
                       <span x-text="dep.status ? dep.status.toUpperCase() : 'UNKNOWN'" style="font-size: var(--fs-xs, 12px);"></span>
                     </div>
                   </div>
 
-                  <!-- Card Metrics -->
-                  <div class="dd-deploy-metrics">
-                    <div class="dd-metric-box">
-                      <span class="dd-metric-label" style="font-size: var(--fs-xs, 12px);">Environment</span>
-                      <span class="dd-metric-value" x-text="dep.environment || 'N/A'" style="font-size: var(--fs-label, 14px);">
-                      </span>
+                  <!-- Card Details -->
+                  <div class="fp-card-details">
+                    <div class="kde-detail-item">
+                      <span class="kde-detail-label" style="font-size: var(--fs-xs, 12px);">Version</span>
+                      <span class="kde-detail-value" x-text="dep.version ? 'v' + dep.version : 'N/A'" style="font-size: var(--fs-label, 14px);"></span>
                     </div>
-                    <div class="dd-metric-box">
-                      <span class="dd-metric-label" style="font-size: var(--fs-xs, 12px);">Version</span>
-                      <span class="dd-metric-value" x-text="dep.version ? 'v' + dep.version : 'N/A'" style="font-size: var(--fs-label, 14px);"></span>
+                    <div class="kde-detail-item">
+                      <span class="kde-detail-label" style="font-size: var(--fs-xs, 12px);">Deployed</span>
+                      <span class="kde-detail-value" x-text="dep.deployedAt ? new Date(dep.deployedAt).toLocaleString() : 'N/A'" style="font-size: var(--fs-label, 14px);"></span>
                     </div>
                   </div>
 
-                  <!-- URL -->
-                  <template x-if="dep.url">
-                    <a class="dd-deploy-url" :href="dep.url" target="_blank" rel="noopener" x-text="dep.url"
-                      @click.stop style="font-size: var(--fs-xs, 12px);"></a>
-                  </template>
-
-                  <!-- Deployed time -->
-                  <div class="dd-deploy-time" style="font-size: var(--fs-xs, 12px);">
-                    <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                    <span x-text="dep.deployedAt ? new Date(dep.deployedAt).toLocaleString() : 'N/A'"></span>
-                  </div>
-
-                  <!-- Actions -->
-                  <div class="dd-deploy-actions">
-                    <button class="dd-action-btn dd-action-deploy"
-                      @click.stop="$store.deployStore.deploy(dep.name, dep.environment)"
-                      style="font-size: var(--fs-xs, 12px);">
-                      <span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
-                      REDEPLOY
+                  <!-- Card Actions -->
+                  <div class="fp-card-actions">
+                    <button class="fp-btn fp-btn-primary fp-btn-sm"
+                      @click.stop="$store.deployStore.deploy(dep.name, dep.environment)">
+                      <span class="material-symbols-outlined">rocket_launch</span>
+                      Deploy
                     </button>
-                    <button class="dd-action-btn dd-action-rollback"
-                      @click.stop="$store.deployStore.rollback(dep.id)"
-                      style="font-size: var(--fs-xs, 12px);">
-                      <span class="material-symbols-outlined" style="font-size: 16px;">undo</span>
-                      ROLLBACK
+                    <button class="fp-btn fp-btn-secondary fp-btn-sm"
+                      @click.stop="$store.deployStore.rollback(dep.id)">
+                      <span class="material-symbols-outlined">undo</span>
+                      Rollback
                     </button>
                   </div>
                 </div>
@@ -200,62 +194,56 @@
         <template x-if="$store.deployStore.activeTab === 'environments'">
           <div>
             <template x-if="$store.deployStore.environments.length === 0 && !$store.deployStore.loading">
-              <div class="dd-empty">
-                <span class="material-symbols-outlined" style="font-size: 56px; color: #334155;">dns</span>
-                <div style="font-size: var(--fs-h2, 20px); color: #f1f5f9; font-weight: 600;">No Environments</div>
-                <div style="font-size: var(--fs-label, 14px); color: #94a3b8;">Set up dev, staging, and production environments.</div>
+              <div class="kde-empty-state">
+                <span class="material-symbols-outlined" style="font-size: 56px;">dns</span>
+                <div style="font-size: var(--fs-h2, 20px); font-weight: 600;">No Environments</div>
+                <div style="font-size: var(--fs-label, 14px);">Set up dev, staging, and production environments.</div>
               </div>
             </template>
 
-            <!-- Cluster Inventory Style -->
-            <div class="dd-env-grid">
+            <div class="fp-card-grid">
               <template x-for="env in $store.deployStore.environments" :key="env.name">
-                <div class="dd-env-card">
-                  <div class="dd-env-card-header">
-                    <div class="dd-env-icon"
-                      :class="env.name === 'production' ? 'prod' : (env.name === 'staging' ? 'staging' : 'dev')">
-                      <span class="material-symbols-outlined" style="font-size: 20px;"
+                <div class="fp-card fp-card-hover">
+                  <div class="fp-card-header">
+                    <div class="kde-env-icon"
+                      :class="env.name === 'production' ? 'kde-env-prod' : (env.name === 'staging' ? 'kde-env-staging' : 'kde-env-dev')">
+                      <span class="material-symbols-outlined"
                         x-text="env.name === 'production' ? 'shield_with_heart' : (env.name === 'staging' ? 'science' : 'terminal')"></span>
                     </div>
                     <div style="flex: 1;">
-                      <div class="dd-env-name" x-text="env.name" style="font-size: var(--fs-h2, 20px);"></div>
-                      <div class="dd-env-url" style="font-size: var(--fs-xs, 12px);">
-                        <span class="material-symbols-outlined" style="font-size: 13px;">link</span>
+                      <div class="fp-card-title" x-text="env.name" style="font-size: var(--fs-h2, 20px); text-transform: capitalize;"></div>
+                      <div class="fp-card-subtitle" style="font-size: var(--fs-xs, 12px);">
                         <span x-text="env.url || 'No URL configured'"></span>
                       </div>
                     </div>
-                    <div class="dd-env-health-badge"
-                      :class="env.health === 'healthy' || env.health === 'ok' ? 'healthy' : (env.health === 'degraded' ? 'degraded' : 'unknown')">
-                      <span class="dd-status-dot"
+                    <div class="kde-status-badge"
+                      :class="env.health === 'healthy' || env.health === 'ok' ? 'kde-status-success' : (env.health === 'degraded' ? 'kde-status-warning' : 'kde-status-neutral')">
+                      <span class="kde-status-dot"
                         :class="env.health === 'healthy' || env.health === 'ok' ? 'online' : (env.health === 'degraded' ? 'warning' : 'offline')"></span>
                       <span x-text="(env.health || 'Unknown').toUpperCase()" style="font-size: var(--fs-xs, 12px);"></span>
                     </div>
                   </div>
 
-                  <!-- Env Details -->
-                  <div class="dd-env-details">
-                    <div class="dd-env-detail-item">
-                      <span class="dd-env-detail-label" style="font-size: var(--fs-xs, 12px);">VERSION</span>
-                      <span class="dd-env-detail-value" x-text="env.currentVersion ? 'v' + env.currentVersion : 'Not deployed'"
-                        style="font-size: var(--fs-label, 14px);"></span>
+                  <div class="fp-card-details">
+                    <div class="kde-detail-item">
+                      <span class="kde-detail-label" style="font-size: var(--fs-xs, 12px);">Version</span>
+                      <span class="kde-detail-value" x-text="env.currentVersion ? 'v' + env.currentVersion : 'Not deployed'" style="font-size: var(--fs-label, 14px);"></span>
                     </div>
-                    <div class="dd-env-detail-item">
-                      <span class="dd-env-detail-label" style="font-size: var(--fs-xs, 12px);">STATUS</span>
-                      <span class="dd-env-detail-value" x-text="env.health || 'Unknown'"
-                        style="font-size: var(--fs-label, 14px);"></span>
+                    <div class="kde-detail-item">
+                      <span class="kde-detail-label" style="font-size: var(--fs-xs, 12px);">Status</span>
+                      <span class="kde-detail-value" x-text="env.health || 'Unknown'" style="font-size: var(--fs-label, 14px);"></span>
                     </div>
                   </div>
 
-                  <div class="dd-env-actions">
-                    <button class="dd-action-btn dd-action-configure" style="font-size: var(--fs-xs, 12px);">
-                      <span class="material-symbols-outlined" style="font-size: 16px;">settings</span>
-                      CONFIGURE
+                  <div class="fp-card-actions">
+                    <button class="fp-btn fp-btn-secondary fp-btn-sm">
+                      <span class="material-symbols-outlined">settings</span>
+                      Configure
                     </button>
-                    <button class="dd-action-btn dd-action-deploy"
-                      @click="$store.deployStore.deploy('', env.name)"
-                      style="font-size: var(--fs-xs, 12px);">
-                      <span class="material-symbols-outlined" style="font-size: 16px;">rocket_launch</span>
-                      DEPLOY
+                    <button class="fp-btn fp-btn-primary fp-btn-sm"
+                      @click="$store.deployStore.deploy('', env.name)">
+                      <span class="material-symbols-outlined">rocket_launch</span>
+                      Deploy
                     </button>
                   </div>
                 </div>
@@ -267,82 +255,78 @@
         <!-- ===== LOGS TAB ===== -->
         <template x-if="$store.deployStore.activeTab === 'logs'">
           <div x-data="{ filterDeploy: '', filterEnv: '', autoScroll: true }">
-            <div class="dd-log-panel">
-              <!-- Log Header -->
-              <div class="dd-log-header">
-                <div class="dd-log-header-left">
-                  <span class="dd-log-live-dot"></span>
-                  <span style="font-size: var(--fs-label, 14px); font-weight: 700; color: #3daee9; text-transform: uppercase; letter-spacing: 0.15em;">
-                    Live Output
-                  </span>
-                  <span style="font-size: var(--fs-xs, 12px); color: #475569; font-family: 'JetBrains Mono', monospace;">
-                    CHANNEL: deploy_stdout
-                  </span>
+            <div class="kde-panel">
+              <!-- Panel Header -->
+              <div class="kde-panel-header">
+                <div class="kde-panel-header-left">
+                  <span class="kde-live-dot"></span>
+                  <span style="font-size: var(--fs-label, 14px); font-weight: 600;">Live Output</span>
+                  <span style="font-size: var(--fs-xs, 12px); font-family: 'JetBrains Mono', monospace;">CHANNEL: deploy_stdout</span>
                 </div>
-                <div class="dd-log-header-right">
-                  <div class="dd-log-dots">
-                    <span class="dd-dot dd-dot-red"></span>
-                    <span class="dd-dot dd-dot-yellow"></span>
-                    <span class="dd-dot dd-dot-green"></span>
+                <div class="kde-panel-header-right">
+                  <div class="kde-dot-row">
+                    <span class="kde-dot kde-dot-red"></span>
+                    <span class="kde-dot kde-dot-yellow"></span>
+                    <span class="kde-dot kde-dot-green"></span>
                   </div>
                 </div>
               </div>
 
               <!-- Log Controls -->
-              <div class="dd-log-controls">
-                <select x-model="filterDeploy" class="dd-log-select" style="font-size: var(--fs-xs, 12px);">
+              <div class="kde-panel-controls">
+                <select x-model="filterDeploy" class="kde-select" style="font-size: var(--fs-xs, 12px);">
                   <option value="">All Deployments</option>
                   <template x-for="dep in $store.deployStore.deployments" :key="dep.id">
                     <option :value="dep.name" x-text="dep.name"></option>
                   </template>
                 </select>
 
-                <select x-model="filterEnv" class="dd-log-select" style="font-size: var(--fs-xs, 12px);">
+                <select x-model="filterEnv" class="kde-select" style="font-size: var(--fs-xs, 12px);">
                   <option value="">All Environments</option>
                   <template x-for="env in $store.deployStore.environments" :key="env.name">
                     <option :value="env.name" x-text="env.name"></option>
                   </template>
                 </select>
 
-                <label class="dd-log-autoscroll" style="font-size: var(--fs-xs, 12px);">
+                <label class="kde-checkbox" style="font-size: var(--fs-xs, 12px);">
                   <input type="checkbox" x-model="autoScroll">
                   Auto-scroll
                 </label>
               </div>
 
               <!-- Log Output -->
-              <div class="dd-log-output"
+              <div class="kde-log-output"
                 x-ref="logOutput"
                 x-effect="if (autoScroll && $refs.logOutput) $refs.logOutput.scrollTop = $refs.logOutput.scrollHeight"
                 style="font-size: var(--fs-mono, 12px);">
                 <template x-if="$store.deployStore.deployLogs.length === 0">
-                  <div style="color: #94a3b8; font-style: italic; padding: 1rem;">No deployment logs available.</div>
+                  <div class="kde-log-empty">No deployment logs available.</div>
                 </template>
                 <template x-for="(log, idx) in $store.deployStore.deployLogs.filter(l =>
                   (!filterDeploy || l.deployment === filterDeploy) &&
                   (!filterEnv || l.environment === filterEnv)
                 )" :key="idx">
-                  <div class="dd-log-line">
-                    <span class="dd-log-ts" x-text="log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : ''"></span>
-                    <span class="dd-log-deploy" x-text="'[' + (log.deployment || '') + ']'"></span>
-                    <span class="dd-log-env" x-text="'[' + (log.environment || '') + ']'"></span>
-                    <span class="dd-log-msg" x-text="log.message || log.text || ''"></span>
+                  <div class="kde-log-line">
+                    <span class="kde-log-ts" x-text="log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : ''"></span>
+                    <span class="kde-log-deploy" x-text="'[' + (log.deployment || '') + ']'"></span>
+                    <span class="kde-log-env" x-text="'[' + (log.environment || '') + ']'"></span>
+                    <span class="kde-log-msg" x-text="log.message || log.text || ''"></span>
                   </div>
                 </template>
               </div>
             </div>
           </div>
         </template>
-      </div>
+      </main>
 
       <!-- ========== ERROR DISPLAY ========== -->
       <template x-if="$store.deployStore.error">
-        <div class="dd-error-card">
-          <div class="dd-error-header" style="font-size: var(--fs-label, 14px);">
-            <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
+        <div class="kde-error-card">
+          <div class="kde-error-header" style="font-size: var(--fs-label, 14px);">
+            <span class="material-symbols-outlined">error</span>
             Error loading deployment data
           </div>
-          <div class="dd-error-msg" x-text="$store.deployStore.error" style="font-size: var(--fs-xs, 12px);"></div>
+          <div class="kde-error-msg" x-text="$store.deployStore.error" style="font-size: var(--fs-xs, 12px);"></div>
         </div>
       </template>
 
@@ -351,289 +335,338 @@
 </body>
 
 <style>
+  /* ===== KDE PLASMA THEME BASE ===== */
+  .fusion-plasma {
+    --fp-bg-base: #1a1d21;
+    --kde-bg-secondary: #23262a;
+    --kde-bg-card: rgba(35, 38, 42, 0.95);
+    --kde-accent: #3daee9;
+    --kde-accent-hover: #5bc0de;
+    --kde-success: #27ae60;
+    --kde-warning: #d08770;
+    --kde-error: #da4453;
+    --fp-text-primary: #eff0f1;
+    --fp-text-secondary: #bdc3c7;
+    --fp-text-muted: #7f8c8d;
+    --kde-border: rgba(255, 255, 255, 0.08);
+    --kde-border-focus: rgba(61, 174, 233, 0.5);
+    --kde-glow: 0 0 20px rgba(61, 174, 233, 0.15);
+    
+    background: var(--fp-bg-base);
+    color: var(--fp-text-primary);
+    font-family: 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+
   /* ===== ANIMATIONS ===== */
-  @keyframes spin {
+  @keyframes fp-spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
-  .spin { animation: spin 1s linear infinite; }
+  .fp-spin { animation: fp-spin 1s linear infinite; }
 
-  @keyframes pulse-glow {
-    0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(61, 174, 233, 0.6); }
-    50% { opacity: 0.6; box-shadow: 0 0 12px rgba(61, 174, 233, 0.9); }
-  }
-
-  /* ===== GLASSMORPHISM BASE ===== */
-  .dd-glass {
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    background: rgba(15, 20, 30, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  @keyframes kde-pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--kde-accent); }
+    50% { opacity: 0.6; box-shadow: 0 0 12px var(--kde-accent); }
   }
 
   /* ===== HEADER ===== */
-  .dd-header {
+  .fp-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid rgba(61, 174, 233, 0.2);
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--kde-border);
   }
 
-  .dd-header-left {
+  .fp-header. {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(35, 38, 42, 0.7);
+  }
+
+  .fp-header-left {
     display: flex;
     align-items: center;
-    gap: 0.875rem;
+    gap: 1rem;
   }
 
-  .dd-header-icon {
+  .fp-header-icon {
     width: 48px;
     height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(61, 174, 233, 0.12);
-    border: 1px solid rgba(61, 174, 233, 0.25);
+    background: rgba(61, 174, 233, 0.15);
+    border: 1px solid rgba(61, 174, 233, 0.3);
     border-radius: 12px;
   }
 
-  .dd-title {
+  .fp-header-icon .material-symbols-outlined {
+    font-size: 28px;
+    color: var(--kde-accent);
+  }
+
+  .fp-header-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .fp-header-title {
     margin: 0;
     font-weight: 700;
-    color: #f1f5f9;
+    color: var(--fp-text-primary);
     letter-spacing: -0.02em;
-    line-height: 1.2;
   }
 
-  .dd-subtitle {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.25rem;
+  .fp-header-subtitle {
+    margin: 0;
+    color: var(--fp-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
   }
 
-  .dd-active-badge {
-    font-size: 12px;
-    background: rgba(61, 174, 233, 0.15);
-    color: #3daee9;
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    font-weight: 600;
-    border: 1px solid rgba(61, 174, 233, 0.3);
-  }
-
-  .dd-uptime-label {
-    color: #64748b;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  .dd-header-right {
+  .fp-header-right {
     display: flex;
     align-items: center;
     gap: 0.75rem;
   }
 
-  /* Font Size Control */
-  .dd-font-control {
-    display: flex;
+  /* ===== BUTTONS ===== */
+  .fp-btn {
+    display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.25rem 0.5rem;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
     border-radius: 8px;
+    font-weight: 600;
+    font-size: var(--fs-label, 14px);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
   }
 
-  .dd-font-btn {
-    width: 28px;
-    height: 26px;
+  .fp-btn-primary {
+    background: var(--kde-accent);
+    color: #fff;
+    border-color: var(--kde-accent);
+  }
+
+  .fp-btn-primary:hover {
+    background: var(--kde-accent-hover);
+    border-color: var(--kde-accent-hover);
+    box-shadow: 0 0 15px rgba(61, 174, 233, 0.3);
+  }
+
+  .fp-btn-secondary {
+    background: transparent;
+    color: var(--fp-text-secondary);
+    border-color: var(--kde-border);
+  }
+
+  .fp-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--kde-border-focus);
+    color: var(--fp-text-primary);
+  }
+
+  .fp-btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: var(--fs-xs, 12px);
+  }
+
+  .fp-btn .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  /* ===== METRICS ROW ===== */
+  .kde-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .fp-metric-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--kde-bg-card);
+    border: 1px solid var(--kde-border);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .fp-metric-card:hover {
+    border-color: var(--kde-border-focus);
+    box-shadow: var(--kde-glow);
+  }
+
+  .kde-metric-icon {
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 4px;
-    color: #64748b;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .dd-font-btn:hover {
-    color: #cbd5e1;
-    border-color: rgba(61, 174, 233, 0.3);
-  }
-
-  .dd-font-btn.active {
-    background: rgba(61, 174, 233, 0.2);
-    color: #3daee9;
-    border-color: rgba(61, 174, 233, 0.5);
-  }
-
-  .dd-refresh-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.85rem;
-    border-radius: 8px;
-    border: 1px solid rgba(61, 174, 233, 0.3);
-    background: rgba(61, 174, 233, 0.1);
-    color: #3daee9;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .dd-refresh-btn:hover {
-    background: rgba(61, 174, 233, 0.2);
-    border-color: #3daee9;
-  }
-
-  .dd-refresh-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  /* ===== STATUS CHIPS ===== */
-  .dd-status-row {
-    display: flex;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
-    flex-wrap: wrap;
-  }
-
-  .dd-chip {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.85rem;
     border-radius: 10px;
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(30, 35, 45, 0.7);
-    transition: all 0.2s ease;
   }
 
-  .dd-chip:hover {
-    border-color: rgba(255, 255, 255, 0.15);
+  .kde-metric-icon .material-symbols-outlined {
+    font-size: 24px;
   }
 
-  .dd-chip-blue { border-left: 3px solid #3daee9; }
-  .dd-chip-green { border-left: 3px solid #27ae60; }
-  .dd-chip-amber { border-left: 3px solid #d08770; }
+  .kde-metric-icon-blue {
+    background: rgba(61, 174, 233, 0.15);
+    color: var(--kde-accent);
+  }
 
-  .dd-chip-value {
-    font-family: 'JetBrains Mono', monospace;
+  .kde-metric-icon-green {
+    background: rgba(39, 174, 96, 0.15);
+    color: var(--kde-success);
+  }
+
+  .kde-metric-icon-amber {
+    background: rgba(208, 135, 112, 0.15);
+    color: var(--kde-warning);
+  }
+
+  .kde-metric-icon-purple {
+    background: rgba(155, 89, 182, 0.15);
+    color: #9b59b6;
+  }
+
+  .kde-metric-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .kde-metric-value {
+    font-size: var(--fs-h2, 20px);
     font-weight: 700;
-    color: #cbd5e1;
+    color: var(--fp-text-primary);
   }
 
-  /* ===== TABS ===== */
-  .dd-tabs {
-    display: flex;
-    gap: 0.15rem;
-    margin-bottom: 1.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    padding-bottom: 0;
-  }
-
-  .dd-tab {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.6rem 1.1rem;
-    font-weight: 600;
-    color: #64748b;
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    transition: all 0.2s ease;
+  .kde-metric-label {
+    color: var(--fp-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
-  .dd-tab:hover {
-    color: #cbd5e1;
+  /* ===== TABS ===== */
+  .fp-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+    padding: 0.25rem;
+    background: var(--kde-bg-secondary);
+    border: 1px solid var(--kde-border);
+    border-radius: 10px;
   }
 
-  .dd-tab.active {
-    color: #3daee9;
-    border-bottom-color: #3daee9;
+  .fp-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fp-text-secondary);
+    font-weight: 600;
+    font-size: var(--fs-label, 14px);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .fp-tab:hover {
+    color: var(--fp-text-primary);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .fp-tab.active {
+    background: var(--kde-accent);
+    color: #fff;
+  }
+
+  .fp-tab .material-symbols-outlined {
+    font-size: 18px;
   }
 
   /* ===== CONTENT ===== */
-  .dd-content {
+  .kde-content {
     flex: 1;
     overflow-y: auto;
   }
 
   /* ===== EMPTY STATE ===== */
-  .dd-empty {
+  .kde-empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 3.5rem 1rem;
-    gap: 0.75rem;
+    padding: 4rem 2rem;
+    gap: 1rem;
     text-align: center;
+    color: var(--fp-text-secondary);
   }
 
-  /* ===== DEPLOYMENT CARDS ===== */
-  .dd-card-grid {
+  .kde-empty-state .material-symbols-outlined {
+    color: var(--fp-text-muted);
+  }
+
+  /* ===== CARDS GRID ===== */
+  .fp-card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
     gap: 1rem;
   }
 
-  .dd-deploy-card {
-    background: rgba(23, 29, 35, 0.85);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(61, 174, 233, 0.15);
-    border-radius: 10px;
-    padding: 1.1rem 1.25rem;
+  .fp-card {
+    background: var(--kde-bg-card);
+    border: 1px solid var(--kde-border);
+    border-radius: 12px;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    cursor: pointer;
+    gap: 1rem;
     transition: all 0.2s ease;
   }
 
-  .dd-deploy-card:hover {
-    border-color: #3daee9;
-    box-shadow: 0 0 20px rgba(61, 174, 233, 0.08);
+  .fp-card-hover:hover {
+    border-color: var(--kde-border-focus);
+    box-shadow: var(--kde-glow);
+    cursor: pointer;
   }
 
-  .dd-deploy-card-header {
+  .fp-card-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
   }
 
-  .dd-deploy-name {
+  .fp-card-title {
     font-weight: 700;
-    color: #f1f5f9;
+    color: var(--fp-text-primary);
     line-height: 1.3;
   }
 
-  .dd-deploy-id {
-    color: #475569;
-    font-family: 'JetBrains Mono', monospace;
-    margin-top: 0.15rem;
+  .fp-card-subtitle {
+    color: var(--fp-text-muted);
+    margin-top: 0.25rem;
   }
 
-  .dd-deploy-status-badge {
+  /* ===== STATUS BADGES ===== */
+  .kde-status-badge {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.2rem 0.6rem;
+    padding: 0.25rem 0.75rem;
     border-radius: 999px;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -641,25 +674,31 @@
     flex-shrink: 0;
   }
 
-  .dd-deploy-status-badge.healthy {
-    background: rgba(39, 174, 96, 0.1);
-    border: 1px solid rgba(39, 174, 96, 0.3);
-    color: #27ae60;
+  .kde-status-success {
+    background: rgba(39, 174, 96, 0.15);
+    border: 1px solid rgba(39, 174, 96, 0.4);
+    color: var(--kde-success);
   }
 
-  .dd-deploy-status-badge.failed {
-    background: rgba(218, 68, 83, 0.1);
-    border: 1px solid rgba(218, 68, 83, 0.3);
-    color: #da4453;
+  .kde-status-error {
+    background: rgba(218, 68, 83, 0.15);
+    border: 1px solid rgba(218, 68, 83, 0.4);
+    color: var(--kde-error);
   }
 
-  .dd-deploy-status-badge.stopped {
-    background: rgba(100, 116, 139, 0.1);
-    border: 1px solid rgba(100, 116, 139, 0.3);
-    color: #64748b;
+  .kde-status-warning {
+    background: rgba(208, 135, 112, 0.15);
+    border: 1px solid rgba(208, 135, 112, 0.4);
+    color: var(--kde-warning);
   }
 
-  .dd-status-dot {
+  .kde-status-neutral {
+    background: rgba(127, 140, 141, 0.15);
+    border: 1px solid rgba(127, 140, 141, 0.4);
+    color: var(--fp-text-muted);
+  }
+
+  .kde-status-dot {
     display: inline-block;
     width: 8px;
     height: 8px;
@@ -667,164 +706,61 @@
     flex-shrink: 0;
   }
 
-  .dd-status-dot.online {
-    background: #27ae60;
+  .kde-status-dot.online {
+    background: var(--kde-success);
     box-shadow: 0 0 8px rgba(39, 174, 96, 0.6);
   }
 
-  .dd-status-dot.error {
-    background: #da4453;
+  .kde-status-dot.error {
+    background: var(--kde-error);
     box-shadow: 0 0 8px rgba(218, 68, 83, 0.6);
   }
 
-  .dd-status-dot.warning {
-    background: #d08770;
+  .kde-status-dot.warning {
+    background: var(--kde-warning);
     box-shadow: 0 0 8px rgba(208, 135, 112, 0.6);
   }
 
-  .dd-status-dot.offline {
-    background: #475569;
+  .kde-status-dot.offline {
+    background: var(--fp-text-muted);
   }
 
-  /* Card Metrics */
-  .dd-deploy-metrics {
+  /* ===== CARD DETAILS ===== */
+  .fp-card-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 
-  .dd-metric-box {
-    background: rgba(15, 20, 25, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 6px;
-    padding: 0.5rem 0.65rem;
+  .kde-detail-item {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.25rem;
   }
 
-  .dd-metric-label {
-    color: #64748b;
+  .kde-detail-label {
+    color: var(--fp-text-muted);
     text-transform: uppercase;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.08em;
   }
 
-  .dd-metric-value {
-    color: #f1f5f9;
-    font-family: 'JetBrains Mono', monospace;
+  .kde-detail-value {
+    color: var(--fp-text-primary);
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
     font-weight: 600;
   }
 
-  .dd-deploy-url {
-    color: #3daee9;
-    text-decoration: none;
-    word-break: break-all;
-    font-family: 'JetBrains Mono', monospace;
-    transition: color 0.15s ease;
-  }
-
-  .dd-deploy-url:hover {
-    color: #88c0d0;
-    text-decoration: underline;
-  }
-
-  .dd-deploy-time {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: #64748b;
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  /* Card Actions */
-  .dd-deploy-actions {
+  /* ===== CARD ACTIONS ===== */
+  .fp-card-actions {
     display: flex;
     gap: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--kde-border);
   }
 
-  .dd-action-btn {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 0.5rem 0.6rem;
-    border-radius: 6px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    border: 1px solid;
-    text-transform: uppercase;
-  }
-
-  .dd-action-deploy {
-    background: rgba(61, 174, 233, 0.08);
-    border-color: rgba(61, 174, 233, 0.3);
-    color: #3daee9;
-  }
-
-  .dd-action-deploy:hover {
-    background: rgba(61, 174, 233, 0.2);
-    border-color: #3daee9;
-  }
-
-  .dd-action-rollback {
-    background: rgba(218, 68, 83, 0.06);
-    border-color: rgba(218, 68, 83, 0.3);
-    color: #da4453;
-  }
-
-  .dd-action-rollback:hover {
-    background: rgba(218, 68, 83, 0.15);
-    border-color: #da4453;
-  }
-
-  .dd-action-configure {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #cbd5e1;
-  }
-
-  .dd-action-configure:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-
-  /* ===== ENVIRONMENT CARDS ===== */
-  .dd-env-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 1rem;
-  }
-
-  .dd-env-card {
-    background: rgba(23, 29, 35, 0.85);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    padding: 1.1rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    transition: all 0.2s ease;
-  }
-
-  .dd-env-card:hover {
-    border-color: #3daee9;
-    box-shadow: 0 0 20px rgba(61, 174, 233, 0.08);
-  }
-
-  .dd-env-card-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .dd-env-icon {
+  /* ===== ENV ICONS ===== */
+  .kde-env-icon {
     width: 40px;
     height: 40px;
     display: flex;
@@ -833,288 +769,244 @@
     border-radius: 8px;
   }
 
-  .dd-env-icon.prod {
-    background: rgba(39, 174, 96, 0.12);
-    color: #27ae60;
+  .kde-env-icon .material-symbols-outlined {
+    font-size: 20px;
   }
 
-  .dd-env-icon.staging {
-    background: rgba(208, 135, 112, 0.12);
-    color: #d08770;
+  .kde-env-prod {
+    background: rgba(39, 174, 96, 0.15);
+    color: var(--kde-success);
   }
 
-  .dd-env-icon.dev {
-    background: rgba(61, 174, 233, 0.12);
-    color: #3daee9;
+  .kde-env-staging {
+    background: rgba(208, 135, 112, 0.15);
+    color: var(--kde-warning);
   }
 
-  .dd-env-name {
-    font-weight: 700;
-    color: #f1f5f9;
-    text-transform: capitalize;
-    line-height: 1.3;
+  .kde-env-dev {
+    background: rgba(61, 174, 233, 0.15);
+    color: var(--kde-accent);
   }
 
-  .dd-env-url {
-    color: #64748b;
-    font-family: 'JetBrains Mono', monospace;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  .dd-env-health-badge {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    font-weight: 700;
-    flex-shrink: 0;
-    margin-left: auto;
-  }
-
-  .dd-env-health-badge.healthy {
-    background: rgba(39, 174, 96, 0.1);
-    border: 1px solid rgba(39, 174, 96, 0.3);
-    color: #27ae60;
-  }
-
-  .dd-env-health-badge.degraded {
-    background: rgba(208, 135, 112, 0.1);
-    border: 1px solid rgba(208, 135, 112, 0.3);
-    color: #d08770;
-  }
-
-  .dd-env-health-badge.unknown {
-    background: rgba(100, 116, 139, 0.1);
-    border: 1px solid rgba(100, 116, 139, 0.3);
-    color: #64748b;
-  }
-
-  .dd-env-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-  }
-
-  .dd-env-detail-item {
-    background: rgba(15, 20, 25, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 6px;
-    padding: 0.5rem 0.65rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  .dd-env-detail-label {
-    color: #64748b;
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  .dd-env-detail-value {
-    color: #cbd5e1;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 600;
-  }
-
-  .dd-env-actions {
-    display: flex;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  /* ===== LOG PANEL ===== */
-  .dd-log-panel {
-    background: rgba(15, 20, 25, 0.85);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(61, 174, 233, 0.2);
-    border-radius: 10px;
+  /* ===== PANEL (for logs) ===== */
+  .kde-panel {
+    background: var(--kde-bg-card);
+    border: 1px solid var(--kde-border);
+    border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
-  .dd-log-header {
+  .kde-panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.65rem 1rem;
-    background: rgba(23, 29, 35, 0.9);
-    border-bottom: 1px solid rgba(61, 174, 233, 0.15);
+    padding: 0.75rem 1rem;
+    background: var(--kde-bg-secondary);
+    border-bottom: 1px solid var(--kde-border);
   }
 
-  .dd-log-header-left {
+  .kde-panel-header-left {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
   }
 
-  .dd-log-header-right {
+  .kde-panel-header-right {
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .dd-log-live-dot {
+  .kde-live-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #3daee9;
-    animation: pulse-glow 2s ease-in-out infinite;
+    background: var(--kde-accent);
+    animation: kde-pulse 2s ease-in-out infinite;
   }
 
-  .dd-log-dots {
+  .kde-dot-row {
     display: flex;
     gap: 0.35rem;
   }
 
-  .dd-dot {
+  .kde-dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
   }
 
-  .dd-dot-red { background: rgba(218, 68, 83, 0.6); }
-  .dd-dot-yellow { background: rgba(235, 203, 139, 0.6); }
-  .dd-dot-green { background: rgba(39, 174, 96, 0.6); }
+  .kde-dot-red { background: rgba(218, 68, 83, 0.6); }
+  .kde-dot-yellow { background: rgba(208, 135, 112, 0.6); }
+  .kde-dot-green { background: rgba(39, 174, 96, 0.6); }
 
-  .dd-log-controls {
+  /* ===== PANEL CONTROLS ===== */
+  .kde-panel-controls {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.65rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--kde-border);
     flex-wrap: wrap;
   }
 
-  .dd-log-select {
-    background: rgba(15, 20, 25, 0.8);
-    color: #cbd5e1;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  .kde-select {
+    background: var(--fp-bg-base);
+    color: var(--fp-text-primary);
+    border: 1px solid var(--kde-border);
     border-radius: 6px;
-    padding: 0.4rem 0.65rem;
+    padding: 0.4rem 0.75rem;
     cursor: pointer;
     transition: border-color 0.15s ease;
   }
 
-  .dd-log-select:focus {
+  .kde-select:focus {
     outline: none;
-    border-color: #3daee9;
+    border-color: var(--kde-accent);
   }
 
-  .dd-log-autoscroll {
+  .kde-checkbox {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    color: #94a3b8;
+    color: var(--fp-text-secondary);
     cursor: pointer;
   }
 
-  .dd-log-autoscroll input {
-    accent-color: #3daee9;
+  .kde-checkbox input {
+    accent-color: var(--kde-accent);
   }
 
-  .dd-log-output {
-    padding: 0.85rem 1rem;
-    font-family: 'JetBrains Mono', monospace;
-    line-height: 1.65;
-    max-height: 420px;
+  /* ===== LOG OUTPUT ===== */
+  .kde-log-output {
+    padding: 1rem;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    line-height: 1.7;
+    max-height: 450px;
     overflow-y: auto;
     scrollbar-width: thin;
     background: rgba(0, 0, 0, 0.3);
     color: #a1efd3;
   }
 
-  .dd-log-output::-webkit-scrollbar {
+  .kde-log-output::-webkit-scrollbar {
     width: 4px;
   }
 
-  .dd-log-output::-webkit-scrollbar-thumb {
-    background: #3daee9;
+  .kde-log-output::-webkit-scrollbar-thumb {
+    background: var(--kde-accent);
     border-radius: 2px;
   }
 
-  .dd-log-line {
+  .kde-log-empty {
+    color: var(--fp-text-muted);
+    font-style: italic;
+    padding: 1rem;
+  }
+
+  .kde-log-line {
     padding: 0.1rem 0;
   }
 
-  .dd-log-ts {
-    color: #475569;
+  .kde-log-ts {
+    color: var(--fp-text-muted);
   }
 
-  .dd-log-deploy {
-    color: #3daee9;
+  .kde-log-deploy {
+    color: var(--kde-accent);
     font-weight: 600;
   }
 
-  .dd-log-env {
-    color: #d08770;
+  .kde-log-env {
+    color: var(--kde-warning);
     font-weight: 500;
   }
 
-  .dd-log-msg {
-    color: #cbd5e1;
+  .kde-log-msg {
+    color: var(--fp-text-secondary);
   }
 
   /* ===== ERROR CARD ===== */
-  .dd-error-card {
-    background: rgba(218, 68, 83, 0.06);
-    border: 1px solid rgba(218, 68, 83, 0.35);
-    border-radius: 10px;
+  .kde-error-card {
+    background: rgba(218, 68, 83, 0.1);
+    border: 1px solid rgba(218, 68, 83, 0.4);
+    border-radius: 12px;
     padding: 1rem 1.25rem;
     margin-top: 1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
-  .dd-error-header {
+  .kde-error-header {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #da4453;
+    color: var(--kde-error);
     font-weight: 700;
   }
 
-  .dd-error-msg {
-    color: #94a3b8;
-    font-family: 'JetBrains Mono', monospace;
+  .kde-error-msg {
+    color: var(--fp-text-muted);
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  /* ===== DASHBOARD CONTAINER ===== */
+  .deploy-dashboard {
+    padding: 1.5rem;
+    min-height: 100vh;
+    background: var(--fp-bg-base);
   }
 
   /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .kde-metrics-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
   @media (max-width: 768px) {
-    .dd-header {
+    .fp-header {
       flex-direction: column;
-      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem;
     }
 
-    .dd-header-right {
+    .fp-header-right {
       width: 100%;
-      justify-content: space-between;
+      justify-content: center;
     }
 
-    .dd-card-grid,
-    .dd-env-grid {
+    .kde-metrics-row {
       grid-template-columns: 1fr;
     }
 
-    .dd-tabs {
+    .fp-card-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .fp-tabs {
       overflow-x: auto;
       scrollbar-width: none;
     }
 
-    .dd-tabs::-webkit-scrollbar {
+    .fp-tabs::-webkit-scrollbar {
       display: none;
     }
 
-    .dd-deploy-metrics {
+    .fp-card-details {
       grid-template-columns: 1fr;
+    }
+
+    .kde-panel-controls {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .kde-select {
+      width: 100%;
     }
   }
 </style>

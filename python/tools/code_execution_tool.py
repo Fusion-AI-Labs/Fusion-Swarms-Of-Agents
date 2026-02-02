@@ -22,7 +22,7 @@ CODE_EXEC_TIMEOUTS: dict[str, int] = {
 
 # Timeouts for output runtime.
 OUTPUT_TIMEOUTS: dict[str, int] = {
-    "first_output_timeout": 90,
+    "first_output_timeout": 320,
     "between_output_timeout": 45,
     "max_exec_timeout": 300,
     "dialog_timeout": 5,

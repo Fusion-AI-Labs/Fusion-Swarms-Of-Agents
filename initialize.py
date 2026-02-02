@@ -140,6 +140,27 @@ def initialize_preload():
     import preload
     return defer.DeferredTask().start_task(preload.preload)
 
+def initialize_swarm_mcp():
+    """Register Ollama MCP tools and universal provider bridge in the MCP Hub."""
+    async def _init_swarm_mcp():
+        try:
+            from python.mcp_hub.ollama_mcp_server import register_ollama_mcp
+            register_ollama_mcp()
+        except Exception as e:
+            PrintStyle().debug(f"Ollama MCP registration: {e}")
+        try:
+            from python.mcp_hub.provider_mcp_bridge import register_provider_bridge_mcp
+            register_provider_bridge_mcp()
+        except Exception as e:
+            PrintStyle().debug(f"Provider bridge MCP registration: {e}")
+        # Initialize SwarmStorage singleton
+        try:
+            from python.swarms.storage import SwarmStorage
+            SwarmStorage.get_instance()
+        except Exception as e:
+            PrintStyle().debug(f"SwarmStorage init: {e}")
+    return defer.DeferredTask("SwarmMCP").start_task(_init_swarm_mcp)
+
 
 def _args_override(config):
     # update config with runtime args

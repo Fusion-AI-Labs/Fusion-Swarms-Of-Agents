@@ -87,16 +87,32 @@
       flex-direction: column;
       min-height: 0;
       /* Critical for allowing flex children to shrink */
-      overflow: hidden;
+      overflow-y: auto;
       justify-content: space-between;
       margin-top: 4rem;
       padding: var(--spacing-md) var(--spacing-md) 0 var(--spacing-md);
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      /* Transparent scrollbar */
+      scrollbar-width: thin;
+      scrollbar-color: rgba(91, 138, 245, 0.25) transparent;
     }
 
     .left-panel-top::-webkit-scrollbar {
-      width: 0px;
+      width: 6px;
+    }
+
+    .left-panel-top::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .left-panel-top::-webkit-scrollbar-thumb {
+      background: rgba(91, 138, 245, 0.25);
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background-clip: padding-box;
+    }
+
+    .left-panel-top::-webkit-scrollbar-thumb:hover {
+      background: rgba(91, 138, 245, 0.45);
     }
 
     .left-panel-bottom {

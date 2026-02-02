@@ -166,6 +166,179 @@ const model = {
     }
     await window.openModal("settings/settings.html");
   },
+
+  // ============================================================================
+  // RULES MANAGEMENT
+  // ============================================================================
+  async fetchRules() {
+    try {
+      const response = await API.callJsonApi("/api/settings/rules", null, "GET");
+      return Array.isArray(response) ? response : (response.rules || []);
+    } catch (e) {
+      console.error("Failed to fetch rules:", e);
+      return [];
+    }
+  },
+
+  async saveRule(rule) {
+    const url = rule.id ? `/api/settings/rules/${rule.id}` : "/api/settings/rules";
+    const method = rule.id ? "PUT" : "POST";
+    return await API.callJsonApi(url, rule, method);
+  },
+
+  async deleteRule(id) {
+    return await API.callJsonApi(`/api/settings/rules/${id}`, null, "DELETE");
+  },
+
+  // ============================================================================
+  // HOOKS MANAGEMENT
+  // ============================================================================
+  async fetchHooks() {
+    try {
+      const response = await API.callJsonApi("/api/settings/hooks", null, "GET");
+      return Array.isArray(response) ? response : (response.hooks || []);
+    } catch (e) {
+      console.error("Failed to fetch hooks:", e);
+      return [];
+    }
+  },
+
+  async saveHook(hook) {
+    const url = hook.id ? `/api/settings/hooks/${hook.id}` : "/api/settings/hooks";
+    const method = hook.id ? "PUT" : "POST";
+    return await API.callJsonApi(url, hook, method);
+  },
+
+  async deleteHook(id) {
+    return await API.callJsonApi(`/api/settings/hooks/${id}`, null, "DELETE");
+  },
+
+  async testHook(id) {
+    return await API.callJsonApi(`/api/settings/hooks/${id}/test`, null, "POST");
+  },
+
+  // ============================================================================
+  // SKILLS MANAGEMENT
+  // ============================================================================
+  async fetchSkills() {
+    try {
+      const response = await API.callJsonApi("/api/settings/skills", null, "GET");
+      return Array.isArray(response) ? response : (response.skills || []);
+    } catch (e) {
+      console.error("Failed to fetch skills:", e);
+      return [];
+    }
+  },
+
+  async toggleSkill(name, enabled) {
+    return await API.callJsonApi(`/api/settings/skills/${name}/toggle`, { enabled }, "POST");
+  },
+
+  async saveSkill(skill) {
+    return await API.callJsonApi(`/api/settings/skills/${skill.name}`, skill, "PUT");
+  },
+
+  // ============================================================================
+  // EXECUTION MODES
+  // ============================================================================
+  async fetchExecutionModes() {
+    try {
+      const response = await API.callJsonApi("/api/settings/modes", null, "GET");
+      return Array.isArray(response) ? response : (response.modes || []);
+    } catch (e) {
+      console.error("Failed to fetch execution modes:", e);
+      return [];
+    }
+  },
+
+  async setExecutionMode(mode) {
+    return await API.callJsonApi("/api/settings/modes/active", { mode }, "PUT");
+  },
+
+  async saveModeConfig(modeName, config) {
+    return await API.callJsonApi(`/api/settings/modes/${modeName}`, config, "PUT");
+  },
+
+  // ============================================================================
+  // VERIFICATION CONFIG
+  // ============================================================================
+  async fetchVerificationConfig() {
+    try {
+      return await API.callJsonApi("/api/settings/verification", null, "GET");
+    } catch (e) {
+      console.error("Failed to fetch verification config:", e);
+      return null;
+    }
+  },
+
+  async updateVerification(config) {
+    return await API.callJsonApi("/api/settings/verification", config, "PUT");
+  },
+
+  // ============================================================================
+  // CACHE CONFIG
+  // ============================================================================
+  async fetchCacheConfig() {
+    try {
+      return await API.callJsonApi("/api/settings/cache", null, "GET");
+    } catch (e) {
+      console.error("Failed to fetch cache config:", e);
+      return null;
+    }
+  },
+
+  async updateCache(config) {
+    return await API.callJsonApi("/api/settings/cache", config, "PUT");
+  },
+
+  async clearCache() {
+    return await API.callJsonApi("/api/settings/cache/clear", null, "POST");
+  },
+
+  // ============================================================================
+  // VECTOR CONFIG
+  // ============================================================================
+  async fetchVectorConfig() {
+    try {
+      return await API.callJsonApi("/api/settings/vector", null, "GET");
+    } catch (e) {
+      console.error("Failed to fetch vector config:", e);
+      return null;
+    }
+  },
+
+  async updateVector(config) {
+    return await API.callJsonApi("/api/settings/vector", config, "PUT");
+  },
+
+  async reindexVector() {
+    return await API.callJsonApi("/api/settings/vector/reindex", null, "POST");
+  },
+
+  // ============================================================================
+  // BACKUP/RESTORE
+  // ============================================================================
+  async fetchBackups() {
+    try {
+      const response = await API.callJsonApi("/api/settings/backups", null, "GET");
+      return Array.isArray(response) ? response : (response.backups || []);
+    } catch (e) {
+      console.error("Failed to fetch backups:", e);
+      return [];
+    }
+  },
+
+  async createBackup() {
+    return await API.callJsonApi("/api/settings/backups/create", null, "POST");
+  },
+
+  async restoreBackup(backupId) {
+    return await API.callJsonApi(`/api/settings/backups/${backupId}/restore`, null, "POST");
+  },
+
+  async deleteBackup(backupId) {
+    return await API.callJsonApi(`/api/settings/backups/${backupId}`, null, "DELETE");
+  },
 };
 
 const store = createStore("settingsStore", model);

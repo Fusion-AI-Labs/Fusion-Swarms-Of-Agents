@@ -500,7 +500,7 @@ class LiteLLMChatWrapper(SimpleChatModel):
         # Prepare call kwargs and retry config (strip A0-only params before calling LiteLLM)
         call_kwargs: dict[str, Any] = {**self.kwargs, **kwargs}
         max_retries: int = int(call_kwargs.pop("a0_retry_attempts", 2))
-        retry_delay_s: float = float(call_kwargs.pop("a0_retry_delay_seconds", 1.5))
+        retry_delay_s: float = float(call_kwargs.pop("a0_retry_delay_seconds", 0.5))
         stream = reasoning_callback is not None or response_callback is not None or tokens_callback is not None
 
         # results
@@ -899,6 +899,15 @@ def _adjust_call_args(provider_name: str, model_name: str, kwargs: dict):
     # remap other to openai for litellm
     if provider_name == "other":
         provider_name = "openai"
+
+    # Moonshot AI optimizations for faster responses
+    if provider_name == "moonshot":
+        # Increase retries for reliability
+        kwargs.setdefault("num_retries", 5)
+        kwargs.setdefault("timeout", 60)
+        # Optimize temperature for faster, more focused responses
+        if "temperature" not in kwargs:
+            kwargs["temperature"] = 0.3  # Lower temperature = faster, more deterministic
 
     return provider_name, model_name, kwargs
 

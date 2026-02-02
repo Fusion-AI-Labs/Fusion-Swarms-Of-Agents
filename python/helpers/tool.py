@@ -1,17 +1,12 @@
 from abc import abstractmethod
-from dataclasses import dataclass
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
-from agent import Agent, LoopData
+from python.helpers.types import Response, LoopData
 from python.helpers.print_style import PrintStyle
 from python.helpers.strings import sanitize_string
 
-
-@dataclass
-class Response:
-    message:str
-    break_loop: bool
-    additional: dict[str, Any] | None = None
+if TYPE_CHECKING:
+    from agent import Agent
 
 class Tool:
 

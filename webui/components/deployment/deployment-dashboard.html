@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deployment Dashboard</title>
+  
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  
+  <!-- Desktop Pro Theme CSS -->
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+</head>
+
+<body>
+  <div class="dp-app" x-data x-init="$store.deploymentStore.init()">
+    
+    <!-- ========== HEADER ========== -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">rocket_launch</span>
+        <h1 class="dp-header-title">Deployment Dashboard</h1>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-primary" @click="$store.deploymentStore.createDeployment()">
+          <span class="material-symbols-outlined">add</span>
+          New Deployment
+        </button>
+      </div>
+    </header>
+
+    <!-- ========== CONTENT ========== -->
+    <div class="dp-content">
+      
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">route</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Active Pipelines</div>
+            <div class="dp-stat-value" x-text="$store.deploymentStore.stats.activePipelines || 0">0</div>
+          </div>
+        </div>
+
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">cloud_done</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Deployed Services</div>
+            <div class="dp-stat-value" x-text="$store.deploymentStore.stats.deployedServices || 0">0</div>
+          </div>
+        </div>
+
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: var(--dp-text-warning);">
+            <span class="material-symbols-outlined">timer</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Uptime</div>
+            <div class="dp-stat-value" x-text="$store.deploymentStore.stats.uptime || '99.9%'">99.9%</div>
+          </div>
+        </div>
+
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="color: var(--dp-text-secondary);">
+            <span class="material-symbols-outlined">history</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Last Deploy</div>
+            <div class="dp-stat-value" x-text="$store.deploymentStore.stats.lastDeploy || '2m ago'">2m ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="dp-tabs">
+        <button class="dp-tab" 
+          :class="$store.deploymentStore.activeTab === 'pipelines' ? 'active' : ''"
+          @click="$store.deploymentStore.setTab('pipelines')">
+          <span class="material-symbols-outlined">account_tree</span>
+          Pipelines
+        </button>
+        <button class="dp-tab"
+          :class="$store.deploymentStore.activeTab === 'services' ? 'active' : ''"
+          @click="$store.deploymentStore.setTab('services')">
+          <span class="material-symbols-outlined">dns</span>
+          Services
+        </button>
+        <button class="dp-tab"
+          :class="$store.deploymentStore.activeTab === 'history' ? 'active' : ''"
+          @click="$store.deploymentStore.setTab('history')">
+          <span class="material-symbols-outlined">history</span>
+          History
+        </button>
+        <button class="dp-tab"
+          :class="$store.deploymentStore.activeTab === 'settings' ? 'active' : ''"
+          @click="$store.deploymentStore.setTab('settings')">
+          <span class="material-symbols-outlined">settings</span>
+          Settings
+        </button>
+      </div>
+
+      <!-- Pipelines Tab -->
+      <template x-if="$store.deploymentStore.activeTab === 'pipelines'">
+        <div>
+          <!-- Empty State -->
+          <template x-if="$store.deploymentStore.pipelines.length === 0 && !$store.deploymentStore.loading">
+            <div class="dp-empty">
+              <div class="dp-empty-icon">
+                <span class="material-symbols-outlined">account_tree</span>
+              </div>
+              <div class="dp-empty-title">No Pipelines Found</div>
+              <div class="dp-empty-desc">Create your first deployment pipeline to get started.</div>
+              <button class="dp-btn dp-btn-primary" @click="$store.deploymentStore.createPipeline()">
+                <span class="material-symbols-outlined">add</span>
+                Create Pipeline
+              </button>
+            </div>
+          </template>
+
+          <!-- Pipeline Cards Grid -->
+          <div class="dp-content-grid">
+            <template x-for="pipeline in $store.deploymentStore.pipelines" :key="pipeline.id">
+              <div class="dp-card">
+                <!-- Card Header -->
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined">account_tree</span>
+                    <span x-text="pipeline.name">Pipeline Name</span>
+                  </div>
+                  <span class="dp-badge" 
+                    :class="{
+                      'dp-badge-success': pipeline.status === 'success' || pipeline.status === 'passed',
+                      'dp-badge-danger': pipeline.status === 'failed' || pipeline.status === 'error',
+                      'dp-badge-warning': pipeline.status === 'running' || pipeline.status === 'pending',
+                      'dp-badge-info': pipeline.status === 'building'
+                    }">
+                    <span class="material-symbols-outlined" style="font-size: 12px;"
+                      x-text="pipeline.status === 'success' || pipeline.status === 'passed' ? 'check_circle' : 
+                             (pipeline.status === 'failed' || pipeline.status === 'error' ? 'error' : 
+                             (pipeline.status === 'running' ? 'pending' : 'schedule'))">schedule</span>
+                    <span x-text="pipeline.status ? pipeline.status.toUpperCase() : 'UNKNOWN'">UNKNOWN</span>
+                  </span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="dp-card-body">
+                  <!-- Progress Bar for Running Builds -->
+                  <template x-if="pipeline.status === 'running' || pipeline.status === 'building'">
+                    <div class="dp-mb-3">
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Build Progress</span>
+                        <span style="font-size: var(--dp-font-xs); color: var(--dp-text-accent);" x-text="(pipeline.progress || 0) + '%'">0%</span>
+                      </div>
+                      <div style="background: var(--dp-bg-elevated); border-radius: 4px; height: 6px; overflow: hidden;">
+                        <div style="background: var(--dp-accent-primary); height: 100%; border-radius: 4px; transition: width 0.3s ease;"
+                          :style="'width: ' + (pipeline.progress || 0) + '%'"></div>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- Branch & Commit Info -->
+                  <div style="display: flex; gap: var(--dp-space-4); margin-bottom: var(--dp-space-3);">
+                    <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
+                      <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">fork_right</span>
+                      <span class="dp-font-mono" style="font-size: var(--dp-font-sm); color: var(--dp-text-secondary);" x-text="pipeline.branch || 'main'">main</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
+                      <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">commit</span>
+                      <span class="dp-font-mono" style="font-size: var(--dp-font-sm); color: var(--dp-text-secondary);" x-text="(pipeline.commit || 'abc1234').substring(0, 7)">abc1234</span>
+                    </div>
+                  </div>
+
+                  <!-- Last Run Info -->
+                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">
+                    Last run: <span x-text="pipeline.lastRun ? new Date(pipeline.lastRun).toLocaleString() : 'Never'">Never</span>
+                  </div>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="dp-card-footer">
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.deploymentStore.configurePipeline(pipeline.id)">
+                    <span class="material-symbols-outlined">settings</span>
+                    Configure
+                  </button>
+                  <button class="dp-btn dp-btn-primary dp-btn-sm" 
+                    @click="$store.deploymentStore.runPipeline(pipeline.id)"
+                    :disabled="pipeline.status === 'running'">
+                    <span class="material-symbols-outlined" x-show="pipeline.status !== 'running'">play_arrow</span>
+                    <span class="dp-spinner" x-show="pipeline.status === 'running'"></span>
+                    <span x-text="pipeline.status === 'running' ? 'Running...' : 'Run'">Run</span>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- Services Tab -->
+      <template x-if="$store.deploymentStore.activeTab === 'services'">
+        <div>
+          <!-- Services Status Grid -->
+          <div class="dp-grid dp-grid-3">
+            <template x-for="service in $store.deploymentStore.services" :key="service.id">
+              <div class="dp-card">
+                <div class="dp-card-header">
+                  <div class="dp-card-title">
+                    <span class="material-symbols-outlined">cloud</span>
+                    <span x-text="service.name">Service Name</span>
+                  </div>
+                  <span class="dp-status">
+                    <span class="dp-status-dot" 
+                      :class="{
+                        'online': service.status === 'healthy' || service.status === 'running',
+                        'warning': service.status === 'degraded' || service.status === 'warning',
+                        'error': service.status === 'error' || service.status === 'down',
+                        'offline': service.status === 'stopped' || !service.status
+                      }"></span>
+                    <span style="font-size: var(--dp-font-sm); color: var(--dp-text-secondary);" 
+                      x-text="service.status ? service.status.charAt(0).toUpperCase() + service.status.slice(1) : 'Unknown'">Unknown</span>
+                  </span>
+                </div>
+                <div class="dp-card-body">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--dp-space-3);">
+                    <div>
+                      <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase;">Version</div>
+                      <div class="dp-font-mono" style="font-size: var(--dp-font-sm); color: var(--dp-text-primary);" x-text="service.version || 'v1.0.0'">v1.0.0</div>
+                    </div>
+                    <div>
+                      <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase;">Instances</div>
+                      <div style="font-size: var(--dp-font-sm); color: var(--dp-text-primary);" x-text="service.instances || '1/1'">1/1</div>
+                    </div>
+                    <div>
+                      <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase;">Region</div>
+                      <div style="font-size: var(--dp-font-sm); color: var(--dp-text-primary);" x-text="service.region || 'us-east'">us-east</div>
+                    </div>
+                    <div>
+                      <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase;">Uptime</div>
+                      <div style="font-size: var(--dp-font-sm); color: var(--dp-text-primary);" x-text="service.uptime || '99.9%'">99.9%</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="dp-card-footer">
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.deploymentStore.viewLogs(service.id)">
+                    <span class="material-symbols-outlined">article</span>
+                    Logs
+                  </button>
+                  <button class="dp-btn dp-btn-secondary dp-btn-sm" @click="$store.deploymentStore.restartService(service.id)">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Restart
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Empty State for Services -->
+          <template x-if="$store.deploymentStore.services.length === 0 && !$store.deploymentStore.loading">
+            <div class="dp-empty">
+              <div class="dp-empty-icon">
+                <span class="material-symbols-outlined">dns</span>
+              </div>
+              <div class="dp-empty-title">No Services Deployed</div>
+              <div class="dp-empty-desc">Deploy a service to see it here.</div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- History Tab -->
+      <template x-if="$store.deploymentStore.activeTab === 'history'">
+        <div>
+          <div class="dp-table-container">
+            <table class="dp-table">
+              <thead>
+                <tr>
+                  <th>Pipeline</th>
+                  <th>Status</th>
+                  <th>Branch</th>
+                  <th>Commit</th>
+                  <th>Duration</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="run in $store.deploymentStore.history" :key="run.id">
+                  <tr>
+                    <td>
+                      <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
+                        <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">account_tree</span>
+                        <span x-text="run.pipelineName">Pipeline</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="dp-badge" 
+                        :class="{
+                          'dp-badge-success': run.status === 'success',
+                          'dp-badge-danger': run.status === 'failed',
+                          'dp-badge-warning': run.status === 'running'
+                        }">
+                        <span x-text="run.status ? run.status.toUpperCase() : 'UNKNOWN'">SUCCESS</span>
+                      </span>
+                    </td>
+                    <td class="dp-font-mono" x-text="run.branch || 'main'">main</td>
+                    <td class="dp-font-mono" x-text="(run.commit || '').substring(0, 7)">abc1234</td>
+                    <td x-text="run.duration || '2m 34s'">2m 34s</td>
+                    <td x-text="run.timestamp ? new Date(run.timestamp).toLocaleString() : '-'">-</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State for History -->
+          <template x-if="$store.deploymentStore.history.length === 0 && !$store.deploymentStore.loading">
+            <div class="dp-empty">
+              <div class="dp-empty-icon">
+                <span class="material-symbols-outlined">history</span>
+              </div>
+              <div class="dp-empty-title">No Deployment History</div>
+              <div class="dp-empty-desc">Run a pipeline to see the history here.</div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- Settings Tab -->
+      <template x-if="$store.deploymentStore.activeTab === 'settings'">
+        <div class="dp-card">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
+              <span class="material-symbols-outlined">settings</span>
+              Deployment Settings
+            </div>
+          </div>
+          <div class="dp-card-body">
+            <div style="display: grid; gap: var(--dp-space-4); max-width: 600px;">
+              <div>
+                <label class="dp-label">Default Environment</label>
+                <select class="dp-input" x-model="$store.deploymentStore.settings.defaultEnv">
+                  <option value="development">Development</option>
+                  <option value="staging">Staging</option>
+                  <option value="production">Production</option>
+                </select>
+              </div>
+              <div>
+                <label class="dp-label">Auto-deploy on Push</label>
+                <div class="dp-toggle" 
+                  :class="$store.deploymentStore.settings.autoDeploy ? 'active' : ''"
+                  @click="$store.deploymentStore.settings.autoDeploy = !$store.deploymentStore.settings.autoDeploy">
+                  <div class="dp-toggle-thumb"></div>
+                </div>
+              </div>
+              <div>
+                <label class="dp-label">Webhook URL</label>
+                <input type="text" class="dp-input" x-model="$store.deploymentStore.settings.webhookUrl" placeholder="https://api.example.com/webhook">
+              </div>
+            </div>
+          </div>
+          <div class="dp-card-footer">
+            <button class="dp-btn dp-btn-primary" @click="$store.deploymentStore.saveSettings()">
+              <span class="material-symbols-outlined">save</span>
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- Error Display -->
+      <template x-if="$store.deploymentStore.error">
+        <div class="dp-card" style="margin-top: var(--dp-space-4); border-color: var(--dp-accent-danger);">
+          <div class="dp-card-header">
+            <div class="dp-card-title" style="color: var(--dp-text-danger);">
+              <span class="material-symbols-outlined">error</span>
+              Error
+            </div>
+          </div>
+          <div class="dp-card-body">
+            <p x-text="$store.deploymentStore.error" style="color: var(--dp-text-secondary);"></p>
+          </div>
+        </div>
+      </template>
+
+    </div>
+  </div>
+
+  <!-- Alpine.js and Store -->
+  <script type="module">
+    import Alpine from 'https://unpkg.com/alpinejs@3.x.x/dist/module.esm.js';
+    
+    // Deployment Store
+    Alpine.store('deploymentStore', {
+      loading: false,
+      error: null,
+      activeTab: 'pipelines',
+      
+      stats: {
+        activePipelines: 3,
+        deployedServices: 5,
+        uptime: '99.9%',
+        lastDeploy: '2m ago'
+      },
+      
+      pipelines: [],
+      services: [],
+      history: [],
+      
+      settings: {
+        defaultEnv: 'staging',
+        autoDeploy: false,
+        webhookUrl: ''
+      },
+      
+      async init() {
+        this.loading = true;
+        try {
+          // Load initial data
+          await this.loadData();
+        } catch (err) {
+          this.error = err.message;
+        } finally {
+          this.loading = false;
+        }
+      },
+      
+      async loadData() {
+        // Mock data - replace with actual API calls
+        this.pipelines = [
+          { id: 1, name: 'API Service', status: 'success', branch: 'main', commit: 'abc1234def', progress: 100, lastRun: new Date().toISOString() },
+          { id: 2, name: 'Web Frontend', status: 'running', branch: 'feature/auth', commit: 'def5678ghi', progress: 65, lastRun: new Date().toISOString() },
+          { id: 3, name: 'Worker Queue', status: 'failed', branch: 'main', commit: 'ghi9012jkl', progress: 0, lastRun: new Date(Date.now() - 86400000).toISOString() },
+          { id: 4, name: 'Database Migrations', status: 'pending', branch: 'release/v2.0', commit: 'jkl3456mno', progress: 0, lastRun: null }
+        ];
+        
+        this.services = [
+          { id: 1, name: 'api-prod', status: 'healthy', version: 'v2.1.0', instances: '3/3', region: 'us-east', uptime: '99.99%' },
+          { id: 2, name: 'web-prod', status: 'healthy', version: 'v2.1.0', instances: '2/2', region: 'us-east', uptime: '99.95%' },
+          { id: 3, name: 'worker-prod', status: 'degraded', version: 'v2.0.9', instances: '2/3', region: 'eu-west', uptime: '98.5%' },
+          { id: 4, name: 'cache-redis', status: 'healthy', version: '7.0.12', instances: '1/1', region: 'us-east', uptime: '100%' },
+          { id: 5, name: 'db-primary', status: 'healthy', version: '15.4', instances: '1/1', region: 'us-east', uptime: '99.99%' }
+        ];
+        
+        this.history = [
+          { id: 1, pipelineName: 'API Service', status: 'success', branch: 'main', commit: 'abc1234def', duration: '2m 34s', timestamp: new Date().toISOString() },
+          { id: 2, pipelineName: 'Web Frontend', status: 'success', branch: 'main', commit: 'abc1234def', duration: '3m 12s', timestamp: new Date(Date.now() - 3600000).toISOString() },
+          { id: 3, pipelineName: 'Worker Queue', status: 'failed', branch: 'main', commit: 'ghi9012jkl', duration: '45s', timestamp: new Date(Date.now() - 86400000).toISOString() },
+          { id: 4, pipelineName: 'API Service', status: 'success', branch: 'hotfix/memory', commit: 'mno7890pqr', duration: '2m 10s', timestamp: new Date(Date.now() - 172800000).toISOString() }
+        ];
+      },
+      
+      setTab(tab) {
+        this.activeTab = tab;
+      },
+      
+      async runPipeline(id) {
+        const pipeline = this.pipelines.find(p => p.id === id);
+        if (pipeline) {
+          pipeline.status = 'running';
+          pipeline.progress = 0;
+          
+          // Simulate progress
+          const interval = setInterval(() => {
+            pipeline.progress += 10;
+            if (pipeline.progress >= 100) {
+              clearInterval(interval);
+              pipeline.status = Math.random() > 0.2 ? 'success' : 'failed';
+              pipeline.lastRun = new Date().toISOString();
+            }
+          }, 500);
+        }
+      },
+      
+      configurePipeline(id) {
+        console.log('Configure pipeline:', id);
+      },
+      
+      createPipeline() {
+        console.log('Create new pipeline');
+      },
+      
+      createDeployment() {
+        console.log('Create new deployment');
+      },
+      
+      async restartService(id) {
+        const service = this.services.find(s => s.id === id);
+        if (service) {
+          service.status = 'restarting';
+          setTimeout(() => {
+            service.status = 'healthy';
+          }, 2000);
+        }
+      },
+      
+      viewLogs(id) {
+        this.setTab('logs');
+      },
+      
+      saveSettings() {
+        console.log('Saving settings:', this.settings);
+      }
+    });
+    
+    Alpine.start();
+  </script>
+</body>
+</html>

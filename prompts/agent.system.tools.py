@@ -16,7 +16,12 @@ class BuidToolsPrompt(VariablesPlugin):
                 folders.append(files.get_abs_path(backup_dir))
 
         # collect only essential tool instruction files for local models
-        essential_tools = ["agent.system.tool.response.md", "agent.system.tool.code_exe.md"]
+        essential_tools = [
+            "agent.system.tool.response.md",
+            "agent.system.tool.code_exe.md",
+            "agent.system.tool.swarm_orchestrate.md",
+            "agent.system.tool.swarm_status.md",
+        ]
         prompt_files = files.get_unique_filenames_in_dirs(folders, "agent.system.tool.*.md")
         # filter only essential ones to avoid prompt bloat
         prompt_files = [f for f in prompt_files if os.path.basename(f) in essential_tools]

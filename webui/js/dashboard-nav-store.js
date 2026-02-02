@@ -28,6 +28,7 @@ const model = {
     chatarchive:{ icon: "inventory_2",      label: "Chat Archive",   group: "infra" },
     uigen:      { icon: "palette",          label: "UI Gen",         group: "gen" },
     stitch:     { icon: "design_services",   label: "Stitch",         group: "auto" },
+    swarms:     { icon: "hive",             label: "Swarms",         group: "auto" },
     settings:   { icon: "settings",         label: "Settings",       group: "infra" },
   },
 
@@ -93,6 +94,7 @@ const model = {
       chatarchive:"chat-archive/chat-archive-dashboard.html",
       uigen:      "ui-gen/ui-gen-dashboard.html",
       stitch:     "stitch/stitch-dashboard.html",
+      swarms:     "swarms/swarms-dashboard.html",
       settings:   "settings/settings-dashboard.html",
     };
     return map[pageId] || null;

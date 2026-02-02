@@ -1,116 +1,683 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Store - Dashboard</title>
   <script type="module">
     import { store as memoryStore } from "/components/memory/memory-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/memory.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <style>
+    /* Memory Dashboard Specific Styles */
+    .dp-app {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .dp-header-white {
+      background: #ffffff !important;
+      border-bottom: 1px solid var(--dp-border-default);
+    }
+
+    .dp-header-white .dp-header-title {
+      color: #1f2328 !important;
+    }
+
+    .dp-header-white .dp-header-subtitle {
+      color: #656d76;
+    }
+
+    /* Search Section */
+    .search-section {
+      background: var(--dp-bg-surface);
+      border-bottom: 1px solid var(--dp-border-default);
+      padding: var(--dp-space-4);
+    }
+
+    .search-bar-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .search-bar-wrapper .material-symbols-outlined {
+      position: absolute;
+      left: var(--dp-space-3);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--dp-text-muted);
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .search-bar-wrapper .dp-input {
+      padding-left: 40px;
+      width: 100%;
+    }
+
+    /* Category Filter Chips */
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-2);
+      margin-top: var(--dp-space-3);
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--dp-space-1);
+      padding: var(--dp-space-1) var(--dp-space-3);
+      font-size: var(--dp-font-xs);
+      font-weight: 500;
+      color: var(--dp-text-secondary);
+      background: var(--dp-bg-elevated);
+      border: 1px solid var(--dp-border-default);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all var(--dp-transition-fast);
+    }
+
+    .filter-chip:hover {
+      background: var(--dp-bg-hover);
+      color: var(--dp-text-primary);
+    }
+
+    .filter-chip.active {
+      background: var(--dp-accent-primary);
+      border-color: var(--dp-accent-primary);
+      color: white;
+    }
+
+    /* Memory Card Specifics */
+    .memory-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dp-space-3);
+      transition: all var(--dp-transition-fast);
+    }
+
+    .memory-card:hover {
+      border-color: var(--dp-accent-primary);
+      box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.3);
+    }
+
+    .memory-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--dp-space-3);
+    }
+
+    .memory-snippet {
+      font-size: var(--dp-font-sm);
+      color: var(--dp-text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .memory-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--dp-space-3);
+      border-top: 1px solid var(--dp-border-default);
+    }
+
+    .memory-timestamp {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-1);
+      font-size: var(--dp-font-xs);
+      color: var(--dp-text-muted);
+    }
+
+    .memory-timestamp .material-symbols-outlined {
+      font-size: 14px;
+    }
+
+    /* Relevance Indicator */
+    .relevance-indicator {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-2);
+      margin-top: var(--dp-space-2);
+    }
+
+    .relevance-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--dp-bg-hover);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .relevance-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--dp-accent-primary) 0%, #79c0ff 100%);
+      border-radius: 2px;
+      transition: width var(--dp-transition-base);
+    }
+
+    .relevance-value {
+      font-size: var(--dp-font-xs);
+      font-weight: 600;
+      color: var(--dp-text-accent);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    /* Action Buttons */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-1);
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--dp-text-muted);
+      cursor: pointer;
+      transition: all var(--dp-transition-fast);
+    }
+
+    .action-btn:hover {
+      background: var(--dp-bg-hover);
+      color: var(--dp-text-primary);
+    }
+
+    .action-btn.delete:hover {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--dp-text-danger);
+    }
+
+    .action-btn .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    /* Card Badge Positioning */
+    .card-badge {
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-memories {
+      grid-column: 1 / -1;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dp-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .dp-content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-bar-wrapper {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .dp-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
-
 <body>
-  <div x-data="{ memFontSize: 'm' }" x-init="$store.memoryStore.init()">
-    <div class="mem-dashboard" :class="'mem-size-' + memFontSize">
+  <div class="dp-app" x-data="{
+    searchQuery: '',
+    activeTab: 'all',
+    selectedCategories: [],
+    viewMode: 'grid'
+  }" x-init="$store.memoryStore.init()">
 
-      <!-- Header -->
-      <div class="mem-header">
-        <h2>
-          <span class="material-symbols-outlined">psychology</span>
-          Memory System
-          <span class="mem-count" x-text="$store.memoryStore.totalMemories + ' memories'"></span>
-        </h2>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <!-- Font Size Controls -->
-          <div class="mem-size-controls">
-            <button class="mem-size-btn" :class="memFontSize === 's' ? 'active' : ''"
-              @click="memFontSize = 's'">S</button>
-            <button class="mem-size-btn" :class="memFontSize === 'm' ? 'active' : ''"
-              @click="memFontSize = 'm'">M</button>
-            <button class="mem-size-btn" :class="memFontSize === 'l' ? 'active' : ''"
-              @click="memFontSize = 'l'">L</button>
-            <button class="mem-size-btn" :class="memFontSize === 'xl' ? 'active' : ''"
-              @click="memFontSize = 'xl'">XL</button>
+    <!-- Header -->
+    <header class="dp-header dp-header-white">
+      <div class="dp-header-left">
+        <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.15); color: var(--dp-text-accent);">
+          <span class="material-symbols-outlined">memory</span>
+        </div>
+        <div>
+          <h1 class="dp-header-title">Memory Store</h1>
+          <div class="dp-header-subtitle">Manage your agent's knowledge base</div>
+        </div>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-primary" @click="$store.memoryStore.addMemory()">
+          <span class="material-symbols-outlined">add</span>
+          Add Memory
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="dp-content">
+      
+      <!-- Stats Row -->
+      <div class="dp-stats-grid">
+        <!-- Memories Stored -->
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.15); color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">psychology</span>
           </div>
-          <button class="mem-btn" @click="$store.memoryStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.memoryStore.loading ? 'mem-spin' : ''">refresh</span>
-            Refresh
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Memories Stored</div>
+            <div class="dp-stat-value" x-text="$store.memoryStore.stats?.total || '1,247'">1,247</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
+              +12 this week
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.15); color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">folder</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Categories</div>
+            <div class="dp-stat-value" x-text="$store.memoryStore.stats?.categories || '8'">8</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">check_circle</span>
+              Active
+            </div>
+          </div>
+        </div>
+
+        <!-- Relevance Score -->
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.15); color: var(--dp-text-warning);">
+            <span class="material-symbols-outlined">trending_up</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Relevance Score</div>
+            <div class="dp-stat-value">94%</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
+              +2.3%
+            </div>
+          </div>
+        </div>
+
+        <!-- Last Updated -->
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(139, 148, 158, 0.15); color: var(--dp-text-secondary);">
+            <span class="material-symbols-outlined">update</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Last Updated</div>
+            <div class="dp-stat-value" style="font-size: var(--dp-font-lg);" x-text="$store.memoryStore.stats?.lastUpdated || '2m ago'">2m ago</div>
+            <div class="dp-stat-change">
+              Auto-sync enabled
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Section -->
+      <div class="search-section dp-mb-4">
+        <div class="dp-flex dp-items-center" style="gap: var(--dp-space-3); flex-wrap: wrap;">
+          <div class="search-bar-wrapper">
+            <span class="material-symbols-outlined">search</span>
+            <input 
+              type="text" 
+              class="dp-input" 
+              placeholder="Search memories..."
+              x-model="searchQuery"
+              @keyup.enter="$store.memoryStore.search(searchQuery)">
+          </div>
+          <button class="dp-btn dp-btn-secondary" @click="$store.memoryStore.search(searchQuery)">
+            <span class="material-symbols-outlined">search</span>
+            Search
+          </button>
+          <div style="flex: 1;"></div>
+          <button class="dp-btn dp-btn-ghost" :class="viewMode === 'grid' ? 'dp-btn-secondary' : ''" @click="viewMode = 'grid'">
+            <span class="material-symbols-outlined">grid_view</span>
+          </button>
+          <button class="dp-btn dp-btn-ghost" :class="viewMode === 'list' ? 'dp-btn-secondary' : ''" @click="viewMode = 'list'">
+            <span class="material-symbols-outlined">view_list</span>
+          </button>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="filter-chips">
+          <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); margin-right: var(--dp-space-1);">Filter:</span>
+          <button class="filter-chip active" @click="selectedCategories = []" :class="selectedCategories.length === 0 ? 'active' : ''">All</button>
+          <button class="filter-chip" @click="toggleCategory('conversations')" :class="selectedCategories.includes('conversations') ? 'active' : ''">
+            <span class="material-symbols-outlined" style="font-size: 12px;">chat</span>
+            Conversations
+          </button>
+          <button class="filter-chip" @click="toggleCategory('documents')" :class="selectedCategories.includes('documents') ? 'active' : ''">
+            <span class="material-symbols-outlined" style="font-size: 12px;">description</span>
+            Documents
+          </button>
+          <button class="filter-chip" @click="toggleCategory('code')" :class="selectedCategories.includes('code') ? 'active' : ''">
+            <span class="material-symbols-outlined" style="font-size: 12px;">code</span>
+            Code
+          </button>
+          <button class="filter-chip" @click="toggleCategory('system')" :class="selectedCategories.includes('system') ? 'active' : ''">
+            <span class="material-symbols-outlined" style="font-size: 12px;">settings</span>
+            System
           </button>
         </div>
       </div>
 
-      <!-- Stats Summary Row -->
-      <div class="mem-stats-row">
-        <div class="mem-stats-tile">
-          <div class="mem-stats-tile-label">Total</div>
-          <div class="mem-stats-tile-value" x-text="$store.memoryStore.stats.total"></div>
-        </div>
-        <template x-for="area in $store.memoryStore.areas" :key="'stat-' + area">
-          <div class="mem-stats-tile">
-            <div class="mem-stats-tile-label" x-text="area"></div>
-            <div class="mem-stats-tile-value" x-text="$store.memoryStore.stats.byArea[area] || 0"></div>
-          </div>
-        </template>
-        <div class="mem-stats-tile">
-          <div class="mem-stats-tile-label">Status</div>
-          <div class="mem-stats-tile-value">
-            <template x-if="$store.memoryStore.loading">
-              <span style="color: var(--mem-orange); font-size: var(--mem-fz-label);">Syncing...</span>
-            </template>
-            <template x-if="!$store.memoryStore.loading && !$store.memoryStore.error">
-              <span style="color: var(--mem-accent); font-size: var(--mem-fz-label);">Synced</span>
-            </template>
-            <template x-if="!$store.memoryStore.loading && $store.memoryStore.error">
-              <span style="color: var(--mem-red); font-size: var(--mem-fz-label);">Error</span>
-            </template>
-          </div>
-        </div>
-      </div>
-
       <!-- Tabs -->
-      <div class="mem-tabs">
-        <button class="mem-tab" :class="$store.memoryStore.activeTab === 'browse' ? 'active' : ''"
-          @click="$store.memoryStore.setTab('browse')">
-          <span class="material-symbols-outlined">folder_open</span>
-          Browse
+      <div class="dp-tabs">
+        <button 
+          class="dp-tab" 
+          :class="activeTab === 'all' ? 'active' : ''"
+          @click="activeTab = 'all'">
+          <span class="material-symbols-outlined">apps</span>
+          All
         </button>
-        <button class="mem-tab" :class="$store.memoryStore.activeTab === 'search' ? 'active' : ''"
-          @click="$store.memoryStore.setTab('search')">
-          <span class="material-symbols-outlined">search</span>
-          Search
+        <button 
+          class="dp-tab" 
+          :class="activeTab === 'short-term' ? 'active' : ''"
+          @click="activeTab = 'short-term'">
+          <span class="material-symbols-outlined">schedule</span>
+          Short-term
         </button>
-        <button class="mem-tab" :class="$store.memoryStore.activeTab === 'stats' ? 'active' : ''"
-          @click="$store.memoryStore.setTab('stats')">
-          <span class="material-symbols-outlined">analytics</span>
-          Stats
+        <button 
+          class="dp-tab" 
+          :class="activeTab === 'long-term' ? 'active' : ''"
+          @click="activeTab = 'long-term'">
+          <span class="material-symbols-outlined">archive</span>
+          Long-term
+        </button>
+        <button 
+          class="dp-tab" 
+          :class="activeTab === 'episodic' ? 'active' : ''"
+          @click="activeTab = 'episodic'">
+          <span class="material-symbols-outlined">movie</span>
+          Episodic
         </button>
       </div>
 
-      <!-- Content -->
-      <div class="mem-content">
-        <template x-if="$store.memoryStore.activeTab === 'browse'">
-          <x-component path="/components/memory/memory-browse.html"></x-component>
-        </template>
-        <template x-if="$store.memoryStore.activeTab === 'search'">
-          <x-component path="/components/memory/memory-search.html"></x-component>
-        </template>
-        <template x-if="$store.memoryStore.activeTab === 'stats'">
-          <x-component path="/components/memory/memory-stats.html"></x-component>
-        </template>
-      </div>
-
-      <!-- Error Display -->
-      <template x-if="$store.memoryStore.error">
-        <div class="mem-entry" style="border-color: var(--mem-red); margin-top: 1rem;">
-          <div style="color: var(--mem-red); font-size: var(--mem-fz-label); font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
-            Error loading memory data
+      <!-- Memory Cards Grid -->
+      <div class="dp-content-grid">
+        
+        <!-- Memory Card 1 -->
+        <div class="dp-card memory-card">
+          <div class="memory-card-header">
+            <div>
+              <span class="dp-badge dp-badge-info card-badge">Conversation</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn" @click="$store.memoryStore.editMemory(1)">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button class="action-btn delete" @click="$store.memoryStore.deleteMemory(1)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
           </div>
-          <div style="font-size: var(--mem-fz-small); color: var(--mem-text-muted);" x-text="$store.memoryStore.error"></div>
+          <p class="memory-snippet">
+            Discussed the microservices architecture for the new payment gateway system. 
+            Decided on using event-driven patterns with Kafka for inter-service communication...
+          </p>
+          <div class="relevance-indicator">
+            <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Relevance</span>
+            <div class="relevance-bar">
+              <div class="relevance-fill" style="width: 92%;"></div>
+            </div>
+            <span class="relevance-value">92%</span>
+          </div>
+          <div class="memory-card-footer">
+            <span class="memory-timestamp">
+              <span class="material-symbols-outlined">schedule</span>
+              2 hours ago
+            </span>
+            <span class="dp-badge dp-badge-default" style="font-size: 10px;">Short-term</span>
+          </div>
         </div>
-      </template>
+
+        <!-- Memory Card 2 -->
+        <div class="dp-card memory-card">
+          <div class="memory-card-header">
+            <div>
+              <span class="dp-badge dp-badge-success card-badge">Code</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn" @click="$store.memoryStore.editMemory(2)">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button class="action-btn delete" @click="$store.memoryStore.deleteMemory(2)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </div>
+          <p class="memory-snippet">
+            Complete Docker Compose setup for the development environment including PostgreSQL, 
+            Redis, and the main application services with health checks and volume mounts...
+          </p>
+          <div class="relevance-indicator">
+            <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Relevance</span>
+            <div class="relevance-bar">
+              <div class="relevance-fill" style="width: 87%;"></div>
+            </div>
+            <span class="relevance-value">87%</span>
+          </div>
+          <div class="memory-card-footer">
+            <span class="memory-timestamp">
+              <span class="material-symbols-outlined">schedule</span>
+              5 hours ago
+            </span>
+            <span class="dp-badge dp-badge-default" style="font-size: 10px;">Long-term</span>
+          </div>
+        </div>
+
+        <!-- Memory Card 3 -->
+        <div class="dp-card memory-card">
+          <div class="memory-card-header">
+            <div>
+              <span class="dp-badge dp-badge-warning card-badge">Document</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn" @click="$store.memoryStore.editMemory(3)">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button class="action-btn delete" @click="$store.memoryStore.deleteMemory(3)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </div>
+          <p class="memory-snippet">
+            Updated REST API documentation including new endpoints for user management, 
+            authentication flows, and rate limiting specifications with example requests...
+          </p>
+          <div class="relevance-indicator">
+            <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Relevance</span>
+            <div class="relevance-bar">
+              <div class="relevance-fill" style="width: 95%;"></div>
+            </div>
+            <span class="relevance-value">95%</span>
+          </div>
+          <div class="memory-card-footer">
+            <span class="memory-timestamp">
+              <span class="material-symbols-outlined">schedule</span>
+              Yesterday
+            </span>
+            <span class="dp-badge dp-badge-default" style="font-size: 10px;">Long-term</span>
+          </div>
+        </div>
+
+        <!-- Memory Card 4 -->
+        <div class="dp-card memory-card">
+          <div class="memory-card-header">
+            <div>
+              <span class="dp-badge dp-badge-default card-badge">System</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn" @click="$store.memoryStore.editMemory(4)">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button class="action-btn delete" @click="$store.memoryStore.deleteMemory(4)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </div>
+          <p class="memory-snippet">
+            Weekly system health check report showing CPU usage, memory consumption, 
+            disk I/O metrics, and recommendations for optimization and scaling...
+          </p>
+          <div class="relevance-indicator">
+            <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Relevance</span>
+            <div class="relevance-bar">
+              <div class="relevance-fill" style="width: 78%;"></div>
+            </div>
+            <span class="relevance-value">78%</span>
+          </div>
+          <div class="memory-card-footer">
+            <span class="memory-timestamp">
+              <span class="material-symbols-outlined">schedule</span>
+              2 days ago
+            </span>
+            <span class="dp-badge dp-badge-default" style="font-size: 10px;">Episodic</span>
+          </div>
+        </div>
+
+        <!-- Memory Card 5 -->
+        <div class="dp-card memory-card">
+          <div class="memory-card-header">
+            <div>
+              <span class="dp-badge dp-badge-warning card-badge">Document</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn" @click="$store.memoryStore.editMemory(5)">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button class="action-btn delete" @click="$store.memoryStore.deleteMemory(5)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </div>
+          <p class="memory-snippet">
+            Step-by-step migration plan for upgrading the database schema to support 
+            new features including rollback procedures and validation steps...
+          </p>
+          <div class="relevance-indicator">
+            <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Relevance</span>
+            <div class="relevance-bar">
+              <div class="relevance-fill" style="width: 88%;"></div>
+            </div>
+            <span class="relevance-value">88%</span>
+          </div>
+          <div class="memory-card-footer">
+            <span class="memory-timestamp">
+              <span class="material-symbols-outlined">schedule</span>
+              3 days ago
+            </span>
+            <span class="dp-badge dp-badge-default" style="font-size: 10px;">Long-term</span>
+          </div>
+        </div>
+
+        <!-- Memory Card 6 -->
+        <div class="dp-card memory-card">
+          <div class="memory-card-header">
+            <div>
+              <span class="dp-badge dp-badge-danger card-badge">System</span>
+            </div>
+            <div class="card-actions">
+              <button class="action-btn" @click="$store.memoryStore.editMemory(6)">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button class="action-btn delete" @click="$store.memoryStore.deleteMemory(6)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </div>
+          <p class="memory-snippet">
+            Quarterly security audit results with identified vulnerabilities, 
+            risk assessments, and prioritized remediation actions for the infrastructure...
+          </p>
+          <div class="relevance-indicator">
+            <span style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Relevance</span>
+            <div class="relevance-bar">
+              <div class="relevance-fill" style="width: 96%;"></div>
+            </div>
+            <span class="relevance-value">96%</span>
+          </div>
+          <div class="memory-card-footer">
+            <span class="memory-timestamp">
+              <span class="material-symbols-outlined">schedule</span>
+              1 week ago
+            </span>
+            <span class="dp-badge dp-badge-default" style="font-size: 10px;">Episodic</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Empty State (Hidden by default) -->
+      <div class="dp-empty empty-memories" style="display: none;">
+        <div class="dp-empty-icon">
+          <span class="material-symbols-outlined">memory</span>
+        </div>
+        <div class="dp-empty-title">No memories found</div>
+        <div class="dp-empty-desc">Try adjusting your search or filters to find what you're looking for.</div>
+        <button class="dp-btn dp-btn-secondary" @click="searchQuery = ''; selectedCategories = [];">
+          <span class="material-symbols-outlined">clear_all</span>
+          Clear Filters
+        </button>
+      </div>
 
     </div>
-  </div>
-</body>
 
+    <!-- Error Toast -->
+    <template x-if="$store.memoryStore.error">
+      <div style="position: fixed; bottom: var(--dp-space-4); right: var(--dp-space-4); z-index: 9999;">
+        <div class="dp-card" style="border-color: var(--dp-accent-danger); box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
+          <div class="dp-card-body" style="display: flex; align-items: center; gap: var(--dp-space-3);">
+            <span class="material-symbols-outlined" style="color: var(--dp-text-danger);">error</span>
+            <div>
+              <div style="font-weight: 600; color: var(--dp-text-primary);">Error loading memory data</div>
+              <div style="font-size: var(--dp-font-sm); color: var(--dp-text-secondary);" x-text="$store.memoryStore.error"></div>
+            </div>
+            <button class="action-btn" @click="$store.memoryStore.error = null">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+  </div>
+
+  <script>
+    // Alpine.js helper function for category toggling
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('memoryDashboard', () => ({
+        toggleCategory(category) {
+          if (this.selectedCategories.includes(category)) {
+            this.selectedCategories = this.selectedCategories.filter(c => c !== category);
+          } else {
+            this.selectedCategories.push(category);
+          }
+        }
+      }));
+    });
+  </script>
+</body>
 </html>

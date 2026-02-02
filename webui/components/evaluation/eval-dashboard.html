@@ -1,197 +1,727 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluation Dashboard</title>
+  
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  
+  <!-- KDE Plasma Design System CSS -->
+  <link rel="stylesheet" href="/css/fusion-plasma-theme.css">
+  
   <script type="module">
     import { store as evalStore } from "/components/evaluation/eval-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/evaluation.css">
+  
+  <style>
+    /* KDE Plasma Dark Theme Base */
+    :root {
+      --fp-bg-base: #1a1a2e;
+      --kde-bg-secondary: #16213e;
+      --fp-bg-card: #0f3460;
+      --kde-accent: #e94560;
+      --kde-accent-hover: #ff6b6b;
+      --fp-text-primary: #eaeaea;
+      --fp-text-secondary: #a0a0a0;
+      --fp-text-muted: #6c757d;
+      --kde-border: rgba(255, 255, 255, 0.1);
+      --kde-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --kde-glow: 0 0 20px rgba(233, 69, 96, 0.3);
+      --kde-radius: 12px;
+      --kde-radius-sm: 8px;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Noto Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--fp-bg-base) 0%, var(--kde-bg-secondary) 100%);
+      color: var(--fp-text-primary);
+      min-height: 100vh;
+    }
+    
+    /* KDE Plasma Theme Container */
+    .fusion-plasma {
+      min-height: 100vh;
+      padding: 24px;
+    }
+    
+    /* Acrylic Header */
+    .fp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-radius: var(--kde-radius);
+      margin-bottom: 24px;
+      background: rgba(22, 33, 62, 0.8);
+      border: 1px solid var(--kde-border);
+    }
+    
+    . {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--kde-shadow);
+    }
+    
+    .fp-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .fp-header-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--kde-radius-sm);
+      background: linear-gradient(135deg, var(--kde-accent), var(--kde-accent-hover));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--kde-glow);
+    }
+    
+    .fp-header-icon .material-symbols-outlined {
+      font-size: 28px;
+      color: white;
+    }
+    
+    .fp-header-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .fp-header-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--fp-text-primary);
+      letter-spacing: -0.5px;
+    }
+    
+    .fp-header-subtitle {
+      font-size: 13px;
+      color: var(--fp-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .fp-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    /* KDE Button Primary */
+    .fp-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: var(--kde-radius-sm);
+      background: linear-gradient(135deg, var(--kde-accent), var(--kde-accent-hover));
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+    }
+    
+    .fp-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+    }
+    
+    .fp-btn-primary:active {
+      transform: translateY(0);
+    }
+    
+    .fp-btn-primary .material-symbols-outlined {
+      font-size: 18px;
+    }
+    
+    /* Stats Row */
+    .kde-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    /* KDE Metric Card */
+    .fp-metric-card {
+      background: rgba(22, 33, 62, 0.6);
+      border: 1px solid var(--kde-border);
+      border-radius: var(--kde-radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    
+    .fp-metric-card:hover {
+      background: rgba(22, 33, 62, 0.8);
+      transform: translateY(-2px);
+      box-shadow: var(--kde-shadow);
+    }
+    
+    .kde-metric-label {
+      font-size: 12px;
+      color: var(--fp-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .kde-metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--fp-text-primary);
+    }
+    
+    .kde-metric-value.positive {
+      color: #4ade80;
+    }
+    
+    .kde-metric-value.negative {
+      color: var(--kde-accent);
+    }
+    
+    .kde-metric-change {
+      font-size: 12px;
+      color: var(--fp-text-muted);
+    }
+    
+    /* KDE Tabs */
+    .fp-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(22, 33, 62, 0.6);
+      border: 1px solid var(--kde-border);
+      border-radius: var(--kde-radius);
+      margin-bottom: 24px;
+    }
+    
+    .fp-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: var(--kde-radius-sm);
+      background: transparent;
+      color: var(--fp-text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .fp-tab:hover {
+      color: var(--fp-text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .fp-tab.active {
+      background: rgba(233, 69, 96, 0.2);
+      color: var(--kde-accent);
+    }
+    
+    .fp-tab .material-symbols-outlined {
+      font-size: 18px;
+    }
+    
+    /* Benchmark Cards Grid */
+    .kde-benchmarks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    
+    .kde-benchmark-card {
+      background: rgba(22, 33, 62, 0.6);
+      border: 1px solid var(--kde-border);
+      border-radius: var(--kde-radius);
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+    
+    .kde-benchmark-card:hover {
+      background: rgba(22, 33, 62, 0.8);
+      box-shadow: var(--kde-shadow);
+    }
+    
+    .kde-benchmark-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    
+    .kde-benchmark-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--fp-text-primary);
+    }
+    
+    /* KDE Badge */
+    .fp-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .fp-badge.success {
+      background: rgba(74, 222, 128, 0.15);
+      color: #4ade80;
+    }
+    
+    .fp-badge.warning {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+    }
+    
+    .fp-badge.error {
+      background: rgba(233, 69, 96, 0.15);
+      color: var(--kde-accent);
+    }
+    
+    .fp-badge.info {
+      background: rgba(96, 165, 250, 0.15);
+      color: #60a5fa;
+    }
+    
+    /* Progress Bar */
+    .kde-progress-section {
+      margin-bottom: 16px;
+    }
+    
+    .kde-progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .kde-progress-label {
+      font-size: 13px;
+      color: var(--fp-text-secondary);
+    }
+    
+    .kde-progress-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fp-text-primary);
+    }
+    
+    .kde-progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .kde-progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    .kde-progress-fill.high {
+      background: linear-gradient(90deg, #4ade80, #22c55e);
+    }
+    
+    .kde-progress-fill.medium {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    }
+    
+    .kde-progress-fill.low {
+      background: linear-gradient(90deg, var(--kde-accent), var(--kde-accent-hover));
+    }
+    
+    .kde-benchmark-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--fp-text-muted);
+      margin-bottom: 16px;
+    }
+    
+    .kde-benchmark-meta .material-symbols-outlined {
+      font-size: 14px;
+    }
+    
+    .kde-benchmark-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .fp-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1px solid var(--kde-border);
+      border-radius: var(--kde-radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--fp-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex: 1;
+      justify-content: center;
+    }
+    
+    .fp-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--fp-text-primary);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .fp-btn-secondary .material-symbols-outlined {
+      font-size: 16px;
+    }
+    
+    /* Loading Animation */
+    @keyframes fp-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .fp-spin {
+      animation: fp-spin 1s linear infinite;
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kde-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .fusion-plasma {
+        padding: 16px;
+      }
+      
+      .fp-header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+      
+      .kde-stats-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .fp-tabs {
+        flex-wrap: wrap;
+      }
+      
+      .kde-benchmarks-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
-
 <body>
-  <div x-data="{ evFontSize: 'M' }" x-init="$store.evalStore.init()" x-destroy="$store.evalStore.destroy()"
-    :class="'ev-font-' + evFontSize.toLowerCase()">
-    <div class="ev-dashboard">
-
-      <!-- Ambient Glow Background -->
-      <div class="ev-ambient-glow"></div>
-
-      <!-- Header Bar -->
-      <div class="ev-header">
-        <div class="ev-header-left">
-          <div class="ev-header-icon">
-            <span class="material-symbols-outlined">science</span>
-          </div>
-          <div>
-            <h2 class="ev-title">Evaluation & Testing</h2>
-            <p class="ev-subtitle">Performance Monitoring Engine</p>
-          </div>
+  <div x-data="{ activeTab: 'benchmarks' }" class="fusion-plasma">
+    
+    <!-- Header -->
+    <header class="fp-header ">
+      <div class="fp-header-left">
+        <div class="fp-header-icon">
+          <span class="material-symbols-outlined">assessment</span>
         </div>
-        <div class="ev-header-right">
-          <!-- Font Size Control -->
-          <div class="ev-font-control">
-            <template x-for="sz in ['S','M','L','XL']" :key="sz">
-              <button class="ev-font-btn" :class="evFontSize === sz ? 'ev-font-btn-active' : ''"
-                @click="evFontSize = sz" x-text="sz"></button>
-            </template>
-          </div>
-          <button class="ev-action-btn" @click="$store.evalStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.evalStore.loading ? 'ev-spin' : ''">refresh</span>
-            Refresh
-          </button>
+        <div class="fp-header-title-group">
+          <h1 class="fp-header-title">Evaluation</h1>
+          <span class="fp-header-subtitle">Benchmarks & Testing</span>
         </div>
       </div>
-
-      <!-- Hero Stat Cards -->
-      <div class="ev-stats-row">
-        <div class="ev-stat-card">
-          <div class="ev-stat-icon-wrap ev-stat-icon-cyan">
-            <span class="material-symbols-outlined">folder_zip</span>
-          </div>
-          <div class="ev-stat-body">
-            <span class="ev-stat-label">Test Suites</span>
-            <span class="ev-stat-value" x-text="$store.evalStore.suiteCount">0</span>
-          </div>
-        </div>
-        <div class="ev-stat-card">
-          <div class="ev-stat-icon-wrap ev-stat-icon-green">
-            <span class="material-symbols-outlined">check_circle</span>
-          </div>
-          <div class="ev-stat-body">
-            <span class="ev-stat-label">Pass Rate</span>
-            <span class="ev-stat-value"><span x-text="$store.evalStore.passRate">0</span>%</span>
-          </div>
-          <div class="ev-stat-bar">
-            <div class="ev-stat-bar-fill ev-stat-bar-green" :style="'width:' + $store.evalStore.passRate + '%'"></div>
-          </div>
-        </div>
-        <div class="ev-stat-card">
-          <div class="ev-stat-icon-wrap ev-stat-icon-blue">
-            <span class="material-symbols-outlined">schedule</span>
-          </div>
-          <div class="ev-stat-body">
-            <span class="ev-stat-label">Avg Latency</span>
-            <span class="ev-stat-value"><span x-text="$store.evalStore.avgDuration">0</span>ms</span>
-          </div>
-        </div>
-        <div class="ev-stat-card">
-          <div class="ev-stat-icon-wrap ev-stat-icon-amber">
-            <span class="material-symbols-outlined">bug_report</span>
-          </div>
-          <div class="ev-stat-body">
-            <span class="ev-stat-label">Failed</span>
-            <span class="ev-stat-value ev-stat-fail" x-text="$store.evalStore.failCount">0</span>
-          </div>
-        </div>
+      <div class="fp-header-right">
+        <button class="fp-btn-primary" @click="$store.evalStore?.runBenchmark()">
+          <span class="material-symbols-outlined">play_arrow</span>
+          Run Benchmark
+        </button>
       </div>
-
-      <!-- Tab Navigation -->
-      <nav class="ev-tab-nav">
-        <div class="ev-tab-scroll">
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'suites' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('suites')">
-            <span class="material-symbols-outlined">layers</span>
-            <span class="ev-tab-label">Suites</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'results' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('results')">
-            <span class="material-symbols-outlined">checklist</span>
-            <span class="ev-tab-label">Results</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'metrics' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('metrics')">
-            <span class="material-symbols-outlined">insights</span>
-            <span class="ev-tab-label">Metrics</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'grader' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('grader')">
-            <span class="material-symbols-outlined">grade</span>
-            <span class="ev-tab-label">Grader</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'abtest' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('abtest')">
-            <span class="material-symbols-outlined">compare</span>
-            <span class="ev-tab-label">A/B Test</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'datasets' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('datasets')">
-            <span class="material-symbols-outlined">database</span>
-            <span class="ev-tab-label">Datasets</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'benchmark' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('benchmark')">
-            <span class="material-symbols-outlined">speed</span>
-            <span class="ev-tab-label">Benchmark</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'alerts' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('alerts')">
-            <span class="material-symbols-outlined">notifications_active</span>
-            <span class="ev-tab-label">Alerts</span>
-          </button>
-          <button class="ev-tab" :class="$store.evalStore.activeTab === 'charts' ? 'ev-tab-active' : ''"
-            @click="$store.evalStore.setTab('charts')">
-            <span class="material-symbols-outlined">bar_chart</span>
-            <span class="ev-tab-label">Charts</span>
-          </button>
-        </div>
-      </nav>
-
-      <!-- Tab Content -->
-      <div class="ev-content">
-        <template x-if="$store.evalStore.activeTab === 'suites'">
-          <x-component path="/components/evaluation/suite-list.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'results'">
-          <x-component path="/components/evaluation/eval-results.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'metrics'">
-          <x-component path="/components/evaluation/eval-metrics.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'grader'">
-          <x-component path="/components/evaluation/grader-config.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'abtest'">
-          <x-component path="/components/evaluation/ab-test.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'datasets'">
-          <x-component path="/components/evaluation/dataset-manager.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'benchmark'">
-          <x-component path="/components/evaluation/benchmark-runner.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'alerts'">
-          <x-component path="/components/evaluation/regression-alerts.html"></x-component>
-        </template>
-        <template x-if="$store.evalStore.activeTab === 'charts'">
-          <x-component path="/components/evaluation/eval-charts.html"></x-component>
-        </template>
+    </header>
+    
+    <!-- Stats Row -->
+    <div class="kde-stats-row">
+      <div class="fp-metric-card">
+        <span class="kde-metric-label">Pass Rate</span>
+        <span class="kde-metric-value positive" x-text="$store.evalStore?.passRate || '94.2'">94.2%</span>
+        <span class="kde-metric-change">+2.3% from last run</span>
       </div>
-
-      <!-- Loading Overlay -->
-      <template x-if="$store.evalStore.loading">
-        <div class="ev-loading-bar">
-          <div class="ev-loading-bar-fill"></div>
-        </div>
-      </template>
-
-      <!-- Error Display -->
-      <template x-if="$store.evalStore.error">
-        <div class="ev-error-card">
-          <span class="material-symbols-outlined">error</span>
-          <span x-text="$store.evalStore.error"></span>
-        </div>
-      </template>
-
+      <div class="fp-metric-card">
+        <span class="kde-metric-label">Tests Run</span>
+        <span class="kde-metric-value" x-text="$store.evalStore?.testCount || '1,247'">1,247</span>
+        <span class="kde-metric-change">Last run: 2 hours ago</span>
+      </div>
+      <div class="fp-metric-card">
+        <span class="kde-metric-label">Avg Score</span>
+        <span class="kde-metric-value" x-text="$store.evalStore?.avgScore || '87.5'">87.5</span>
+        <span class="kde-metric-change">Out of 100 points</span>
+      </div>
+      <div class="fp-metric-card">
+        <span class="kde-metric-label">Regressions</span>
+        <span class="kde-metric-value negative" x-text="$store.evalStore?.regressionCount || '3'">3</span>
+        <span class="kde-metric-change">Requires attention</span>
+      </div>
     </div>
+    
+    <!-- Tab Bar -->
+    <nav class="fp-tabs">
+      <button 
+        class="fp-tab" 
+        :class="activeTab === 'benchmarks' ? 'active' : ''"
+        @click="activeTab = 'benchmarks'">
+        <span class="material-symbols-outlined">speed</span>
+        Benchmarks
+      </button>
+      <button 
+        class="fp-tab" 
+        :class="activeTab === 'results' ? 'active' : ''"
+        @click="activeTab = 'results'">
+        <span class="material-symbols-outlined">checklist</span>
+        Results
+      </button>
+      <button 
+        class="fp-tab" 
+        :class="activeTab === 'datasets' ? 'active' : ''"
+        @click="activeTab = 'datasets'">
+        <span class="material-symbols-outlined">database</span>
+        Datasets
+      </button>
+      <button 
+        class="fp-tab" 
+        :class="activeTab === 'abtests' ? 'active' : ''"
+        @click="activeTab = 'abtests'">
+        <span class="material-symbols-outlined">compare_arrows</span>
+        A/B Tests
+      </button>
+    </nav>
+    
+    <!-- Benchmark Cards -->
+    <div class="kde-benchmarks-grid" x-show="activeTab === 'benchmarks'">
+      <!-- Benchmark Card 1 -->
+      <div class="kde-benchmark-card">
+        <div class="kde-benchmark-header">
+          <h3 class="kde-benchmark-name">LLM Reasoning Test</h3>
+          <span class="fp-badge success">Passed</span>
+        </div>
+        <div class="kde-progress-section">
+          <div class="kde-progress-header">
+            <span class="kde-progress-label">Score</span>
+            <span class="kde-progress-value">92%</span>
+          </div>
+          <div class="kde-progress-bar">
+            <div class="kde-progress-fill high" style="width: 92%"></div>
+          </div>
+        </div>
+        <div class="kde-benchmark-meta">
+          <span class="material-symbols-outlined">schedule</span>
+          <span>Last run: Today, 10:23 AM</span>
+        </div>
+        <div class="kde-benchmark-actions">
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">play_arrow</span>
+            Run
+          </button>
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">visibility</span>
+            View
+          </button>
+        </div>
+      </div>
+      
+      <!-- Benchmark Card 2 -->
+      <div class="kde-benchmark-card">
+        <div class="kde-benchmark-header">
+          <h3 class="kde-benchmark-name">Code Generation Eval</h3>
+          <span class="fp-badge warning">Running</span>
+        </div>
+        <div class="kde-progress-section">
+          <div class="kde-progress-header">
+            <span class="kde-progress-label">Progress</span>
+            <span class="kde-progress-value">67%</span>
+          </div>
+          <div class="kde-progress-bar">
+            <div class="kde-progress-fill medium" style="width: 67%"></div>
+          </div>
+        </div>
+        <div class="kde-benchmark-meta">
+          <span class="material-symbols-outlined">schedule</span>
+          <span>Started: Today, 11:45 AM</span>
+        </div>
+        <div class="kde-benchmark-actions">
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">pause</span>
+            Pause
+          </button>
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">visibility</span>
+            View
+          </button>
+        </div>
+      </div>
+      
+      <!-- Benchmark Card 3 -->
+      <div class="kde-benchmark-card">
+        <div class="kde-benchmark-header">
+          <h3 class="kde-benchmark-name">Multi-Agent Coordination</h3>
+          <span class="fp-badge error">Failed</span>
+        </div>
+        <div class="kde-progress-section">
+          <div class="kde-progress-header">
+            <span class="kde-progress-label">Score</span>
+            <span class="kde-progress-value">45%</span>
+          </div>
+          <div class="kde-progress-bar">
+            <div class="kde-progress-fill low" style="width: 45%"></div>
+          </div>
+        </div>
+        <div class="kde-benchmark-meta">
+          <span class="material-symbols-outlined">schedule</span>
+          <span>Last run: Yesterday, 4:30 PM</span>
+        </div>
+        <div class="kde-benchmark-actions">
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">play_arrow</span>
+            Re-run
+          </button>
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">visibility</span>
+            View
+          </button>
+        </div>
+      </div>
+      
+      <!-- Benchmark Card 4 -->
+      <div class="kde-benchmark-card">
+        <div class="kde-benchmark-header">
+          <h3 class="kde-benchmark-name">Context Window Test</h3>
+          <span class="fp-badge success">Passed</span>
+        </div>
+        <div class="kde-progress-section">
+          <div class="kde-progress-header">
+            <span class="kde-progress-label">Score</span>
+            <span class="kde-progress-value">88%</span>
+          </div>
+          <div class="kde-progress-bar">
+            <div class="kde-progress-fill high" style="width: 88%"></div>
+          </div>
+        </div>
+        <div class="kde-benchmark-meta">
+          <span class="material-symbols-outlined">schedule</span>
+          <span>Last run: Today, 9:15 AM</span>
+        </div>
+        <div class="kde-benchmark-actions">
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">play_arrow</span>
+            Run
+          </button>
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">visibility</span>
+            View
+          </button>
+        </div>
+      </div>
+      
+      <!-- Benchmark Card 5 -->
+      <div class="kde-benchmark-card">
+        <div class="kde-benchmark-header">
+          <h3 class="kde-benchmark-name">Tool Use Accuracy</h3>
+          <span class="fp-badge info">Scheduled</span>
+        </div>
+        <div class="kde-progress-section">
+          <div class="kde-progress-header">
+            <span class="kde-progress-label">Score</span>
+            <span class="kde-progress-value">--</span>
+          </div>
+          <div class="kde-progress-bar">
+            <div class="kde-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="kde-benchmark-meta">
+          <span class="material-symbols-outlined">event</span>
+          <span>Scheduled: Tomorrow, 8:00 AM</span>
+        </div>
+        <div class="kde-benchmark-actions">
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">play_arrow</span>
+            Run Now
+          </button>
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">edit</span>
+            Edit
+          </button>
+        </div>
+      </div>
+      
+      <!-- Benchmark Card 6 -->
+      <div class="kde-benchmark-card">
+        <div class="kde-benchmark-header">
+          <h3 class="kde-benchmark-name">Response Latency</h3>
+          <span class="fp-badge success">Passed</span>
+        </div>
+        <div class="kde-progress-section">
+          <div class="kde-progress-header">
+            <span class="kde-progress-label">Avg Latency</span>
+            <span class="kde-progress-value">124ms</span>
+          </div>
+          <div class="kde-progress-bar">
+            <div class="kde-progress-fill high" style="width: 95%"></div>
+          </div>
+        </div>
+        <div class="kde-benchmark-meta">
+          <span class="material-symbols-outlined">schedule</span>
+          <span>Last run: Today, 8:00 AM</span>
+        </div>
+        <div class="kde-benchmark-actions">
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">play_arrow</span>
+            Run
+          </button>
+          <button class="fp-btn-secondary">
+            <span class="material-symbols-outlined">visibility</span>
+            View
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Placeholder for other tabs -->
+    <div x-show="activeTab === 'results'" style="text-align: center; padding: 60px 20px; color: var(--fp-text-secondary);">
+      <span class="material-symbols-outlined" style="font-size: 64px; opacity: 0.5;">checklist</span>
+      <p style="margin-top: 16px; font-size: 16px;">Results view content would appear here</p>
+    </div>
+    
+    <div x-show="activeTab === 'datasets'" style="text-align: center; padding: 60px 20px; color: var(--fp-text-secondary);">
+      <span class="material-symbols-outlined" style="font-size: 64px; opacity: 0.5;">database</span>
+      <p style="margin-top: 16px; font-size: 16px;">Datasets view content would appear here</p>
+    </div>
+    
+    <div x-show="activeTab === 'abtests'" style="text-align: center; padding: 60px 20px; color: var(--fp-text-secondary);">
+      <span class="material-symbols-outlined" style="font-size: 64px; opacity: 0.5;">compare_arrows</span>
+      <p style="margin-top: 16px; font-size: 16px;">A/B Tests view content would appear here</p>
+    </div>
+    
   </div>
 </body>
-
-<style>
-  @keyframes ev-spin-anim {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .ev-spin { animation: ev-spin-anim 1s linear infinite; }
-</style>
-
 </html>

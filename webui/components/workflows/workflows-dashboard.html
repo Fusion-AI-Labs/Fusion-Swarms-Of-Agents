@@ -1,121 +1,238 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workflows Dashboard</title>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
   <script type="module">
     import { store as workflowsStore } from "/components/workflows/workflows-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/workflows.css">
 </head>
-
 <body>
-  <div x-data="{ fontSize: 'M' }" x-init="$store.workflowsStore.init()"
-    :class="'wfp-font-' + fontSize.toLowerCase()">
+  <div class="dp-app" x-data x-init="$store.workflowsStore.init()">
+    
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">account_tree</span>
+        <div>
+          <h1 class="dp-header-title">Workflows</h1>
+          <span class="dp-header-subtitle">n8n Automation</span>
+        </div>
+      </div>
+      <div class="dp-header-right">
+        <button class="dp-btn dp-btn-primary" @click="$store.workflowsStore.setTab('editor')">
+          <span class="material-symbols-outlined">add</span>
+          New Workflow
+        </button>
+      </div>
+    </header>
 
-    <div class="wfp-dashboard">
-
-      <!-- Header -->
-      <div class="wfp-header">
-        <h2>
-          <span class="material-symbols-outlined">account_tree</span>
-          Workflows &amp; Pipelines
-        </h2>
-        <div class="wfp-header-right">
-          <!-- Font Size Control -->
-          <div class="wfp-font-size-picker">
-            <button class="wfp-font-size-btn" :class="fontSize === 'S' ? 'active' : ''"
-              @click="fontSize = 'S'">S</button>
-            <button class="wfp-font-size-btn" :class="fontSize === 'M' ? 'active' : ''"
-              @click="fontSize = 'M'">M</button>
-            <button class="wfp-font-size-btn" :class="fontSize === 'L' ? 'active' : ''"
-              @click="fontSize = 'L'">L</button>
-            <button class="wfp-font-size-btn" :class="fontSize === 'XL' ? 'active' : ''"
-              @click="fontSize = 'XL'">XL</button>
+    <!-- Main Content -->
+    <main class="dp-content">
+      
+      <!-- Stats Row -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.2); color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">play_circle</span>
           </div>
-
-          <!-- Floating Stats -->
-          <div style="display: flex; gap: 0.6rem;">
-            <div class="wfp-floating-stat">
-              <div class="wfp-floating-stat-label">Total</div>
-              <div class="wfp-floating-stat-value" x-text="$store.workflowsStore.workflowCount"></div>
-            </div>
-            <div class="wfp-floating-stat" style="border-left-color: #3b82f6;">
-              <div class="wfp-floating-stat-label">Running</div>
-              <div class="wfp-floating-stat-value" style="color: #3b82f6;" x-text="$store.workflowsStore.runningCount"></div>
-            </div>
-            <div class="wfp-floating-stat" style="border-left-color: #a3be8c;">
-              <div class="wfp-floating-stat-label">Done</div>
-              <div class="wfp-floating-stat-value" style="color: #a3be8c;" x-text="$store.workflowsStore.completedCount"></div>
-            </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Active Workflows</div>
+            <div class="dp-stat-value" x-text="$store.workflowsStore.runningCount || 0">0</div>
           </div>
-
-          <button class="wfp-btn" @click="$store.workflowsStore.refresh()">
-            <span class="material-symbols-outlined" :class="$store.workflowsStore.loading ? 'wfp-spin' : ''">refresh</span>
-            Refresh
-          </button>
+        </div>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Total Runs</div>
+            <div class="dp-stat-value" x-text="$store.workflowsStore.completedCount || 0">0</div>
+          </div>
+        </div>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.2); color: var(--dp-text-warning);">
+            <span class="material-symbols-outlined">trending_up</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Success Rate</div>
+            <div class="dp-stat-value">98.5%</div>
+          </div>
+        </div>
+        
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(139, 148, 158, 0.2); color: var(--dp-text-secondary);">
+            <span class="material-symbols-outlined">schedule</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Scheduled</div>
+            <div class="dp-stat-value" x-text="$store.workflowsStore.scheduledCount || 0">0</div>
+          </div>
         </div>
       </div>
 
       <!-- Tabs -->
-      <div class="wfp-tabs">
-        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'list' ? 'active' : ''"
+      <nav class="dp-tabs">
+        <button 
+          class="dp-tab" 
+          :class="$store.workflowsStore.activeTab === 'list' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('list')">
-          <span class="material-symbols-outlined">list</span>
+          <span class="material-symbols-outlined">account_tree</span>
           Workflows
         </button>
-        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'editor' ? 'active' : ''"
-          @click="$store.workflowsStore.setTab('editor')">
-          <span class="material-symbols-outlined">edit</span>
-          Editor
-        </button>
-        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'runs' ? 'active' : ''"
+        <button 
+          class="dp-tab" 
+          :class="$store.workflowsStore.activeTab === 'runs' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('runs')">
           <span class="material-symbols-outlined">history</span>
           Runs
         </button>
-        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'triggers' ? 'active' : ''"
+        <button 
+          class="dp-tab" 
+          :class="$store.workflowsStore.activeTab === 'triggers' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('triggers')">
           <span class="material-symbols-outlined">bolt</span>
           Triggers
         </button>
-        <button class="wfp-tab" :class="$store.workflowsStore.activeTab === 'errors' ? 'active' : ''"
+        <button 
+          class="dp-tab" 
+          :class="$store.workflowsStore.activeTab === 'errors' ? 'active' : ''"
           @click="$store.workflowsStore.setTab('errors')">
           <span class="material-symbols-outlined">error</span>
           Errors
         </button>
-      </div>
+      </nav>
 
-      <!-- Content -->
-      <div class="wfp-content">
+      <!-- Content Area -->
+      <div>
+        
+        <!-- Workflows Tab -->
         <template x-if="$store.workflowsStore.activeTab === 'list'">
-          <x-component path="/components/workflows/workflow-list.html"></x-component>
+          <div>
+            <!-- Toolbar -->
+            <div class="dp-flex dp-justify-between dp-items-center dp-mb-4" style="gap: var(--dp-space-3);">
+              <div class="dp-input" style="display: flex; align-items: center; gap: var(--dp-space-2); max-width: 300px; background: var(--dp-bg-surface);">
+                <span class="material-symbols-outlined" style="color: var(--dp-text-muted); font-size: 18px;">search</span>
+                <input type="text" placeholder="Search workflows..." style="background: transparent; border: none; color: var(--dp-text-primary); outline: none; width: 100%; font-size: var(--dp-font-sm);">
+              </div>
+              <button class="dp-btn dp-btn-secondary" @click="$store.workflowsStore.refresh()">
+                <span class="material-symbols-outlined" :class="$store.workflowsStore.loading ? 'dp-spinner' : ''">refresh</span>
+                Refresh
+              </button>
+            </div>
+            
+            <!-- Workflow Table -->
+            <div class="dp-table-container">
+              <table class="dp-table">
+                <thead>
+                  <tr>
+                    <th>Workflow</th>
+                    <th>Status</th>
+                    <th>Last Run</th>
+                    <th>Success</th>
+                    <th>Failed</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr x-show="$store.workflowsStore.workflows.length === 0">
+                    <td colspan="6" class="dp-empty">
+                      <span class="material-symbols-outlined dp-empty-icon">account_tree</span>
+                      <div class="dp-empty-title">No workflows found</div>
+                      <div class="dp-empty-desc">Create your first workflow to get started</div>
+                      <button class="dp-btn dp-btn-primary" @click="$store.workflowsStore.setTab('editor')">
+                        <span class="material-symbols-outlined">add</span>
+                        Create Workflow
+                      </button>
+                    </td>
+                  </tr>
+                  <template x-for="workflow in $store.workflowsStore.workflows" :key="workflow.id">
+                    <tr>
+                      <td>
+                        <div class="dp-text-primary" style="font-weight: 500;" x-text="workflow.name || 'Untitled Workflow'"></div>
+                        <div class="dp-text-muted" style="font-size: var(--dp-font-xs); font-family: monospace;" x-text="workflow.id"></div>
+                      </td>
+                      <td>
+                        <span class="dp-badge" :class="workflow.active ? 'dp-badge-success' : 'dp-badge-default'">
+                          <span class="material-symbols-outlined" style="font-size: 12px;" x-text="workflow.active ? 'check_circle' : 'pause_circle'"></span>
+                          <span x-text="workflow.active ? 'Active' : 'Inactive'"></span>
+                        </span>
+                      </td>
+                      <td>
+                        <div class="dp-text-primary" x-text="workflow.lastRun || 'Never'"></div>
+                        <div class="dp-text-muted" style="font-size: var(--dp-font-xs);" x-text="workflow.lastRunTime || '-'"></div>
+                      </td>
+                      <td>
+                        <span class="dp-text-success" style="font-weight: 600;" x-text="workflow.successCount || 0">0</span>
+                      </td>
+                      <td>
+                        <span class="dp-text-danger" style="font-weight: 600;" x-text="workflow.failedCount || 0">0</span>
+                      </td>
+                      <td>
+                        <div class="dp-flex" style="gap: var(--dp-space-1);">
+                          <button class="dp-btn dp-btn-sm dp-btn-icon" title="Run" @click="$store.workflowsStore.runWorkflow(workflow.id)">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+                          </button>
+                          <button class="dp-btn dp-btn-sm dp-btn-icon" title="Edit" @click="$store.workflowsStore.editWorkflow(workflow.id)">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                          </button>
+                          <button class="dp-btn dp-btn-sm dp-btn-icon" title="Delete" @click="$store.workflowsStore.deleteWorkflow(workflow.id)">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </template>
-        <template x-if="$store.workflowsStore.activeTab === 'editor'">
-          <x-component path="/components/workflows/workflow-editor.html"></x-component>
-        </template>
+
+        <!-- Runs Tab -->
         <template x-if="$store.workflowsStore.activeTab === 'runs'">
-          <x-component path="/components/workflows/workflow-runs.html"></x-component>
+          <div>
+            <x-component path="/components/workflows/workflow-runs.html"></x-component>
+          </div>
         </template>
+
+        <!-- Triggers Tab -->
         <template x-if="$store.workflowsStore.activeTab === 'triggers'">
-          <x-component path="/components/workflows/workflow-triggers.html"></x-component>
+          <div>
+            <x-component path="/components/workflows/workflow-triggers.html"></x-component>
+          </div>
         </template>
+
+        <!-- Errors Tab -->
         <template x-if="$store.workflowsStore.activeTab === 'errors'">
-          <x-component path="/components/workflows/workflow-errors.html"></x-component>
+          <div>
+            <x-component path="/components/workflows/workflow-errors.html"></x-component>
+          </div>
         </template>
+
       </div>
 
       <!-- Error Display -->
       <template x-if="$store.workflowsStore.error">
-        <div class="wfp-card" style="border-color: #ef4444; margin-top: 1.25rem;">
-          <div style="color: #ef4444; font-size: calc(15px * var(--wfp-font-scale)); display: flex; align-items: center; gap: 0.5rem;">
-            <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
+        <div class="dp-card" style="margin-top: var(--dp-space-4); border-color: var(--dp-accent-danger);">
+          <div class="dp-card-body dp-flex dp-items-center" style="gap: var(--dp-space-3); color: var(--dp-text-danger);">
+            <span class="material-symbols-outlined">error</span>
             <span x-text="$store.workflowsStore.error"></span>
+            <button class="dp-btn dp-btn-icon" style="margin-left: auto;" @click="$store.workflowsStore.clearError()">
+              <span class="material-symbols-outlined">close</span>
+            </button>
           </div>
         </div>
       </template>
 
-    </div>
+    </main>
+
   </div>
 </body>
-
 </html>

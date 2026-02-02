@@ -1,0 +1,640 @@
+<!--
+  Professional Desktop Dashboard - Component Examples
+  
+  This HTML file demonstrates the implementation of the design specification.
+  Open this file in a browser to see the components in action.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920">
+  <title>Desktop Dashboard - Component Examples</title>
+  <link rel="stylesheet" href="dashboard-theme.css">
+  <style>
+    /* Additional demo styles */
+    .demo-section {
+      margin-bottom: var(--space-12);
+      padding-bottom: var(--space-8);
+      border-bottom: 1px solid var(--border-default);
+    }
+    
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--space-6);
+      margin-top: var(--space-6);
+    }
+    
+    .color-swatch {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--bg-tertiary);
+    }
+    
+    .color-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+    }
+    
+    .nav-demo {
+      width: 256px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2);
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      height: 40px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+    
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    
+    .nav-item.active {
+      background: var(--bg-selected);
+      color: var(--primary-300);
+      box-shadow: inset 3px 0 0 var(--primary-400);
+    }
+    
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .example-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: 0 var(--space-6);
+      height: 56px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-default);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="flex items-center gap-4">
+        <div style="font-size: 20px; font-weight: 600;">Dashboard</div>
+        <nav class="flex items-center gap-1">
+          <a href="#" class="btn btn-ghost btn-sm">Overview</a>
+          <a href="#" class="btn btn-ghost btn-sm">Analytics</a>
+          <a href="#" class="btn btn-ghost btn-sm">Reports</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-3">
+        <input type="text" class="form-input form-input-sm" placeholder="Search..." style="width: 240px;">
+        <button class="btn btn-ghost btn-sm">?</button>
+        <button class="btn btn-ghost btn-sm" style="width: 32px; height: 32px; padding: 0; border-radius: 50%;">U</button>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <nav style="padding: var(--space-2);">
+        <!-- Navigation Section -->
+        <div style="margin-bottom: var(--space-4);">
+          <div class="text-label" style="padding: var(--space-2) var(--space-3); margin-bottom: var(--space-1);">Platform</div>
+          <a href="#" class="nav-item active">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">📈</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">⚡</span>
+            <span>Performance</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">🔔</span>
+            <span>Alerts</span>
+          </a>
+        </div>
+        
+        <!-- Settings Section -->
+        <div>
+          <div class="text-label" style="padding: var(--space-2) var(--space-3); margin-bottom: var(--space-1);">Settings</div>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">⚙️</span>
+            <span>General</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">🔒</span>
+            <span>Security</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">👥</span>
+            <span>Team</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1 class="page-title">Component Library</h1>
+        <p class="page-description">Reference implementation of desktop dashboard UI components</p>
+      </div>
+
+      <!-- 1. Typography Section -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Typography</h2>
+        <div class="card">
+          <div class="card-body">
+            <h1 class="heading-display mb-4">Display (48px)</h1>
+            <h2 class="heading-1 mb-4">Heading 1 (32px)</h2>
+            <h3 class="heading-2 mb-4">Heading 2 (24px)</h3>
+            <h4 class="heading-3 mb-4">Heading 3 (20px)</h4>
+            <h5 class="heading-4 mb-4">Heading 4 (16px)</h5>
+            <p class="text-body mb-4">Body text (14px) - Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+               Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <p class="text-body-sm mb-4">Body small (13px) - For slightly smaller text in dense UIs.</p>
+            <p class="text-caption mb-4">Caption (12px) - For labels, metadata, and helper text.</p>
+            <p class="text-label">Overline (11px uppercase) - Section headers</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Color Palette Section -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Color Palette</h2>
+        
+        <h4 class="heading-4 mb-3">Background Colors</h4>
+        <div class="demo-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--bg-canvas);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Canvas</div>
+              <div class="text-caption text-tertiary">#0d1117</div>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--bg-secondary);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Secondary</div>
+              <div class="text-caption text-tertiary">#161b22</div>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--bg-tertiary);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Tertiary</div>
+              <div class="text-caption text-tertiary">#21262d</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="heading-4 mb-3 mt-6">Text Colors</h4>
+        <div class="demo-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--text-primary);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Primary</div>
+              <div class="text-caption text-tertiary">#e6edf3</div>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--text-secondary);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Secondary</div>
+              <div class="text-caption text-tertiary">#7d8590</div>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--text-tertiary);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Tertiary</div>
+              <div class="text-caption text-tertiary">#6e7681</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="heading-4 mb-3 mt-6">Status Colors</h4>
+        <div class="demo-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--success-fg);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Success</div>
+              <div class="text-caption text-tertiary">#3fb950</div>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--warning-fg);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Warning</div>
+              <div class="text-caption text-tertiary">#d29922</div>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--danger-fg);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Danger</div>
+              <div class="text-caption text-tertiary">#f85149</div>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-preview" style="background: var(--info-fg);"></div>
+            <div>
+              <div class="text-body-sm font-medium">Info</div>
+              <div class="text-caption text-tertiary">#58a6ff</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Buttons Section -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Buttons</h2>
+        
+        <div class="card mb-6">
+          <div class="card-body">
+            <h4 class="heading-4 mb-4">Variants</h4>
+            <div class="flex items-center gap-3 flex-wrap">
+              <button class="btn btn-md btn-primary">Primary</button>
+              <button class="btn btn-md btn-secondary">Secondary</button>
+              <button class="btn btn-md btn-ghost">Ghost</button>
+              <button class="btn btn-md btn-danger">Danger</button>
+            </div>
+
+            <h4 class="heading-4 mb-4 mt-6">Sizes</h4>
+            <div class="flex items-center gap-3 flex-wrap">
+              <button class="btn btn-sm btn-primary">Small (28px)</button>
+              <button class="btn btn-md btn-primary">Medium (36px)</button>
+              <button class="btn btn-lg btn-primary">Large (44px)</button>
+            </div>
+
+            <h4 class="heading-4 mb-4 mt-6">States</h4>
+            <div class="flex items-center gap-3 flex-wrap">
+              <button class="btn btn-md btn-primary">Normal</button>
+              <button class="btn btn-md btn-primary" disabled>Disabled</button>
+              <button class="btn btn-md btn-secondary">
+                <span>🔄</span>
+                <span>With Icon</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Form Inputs Section -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Form Inputs</h2>
+        
+        <div class="card">
+          <div class="card-body">
+            <div style="max-width: 600px;">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" placeholder="Enter your name">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-input" placeholder="name@example.com">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea class="form-input" rows="4" placeholder="Enter description..."></textarea>
+              </div>
+
+              <h4 class="heading-4 mb-3 mt-6">Input Sizes</h4>
+              <div class="flex items-center gap-3 flex-wrap">
+                <input type="text" class="form-input form-input-sm" placeholder="Small (32px)">
+                <input type="text" class="form-input" placeholder="Medium (40px)">
+                <input type="text" class="form-input form-input-lg" placeholder="Large (48px)">
+              </div>
+
+              <h4 class="heading-4 mb-3 mt-6">Input States</h4>
+              <div class="flex items-center gap-3 flex-wrap">
+                <input type="text" class="form-input" placeholder="Normal">
+                <input type="text" class="form-input" placeholder="Disabled" disabled>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Badges Section -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Badges</h2>
+        
+        <div class="card">
+          <div class="card-body">
+            <div class="flex items-center gap-3 flex-wrap">
+              <span class="badge badge-success">Active</span>
+              <span class="badge badge-warning">Pending</span>
+              <span class="badge badge-danger">Failed</span>
+              <span class="badge badge-info">Info</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Data Tables Section -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Data Tables</h2>
+        
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Deployments</h3>
+            <button class="btn btn-sm btn-secondary">Export</button>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><input type="checkbox"></th>
+                    <th>Project</th>
+                    <th>Environment</th>
+                    <th>Status</th>
+                    <th>Deployed</th>
+                    <th>Duration</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><input type="checkbox"></td>
+                    <td class="font-medium">api-gateway</td>
+                    <td>Production</td>
+                    <td><span class="badge badge-success">Success</span></td>
+                    <td>2 minutes ago</td>
+                    <td class="text-mono">2m 34s</td>
+                    <td>
+                      <button class="btn btn-sm btn-ghost">View</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox"></td>
+                    <td class="font-medium">web-frontend</td>
+                    <td>Staging</td>
+                    <td><span class="badge badge-warning">Building</span></td>
+                    <td>15 minutes ago</td>
+                    <td class="text-mono">—</td>
+                    <td>
+                      <button class="btn btn-sm btn-ghost">View</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox"></td>
+                    <td class="font-medium">data-processor</td>
+                    <td>Production</td>
+                    <td><span class="badge badge-danger">Failed</span></td>
+                    <td>1 hour ago</td>
+                    <td class="text-mono">45s</td>
+                    <td>
+                      <button class="btn btn-sm btn-ghost">View</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox"></td>
+                    <td class="font-medium">auth-service</td>
+                    <td>Production</td>
+                    <td><span class="badge badge-success">Success</span></td>
+                    <td>3 hours ago</td>
+                    <td class="text-mono">1m 12s</td>
+                    <td>
+                      <button class="btn btn-sm btn-ghost">View</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="heading-4 mb-3 mt-6">Compact Density</h4>
+        <div class="card">
+          <div class="card-body p-0">
+            <div class="table-container">
+              <table class="data-table data-table-compact">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Last Active</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>server-01</td>
+                    <td><span class="badge badge-success">Online</span></td>
+                    <td>Now</td>
+                  </tr>
+                  <tr>
+                    <td>server-02</td>
+                    <td><span class="badge badge-success">Online</span></td>
+                    <td>Now</td>
+                  </tr>
+                  <tr>
+                    <td>server-03</td>
+                    <td><span class="badge badge-warning">Maintenance</span></td>
+                    <td>2h ago</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Cards / Widgets Section -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Cards & Widgets</h2>
+        
+        <div class="widget-grid">
+          <!-- Metric Card -->
+          <div class="card">
+            <div class="card-body">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-caption text-secondary">Total Revenue</span>
+                <span class="badge badge-success">+12.5%</span>
+              </div>
+              <div class="heading-2">$48,250</div>
+              <div class="text-body-sm text-tertiary mt-1">vs. $42,890 last month</div>
+            </div>
+          </div>
+
+          <!-- Metric Card -->
+          <div class="card">
+            <div class="card-body">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-caption text-secondary">Active Users</span>
+                <span class="badge badge-success">+5.2%</span>
+              </div>
+              <div class="heading-2">2,845</div>
+              <div class="text-body-sm text-tertiary mt-1">Currently online</div>
+            </div>
+          </div>
+
+          <!-- Metric Card -->
+          <div class="card">
+            <div class="card-body">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-caption text-secondary">Error Rate</span>
+                <span class="badge badge-warning">+0.8%</span>
+              </div>
+              <div class="heading-2">0.42%</div>
+              <div class="text-body-sm text-tertiary mt-1">Last 24 hours</div>
+            </div>
+          </div>
+
+          <!-- Full Widget -->
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-header">
+              <h3 class="card-title">System Health</h3>
+              <div class="flex items-center gap-2">
+                <button class="btn btn-sm btn-ghost">Refresh</button>
+                <button class="btn btn-sm btn-secondary">View All</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="grid grid-cols-4 gap-4">
+                <div class="p-4 bg-tertiary rounded">
+                  <div class="text-caption text-secondary mb-1">CPU Usage</div>
+                  <div class="text-xl font-semibold">42%</div>
+                  <div class="mt-2 h-1 bg-hover rounded-full overflow-hidden">
+                    <div class="h-full bg-success" style="width: 42%"></div>
+                  </div>
+                </div>
+                <div class="p-4 bg-tertiary rounded">
+                  <div class="text-caption text-secondary mb-1">Memory</div>
+                  <div class="text-xl font-semibold">68%</div>
+                  <div class="mt-2 h-1 bg-hover rounded-full overflow-hidden">
+                    <div class="h-full bg-warning" style="width: 68%"></div>
+                  </div>
+                </div>
+                <div class="p-4 bg-tertiary rounded">
+                  <div class="text-caption text-secondary mb-1">Storage</div>
+                  <div class="text-xl font-semibold">23%</div>
+                  <div class="mt-2 h-1 bg-hover rounded-full overflow-hidden">
+                    <div class="h-full bg-success" style="width: 23%"></div>
+                  </div>
+                </div>
+                <div class="p-4 bg-tertiary rounded">
+                  <div class="text-caption text-secondary mb-1">Network</div>
+                  <div class="text-xl font-semibold">12%</div>
+                  <div class="mt-2 h-1 bg-hover rounded-full overflow-hidden">
+                    <div class="h-full bg-success" style="width: 12%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Modal Example -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Modal</h2>
+        
+        <button class="btn btn-md btn-primary" onclick="document.getElementById('demo-modal').style.display='flex'">
+          Open Modal
+        </button>
+
+        <!-- Modal -->
+        <div id="demo-modal" class="modal-backdrop" style="display: none;" onclick="if(event.target===this)this.style.display='none'">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">Confirm Action</h3>
+              <button class="btn btn-sm btn-ghost" onclick="document.getElementById('demo-modal').style.display='none'">✕</button>
+            </div>
+            <div class="modal-body">
+              <p class="text-body">Are you sure you want to delete this item? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-md btn-secondary" onclick="document.getElementById('demo-modal').style.display='none'">Cancel</button>
+              <button class="btn btn-md btn-danger">Delete Item</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Navigation Pattern -->
+      <section class="demo-section">
+        <h2 class="heading-2 mb-4">Side Navigation Pattern</h2>
+        
+        <div class="flex gap-6">
+          <nav class="nav-demo">
+            <div class="text-label" style="padding: var(--space-2) var(--space-3);">Platform</div>
+            <a href="#" class="nav-item active">
+              <span class="nav-icon">📊</span>
+              <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">📈</span>
+              <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">⚡</span>
+              <span>Performance</span>
+            </a>
+            
+            <div class="text-label" style="padding: var(--space-2) var(--space-3); margin-top: var(--space-4);">Settings</div>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">⚙️</span>
+              <span>General</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">🔒</span>
+              <span>Security</span>
+            </a>
+          </nav>
+          
+          <div class="flex-1">
+            <div class="card">
+              <div class="card-body">
+                <h4 class="heading-4 mb-3">Navigation Specifications</h4>
+                <ul class="text-body" style="margin: 0; padding-left: var(--space-6);">
+                  <li>Width: 256px (expanded), 64px (collapsed)</li>
+                  <li>Item height: 40px</li>
+                  <li>Icon size: 20×20px</li>
+                  <li>Active indicator: 3px left border</li>
+                  <li>Hover background: 12% white overlay</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Demo: Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('demo-modal').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -367,6 +367,8 @@ def init_a0():
     init_chats.result_sync()
 
     initialize.initialize_mcp()
+    # register swarm MCP tools (Ollama + all provider adapters)
+    initialize.initialize_swarm_mcp()
     # start job loop
     initialize.initialize_job_loop()
     # preload

@@ -57,3 +57,14 @@ def handle_leave_context(data):
 # Note: 'log_update' events are now emitted directly from Log._update_item.
 # Clients will need to subscribe to these events.
 # The poll endpoint is still used for initial sync and other states.
+
+@socketio.on("join_swarm")
+def handle_join_swarm():
+    """Join the swarm updates room for real-time execution progress."""
+    join_room("swarm_updates")
+    emit("joined_swarm", {"status": "success"})
+
+@socketio.on("leave_swarm")
+def handle_leave_swarm():
+    """Leave the swarm updates room."""
+    leave_room("swarm_updates")

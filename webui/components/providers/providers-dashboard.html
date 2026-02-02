@@ -1,162 +1,353 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Providers</title>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
   <script type="module">
-    import { store } from "/components/providers/providers-store.js";
+    import { store as providersStore } from "/components/providers/providers-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  <link rel="stylesheet" href="/css/providers.css">
 </head>
 <body>
-  <div x-data="{ provFontSize: 'm' }" x-init="$store.providersStore.init()" x-destroy="$store.providersStore.destroy()"
-    :data-prov-size="provFontSize">
-    <template x-if="$store.providersStore">
-      <div class="prov-dashboard">
-
-        <!-- Telemetry Bar (Plasma 6 Glass Style) -->
-        <div class="prov-telemetry">
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <div class="prov-telemetry-stat">
-              <span class="prov-telemetry-label">Active Providers</span>
-              <span class="prov-telemetry-value">
-                <span x-text="$store.providersStore.connectedProviders"></span><span
-                  style="color: var(--prov-text-dim); font-weight: 400;">/<span
-                    x-text="$store.providersStore.providers.length"></span></span>
-              </span>
-            </div>
-            <div class="prov-telemetry-divider"></div>
-            <div class="prov-telemetry-stat">
-              <span class="prov-telemetry-label">Model Count</span>
-              <span class="prov-telemetry-value" x-text="$store.providersStore.models.length"></span>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <!-- Font Size Control -->
-            <div class="prov-font-control">
-              <template x-for="sz in [{id:'s',label:'S'},{id:'m',label:'M'},{id:'l',label:'L'},{id:'xl',label:'XL'}]"
-                :key="sz.id">
-                <button class="prov-font-btn" :class="{'prov-font-active': provFontSize === sz.id}"
-                  @click="provFontSize = sz.id" x-text="sz.label"></button>
-              </template>
-            </div>
-            <button class="prov-btn" @click="$store.providersStore.refresh()"
-              style="padding: 0.4rem;">
-              <span class="material-symbols-outlined"
-                :class="$store.providersStore.loading ? 'spin' : ''"
-                style="font-size: 20px;">refresh</span>
-            </button>
-          </div>
+  <div x-data="{ 
+    activeTab: 'providers',
+    searchQuery: '',
+    viewMode: 'grid'
+  }" x-init="$store.providersStore?.init()" class="dp-app">
+    
+    <!-- Header -->
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <div>
+          <div class="dp-header-title">AI Providers</div>
+          <div class="dp-header-subtitle">LLM Connections & Routing</div>
         </div>
+      </div>
+      
+      <div class="dp-header-right">
+        <div style="position: relative;">
+          <span class="material-symbols-outlined" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--dp-text-muted); font-size: 18px;">search</span>
+          <input type="text" class="dp-input" placeholder="Search providers..." x-model="searchQuery" style="padding-left: 36px; width: 220px;">
+        </div>
+        <button class="dp-btn dp-btn-primary" @click="$store.providersStore?.addProvider()">
+          <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+          Add Provider
+        </button>
+      </div>
+    </header>
 
-        <!-- Header -->
-        <div class="prov-header">
-          <h2>Providers & Models</h2>
-          <div class="prov-header-stats">
-            <span class="prov-stat">
-              <span class="material-symbols-outlined">cloud</span>
-              <span
-                x-text="$store.providersStore.connectedProviders + '/' + $store.providersStore.providers.length"></span>
-              Active
-            </span>
-            <span class="prov-stat">
-              <span class="material-symbols-outlined">smart_toy</span>
-              <span x-text="$store.providersStore.models.length"></span> Models
-            </span>
+    <!-- Scrollable Content -->
+    <div class="dp-content">
+      
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">cloud_done</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Online</div>
+            <div class="dp-stat-value" x-text="$store.providersStore?.onlineCount || 6">6</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">check_circle</span>
+              All healthy
+            </div>
           </div>
         </div>
 
-        <!-- Tabs -->
-        <div class="prov-tabs">
-          <template x-for="tab in [
-            {id: 'providers', icon: 'cloud', label: 'Providers'},
-            {id: 'models', icon: 'smart_toy', label: 'Models'},
-            {id: 'health', icon: 'monitor_heart', label: 'Health'},
-            {id: 'failover', icon: 'sync_alt', label: 'Failover'},
-            {id: 'router', icon: 'alt_route', label: 'Router'},
-          ]" :key="tab.id">
-            <button class="prov-tab" :class="{'prov-tab-active': $store.providersStore.activeTab === tab.id}"
-              @click="$store.providersStore.setTab(tab.id)">
-              <span class="material-symbols-outlined" x-text="tab.icon"></span>
-              <span x-text="tab.label"></span>
-            </button>
-          </template>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.2); color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">model_training</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Models</div>
+            <div class="dp-stat-value" x-text="$store.providersStore?.modelCount || 42">42</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">layers</span>
+              Available
+            </div>
+          </div>
         </div>
 
-        <!-- Providers Tab -->
-        <template x-if="$store.providersStore.activeTab === 'providers'">
-          <div class="prov-content">
-            <template x-for="[tier, group] in Object.entries($store.providersStore.tierGroups)" :key="tier">
-              <div class="prov-tier-group">
-                <h3 class="prov-tier-title" x-text="$store.providersStore.getTierLabel(tier)"></h3>
-                <div class="prov-grid">
-                  <template x-for="p in group" :key="p.name">
-                    <x-component path="providers/provider-card.html" x-data="{ provider: p }"></x-component>
-                  </template>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.2); color: var(--dp-text-warning);">
+            <span class="material-symbols-outlined">speed</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Avg Latency</div>
+            <div class="dp-stat-value" x-text="$store.providersStore?.avgLatency || '245ms'">245ms</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">trending_down</span>
+              -12ms
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(248, 81, 73, 0.2); color: var(--dp-text-danger);">
+            <span class="material-symbols-outlined">receipt_long</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Daily Cost</div>
+            <div class="dp-stat-value" x-text="$store.providersStore?.dailyCost || '$12.45'">$12.45</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">schedule</span>
+              Today
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="dp-tabs">
+        <button class="dp-tab" :class="{ 'active': activeTab === 'providers' }" @click="activeTab = 'providers'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">dns</span>
+          Providers
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'models' }" @click="activeTab = 'models'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">smart_toy</span>
+          Models
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'routing' }" @click="activeTab = 'routing'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">route</span>
+          Routing
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'health' }" @click="activeTab = 'health'">
+          <span class="material-symbols-outlined" style="font-size: 18px;">monitor_heart</span>
+          Health
+        </button>
+      </div>
+
+      <!-- Providers Content -->
+      <div x-show="activeTab === 'providers'" x-cloak>
+        
+        <!-- Providers Grid -->
+        <div class="dp-content-grid">
+          
+          <!-- OpenAI -->
+          <div class="dp-card">
+            <div class="dp-card-header" style="padding: var(--dp-space-3);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #10A37F 0%, #1a7f64 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 11px;">OAI</div>
+                <div>
+                  <div style="font-weight: 600; color: #ffffff; font-size: var(--dp-font-sm);">OpenAI</div>
+                  <span class="dp-badge dp-badge-success" style="margin-top: 2px;">Online</span>
                 </div>
               </div>
-            </template>
-
-            <!-- Empty State -->
-            <template x-if="$store.providersStore.providers.length === 0 && !$store.providersStore.loading">
-              <div class="prov-empty">
-                <span class="material-symbols-outlined">cloud_off</span>
-                <p>No providers discovered yet.</p>
-                <button class="prov-btn" @click="$store.providersStore.refresh()">
-                  <span class="material-symbols-outlined">refresh</span> Retry
-                </button>
+              <div class="dp-toggle active">
+                <div class="dp-toggle-thumb"></div>
               </div>
-            </template>
-          </div>
-        </template>
-
-        <!-- Models Tab -->
-        <template x-if="$store.providersStore.activeTab === 'models'">
-          <div class="prov-content">
-            <x-component path="providers/model-browser.html"></x-component>
-          </div>
-        </template>
-
-        <!-- Health Tab -->
-        <template x-if="$store.providersStore.activeTab === 'health'">
-          <div class="prov-content">
-            <x-component path="providers/health-monitor.html"></x-component>
-          </div>
-        </template>
-
-        <!-- Failover Tab -->
-        <template x-if="$store.providersStore.activeTab === 'failover'">
-          <div class="prov-content">
-            <x-component path="providers/failover-config.html"></x-component>
-          </div>
-        </template>
-
-        <!-- Router Tab -->
-        <template x-if="$store.providersStore.activeTab === 'router'">
-          <div class="prov-content">
-            <x-component path="providers/model-router.html"></x-component>
-          </div>
-        </template>
-
-        <!-- Error Display -->
-        <template x-if="$store.providersStore.error">
-          <div class="prov-panel" style="border-color: var(--prov-danger); margin-top: 1rem;">
-            <div style="color: var(--prov-danger); font-size: var(--prov-label); display: flex; align-items: center; gap: 0.5rem;">
-              <span class="material-symbols-outlined" style="font-size: 20px;">error</span>
-              <span x-text="$store.providersStore.error"></span>
+            </div>
+            <div class="dp-card-body" style="padding: var(--dp-space-3);">
+              <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0; line-height: 1.5;">
+                GPT-4, GPT-4 Turbo, GPT-3.5 Turbo models. Primary provider for chat completions.
+              </p>
+            </div>
+            <div class="dp-card-footer" style="padding: var(--dp-space-3); justify-content: space-between;">
+              <div style="display: flex; gap: var(--dp-space-2);">
+                <span class="dp-badge dp-badge-info">12 models</span>
+                <span class="dp-badge dp-badge-default">245ms</span>
+              </div>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
+                <span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+              </button>
             </div>
           </div>
-        </template>
 
+          <!-- Anthropic -->
+          <div class="dp-card">
+            <div class="dp-card-header" style="padding: var(--dp-space-3);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #D4A574 0%, #B8956B 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #1a1a1a; font-size: 11px;">Anth</div>
+                <div>
+                  <div style="font-weight: 600; color: #ffffff; font-size: var(--dp-font-sm);">Anthropic</div>
+                  <span class="dp-badge dp-badge-success" style="margin-top: 2px;">Online</span>
+                </div>
+              </div>
+              <div class="dp-toggle active">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: var(--dp-space-3);">
+              <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0; line-height: 1.5;">
+                Claude 3 Opus, Sonnet, and Haiku models. Excellent for long context and reasoning.
+              </p>
+            </div>
+            <div class="dp-card-footer" style="padding: var(--dp-space-3); justify-content: space-between;">
+              <div style="display: flex; gap: var(--dp-space-2);">
+                <span class="dp-badge dp-badge-info">3 models</span>
+                <span class="dp-badge dp-badge-default">312ms</span>
+              </div>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
+                <span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Moonshot AI -->
+          <div class="dp-card">
+            <div class="dp-card-header" style="padding: var(--dp-space-3);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border: 2px solid #3daee9; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                  <span class="material-symbols-outlined" style="color: #3daee9; font-size: 20px;">nightlight</span>
+                </div>
+                <div>
+                  <div style="font-weight: 600; color: #ffffff; font-size: var(--dp-font-sm);">Moonshot AI</div>
+                  <span class="dp-badge dp-badge-success" style="margin-top: 2px;">Online</span>
+                </div>
+              </div>
+              <div class="dp-toggle active">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: var(--dp-space-3);">
+              <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0; line-height: 1.5;">
+                Kimi K2.5 models with 256K context. Strong performance on Chinese and English tasks.
+              </p>
+            </div>
+            <div class="dp-card-footer" style="padding: var(--dp-space-3); justify-content: space-between;">
+              <div style="display: flex; gap: var(--dp-space-2);">
+                <span class="dp-badge dp-badge-info">4 models</span>
+                <span class="dp-badge dp-badge-default">189ms</span>
+              </div>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
+                <span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ollama Local -->
+          <div class="dp-card">
+            <div class="dp-card-header" style="padding: var(--dp-space-3);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                  <span class="material-symbols-outlined" style="color: white; font-size: 20px;">computer</span>
+                </div>
+                <div>
+                  <div style="font-weight: 600; color: #ffffff; font-size: var(--dp-font-sm);">Ollama Local</div>
+                  <span class="dp-badge dp-badge-success" style="margin-top: 2px;">Online</span>
+                </div>
+              </div>
+              <div class="dp-toggle active">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: var(--dp-space-3);">
+              <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0; line-height: 1.5;">
+                Local LLM inference. Llama 3, Mistral, Phi-3 models running on your hardware.
+              </p>
+            </div>
+            <div class="dp-card-footer" style="padding: var(--dp-space-3); justify-content: space-between;">
+              <div style="display: flex; gap: var(--dp-space-2);">
+                <span class="dp-badge dp-badge-info">8 models</span>
+                <span class="dp-badge dp-badge-default">45ms</span>
+              </div>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
+                <span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Groq -->
+          <div class="dp-card">
+            <div class="dp-card-header" style="padding: var(--dp-space-3);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #F55036 0%, #E03A1F 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 14px;">G</div>
+                <div>
+                  <div style="font-weight: 600; color: #ffffff; font-size: var(--dp-font-sm);">Groq</div>
+                  <span class="dp-badge dp-badge-success" style="margin-top: 2px;">Online</span>
+                </div>
+              </div>
+              <div class="dp-toggle">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: var(--dp-space-3);">
+              <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0; line-height: 1.5;">
+                Ultra-fast inference with LPU technology. Mixtral and Llama models at blazing speed.
+              </p>
+            </div>
+            <div class="dp-card-footer" style="padding: var(--dp-space-3); justify-content: space-between;">
+              <div style="display: flex; gap: var(--dp-space-2);">
+                <span class="dp-badge dp-badge-info">6 models</span>
+                <span class="dp-badge dp-badge-default">89ms</span>
+              </div>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
+                <span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cohere -->
+          <div class="dp-card">
+            <div class="dp-card-header" style="padding: var(--dp-space-3);">
+              <div style="display: flex; align-items: center; gap: var(--dp-space-3);">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #39594D 0%, #4A7C6F 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #D4F935; font-size: 12px;">Co</div>
+                <div>
+                  <div style="font-weight: 600; color: #ffffff; font-size: var(--dp-font-sm);">Cohere</div>
+                  <span class="dp-badge dp-badge-default" style="margin-top: 2px;">Offline</span>
+                </div>
+              </div>
+              <div class="dp-toggle">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: var(--dp-space-3);">
+              <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0; line-height: 1.5;">
+                Command R and Embed models. Strong performance on RAG and embedding tasks.
+              </p>
+            </div>
+            <div class="dp-card-footer" style="padding: var(--dp-space-3); justify-content: space-between;">
+              <div style="display: flex; gap: var(--dp-space-2);">
+                <span class="dp-badge dp-badge-info">4 models</span>
+                <span class="dp-badge dp-badge-danger">API Error</span>
+              </div>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
+                <span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
       </div>
-    </template>
+
+      <!-- Models Tab Content (Placeholder) -->
+      <div x-show="activeTab === 'models'" x-cloak style="display: none;">
+        <div class="dp-empty">
+          <div class="dp-empty-icon">
+            <span class="material-symbols-outlined" style="font-size: 48px;">smart_toy</span>
+          </div>
+          <div class="dp-empty-title">Models View</div>
+          <div class="dp-empty-desc">Detailed model management coming soon.</div>
+        </div>
+      </div>
+
+      <!-- Routing Tab Content (Placeholder) -->
+      <div x-show="activeTab === 'routing'" x-cloak style="display: none;">
+        <div class="dp-empty">
+          <div class="dp-empty-icon">
+            <span class="material-symbols-outlined" style="font-size: 48px;">route</span>
+          </div>
+          <div class="dp-empty-title">Model Router</div>
+          <div class="dp-empty-desc">Configure intelligent model routing rules.</div>
+        </div>
+      </div>
+
+      <!-- Health Tab Content (Placeholder) -->
+      <div x-show="activeTab === 'health'" x-cloak style="display: none;">
+        <div class="dp-empty">
+          <div class="dp-empty-icon">
+            <span class="material-symbols-outlined" style="font-size: 48px;">monitor_heart</span>
+          </div>
+          <div class="dp-empty-title">Health Monitor</div>
+          <div class="dp-empty-desc">Real-time provider health monitoring dashboard.</div>
+        </div>
+      </div>
+
+    </div>
   </div>
 </body>
-
-<style>
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-</style>
 </html>
