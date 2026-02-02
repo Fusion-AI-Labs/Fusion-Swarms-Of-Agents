@@ -2,6 +2,21 @@
 
 Every file created or modified as part of the swarm orchestration implementation.
 
+## Phase 10 Changes (Hardening)
+
+| File | Change |
+|------|--------|
+| `python/swarms/review.py` | Clarified worker escalation dispatch with explicit if/else |
+| `python/swarms/planner.py` | Updated `_pick_provider_model` return type docstring |
+| `python/swarms/storage.py` | Full rewrite: JSON disk persistence in `tmp/swarms/`, lazy-load, write-through |
+| `python/swarms/models.py` | Added `SwarmExecution.from_dict()` classmethod |
+| `python/swarms/config.py` | Added `EXECUTION_TIMEOUT` (default 600s, env `SWARM_EXECUTION_TIMEOUT`) |
+| `python/swarms/executor.py` | Added execution timeout, step timeout via `asyncio.wait_for`, cancellation propagation, `_cancel_remaining()` |
+| `python/api/swarms_v1.py` | Added `GET /swarms/v1/health` endpoint with component checks |
+| `docs/.../Swarm_Orchestration/HARDENING.md` | Phase 10 documentation |
+
+---
+
 ## Files Created (20)
 
 ### Core Models & Storage
