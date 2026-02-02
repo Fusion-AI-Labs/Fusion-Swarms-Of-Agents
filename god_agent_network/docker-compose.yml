@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: godnet
+    ports:
+      - "5432:5432"
+    volumes:
+      - godnet_pg:/var/lib/postgresql/data
+volumes:
+  godnet_pg:
