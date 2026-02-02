@@ -11,11 +11,21 @@
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
   <style>
-    /* Circular Progress */
+    .dp-progress {
+      height: 8px;
+      background: var(--dp-border-default);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .dp-progress-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
     .dp-circular-progress {
       position: relative;
-      width: 140px;
-      height: 140px;
+      width: 120px;
+      height: 120px;
       flex-shrink: 0;
     }
     .dp-circular-progress svg {
@@ -30,7 +40,6 @@
     }
     .dp-circular-progress-fill {
       fill: none;
-      stroke: url(#dp-gradient);
       stroke-width: 10;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.5s ease;
@@ -43,202 +52,87 @@
       align-items: center;
       justify-content: center;
     }
-    .dp-circular-progress-value {
-      font-size: 28px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-    .dp-circular-progress-label {
-      font-size: 11px;
-      color: var(--dp-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    /* Progress Bar */
-    .dp-progress {
-      height: 8px;
-      background: var(--dp-border-default);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .dp-progress-bar {
-      height: 100%;
-      border-radius: 4px;
-      transition: width 0.3s ease;
-    }
-    .dp-progress-bar-primary {
-      background: linear-gradient(90deg, var(--dp-accent-primary), #7B61FF);
-    }
-    .dp-progress-bar-success {
-      background: linear-gradient(90deg, var(--dp-text-success), var(--dp-accent-primary));
-    }
-    .dp-progress-bar-warning {
-      background: linear-gradient(90deg, var(--dp-text-warning), var(--dp-text-success));
-    }
-
-    /* Provider Breakdown */
-    .dp-provider-item {
-      display: flex;
-      align-items: center;
-      gap: var(--dp-space-3);
-      padding: var(--dp-space-3);
-      background: var(--dp-bg-elevated);
-      border-radius: 6px;
-    }
-    .dp-provider-color {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-    .dp-provider-info {
-      flex: 1;
-    }
-    .dp-provider-name {
-      font-size: var(--dp-font-sm);
-      font-weight: 600;
-      color: #ffffff;
-    }
-    .dp-provider-amount {
-      font-size: var(--dp-font-xs);
-      color: var(--dp-text-muted);
-    }
-
-    /* Tier Card Specifics */
-    .dp-tier-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--dp-space-2);
-    }
-    .dp-tier-label {
-      font-size: var(--dp-font-sm);
-      color: var(--dp-text-secondary);
-    }
-    .dp-tier-value {
-      font-size: var(--dp-font-sm);
-      font-weight: 600;
-      color: #ffffff;
-    }
-    .dp-tier-badges {
-      display: flex;
-      gap: var(--dp-space-2);
-      flex-wrap: wrap;
-      margin-top: var(--dp-space-3);
-    }
-    .dp-tier-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: var(--dp-space-3) var(--dp-space-4);
-      border-top: 1px solid var(--dp-border-default);
-      background: var(--dp-bg-elevated);
-    }
-    .dp-tier-fallback {
-      font-size: var(--dp-font-xs);
-      color: var(--dp-text-muted);
-    }
-
-    /* Tab Content */
-    .dp-tab-content {
-      margin-top: var(--dp-space-4);
-    }
-
-    /* Provider Grid */
-    .dp-provider-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: var(--dp-space-3);
-      flex: 1;
-    }
   </style>
 </head>
 <body>
-  <div x-data="{ 
+  <div x-data="{
     activeTab: 'overview',
-    dailySpend: 12.45,
-    monthlyBudget: 500,
-    projectedSpend: 385,
-    savings: 115
+    get dailyPercent() { return $store.tiersStore?.budgetPercent || 0; },
+    get monthlyPercent() { return $store.tiersStore?.monthlyBudgetPercent || 0; },
+    get dailyLevel() { return $store.tiersStore?.dailyBudgetLevel || 'ok'; },
+    get monthlyLevel() { return $store.tiersStore?.monthlyBudgetLevel || 'ok'; },
+    levelColor(level) {
+      return level === 'danger' ? 'var(--dp-text-danger)' : level === 'warn' ? 'var(--dp-text-warning)' : 'var(--dp-text-success)';
+    },
+    levelBg(level) {
+      return level === 'danger' ? 'rgba(248,81,73,0.15)' : level === 'warn' ? 'rgba(210,153,34,0.15)' : 'rgba(63,185,80,0.15)';
+    }
   }" x-init="$store.tiersStore?.init()" class="dp-app">
-    
+
     <!-- Header -->
     <header class="dp-header">
       <div class="dp-header-left">
         <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">account_balance_wallet</span>
-        <h1 class="dp-header-title">Tiers & Budget</h1>
+        <div>
+          <div class="dp-header-title">Tiers & Budget</div>
+          <div class="dp-header-subtitle">Cost Optimization & Tier Routing</div>
+        </div>
       </div>
       <div class="dp-header-right">
-        <button class="dp-btn dp-btn-primary" @click="$store.tiersStore?.configureLimits()">
-          <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
-          Configure
+        <button class="dp-btn dp-btn-ghost dp-btn-icon" @click="$store.tiersStore?.refresh()">
+          <span class="material-symbols-outlined" :class="$store.tiersStore?.loading ? 'dp-spinner' : ''">refresh</span>
         </button>
       </div>
     </header>
 
-    <!-- Scrollable Content -->
+    <!-- Content -->
     <div class="dp-content">
-      
+
       <!-- Stats Row -->
       <div class="dp-stats-grid">
-        <!-- Daily Spend -->
         <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.15); color: var(--dp-text-accent);">
+          <div class="dp-stat-icon" :style="'background:' + levelBg(dailyLevel) + '; color:' + levelColor(dailyLevel)">
             <span class="material-symbols-outlined">today</span>
           </div>
           <div class="dp-stat-content">
             <div class="dp-stat-label">Daily Spend</div>
-            <div class="dp-stat-value" x-text="'$' + dailySpend.toFixed(2)">$12.45</div>
-            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
-              <span class="material-symbols-outlined" style="font-size: 12px;">schedule</span>
-              Today
+            <div class="dp-stat-value" x-text="'$' + ($store.tiersStore?.budget?.daily_spent || 0).toFixed(2)">$0.00</div>
+            <div class="dp-stat-change" :style="'color:' + levelColor(dailyLevel)">
+              <span x-text="dailyPercent + '% of $' + ($store.tiersStore?.budget?.daily_limit || 0)"></span>
             </div>
           </div>
         </div>
 
-        <!-- Monthly Budget -->
         <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(123, 97, 255, 0.15); color: #7B61FF;">
+          <div class="dp-stat-icon" :style="'background:' + levelBg(monthlyLevel) + '; color:' + levelColor(monthlyLevel)">
             <span class="material-symbols-outlined">calendar_month</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Monthly Budget</div>
-            <div class="dp-stat-value" x-text="'$' + monthlyBudget">$500</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">check_circle</span>
-              On track
+            <div class="dp-stat-label">Monthly Spend</div>
+            <div class="dp-stat-value" x-text="'$' + ($store.tiersStore?.budget?.monthly_spent || 0).toFixed(2)">$0.00</div>
+            <div class="dp-stat-change" :style="'color:' + levelColor(monthlyLevel)">
+              <span x-text="monthlyPercent + '% of $' + ($store.tiersStore?.budget?.monthly_limit || 0)"></span>
             </div>
           </div>
         </div>
 
-        <!-- Projected -->
         <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.15); color: var(--dp-text-warning);">
-            <span class="material-symbols-outlined">trending_up</span>
+          <div class="dp-stat-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">
+            <span class="material-symbols-outlined">layers</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Projected</div>
-            <div class="dp-stat-value" x-text="'$' + projectedSpend">$385</div>
-            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
-              <span class="material-symbols-outlined" style="font-size: 12px;">analytics</span>
-              End of month
-            </div>
+            <div class="dp-stat-label">Active Tiers</div>
+            <div class="dp-stat-value" x-text="($store.tiersStore?.tiers || []).length">0</div>
           </div>
         </div>
 
-        <!-- Savings -->
         <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(63, 185, 80, 0.15); color: var(--dp-text-success);">
-            <span class="material-symbols-outlined">savings</span>
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.15); color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">auto_mode</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Savings</div>
-            <div class="dp-stat-value" x-text="'$' + savings">$115</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">trending_down</span>
-              23% under
-            </div>
+            <div class="dp-stat-label">Auto-Tier Rules</div>
+            <div class="dp-stat-value" x-text="($store.tiersStore?.autoTierRules || []).length">0</div>
           </div>
         </div>
       </div>
@@ -248,60 +142,33 @@
         <div class="dp-card-header">
           <div class="dp-card-title">
             <span class="material-symbols-outlined">donut_large</span>
-            Monthly Budget Usage
+            Budget Overview
           </div>
-          <span class="dp-badge dp-badge-success">77% Used</span>
+          <span class="dp-badge" :class="$store.tiersStore?.isOverBudget ? 'dp-badge-danger' : 'dp-badge-success'"
+                x-text="$store.tiersStore?.isOverBudget ? 'Over Budget' : 'On Track'"></span>
         </div>
         <div class="dp-card-body">
-          <div style="display: flex; align-items: center; gap: 32px;">
-            <!-- Circular Progress -->
-            <div class="dp-circular-progress">
-              <svg viewBox="0 0 100 100">
-                <circle class="dp-circular-progress-bg" cx="50" cy="50" r="42"/>
-                <circle class="dp-circular-progress-fill" cx="50" cy="50" r="42" 
-                        stroke-dasharray="264" stroke-dashoffset="61"/>
-                <defs>
-                  <linearGradient id="dp-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#58a6ff"/>
-                    <stop offset="100%" stop-color="#7B61FF"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div class="dp-circular-progress-content">
-                <span class="dp-circular-progress-value">77%</span>
-                <span class="dp-circular-progress-label">Used</span>
+          <div style="display: flex; gap: 32px; align-items: center; flex-wrap: wrap;">
+            <!-- Daily Progress -->
+            <div style="flex: 1; min-width: 200px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-size: var(--dp-font-sm); color: var(--dp-text-secondary);">Daily Budget</span>
+                <span style="font-size: var(--dp-font-sm); font-weight: 600; color: #ffffff;"
+                      x-text="'$' + ($store.tiersStore?.budget?.daily_spent || 0).toFixed(2) + ' / $' + ($store.tiersStore?.budget?.daily_limit || 0)"></span>
+              </div>
+              <div class="dp-progress">
+                <div class="dp-progress-bar" :style="'width:' + dailyPercent + '%; background:' + levelColor(dailyLevel)"></div>
               </div>
             </div>
-            
-            <!-- Provider Breakdown -->
-            <div class="dp-provider-grid">
-              <div class="dp-provider-item">
-                <div class="dp-provider-color" style="background: #58a6ff;"></div>
-                <div class="dp-provider-info">
-                  <div class="dp-provider-name">OpenAI</div>
-                  <div class="dp-provider-amount">$185.50 (48%)</div>
-                </div>
+            <!-- Monthly Progress -->
+            <div style="flex: 1; min-width: 200px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-size: var(--dp-font-sm); color: var(--dp-text-secondary);">Monthly Budget</span>
+                <span style="font-size: var(--dp-font-sm); font-weight: 600; color: #ffffff;"
+                      x-text="'$' + ($store.tiersStore?.budget?.monthly_spent || 0).toFixed(2) + ' / $' + ($store.tiersStore?.budget?.monthly_limit || 0)"></span>
               </div>
-              <div class="dp-provider-item">
-                <div class="dp-provider-color" style="background: #7B61FF;"></div>
-                <div class="dp-provider-info">
-                  <div class="dp-provider-name">Anthropic</div>
-                  <div class="dp-provider-amount">$98.25 (26%)</div>
-                </div>
-              </div>
-              <div class="dp-provider-item">
-                <div class="dp-provider-color" style="background: #f85149;"></div>
-                <div class="dp-provider-info">
-                  <div class="dp-provider-name">Groq</div>
-                  <div class="dp-provider-amount">$52.80 (14%)</div>
-                </div>
-              </div>
-              <div class="dp-provider-item">
-                <div class="dp-provider-color" style="background: #3fb950;"></div>
-                <div class="dp-provider-info">
-                  <div class="dp-provider-name">Others</div>
-                  <div class="dp-provider-amount">$48.45 (12%)</div>
-                </div>
+              <div class="dp-progress">
+                <div class="dp-progress-bar" :style="'width:' + monthlyPercent + '%; background:' + levelColor(monthlyLevel)"></div>
               </div>
             </div>
           </div>
@@ -312,156 +179,162 @@
       <div class="dp-tabs">
         <button class="dp-tab" :class="{ 'active': activeTab === 'overview' }" @click="activeTab = 'overview'">
           <span class="material-symbols-outlined">dashboard</span>
-          Overview
-        </button>
-        <button class="dp-tab" :class="{ 'active': activeTab === 'tiers' }" @click="activeTab = 'tiers'">
-          <span class="material-symbols-outlined">layers</span>
           Tiers
         </button>
-        <button class="dp-tab" :class="{ 'active': activeTab === 'auto' }" @click="activeTab = 'auto'">
+        <button class="dp-tab" :class="{ 'active': activeTab === 'rules' }" @click="activeTab = 'rules'">
           <span class="material-symbols-outlined">auto_mode</span>
-          Auto-Tier
+          Auto-Tier Rules
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'config' }" @click="activeTab = 'config'">
+          <span class="material-symbols-outlined">tune</span>
+          Budget Config
         </button>
       </div>
 
-      <!-- Tab Content -->
-      <div class="dp-tab-content">
-        
-        <!-- Overview & Tiers Tab Content -->
-        <div x-show="activeTab === 'overview' || activeTab === 'tiers'" class="dp-content-grid">
-          
-          <!-- Production Tier -->
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <div class="dp-card-title">
-                <span class="material-symbols-outlined">rocket</span>
-                Production
-              </div>
-              <span class="dp-badge dp-badge-success">Active</span>
-            </div>
-            <div class="dp-card-body">
-              <div class="dp-tier-meta">
-                <span class="dp-tier-label">Daily Limit</span>
-                <span class="dp-tier-value">$300 / $400</span>
-              </div>
-              <div class="dp-progress">
-                <div class="dp-progress-bar dp-progress-bar-primary" style="width: 75%;"></div>
-              </div>
-              <div class="dp-tier-badges">
-                <span class="dp-badge dp-badge-info">GPT-4</span>
-                <span class="dp-badge dp-badge-info">Claude 3</span>
-                <span class="dp-badge dp-badge-default">High Priority</span>
-              </div>
-            </div>
-            <div class="dp-tier-footer">
-              <span class="dp-tier-fallback">Fallback: Standard Tier</span>
-              <div class="dp-toggle active">
-                <div class="dp-toggle-thumb"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Standard Tier -->
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <div class="dp-card-title">
-                <span class="material-symbols-outlined">check_circle</span>
-                Standard
-              </div>
-              <span class="dp-badge dp-badge-success">Active</span>
-            </div>
-            <div class="dp-card-body">
-              <div class="dp-tier-meta">
-                <span class="dp-tier-label">Daily Limit</span>
-                <span class="dp-tier-value">$120 / $200</span>
-              </div>
-              <div class="dp-progress">
-                <div class="dp-progress-bar dp-progress-bar-success" style="width: 60%;"></div>
-              </div>
-              <div class="dp-tier-badges">
-                <span class="dp-badge dp-badge-info">GPT-3.5</span>
-                <span class="dp-badge dp-badge-info">Claude Haiku</span>
-                <span class="dp-badge dp-badge-default">Balanced</span>
-              </div>
-            </div>
-            <div class="dp-tier-footer">
-              <span class="dp-tier-fallback">Fallback: Economy Tier</span>
-              <div class="dp-toggle active">
-                <div class="dp-toggle-thumb"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Economy Tier -->
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <div class="dp-card-title">
-                <span class="material-symbols-outlined">savings</span>
-                Economy
-              </div>
-              <span class="dp-badge dp-badge-success">Active</span>
-            </div>
-            <div class="dp-card-body">
-              <div class="dp-tier-meta">
-                <span class="dp-tier-label">Daily Limit</span>
-                <span class="dp-tier-value">$45 / $100</span>
-              </div>
-              <div class="dp-progress">
-                <div class="dp-progress-bar dp-progress-bar-warning" style="width: 45%;"></div>
-              </div>
-              <div class="dp-tier-badges">
-                <span class="dp-badge dp-badge-info">Local LLM</span>
-                <span class="dp-badge dp-badge-info">Groq</span>
-                <span class="dp-badge dp-badge-default">Cost Optimized</span>
-              </div>
-            </div>
-            <div class="dp-tier-footer">
-              <span class="dp-tier-fallback">No fallback</span>
-              <div class="dp-toggle active">
-                <div class="dp-toggle-thumb"></div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Auto-Tier Tab Content -->
-        <div x-show="activeTab === 'auto'" x-cloak class="dp-content-grid">
-          <div class="dp-card" style="grid-column: 1 / -1;">
-            <div class="dp-card-header">
-              <div class="dp-card-title">
-                <span class="material-symbols-outlined">auto_mode</span>
-                Auto-Tier Configuration
-              </div>
-              <div class="dp-toggle active">
-                <div class="dp-toggle-thumb"></div>
-              </div>
-            </div>
-            <div class="dp-card-body">
-              <p style="color: var(--dp-text-secondary); margin-bottom: var(--dp-space-4);">
-                Automatically switch between tiers based on budget usage and request priority.
-              </p>
-              <div class="dp-grid dp-grid-2" style="gap: var(--dp-space-4);">
-                <div>
-                  <label class="dp-label">Budget Threshold (%)</label>
-                  <input type="number" class="dp-input" value="85" min="0" max="100">
+      <!-- Tiers Tab -->
+      <div x-show="activeTab === 'overview'">
+        <div class="dp-content-grid" x-show="($store.tiersStore?.tiers || []).length > 0">
+          <template x-for="tier in ($store.tiersStore?.tiers || [])" :key="tier.id">
+            <div class="dp-card">
+              <div class="dp-card-header">
+                <div class="dp-card-title">
+                  <span class="material-symbols-outlined" :style="'color:' + (tier.color || 'var(--dp-text-accent)')">
+                    <template x-if="tier.id === 'economy'">savings</template>
+                    <template x-if="tier.id === 'standard'">check_circle</template>
+                    <template x-if="tier.id === 'priority'">rocket</template>
+                    <template x-if="tier.id !== 'economy' && tier.id !== 'standard' && tier.id !== 'priority'">layers</template>
+                  </span>
+                  <span x-text="tier.name"></span>
                 </div>
-                <div>
-                  <label class="dp-label">Priority Boost</label>
-                  <select class="dp-input">
-                    <option>High Priority Requests</option>
-                    <option>All Requests</option>
-                    <option>Manual Only</option>
-                  </select>
+                <span class="dp-badge dp-badge-success">Active</span>
+              </div>
+              <div class="dp-card-body">
+                <p style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm); margin: 0 0 var(--dp-space-3) 0;" x-text="tier.description || 'No description'"></p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--dp-space-2);">
+                  <span style="font-size: var(--dp-font-sm); color: var(--dp-text-muted);">Cost per 1K tokens</span>
+                  <span style="font-size: var(--dp-font-sm); font-weight: 600; color: #ffffff;" x-text="tier.costPer1k === 0 ? 'Free' : '$' + tier.costPer1k"></span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: var(--dp-space-1); margin-top: var(--dp-space-3);">
+                  <template x-for="model in (tier.models || [])" :key="model">
+                    <span class="dp-badge dp-badge-info" x-text="model"></span>
+                  </template>
                 </div>
               </div>
             </div>
+          </template>
+        </div>
+
+        <div class="dp-empty" x-show="($store.tiersStore?.tiers || []).length === 0" x-cloak>
+          <span class="material-symbols-outlined dp-empty-icon" style="font-size: 48px;">layers</span>
+          <div class="dp-empty-title">No tiers configured</div>
+          <div class="dp-empty-desc">Tiers will appear after the API responds</div>
+        </div>
+      </div>
+
+      <!-- Auto-Tier Rules Tab -->
+      <div x-show="activeTab === 'rules'" x-cloak>
+        <div class="dp-card" x-show="($store.tiersStore?.autoTierRules || []).length > 0">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
+              <span class="material-symbols-outlined" style="font-size: 18px;">auto_mode</span>
+              Complexity-Based Routing Rules
+            </div>
+          </div>
+          <div class="dp-table-container">
+            <table class="dp-table">
+              <thead>
+                <tr>
+                  <th>Complexity</th>
+                  <th>Description</th>
+                  <th>Target Tier</th>
+                  <th>Token Threshold</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="rule in ($store.tiersStore?.autoTierRules || [])" :key="rule.id">
+                  <tr>
+                    <td>
+                      <span class="dp-badge"
+                            :class="{
+                              'dp-badge-success': rule.complexity === 'low',
+                              'dp-badge-info': rule.complexity === 'medium',
+                              'dp-badge-warning': rule.complexity === 'high',
+                              'dp-badge-danger': rule.complexity === 'critical'
+                            }"
+                            x-text="rule.complexity" style="text-transform: capitalize;"></span>
+                    </td>
+                    <td>
+                      <span style="color: var(--dp-text-secondary); font-size: var(--dp-font-sm);" x-text="rule.description"></span>
+                    </td>
+                    <td>
+                      <span style="font-weight: 600; color: #ffffff; text-transform: capitalize;" x-text="rule.tier"></span>
+                    </td>
+                    <td>
+                      <span class="dp-font-mono" style="color: var(--dp-text-secondary);" x-text="rule.threshold === 0 ? 'No limit' : rule.threshold + ' tokens'"></span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
           </div>
         </div>
 
+        <div class="dp-empty" x-show="($store.tiersStore?.autoTierRules || []).length === 0" x-cloak>
+          <span class="material-symbols-outlined dp-empty-icon" style="font-size: 48px;">auto_mode</span>
+          <div class="dp-empty-title">No auto-tier rules</div>
+          <div class="dp-empty-desc">Rules will be loaded from the API</div>
+        </div>
+      </div>
+
+      <!-- Budget Config Tab -->
+      <div x-show="activeTab === 'config'" x-cloak>
+        <div class="dp-card">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
+              <span class="material-symbols-outlined" style="font-size: 18px;">tune</span>
+              Budget Limits
+            </div>
+          </div>
+          <div class="dp-card-body">
+            <div class="dp-grid dp-grid-2" style="gap: 16px;">
+              <div>
+                <label class="dp-label">Daily Limit ($)</label>
+                <input type="number" class="dp-input" min="0" step="1"
+                       :value="$store.tiersStore?.budget?.daily_limit || 0">
+              </div>
+              <div>
+                <label class="dp-label">Monthly Limit ($)</label>
+                <input type="number" class="dp-input" min="0" step="10"
+                       :value="$store.tiersStore?.budget?.monthly_limit || 0">
+              </div>
+            </div>
+            <p style="margin-top: var(--dp-space-3); font-size: var(--dp-font-sm); color: var(--dp-text-muted);">
+              When a budget limit is reached, requests will automatically fall back to the next lower tier.
+            </p>
+          </div>
+          <div class="dp-card-footer">
+            <button class="dp-btn dp-btn-secondary" @click="$store.tiersStore?.refresh()">Reset</button>
+            <button class="dp-btn dp-btn-primary">
+              <span class="material-symbols-outlined" style="font-size: 16px;">save</span>
+              Save Config
+            </button>
+          </div>
+        </div>
       </div>
 
     </div>
+
+    <!-- Error Toast -->
+    <template x-if="$store.tiersStore?.error">
+      <div style="position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--dp-accent-danger); color: white; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
+        <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+        <span x-text="$store.tiersStore.error"></span>
+        <button @click="$store.tiersStore.error = null" style="background: none; border: none; color: inherit; cursor: pointer; margin-left: 8px;">
+          <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+        </button>
+      </div>
+    </template>
+
   </div>
 </body>
 </html>

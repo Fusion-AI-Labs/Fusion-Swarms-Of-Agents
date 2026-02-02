@@ -18,23 +18,39 @@ const ROLE_LABELS = {
 
 // Well-known default API base URLs for providers (from model_providers.yaml)
 const PROVIDER_DEFAULTS = {
-  openai:          { url: "https://api.openai.com/v1",           port: "443" },
+  a0_venice:       { url: "https://api.fusion-swarms.ai/venice/v1", port: "443" },
   anthropic:       { url: "https://api.anthropic.com",           port: "443" },
-  google:          { url: "https://generativelanguage.googleapis.com", port: "443" },
   azure:           { url: "",                                     port: "443" },
   bedrock:         { url: "",                                     port: "443" },
-  deepseek:        { url: "https://api.deepseek.com",            port: "443" },
-  ollama:          { url: "http://localhost:11434",               port: "11434" },
-  openrouter:      { url: "https://openrouter.ai/api/v1",        port: "443" },
-  xai:             { url: "https://api.x.ai/v1",                 port: "443" },
-  sambanova:       { url: "https://api.sambanova.ai/v1",         port: "443" },
-  venice:          { url: "https://api.venice.ai/api/v1",        port: "443" },
-  a0_venice:       { url: "https://api.fusion-swarms.ai/venice/v1", port: "443" },
-  mistral:         { url: "https://api.mistral.ai/v1",           port: "443" },
-  huggingface:     { url: "https://api-inference.huggingface.co", port: "443" },
-  lm_studio:       { url: "http://localhost:1234/v1",            port: "1234" },
+  cerebras:        { url: "https://api.cerebras.ai/v1",          port: "443" },
+  cohere:          { url: "https://api.cohere.com/v1",           port: "443" },
   cometapi:        { url: "",                                     port: "443" },
+  databricks:      { url: "",                                     port: "443" },
+  deepseek:        { url: "https://api.deepseek.com",            port: "443" },
   github_copilot:  { url: "",                                     port: "443" },
+  google:          { url: "https://generativelanguage.googleapis.com", port: "443" },
+  groq:            { url: "https://api.groq.com/openai/v1",      port: "443" },
+  huggingface:     { url: "https://api-inference.huggingface.co", port: "443" },
+  kimi:            { url: "https://api.moonshot.ai/v1",           port: "443" },
+  lm_studio:       { url: "http://localhost:1234/v1",            port: "1234" },
+  meta:            { url: "https://api.llama.com/v1",            port: "443" },
+  microsoft:       { url: "",                                     port: "443" },
+  mistral:         { url: "https://api.mistral.ai/v1",           port: "443" },
+  moonshot:        { url: "https://api.moonshot.ai/v1",           port: "443" },
+  nvidia:          { url: "https://integrate.api.nvidia.com/v1",  port: "443" },
+  ollama:          { url: "http://localhost:11434",               port: "11434" },
+  openai:          { url: "https://api.openai.com/v1",           port: "443" },
+  openrouter:      { url: "https://openrouter.ai/api/v1",        port: "443" },
+  perplexity:      { url: "https://api.perplexity.ai",           port: "443" },
+  qwen:            { url: "https://dashscope.aliyuncs.com/compatible-mode/v1", port: "443" },
+  sambanova:       { url: "https://api.sambanova.ai/v1",         port: "443" },
+  tencent:         { url: "https://api.hunyuan.cloud.tencent.com/v1", port: "443" },
+  together:        { url: "https://api.together.xyz/v1",         port: "443" },
+  upstage:         { url: "https://api.upstage.ai/v1/solar",     port: "443" },
+  venice:          { url: "https://api.venice.ai/api/v1",        port: "443" },
+  voyage:          { url: "https://api.voyageai.com/v1",         port: "443" },
+  xai:             { url: "https://api.x.ai/v1",                 port: "443" },
+  yi:              { url: "https://api.lingyiwanwu.com/v1",      port: "443" },
   zai:             { url: "https://api.z.ai/api/paas/v4",        port: "443" },
   zai_coding:      { url: "https://api.z.ai/api/coding/paas/v4", port: "443" },
   other:           { url: "",                                     port: "" },
@@ -67,9 +83,10 @@ const model = {
 
   get filteredProviders() {
     const list = this.providerList;
-    if (!this.search) return list;
+    const sorted = [...list].sort((a, b) => a.label.localeCompare(b.label));
+    if (!this.search) return sorted;
     const q = this.search.toLowerCase();
-    return list.filter(p => p.label.toLowerCase().includes(q) || p.value.toLowerCase().includes(q));
+    return sorted.filter(p => p.label.toLowerCase().includes(q) || p.value.toLowerCase().includes(q));
   },
 
   get hasSelection() {

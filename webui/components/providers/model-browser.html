@@ -1,105 +1,234 @@
-<div class="prov-panel" x-data="{ search: '', sortCol: 'name', sortAsc: true }">
+<div class="prov-panel" x-data="{
+  search: '',
+  sortCol: 'name',
+  sortAsc: true,
+  installInput: '',
+  hfInput: '',
+  activeSection: 'table',
+  providerFilter: '',
+}">
   <div class="prov-panel-header">
     <h3>
       <span class="material-symbols-outlined">smart_toy</span>
       Model Browser
     </h3>
-    <span class="prov-stat" x-text="$store.providersStore.models.length + ' models'"></span>
+    <div style="display: flex; gap: var(--spacing-sm, 0.5rem); align-items: center;">
+      <span class="prov-stat" x-text="($store.providersStore?.allDetectedModels || []).length + ' models'"></span>
+      <button class="prov-btn" @click="$store.providersStore?._loadAllModels()">
+        <span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>
+        Refresh
+      </button>
+    </div>
   </div>
 
-  <!-- Search / Filter -->
-  <div class="prov-field" style="margin-bottom: var(--spacing-md, 0.75rem);">
-    <span class="material-symbols-outlined" style="position:absolute; margin: 0.6rem 0 0 0.5rem; color: var(--color-text-muted, #888); font-size: 18px;">search</span>
-    <input type="text" class="prov-input" x-model="search"
-      placeholder="Search models by name, provider, or tier..."
-      style="padding-left: 2rem; width: 100%;">
+  <!-- Section Tabs -->
+  <div style="display: flex; gap: var(--spacing-sm, 0.5rem); margin-bottom: var(--spacing-md, 0.75rem);">
+    <button class="prov-btn" :class="activeSection === 'table' ? 'prov-btn-active' : ''" @click="activeSection = 'table'">
+      <span class="material-symbols-outlined" style="font-size: 16px;">table_rows</span>
+      All Models
+    </button>
+    <button class="prov-btn" :class="activeSection === 'ollama' ? 'prov-btn-active' : ''" @click="activeSection = 'ollama'">
+      <span class="material-symbols-outlined" style="font-size: 16px;">computer</span>
+      Ollama Pull
+    </button>
+    <button class="prov-btn" :class="activeSection === 'hf' ? 'prov-btn-active' : ''" @click="activeSection = 'hf'">
+      <span class="material-symbols-outlined" style="font-size: 16px;">hub</span>
+      HuggingFace
+    </button>
   </div>
 
-  <!-- Table -->
-  <div style="overflow-x: auto;">
-    <table class="prov-table">
-      <thead>
-        <tr>
-          <template x-for="col in [
-            {key: 'name', label: 'Name'},
-            {key: 'tier', label: 'Tier'},
-            {key: 'provider', label: 'Provider'},
-            {key: 'quality', label: 'Quality'},
-            {key: 'speed', label: 'Speed'},
-            {key: 'health', label: 'Health'},
-            {key: 'avg_latency_ms', label: 'Avg Latency'},
-            {key: 'error_rate', label: 'Error Rate'},
-            {key: 'requests', label: 'Requests'},
-          ]" :key="col.key">
-            <th @click="sortCol === col.key ? sortAsc = !sortAsc : (sortCol = col.key, sortAsc = true)"
-              style="cursor: pointer; user-select: none;">
-              <span x-text="col.label"></span>
-              <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;"
-                x-show="sortCol === col.key"
-                x-text="sortAsc ? 'arrow_upward' : 'arrow_downward'"></span>
-            </th>
-          </template>
-        </tr>
-      </thead>
-      <tbody>
-        <template x-for="model in $store.providersStore.models
-          .filter(m => {
-            if (!search.trim()) return true;
-            const q = search.toLowerCase();
-            return (m.name || '').toLowerCase().includes(q)
-              || (m.provider || '').toLowerCase().includes(q)
-              || (m.tier || '').toLowerCase().includes(q);
-          })
-          .sort((a, b) => {
-            let va = a[sortCol] ?? '', vb = b[sortCol] ?? '';
-            if (typeof va === 'number' && typeof vb === 'number') return sortAsc ? va - vb : vb - va;
-            va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
-            return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
-          })" :key="model.name">
-          <tr>
-            <td>
-              <span style="font-family: var(--font-family-code, monospace); font-weight: 500;" x-text="model.name"></span>
-            </td>
-            <td>
-              <span class="prov-badge" x-text="model.tier || 'unknown'"></span>
-            </td>
-            <td x-text="model.provider || '-'"></td>
-            <td>
-              <span x-text="model.quality != null ? model.quality : '-'"></span>
-            </td>
-            <td>
-              <span x-text="model.speed != null ? model.speed : '-'"></span>
-            </td>
-            <td>
-              <span class="material-symbols-outlined"
-                :class="model.health === 'ok' || model.health === 'connected'
-                  ? 'provider-status-ok'
-                  : model.health === 'error' ? 'provider-status-error' : 'provider-status-unknown'"
-                style="font-size: 18px;"
-                x-text="model.health === 'ok' || model.health === 'connected'
-                  ? 'check_circle' : model.health === 'error' ? 'error' : 'help'"></span>
-            </td>
-            <td>
-              <span x-text="model.avg_latency_ms != null ? model.avg_latency_ms + 'ms' : '-'"
-                style="font-family: var(--font-family-code, monospace);"></span>
-            </td>
-            <td>
-              <span x-text="model.error_rate != null ? (model.error_rate * 100).toFixed(1) + '%' : '-'"
-                :style="model.error_rate > 0.05 ? 'color: #ef4444;' : ''"></span>
-            </td>
-            <td>
-              <span x-text="model.requests != null ? model.requests.toLocaleString() : '-'"
-                style="font-family: var(--font-family-code, monospace);"></span>
-            </td>
-          </tr>
+  <!-- All Models Table -->
+  <div x-show="activeSection === 'table'">
+    <!-- Search + Provider Filter -->
+    <div style="display: flex; gap: var(--spacing-sm, 0.5rem); margin-bottom: var(--spacing-md, 0.75rem); flex-wrap: wrap;">
+      <div class="prov-field" style="flex: 1; min-width: 200px; position: relative;">
+        <span class="material-symbols-outlined" style="position:absolute; margin: 0.6rem 0 0 0.5rem; color: var(--color-text-muted, #888); font-size: 18px;">search</span>
+        <input type="text" class="prov-input" x-model="search"
+          placeholder="Search models by name or provider..."
+          style="padding-left: 2rem; width: 100%;">
+      </div>
+      <select class="prov-input" x-model="providerFilter" style="min-width: 150px; max-width: 200px;">
+        <option value="">All Providers</option>
+        <template x-for="prov in [...new Set(($store.providersStore?.allDetectedModels || []).map(m => m.provider))].sort()" :key="prov">
+          <option :value="prov" x-text="prov"></option>
         </template>
-      </tbody>
-    </table>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x: auto;">
+      <table class="prov-table">
+        <thead>
+          <tr>
+            <template x-for="col in [
+              {key: 'name', label: 'Model'},
+              {key: 'provider', label: 'Provider'},
+              {key: 'source', label: 'Source'},
+              {key: 'owned_by', label: 'Owned By'},
+            ]" :key="col.key">
+              <th @click="sortCol === col.key ? sortAsc = !sortAsc : (sortCol = col.key, sortAsc = true)"
+                style="cursor: pointer; user-select: none;">
+                <span x-text="col.label"></span>
+                <span class="material-symbols-outlined" style="font-size: 14px; vertical-align: middle;"
+                  x-show="sortCol === col.key"
+                  x-text="sortAsc ? 'arrow_upward' : 'arrow_downward'"></span>
+              </th>
+            </template>
+            <th>Type</th>
+            <th>Links</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="model in ($store.providersStore?.allDetectedModels || [])
+            .filter(m => {
+              if (providerFilter && m.provider !== providerFilter) return false;
+              if (!search.trim()) return true;
+              const q = search.toLowerCase();
+              return m.name.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q)
+                || (m.owned_by || '').toLowerCase().includes(q);
+            })
+            .sort((a, b) => {
+              let va = a[sortCol] ?? '', vb = b[sortCol] ?? '';
+              va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+              return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+            })" :key="model.name + '-' + model.provider">
+            <tr>
+              <td>
+                <span style="font-family: var(--font-family-code, monospace); font-weight: 500;" x-text="model.name"></span>
+              </td>
+              <td>
+                <span class="prov-badge" x-text="model.provider"></span>
+              </td>
+              <td>
+                <span class="prov-badge"
+                  :class="model.source === 'live' ? 'prov-badge-local' : ''"
+                  x-text="model.source === 'live' ? 'Live API' : 'Static'"></span>
+              </td>
+              <td>
+                <span style="font-size: 0.85rem; color: var(--color-text-muted, #888);"
+                  x-text="model.owned_by || '-'"></span>
+              </td>
+              <td>
+                <span class="prov-badge"
+                  :class="model.provider === 'ollama' || model.provider === 'lm_studio' ? 'prov-badge-local' : 'prov-badge-cloud'"
+                  x-text="model.provider === 'ollama' || model.provider === 'lm_studio' ? 'Local' : 'Cloud'"></span>
+              </td>
+              <td>
+                <a x-show="$store.providersStore?.getProviderUrl(model.provider, 'models')"
+                  :href="$store.providersStore?.getProviderUrl(model.provider, 'models')"
+                  target="_blank" rel="noopener" class="prov-btn"
+                  style="font-size: 0.75rem; padding: 2px 8px; text-decoration: none;">
+                  <span class="material-symbols-outlined" style="font-size: 14px;">open_in_new</span>
+                  Browse
+                </a>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="prov-empty" x-show="($store.providersStore?.allDetectedModels || []).length === 0">
+      <span class="material-symbols-outlined" style="font-size: 48px;">smart_toy</span>
+      <p>No models detected. Add API keys to providers to auto-detect their models.</p>
+      <p style="font-size: 0.85rem; color: var(--color-text-muted, #888);">
+        Go to a provider card and click <strong>Get API Key</strong> to configure access.
+      </p>
+    </div>
   </div>
 
-  <!-- Empty State -->
-  <div class="prov-empty" x-show="$store.providersStore.models.length === 0">
-    <span class="material-symbols-outlined" style="font-size: 48px;">smart_toy</span>
-    <p>No models discovered yet.</p>
+  <!-- Ollama Pull Section -->
+  <div x-show="activeSection === 'ollama'" style="display: none;">
+    <div style="padding: var(--spacing-md, 0.75rem); background: var(--color-input, #1a1a1a); border-radius: 8px; border: 1px solid var(--color-border, #222);">
+      <h4 style="margin: 0 0 var(--spacing-sm, 0.5rem) 0;">
+        <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 20px;">computer</span>
+        Pull Ollama Model
+      </h4>
+      <p style="font-size: 0.85rem; color: var(--color-text-muted, #888); margin: 0 0 var(--spacing-md, 0.75rem) 0;">
+        Enter a model name from the
+        <a href="https://ollama.com/library" target="_blank" rel="noopener"
+          style="color: var(--color-accent, #58a6ff); text-decoration: underline;">Ollama Model Library</a>.
+      </p>
+      <div style="display: flex; gap: var(--spacing-sm, 0.5rem);">
+        <input type="text" class="prov-input" x-model="installInput" placeholder="Model name (e.g. llama3.2, mistral, phi3)"
+          style="flex: 1;"
+          @keydown.enter="if(installInput.trim()) { $store.providersStore.installModel('ollama', installInput.trim()); installInput = ''; }">
+        <button class="prov-btn"
+          :disabled="!installInput.trim()"
+          @click="$store.providersStore.installModel('ollama', installInput.trim()); installInput = '';">
+          <span class="material-symbols-outlined" style="font-size: 16px;">download</span>
+          Pull
+        </button>
+      </div>
+
+      <!-- Install progress -->
+      <div x-show="$store.providersStore?.installProgress && $store.providersStore.installProgress.providerId === 'ollama'"
+        style="margin-top: var(--spacing-md, 0.75rem); padding: var(--spacing-sm, 0.5rem); border-radius: 6px;"
+        :style="$store.providersStore.installProgress?.status === 'ok' ? 'background: rgba(46,160,67,0.15);'
+               : $store.providersStore.installProgress?.status === 'error' ? 'background: rgba(248,81,73,0.15);'
+               : 'background: rgba(88,166,255,0.15);'">
+        <div style="display: flex; align-items: center; gap: var(--spacing-sm, 0.5rem);">
+          <span class="material-symbols-outlined" style="font-size: 18px;"
+            x-text="$store.providersStore.installProgress?.status === 'ok' ? 'check_circle'
+                   : $store.providersStore.installProgress?.status === 'error' ? 'error'
+                   : 'downloading'"></span>
+          <span style="font-size: 0.85rem; white-space: pre-wrap;"
+            x-text="$store.providersStore.installProgress?.message || 'Processing...'"></span>
+        </div>
+      </div>
+
+      <!-- Ollama library link -->
+      <div style="margin-top: var(--spacing-lg, 1rem); text-align: center;">
+        <a href="https://ollama.com/library" target="_blank" rel="noopener"
+          style="color: var(--color-accent, #58a6ff); font-size: 0.9rem; text-decoration: underline;">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">open_in_new</span>
+          Browse all Ollama models at ollama.com/library
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HuggingFace Section -->
+  <div x-show="activeSection === 'hf'" style="display: none;">
+    <div style="padding: var(--spacing-md, 0.75rem); background: var(--color-input, #1a1a1a); border-radius: 8px; border: 1px solid var(--color-border, #222);">
+      <h4 style="margin: 0 0 var(--spacing-sm, 0.5rem) 0;">
+        <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 20px;">hub</span>
+        HuggingFace Models
+      </h4>
+      <p style="font-size: 0.85rem; color: var(--color-text-muted, #888); margin: 0 0 var(--spacing-md, 0.75rem) 0;">
+        Enter a model ID from
+        <a href="https://huggingface.co/models" target="_blank" rel="noopener"
+          style="color: var(--color-accent, #58a6ff); text-decoration: underline;">HuggingFace Models</a>.
+        Example: <code>meta-llama/Llama-3.3-70B-Instruct</code>
+      </p>
+      <div style="display: flex; gap: var(--spacing-sm, 0.5rem);">
+        <input type="text" class="prov-input" x-model="hfInput" placeholder="org/model-name"
+          style="flex: 1;"
+          @keydown.enter="if(hfInput.trim()) { $store.providersStore.installModel('huggingface', hfInput.trim()); hfInput = ''; }">
+        <button class="prov-btn"
+          :disabled="!hfInput.trim()"
+          @click="$store.providersStore.installModel('huggingface', hfInput.trim()); hfInput = '';">
+          <span class="material-symbols-outlined" style="font-size: 16px;">download</span>
+          Download
+        </button>
+      </div>
+
+      <!-- Install progress for HF -->
+      <div x-show="$store.providersStore?.installProgress && $store.providersStore.installProgress.providerId === 'huggingface'"
+        style="margin-top: var(--spacing-md, 0.75rem); padding: var(--spacing-sm, 0.5rem); border-radius: 6px; background: rgba(88,166,255,0.15);">
+        <div style="font-size: 0.85rem; white-space: pre-wrap;"
+          x-text="$store.providersStore.installProgress?.message || 'Processing...'"></div>
+      </div>
+
+      <!-- HuggingFace browse link -->
+      <div style="margin-top: var(--spacing-lg, 1rem); text-align: center;">
+        <a href="https://huggingface.co/models?pipeline_tag=text-generation&sort=trending" target="_blank" rel="noopener"
+          style="color: var(--color-accent, #58a6ff); font-size: 0.9rem; text-decoration: underline;">
+          <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">open_in_new</span>
+          Browse trending text-generation models on HuggingFace
+        </a>
+      </div>
+    </div>
   </div>
 </div>

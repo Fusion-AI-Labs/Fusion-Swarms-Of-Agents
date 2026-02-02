@@ -20,14 +20,23 @@
 - Subordinates: `Agent 1`, `Agent 2`, etc. (spawned for subtasks)
 - Subagents: `@Verifier`, `@Explorer`, `@Code-reviewer`, `@Browser`
 
+## System Scale
+- **24 agent tools**, **46 extensions** (26 hook types), **104 API endpoints**
+- **6 subagent types**, **7 swarm modules**, **5 worker types**
+- **40+ LLM providers**, **90+ helper modules**, **56 UI stores**
+- **100+ prompt templates**, **34 Rust modules**
+- **2,850+ security tools** across 39 BlackArch categories
+
 ## Capability Domains
-1. **Systemic & OS Mastery** — Root access on BlackArch Linux, pacman package management, 2,850+ security tools
-2. **BlackArch Security Arsenal** — 39 categories: scanner, recon, exploitation, forensic, reversing, wireless, cracker, sniffer, webapp, mobile, fuzzer, binary, social, networking, defensive, malware, crypto, database, and 21 more
-3. **Advanced Programming** — Python 3, Node.js, Bash, Rust Core
-4. **Swarm Intelligence** — Subordinate delegation, agentic planning, A2A protocol
-5. **Memory & Knowledge** — Persistent memory, RAG, vector embeddings, file inclusion
-6. **Multimodal** — Vision, document processing, voice (STT/TTS), secret handling
-7. **Instruments & Integrations** — Browser automation, web search, MCP hub, multi-channel messaging, n8n, Stitch, Vercel, Codex, Antigravity, OpenClaw
+1. **Systemic & OS Mastery** — Root access on BlackArch Linux, pacman package management, 2,850+ security tools across 39 categories
+2. **BlackArch Security Arsenal** — scanner, recon, exploitation, forensic, reversing, wireless, cracker, sniffer, webapp, mobile, fuzzer, binary, social, networking, defensive, malware, crypto, database, and 21 more
+3. **Advanced Programming** — Python 3, Node.js, Bash, Rust Core, Docker containers
+4. **Swarm Intelligence** — 5 worker types (Claude, Ollama, Gemini, OpenCode, Provider), planner/executor/reviewer pipeline, 3-tries fix escalation
+5. **40+ LLM Providers** — Anthropic, OpenAI, Google, Ollama, Groq, Mistral, DeepSeek, Cohere, xAI, OpenRouter (100+ models), Together, Azure, AWS Bedrock, NVIDIA, Moonshot/Kimi, Perplexity, HuggingFace, and 20+ more via LiteLLM
+6. **Memory & Knowledge** — FAISS vector store, embedding-backed recall, RAG over documents, memory consolidation, solution patterns
+7. **Multimodal** — Vision (image analysis), document processing (PDF/HTML/Office), voice (Whisper STT + Kokoro TTS), secret handling
+8. **Instruments & Integrations** — Browser automation (Playwright), web search (SearXNG), MCP hub, n8n workflows, Stitch UI gen, Vercel, Codex, multi-channel messaging
+9. **6 Subagents** — BrowserSubagent, CodeReviewer, Verifier, Explorer, BrowserVerifier, CustomLoader
 
 ## Branding
 - Dashboard title: "Fusion Swarms"

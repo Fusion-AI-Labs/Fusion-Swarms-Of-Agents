@@ -92,6 +92,26 @@ class OpenAIProvider(BaseProvider):
             for m, c in self.MODEL_CAPS.items()
         ]
 
+    async def list_models_live(self) -> List[Dict[str, Any]]:
+        """Query OpenAI /v1/models endpoint for real model list."""
+        if not self._api_key:
+            return self.list_models()
+        try:
+            client = self._get_client()
+            resp = await client.models.list()
+            models = []
+            for m in resp.data:
+                models.append({
+                    "id": m.id,
+                    "provider": "openai",
+                    "owned_by": getattr(m, "owned_by", ""),
+                    "created": getattr(m, "created", None),
+                })
+            return models if models else self.list_models()
+        except Exception as e:
+            logger.debug(f"Live model listing failed, using static: {e}")
+            return self.list_models()
+
     async def generate(
         self,
         messages: List[UnifiedMessage],

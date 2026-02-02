@@ -366,3 +366,34 @@ def register_openclaw_gateway_routes(app):
         gw = get_openclaw_gateway()
         result = gw.remove_from_allowlist(peer_id)
         return result
+
+    # ------------------------------------------------------------------
+    # Alias Routes for /api/gateway/ (WebUI compatibility)
+    # ------------------------------------------------------------------
+
+    @app.route("/api/gateway/channels", methods=["GET"])
+    async def gateway_alias_list_channels():
+        from flask import request
+        from python.openclaw import get_openclaw_gateway
+        gw = get_openclaw_gateway()
+        channels = gw.list_channels()
+        return {"ok": True, "channels": channels, "count": len(channels)}
+
+    @app.route("/api/gateway/channels/<channel_name>/test", methods=["POST"])
+    async def gateway_alias_test_channel(channel_name):
+        from python.openclaw import get_openclaw_gateway
+        gw = get_openclaw_gateway()
+        status = gw.get_channel_status(channel_name)
+        if status is None:
+            return {"ok": False, "error": f"Unknown channel: {channel_name}"}, 404
+        return {"ok": True, "channel": status}
+
+    @app.route("/api/gateway/channels/<channel_name>/config", methods=["POST"])
+    async def gateway_alias_config_channel(channel_name):
+        from flask import request
+        from python.openclaw import get_openclaw_gateway
+        gw = get_openclaw_gateway()
+        data = (await request.get_json() if hasattr(request, "get_json") else request.json) or {}
+        config = data.get("config", {})
+        result = gw.connect_channel(channel_name, config)
+        return {"ok": True, "channel": result}

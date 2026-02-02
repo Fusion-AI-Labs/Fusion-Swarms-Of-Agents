@@ -192,6 +192,19 @@ class BaseProvider(ABC):
         """List available models. Override per provider."""
         return []
 
+    async def list_models_live(self) -> List[Dict[str, Any]]:
+        """Query the provider's API for real-time model list.
+
+        For OpenAI-compatible providers, queries /v1/models.
+        Falls back to list_models() (static MODEL_CAPS) on failure.
+        Override per provider for custom APIs.
+        """
+        # Default: return static list
+        result = self.list_models()
+        if asyncio.iscoroutine(result):
+            result = await result
+        return result
+
     def _get_default_model(self) -> Optional[str]:
         """Return a default model name for health checks. Override per provider."""
         return None

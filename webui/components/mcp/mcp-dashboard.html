@@ -4,371 +4,353 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCP Dashboard</title>
-  
-  <!-- Desktop Pro Theme CSS -->
   <link rel="stylesheet" href="/css/desktop-pro-theme.css">
-  
-  <!-- Material Symbols Outlined -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-  
-  <!-- Alpine.js Store Imports -->
   <script type="module">
     import { store as mcpStore } from "/components/mcp/mcp-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
 </head>
-
 <body>
-  <div class="dp-app" x-data x-init="$store.mcpStore.init()">
-    
+  <div x-data="{
+    activeTab: 'servers',
+    searchQuery: '',
+    addServerDialog: false,
+    newServer: { name: '', endpoint: '', transport: 'stdio', env: '' }
+  }" x-init="$store.mcpStore?.init()" class="dp-app">
+
     <!-- Header -->
     <header class="dp-header">
       <div class="dp-header-left">
-        <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">hub</span>
         <div>
-          <h1 class="dp-header-title">MCP Dashboard</h1>
-          <span class="dp-header-subtitle">Model Context Protocol</span>
+          <div class="dp-header-title">MCP Dashboard</div>
+          <div class="dp-header-subtitle">Model Context Protocol Servers</div>
         </div>
       </div>
-      
       <div class="dp-header-right">
-        <button class="dp-btn dp-btn-primary" @click="$store.mcpStore.showAddServerModal()">
-          <span class="material-symbols-outlined">add</span>
+        <div style="position: relative;">
+          <span class="material-symbols-outlined" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--dp-text-muted); font-size: 18px;">search</span>
+          <input type="text" class="dp-input" placeholder="Search servers & tools..." x-model="searchQuery" style="padding-left: 36px; width: 220px;">
+        </div>
+        <button class="dp-btn dp-btn-ghost" @click="$store.mcpStore?.refresh()">
+          <span class="material-symbols-outlined" style="font-size: 18px;" :class="$store.mcpStore?.loading ? 'dp-spin' : ''">refresh</span>
+          Refresh
+        </button>
+        <button class="dp-btn dp-btn-primary" @click="addServerDialog = true">
+          <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
           Add Server
         </button>
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="dp-content">
-      
-      <!-- Stats Row -->
-      <section class="dp-stats-grid">
+    <!-- Scrollable Content -->
+    <div class="dp-content">
+
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
         <div class="dp-stat-card">
-          <div class="dp-stat-icon">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
             <span class="material-symbols-outlined">dns</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Connected Servers</div>
-            <div class="dp-stat-value" x-text="$store.mcpStore.connectedCount || 0">0</div>
+            <div class="dp-stat-label">Connected</div>
+            <div class="dp-stat-value" x-text="$store.mcpStore?.connectedCount || 0">0</div>
+            <div class="dp-stat-change positive">
+              <span class="material-symbols-outlined" style="font-size: 12px;">check_circle</span>
+              Active servers
+            </div>
           </div>
         </div>
-        
         <div class="dp-stat-card">
-          <div class="dp-stat-icon">
-            <span class="material-symbols-outlined">account_tree</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Active Contexts</div>
-            <div class="dp-stat-value" x-text="$store.mcpStore.activeContexts?.length || 0">0</div>
-          </div>
-        </div>
-        
-        <div class="dp-stat-card">
-          <div class="dp-stat-icon">
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.2); color: var(--dp-text-accent);">
             <span class="material-symbols-outlined">build</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Tools Exposed</div>
-            <div class="dp-stat-value" x-text="$store.mcpStore.tools?.length || 0">0</div>
+            <div class="dp-stat-label">Total Tools</div>
+            <div class="dp-stat-value" x-text="$store.mcpStore?.tools?.length || 0">0</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">extension</span>
+              Exposed tools
+            </div>
           </div>
         </div>
-        
         <div class="dp-stat-card">
-          <div class="dp-stat-icon">
-            <span class="material-symbols-outlined">pending_actions</span>
+          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.2); color: var(--dp-text-warning);">
+            <span class="material-symbols-outlined">storage</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Pending Requests</div>
-            <div class="dp-stat-value" x-text="$store.mcpStore.pendingRequests || 0">0</div>
+            <div class="dp-stat-label">Total Servers</div>
+            <div class="dp-stat-value" x-text="$store.mcpStore?.totalCount || 0">0</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">hub</span>
+              Configured
+            </div>
           </div>
         </div>
-      </section>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa;">
+            <span class="material-symbols-outlined">speed</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Avg Ping</div>
+            <div class="dp-stat-value">-</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">
+              <span class="material-symbols-outlined" style="font-size: 12px;">timer</span>
+              Response time
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Tabs -->
-      <nav class="dp-tabs">
-        <button 
-          class="dp-tab" 
-          :class="$store.mcpStore.activeTab === 'servers' ? 'active' : ''"
-          @click="$store.mcpStore.setTab('servers')">
+      <div class="dp-tabs">
+        <button class="dp-tab" :class="{ 'active': activeTab === 'servers' }" @click="activeTab = 'servers'">
           <span class="material-symbols-outlined">dns</span>
           Servers
         </button>
-        <button 
-          class="dp-tab" 
-          :class="$store.mcpStore.activeTab === 'contexts' ? 'active' : ''"
-          @click="$store.mcpStore.setTab('contexts')">
-          <span class="material-symbols-outlined">account_tree</span>
-          Contexts
-        </button>
-        <button 
-          class="dp-tab" 
-          :class="$store.mcpStore.activeTab === 'tools' ? 'active' : ''"
-          @click="$store.mcpStore.setTab('tools')">
+        <button class="dp-tab" :class="{ 'active': activeTab === 'tools' }" @click="activeTab = 'tools'">
           <span class="material-symbols-outlined">build</span>
           Tools
         </button>
-        <button 
-          class="dp-tab" 
-          :class="$store.mcpStore.activeTab === 'logs' ? 'active' : ''"
-          @click="$store.mcpStore.setTab('logs')">
-          <span class="material-symbols-outlined">article</span>
-          Logs
-        </button>
-      </nav>
-
-      <!-- Tab Content -->
-      <section>
-        
-        <!-- Servers Tab -->
-        <template x-if="$store.mcpStore.activeTab === 'servers'">
-          <div class="dp-content-grid">
-            <template x-for="server in $store.mcpStore.servers" :key="server.id">
-              <div class="dp-card">
-                <div class="dp-card-header">
-                  <div class="dp-card-title">
-                    <span class="material-symbols-outlined">computer</span>
-                    <span x-text="server.name">Server Name</span>
-                  </div>
-                  <div class="dp-status" x-show="server.connected">
-                    <span class="dp-status-dot online"></span>
-                    <span>Online</span>
-                  </div>
-                  <div class="dp-status" x-show="!server.connected">
-                    <span class="dp-status-dot offline"></span>
-                    <span>Offline</span>
-                  </div>
-                </div>
-                
-                <div class="dp-card-body">
-                  <div class="dp-mb-3">
-                    <div class="dp-text-muted dp-font-mono" style="font-size: var(--dp-font-xs);" x-text="server.url">ws://localhost:3000</div>
-                  </div>
-                  
-                  <div class="dp-flex dp-justify-between dp-mb-3">
-                    <div>
-                      <div class="dp-text-muted" style="font-size: var(--dp-font-xs);">Version</div>
-                      <div class="dp-text-primary" x-text="server.version || '1.0.0'">1.0.0</div>
-                    </div>
-                    <div>
-                      <div class="dp-text-muted" style="font-size: var(--dp-font-xs);">Capabilities</div>
-                      <div class="dp-flex dp-gap-2">
-                        <span class="dp-badge dp-badge-info" x-show="server.capabilities?.tools">Tools</span>
-                        <span class="dp-badge dp-badge-info" x-show="server.capabilities?.resources">Resources</span>
-                        <span class="dp-badge dp-badge-info" x-show="server.capabilities?.prompts">Prompts</span>
-                        <span class="dp-text-muted" x-show="!server.capabilities || Object.keys(server.capabilities).length === 0">None</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div class="dp-mb-3">
-                    <div class="dp-text-muted" style="font-size: var(--dp-font-xs);">Connection Type</div>
-                    <div class="dp-flex dp-gap-2 dp-mt-1">
-                      <span class="dp-badge dp-badge-default" x-text="server.connectionType || 'WebSocket'">WebSocket</span>
-                      <span class="dp-badge dp-badge-success" x-show="server.secure">Secure</span>
-                    </div>
-                  </div>
-                  
-                  <div class="dp-flex dp-justify-between dp-items-center">
-                    <div class="dp-toggle" 
-                         :class="server.connected ? 'active' : ''"
-                         @click="server.connected ? $store.mcpStore.disconnect(server.id) : $store.mcpStore.connect(server.id)">
-                      <div class="dp-toggle-thumb"></div>
-                    </div>
-                    <div class="dp-flex dp-gap-2">
-                      <button class="dp-btn dp-btn-secondary dp-btn-sm" @click="$store.mcpStore.configureServer(server.id)">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">settings</span>
-                        Configure
-                      </button>
-                      <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.mcpStore.disconnect(server.id)" x-show="server.connected">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">logout</span>
-                        Disconnect
-                      </button>
-                      <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.mcpStore.connect(server.id)" x-show="!server.connected">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">login</span>
-                        Connect
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-            
-            <!-- Empty State -->
-            <template x-if="$store.mcpStore.servers.length === 0">
-              <div class="dp-empty" style="grid-column: 1 / -1;">
-                <span class="material-symbols-outlined dp-empty-icon">dns</span>
-                <h3 class="dp-empty-title">No Servers Configured</h3>
-                <p class="dp-empty-desc">Add your first MCP server to get started with Model Context Protocol</p>
-                <button class="dp-btn dp-btn-primary" @click="$store.mcpStore.showAddServerModal()">
-                  <span class="material-symbols-outlined">add</span>
-                  Add Server
-                </button>
-              </div>
-            </template>
-          </div>
-        </template>
-
-        <!-- Contexts Tab -->
-        <template x-if="$store.mcpStore.activeTab === 'contexts'">
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <div class="dp-card-title">
-                <span class="material-symbols-outlined">account_tree</span>
-                Active Contexts
-              </div>
-            </div>
-            <div class="dp-table-container">
-              <table class="dp-table">
-                <thead>
-                  <tr>
-                    <th>Session ID</th>
-                    <th>Server</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Last Active</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template x-for="context in $store.mcpStore.activeContexts" :key="context.id">
-                    <tr>
-                      <td>
-                        <code class="dp-font-mono" x-text="context.id?.substring(0, 12) + '...'">abc123...</code>
-                      </td>
-                      <td x-text="context.serverName || 'Unknown'">Server Name</td>
-                      <td>
-                        <span class="dp-badge dp-badge-success" x-show="context.status === 'active'">Active</span>
-                        <span class="dp-badge dp-badge-warning" x-show="context.status === 'idle'">Idle</span>
-                        <span class="dp-badge dp-badge-danger" x-show="context.status === 'error'">Error</span>
-                      </td>
-                      <td x-text="new Date(context.createdAt).toLocaleString()">-</td>
-                      <td x-text="new Date(context.lastActive).toLocaleString()">-</td>
-                      <td>
-                        <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="$store.mcpStore.closeContext(context.id)" title="Close Context">
-                          <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
-                        </button>
-                      </td>
-                    </tr>
-                  </template>
-                  <tr x-show="!$store.mcpStore.activeContexts || $store.mcpStore.activeContexts.length === 0">
-                    <td colspan="6" class="dp-text-center dp-text-muted" style="padding: var(--dp-space-8);">
-                      No active contexts
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </template>
-
-        <!-- Tools Tab -->
-        <template x-if="$store.mcpStore.activeTab === 'tools'">
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <div class="dp-card-title">
-                <span class="material-symbols-outlined">build</span>
-                Available Tools
-              </div>
-            </div>
-            <div class="dp-table-container">
-              <table class="dp-table">
-                <thead>
-                  <tr>
-                    <th>Tool Name</th>
-                    <th>Server</th>
-                    <th>Description</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template x-for="tool in $store.mcpStore.tools" :key="tool.name">
-                    <tr>
-                      <td>
-                        <strong x-text="tool.name">tool_name</strong>
-                      </td>
-                      <td x-text="tool.serverName || 'Unknown'">Server</td>
-                      <td x-text="tool.description || 'No description'">Description</td>
-                      <td>
-                        <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.mcpStore.testTool(tool)">
-                          <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
-                          Test
-                        </button>
-                      </td>
-                    </tr>
-                  </template>
-                  <tr x-show="!$store.mcpStore.tools || $store.mcpStore.tools.length === 0">
-                    <td colspan="4" class="dp-text-center dp-text-muted" style="padding: var(--dp-space-8);">
-                      No tools available
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </template>
-
-        <!-- Logs Tab -->
-        <template x-if="$store.mcpStore.activeTab === 'logs'">
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <div class="dp-card-title">
-                <span class="material-symbols-outlined">article</span>
-                MCP Logs
-              </div>
-              <div class="dp-flex dp-gap-2">
-                <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.mcpStore.clearLogs()">
-                  <span class="material-symbols-outlined" style="font-size: 16px;">clear_all</span>
-                  Clear
-                </button>
-                <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.mcpStore.refreshLogs()">
-                  <span class="material-symbols-outlined" style="font-size: 16px;">refresh</span>
-                  Refresh
-                </button>
-              </div>
-            </div>
-            <div class="dp-card-body" style="max-height: 400px; overflow-y: auto;">
-              <div class="dp-font-mono" style="font-size: var(--dp-font-xs); line-height: 1.6;">
-                <template x-for="log in $store.mcpStore.logs" :key="log.id">
-                  <div class="dp-mb-2">
-                    <span class="dp-text-muted" x-text="new Date(log.timestamp).toLocaleTimeString()">12:00:00</span>
-                    <span class="dp-badge dp-badge-success" x-show="log.level === 'info'">INFO</span>
-                    <span class="dp-badge dp-badge-warning" x-show="log.level === 'warn'">WARN</span>
-                    <span class="dp-badge dp-badge-danger" x-show="log.level === 'error'">ERROR</span>
-                    <span class="dp-text-secondary" x-text="log.message">Log message</span>
-                  </div>
-                </template>
-                <div x-show="!$store.mcpStore.logs || $store.mcpStore.logs.length === 0" class="dp-text-muted dp-text-center dp-p-4">
-                  No logs available
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
-        
-      </section>
-
-    </main>
-
-    <!-- Error Display -->
-    <template x-if="$store.mcpStore.error">
-      <div style="position: fixed; bottom: var(--dp-space-4); right: var(--dp-space-4); background: var(--dp-accent-danger); color: white; padding: var(--dp-space-3) var(--dp-space-4); border-radius: 8px; display: flex; align-items: center; gap: var(--dp-space-3); box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
-        <span class="material-symbols-outlined">error</span>
-        <span x-text="$store.mcpStore.error"></span>
-        <button class="dp-btn dp-btn-ghost dp-btn-icon" @click="$store.mcpStore.clearError()" style="color: white;">
-          <span class="material-symbols-outlined">close</span>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'config' }" @click="activeTab = 'config'">
+          <span class="material-symbols-outlined">settings</span>
+          Configuration
         </button>
       </div>
-    </template>
 
-    <!-- Loading Overlay -->
-    <template x-if="$store.mcpStore.loading">
-      <div style="position: fixed; inset: 0; background: rgba(13, 17, 23, 0.8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--dp-space-3); z-index: 100;">
-        <div class="dp-spinner" style="width: 32px; height: 32px;"></div>
-        <span class="dp-text-secondary">Loading...</span>
+      <!-- ========== SERVERS TAB ========== -->
+      <div x-show="activeTab === 'servers'" x-transition>
+        <!-- Loading -->
+        <template x-if="$store.mcpStore?.loading">
+          <div class="dp-card" style="text-align: center; padding: 40px;">
+            <span class="material-symbols-outlined dp-spin" style="font-size: 32px; color: var(--dp-text-accent);">progress_activity</span>
+            <div style="margin-top: 12px; color: var(--dp-text-muted);">Loading servers...</div>
+          </div>
+        </template>
+
+        <!-- Empty State -->
+        <template x-if="!$store.mcpStore?.loading && ($store.mcpStore?.servers?.length || 0) === 0">
+          <div class="dp-card" style="text-align: center; padding: 48px 24px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">dns</span>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No MCP servers configured</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Add an MCP server to expose tools and resources</div>
+            <button class="dp-btn dp-btn-primary" style="margin-top: 16px;" @click="addServerDialog = true">
+              <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+              Add Server
+            </button>
+          </div>
+        </template>
+
+        <!-- Server Cards -->
+        <div x-show="!$store.mcpStore?.loading && ($store.mcpStore?.servers?.length || 0) > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px;">
+          <template x-for="(server, idx) in ($store.mcpStore?.servers || []).filter(s => !searchQuery || (s.name || '').toLowerCase().includes(searchQuery.toLowerCase()))" :key="server.name || idx">
+            <div class="dp-card">
+              <div class="dp-card-header">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                  <div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;" :style="(server.status === 'connected' || server.status === 'online') ? 'background: rgba(46, 160, 67, 0.15);' : 'background: rgba(248, 81, 73, 0.15);'">
+                    <span class="material-symbols-outlined" style="font-size: 22px;" :style="(server.status === 'connected' || server.status === 'online') ? 'color: var(--dp-text-success);' : 'color: var(--dp-text-danger);'">dns</span>
+                  </div>
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="server.name || 'Unknown Server'"></div>
+                    <div style="font-size: 11px; color: var(--dp-text-muted);" x-text="server.transport || server.endpoint || 'stdio'"></div>
+                  </div>
+                </div>
+                <span class="dp-badge" :class="(server.status === 'connected' || server.status === 'online') ? 'dp-badge-success' : 'dp-badge-danger'" x-text="(server.status || 'unknown').toUpperCase()"></span>
+              </div>
+              <div class="dp-card-body" style="padding: 12px 16px;">
+                <div style="display: flex; gap: 16px; font-size: 12px; color: var(--dp-text-muted);">
+                  <div>
+                    <span style="color: var(--dp-text-accent); font-weight: 600;" x-text="(server.tools || []).length"></span> tools
+                  </div>
+                  <div x-show="server.ping">
+                    <span style="color: var(--dp-text-warning); font-weight: 600;" x-text="server.ping"></span> ms
+                  </div>
+                  <div x-show="server.version">
+                    v<span x-text="server.version"></span>
+                  </div>
+                </div>
+                <!-- Tool list preview -->
+                <div x-show="(server.tools || []).length > 0" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px;">
+                  <template x-for="tool in (server.tools || []).slice(0, 5)" :key="tool.name || tool">
+                    <span class="dp-badge dp-badge-default" style="font-size: 10px;" x-text="tool.name || tool"></span>
+                  </template>
+                  <span x-show="(server.tools || []).length > 5" class="dp-badge dp-badge-default" style="font-size: 10px;" x-text="'+' + ((server.tools || []).length - 5) + ' more'"></span>
+                </div>
+              </div>
+              <div class="dp-card-footer">
+                <div style="display: flex; gap: 4px;">
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.mcpStore?.pingServer(server.name)" title="Ping">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">speed</span>
+                    Ping
+                  </button>
+                </div>
+                <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="$store.mcpStore?.removeServer(server.name)" title="Remove">
+                  <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-danger);">delete</span>
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- ========== TOOLS TAB ========== -->
+      <div x-show="activeTab === 'tools'" x-transition>
+        <!-- Empty State -->
+        <template x-if="!$store.mcpStore?.loading && ($store.mcpStore?.tools?.length || 0) === 0">
+          <div class="dp-card" style="text-align: center; padding: 48px 24px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">build</span>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No tools available</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Connect MCP servers to expose their tools</div>
+          </div>
+        </template>
+
+        <!-- Tools Table -->
+        <div x-show="($store.mcpStore?.tools?.length || 0) > 0" style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--dp-border);">
+                <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Tool Name</th>
+                <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Server</th>
+                <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(tool, idx) in ($store.mcpStore?.tools || []).filter(t => !searchQuery || (t.name || '').toLowerCase().includes(searchQuery.toLowerCase()) || (t.description || '').toLowerCase().includes(searchQuery.toLowerCase()))" :key="tool.name || idx">
+                <tr style="border-bottom: 1px solid var(--dp-border);">
+                  <td style="padding: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span class="material-symbols-outlined" style="font-size: 18px; color: var(--dp-text-accent);">build</span>
+                      <span style="font-size: 13px; font-weight: 600; color: var(--dp-text-primary); font-family: monospace;" x-text="tool.name"></span>
+                    </div>
+                  </td>
+                  <td style="padding: 12px;">
+                    <span class="dp-badge dp-badge-default" x-text="tool.server || tool.source || '-'"></span>
+                  </td>
+                  <td style="padding: 12px;">
+                    <span style="font-size: 12px; color: var(--dp-text-muted);" x-text="tool.description || 'No description'"></span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ========== CONFIG TAB ========== -->
+      <div x-show="activeTab === 'config'" x-transition>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" x-data="{ mcpTimeout: 30, mcpRetries: 3, mcpTransport: 'stdio' }">
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">settings</span>
+                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Global MCP Settings</span>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: 16px;">
+              <div style="margin-bottom: 16px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Default Transport</label>
+                <select class="dp-input" x-model="mcpTransport" style="width: 100%;">
+                  <option value="stdio">stdio</option>
+                  <option value="sse">SSE (Server-Sent Events)</option>
+                  <option value="http">HTTP Stream</option>
+                </select>
+              </div>
+              <div style="margin-bottom: 16px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Timeout (seconds)</label>
+                <input type="number" class="dp-input" x-model.number="mcpTimeout" style="width: 100%;">
+              </div>
+              <div style="margin-bottom: 16px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Max Retries</label>
+                <input type="number" class="dp-input" x-model.number="mcpRetries" min="0" max="10" style="width: 100%;">
+              </div>
+              <button class="dp-btn dp-btn-primary" @click="$store.mcpStore?.saveGlobalConfig({ timeout: mcpTimeout, retries: mcpRetries, transport: mcpTransport })">
+                <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
+                Save Configuration
+              </button>
+            </div>
+          </div>
+
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">info</span>
+                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">MCP Protocol Info</span>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: 16px;">
+              <div style="font-size: 12px; color: var(--dp-text-muted); line-height: 1.6;">
+                <p>The Model Context Protocol (MCP) enables AI models to access external tools and resources through standardized server connections.</p>
+                <p style="margin-top: 12px;"><strong style="color: var(--dp-text-primary);">Transports:</strong></p>
+                <ul style="margin: 8px 0; padding-left: 20px;">
+                  <li><strong>stdio</strong> - Standard I/O (local processes)</li>
+                  <li><strong>SSE</strong> - Server-Sent Events (remote)</li>
+                  <li><strong>HTTP</strong> - HTTP streaming (remote)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end dp-content -->
+
+    <!-- ========== ADD SERVER DIALOG ========== -->
+    <div x-show="addServerDialog" x-transition style="position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6);" @click.self="addServerDialog = false">
+      <div class="dp-card" style="width: 480px; max-width: 90vw;">
+        <div class="dp-card-header">
+          <span style="font-size: 15px; font-weight: 600; color: var(--dp-text-primary);">Add MCP Server</span>
+          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="addServerDialog = false">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="dp-card-body" style="padding: 16px;">
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Server Name</label>
+            <input type="text" class="dp-input" x-model="newServer.name" placeholder="e.g. filesystem" style="width: 100%;">
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Command / Endpoint</label>
+            <input type="text" class="dp-input" x-model="newServer.endpoint" placeholder="e.g. npx -y @modelcontextprotocol/server-filesystem" style="width: 100%;">
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Transport</label>
+            <select class="dp-input" x-model="newServer.transport" style="width: 100%;">
+              <option value="stdio">stdio</option>
+              <option value="sse">SSE</option>
+              <option value="http">HTTP Stream</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Environment Variables (JSON, optional)</label>
+            <textarea class="dp-input" x-model="newServer.env" rows="3" placeholder='{"API_KEY": "..."}' style="width: 100%; resize: vertical; font-family: monospace;"></textarea>
+          </div>
+        </div>
+        <div class="dp-card-footer" style="justify-content: flex-end; gap: 8px;">
+          <button class="dp-btn dp-btn-ghost" @click="addServerDialog = false">Cancel</button>
+          <button class="dp-btn dp-btn-primary" @click="$store.mcpStore?.addServer({...newServer}); addServerDialog = false; newServer = { name: '', endpoint: '', transport: 'stdio', env: '' };">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            Add Server
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Toast -->
+    <template x-if="$store.mcpStore?.error">
+      <div x-transition style="position: fixed; bottom: 24px; right: 24px; z-index: 1001; display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: rgba(248, 81, 73, 0.15); border: 1px solid var(--dp-text-danger); border-radius: 8px; backdrop-filter: blur(10px);">
+        <span class="material-symbols-outlined" style="color: var(--dp-text-danger);">error</span>
+        <span style="font-size: 13px; color: var(--dp-text-danger);" x-text="$store.mcpStore?.error"></span>
+        <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="$store.mcpStore.error = null">
+          <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+        </button>
       </div>
     </template>
 
   </div>
 </body>
+
+<style>
+  @keyframes dp-spin-anim { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .dp-spin { animation: dp-spin-anim 1s linear infinite; }
+</style>
 </html>

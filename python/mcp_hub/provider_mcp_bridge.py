@@ -59,8 +59,25 @@ def _discover_providers() -> Dict[str, Type]:
     return _provider_classes
 
 
-def _get_provider_instance(provider_name: str) -> Any:
-    """Lazily instantiate and cache a provider."""
+def _get_provider_instance(provider_name: str, check_enabled: bool = False) -> Any:
+    """Lazily instantiate and cache a provider.
+
+    Args:
+        provider_name: The provider to instantiate.
+        check_enabled: If True, also verify the provider is in enabled_providers
+                       from settings. Used by routing/call paths.
+    """
+    if check_enabled:
+        try:
+            from python.helpers.settings import get_settings
+            settings = get_settings()
+            enabled = settings.get("enabled_providers", [])
+            if enabled and provider_name not in enabled:
+                logger.debug(f"Provider {provider_name} is disabled in settings")
+                return None
+        except Exception:
+            pass  # settings not available, allow anyway
+
     if provider_name in _provider_instances:
         return _provider_instances[provider_name]
 
@@ -93,15 +110,17 @@ async def provider_list(provider_name: str) -> Dict[str, Any]:
         return {"error": f"Provider '{provider_name}' not found or failed to load", "models": []}
 
     try:
-        models = instance.list_models()
-        if isinstance(models, list):
-            # Sync list_models
-            pass
+        # Prefer live model listing (queries actual API) over static MODEL_CAPS
+        if hasattr(instance, 'list_models_live'):
+            models = await instance.list_models_live()
         else:
-            # Some providers have async list_models
-            import asyncio
-            if asyncio.iscoroutine(models):
-                models = await models
+            models = instance.list_models()
+            if isinstance(models, list):
+                pass
+            else:
+                import asyncio
+                if asyncio.iscoroutine(models):
+                    models = await models
     except Exception as e:
         logger.debug(f"list_models failed for {provider_name}: {e}")
         models = []

@@ -3,725 +3,342 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Evaluation Dashboard</title>
-  
-  <!-- Material Symbols Outlined -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-  
-  <!-- KDE Plasma Design System CSS -->
-  <link rel="stylesheet" href="/css/fusion-plasma-theme.css">
-  
+  <title>Evaluation</title>
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
   <script type="module">
     import { store as evalStore } from "/components/evaluation/eval-store.js";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
-  
-  <style>
-    /* KDE Plasma Dark Theme Base */
-    :root {
-      --fp-bg-base: #1a1a2e;
-      --kde-bg-secondary: #16213e;
-      --fp-bg-card: #0f3460;
-      --kde-accent: #e94560;
-      --kde-accent-hover: #ff6b6b;
-      --fp-text-primary: #eaeaea;
-      --fp-text-secondary: #a0a0a0;
-      --fp-text-muted: #6c757d;
-      --kde-border: rgba(255, 255, 255, 0.1);
-      --kde-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      --kde-glow: 0 0 20px rgba(233, 69, 96, 0.3);
-      --kde-radius: 12px;
-      --kde-radius-sm: 8px;
-    }
-    
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body {
-      font-family: 'Noto Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, var(--fp-bg-base) 0%, var(--kde-bg-secondary) 100%);
-      color: var(--fp-text-primary);
-      min-height: 100vh;
-    }
-    
-    /* KDE Plasma Theme Container */
-    .fusion-plasma {
-      min-height: 100vh;
-      padding: 24px;
-    }
-    
-    /* Acrylic Header */
-    .fp-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      border-radius: var(--kde-radius);
-      margin-bottom: 24px;
-      background: rgba(22, 33, 62, 0.8);
-      border: 1px solid var(--kde-border);
-    }
-    
-    . {
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: var(--kde-shadow);
-    }
-    
-    .fp-header-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    
-    .fp-header-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: var(--kde-radius-sm);
-      background: linear-gradient(135deg, var(--kde-accent), var(--kde-accent-hover));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--kde-glow);
-    }
-    
-    .fp-header-icon .material-symbols-outlined {
-      font-size: 28px;
-      color: white;
-    }
-    
-    .fp-header-title-group {
-      display: flex;
-      flex-direction: column;
-    }
-    
-    .fp-header-title {
-      font-size: 24px;
-      font-weight: 600;
-      color: var(--fp-text-primary);
-      letter-spacing: -0.5px;
-    }
-    
-    .fp-header-subtitle {
-      font-size: 13px;
-      color: var(--fp-text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    
-    .fp-header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
-    /* KDE Button Primary */
-    .fp-btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border: none;
-      border-radius: var(--kde-radius-sm);
-      background: linear-gradient(135deg, var(--kde-accent), var(--kde-accent-hover));
-      color: white;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
-    }
-    
-    .fp-btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
-    }
-    
-    .fp-btn-primary:active {
-      transform: translateY(0);
-    }
-    
-    .fp-btn-primary .material-symbols-outlined {
-      font-size: 18px;
-    }
-    
-    /* Stats Row */
-    .kde-stats-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    
-    /* KDE Metric Card */
-    .fp-metric-card {
-      background: rgba(22, 33, 62, 0.6);
-      border: 1px solid var(--kde-border);
-      border-radius: var(--kde-radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-    
-    .fp-metric-card:hover {
-      background: rgba(22, 33, 62, 0.8);
-      transform: translateY(-2px);
-      box-shadow: var(--kde-shadow);
-    }
-    
-    .kde-metric-label {
-      font-size: 12px;
-      color: var(--fp-text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    .kde-metric-value {
-      font-size: 32px;
-      font-weight: 700;
-      color: var(--fp-text-primary);
-    }
-    
-    .kde-metric-value.positive {
-      color: #4ade80;
-    }
-    
-    .kde-metric-value.negative {
-      color: var(--kde-accent);
-    }
-    
-    .kde-metric-change {
-      font-size: 12px;
-      color: var(--fp-text-muted);
-    }
-    
-    /* KDE Tabs */
-    .fp-tabs {
-      display: flex;
-      gap: 4px;
-      padding: 4px;
-      background: rgba(22, 33, 62, 0.6);
-      border: 1px solid var(--kde-border);
-      border-radius: var(--kde-radius);
-      margin-bottom: 24px;
-    }
-    
-    .fp-tab {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border: none;
-      border-radius: var(--kde-radius-sm);
-      background: transparent;
-      color: var(--fp-text-secondary);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    
-    .fp-tab:hover {
-      color: var(--fp-text-primary);
-      background: rgba(255, 255, 255, 0.05);
-    }
-    
-    .fp-tab.active {
-      background: rgba(233, 69, 96, 0.2);
-      color: var(--kde-accent);
-    }
-    
-    .fp-tab .material-symbols-outlined {
-      font-size: 18px;
-    }
-    
-    /* Benchmark Cards Grid */
-    .kde-benchmarks-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 16px;
-    }
-    
-    .kde-benchmark-card {
-      background: rgba(22, 33, 62, 0.6);
-      border: 1px solid var(--kde-border);
-      border-radius: var(--kde-radius);
-      padding: 20px;
-      transition: all 0.2s ease;
-    }
-    
-    .kde-benchmark-card:hover {
-      background: rgba(22, 33, 62, 0.8);
-      box-shadow: var(--kde-shadow);
-    }
-    
-    .kde-benchmark-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    
-    .kde-benchmark-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--fp-text-primary);
-    }
-    
-    /* KDE Badge */
-    .fp-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    .fp-badge.success {
-      background: rgba(74, 222, 128, 0.15);
-      color: #4ade80;
-    }
-    
-    .fp-badge.warning {
-      background: rgba(251, 191, 36, 0.15);
-      color: #fbbf24;
-    }
-    
-    .fp-badge.error {
-      background: rgba(233, 69, 96, 0.15);
-      color: var(--kde-accent);
-    }
-    
-    .fp-badge.info {
-      background: rgba(96, 165, 250, 0.15);
-      color: #60a5fa;
-    }
-    
-    /* Progress Bar */
-    .kde-progress-section {
-      margin-bottom: 16px;
-    }
-    
-    .kde-progress-header {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-    
-    .kde-progress-label {
-      font-size: 13px;
-      color: var(--fp-text-secondary);
-    }
-    
-    .kde-progress-value {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--fp-text-primary);
-    }
-    
-    .kde-progress-bar {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    
-    .kde-progress-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width 0.3s ease;
-    }
-    
-    .kde-progress-fill.high {
-      background: linear-gradient(90deg, #4ade80, #22c55e);
-    }
-    
-    .kde-progress-fill.medium {
-      background: linear-gradient(90deg, #fbbf24, #f59e0b);
-    }
-    
-    .kde-progress-fill.low {
-      background: linear-gradient(90deg, var(--kde-accent), var(--kde-accent-hover));
-    }
-    
-    .kde-benchmark-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--fp-text-muted);
-      margin-bottom: 16px;
-    }
-    
-    .kde-benchmark-meta .material-symbols-outlined {
-      font-size: 14px;
-    }
-    
-    .kde-benchmark-actions {
-      display: flex;
-      gap: 8px;
-    }
-    
-    .fp-btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border: 1px solid var(--kde-border);
-      border-radius: var(--kde-radius-sm);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--fp-text-secondary);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      flex: 1;
-      justify-content: center;
-    }
-    
-    .fp-btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--fp-text-primary);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-    
-    .fp-btn-secondary .material-symbols-outlined {
-      font-size: 16px;
-    }
-    
-    /* Loading Animation */
-    @keyframes fp-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    
-    .fp-spin {
-      animation: fp-spin 1s linear infinite;
-    }
-    
-    /* Responsive */
-    @media (max-width: 1024px) {
-      .kde-stats-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    
-    @media (max-width: 768px) {
-      .fusion-plasma {
-        padding: 16px;
-      }
-      
-      .fp-header {
-        flex-direction: column;
-        gap: 16px;
-        text-align: center;
-      }
-      
-      .kde-stats-row {
-        grid-template-columns: 1fr;
-      }
-      
-      .fp-tabs {
-        flex-wrap: wrap;
-      }
-      
-      .kde-benchmarks-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
 </head>
 <body>
-  <div x-data="{ activeTab: 'benchmarks' }" class="fusion-plasma">
-    
+  <div x-data="{
+    activeTab: 'suites',
+    searchQuery: ''
+  }" x-init="$store.evalStore?.init()" class="dp-app">
+
     <!-- Header -->
-    <header class="fp-header ">
-      <div class="fp-header-left">
-        <div class="fp-header-icon">
-          <span class="material-symbols-outlined">assessment</span>
-        </div>
-        <div class="fp-header-title-group">
-          <h1 class="fp-header-title">Evaluation</h1>
-          <span class="fp-header-subtitle">Benchmarks & Testing</span>
+    <header class="dp-header">
+      <div class="dp-header-left">
+        <div>
+          <div class="dp-header-title">Evaluation</div>
+          <div class="dp-header-subtitle">Model Testing & Benchmarks</div>
         </div>
       </div>
-      <div class="fp-header-right">
-        <button class="fp-btn-primary" @click="$store.evalStore?.runBenchmark()">
-          <span class="material-symbols-outlined">play_arrow</span>
-          Run Benchmark
+      <div class="dp-header-right">
+        <div style="position: relative;">
+          <span class="material-symbols-outlined" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--dp-text-muted); font-size: 18px;">search</span>
+          <input type="text" class="dp-input" placeholder="Search evaluations..." x-model="searchQuery" style="padding-left: 36px; width: 220px;">
+        </div>
+        <button class="dp-btn dp-btn-ghost" @click="$store.evalStore?.refresh()">
+          <span class="material-symbols-outlined" style="font-size: 18px;" :class="$store.evalStore?.loading ? 'dp-spin' : ''">refresh</span>
+          Refresh
         </button>
       </div>
     </header>
-    
-    <!-- Stats Row -->
-    <div class="kde-stats-row">
-      <div class="fp-metric-card">
-        <span class="kde-metric-label">Pass Rate</span>
-        <span class="kde-metric-value positive" x-text="$store.evalStore?.passRate || '94.2'">94.2%</span>
-        <span class="kde-metric-change">+2.3% from last run</span>
+
+    <div class="dp-content">
+
+      <!-- Stats Grid -->
+      <div class="dp-stats-grid">
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.2); color: var(--dp-text-accent);">
+            <span class="material-symbols-outlined">quiz</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Test Suites</div>
+            <div class="dp-stat-value" x-text="$store.evalStore?.suites?.length || 0">0</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">Configured</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Results</div>
+            <div class="dp-stat-value" x-text="$store.evalStore?.results?.length || 0">0</div>
+            <div class="dp-stat-change positive">Completed runs</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.2); color: var(--dp-text-warning);">
+            <span class="material-symbols-outlined">science</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">A/B Tests</div>
+            <div class="dp-stat-value" x-text="$store.evalStore?.abTests?.length || 0">0</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">Active comparisons</div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa;">
+            <span class="material-symbols-outlined">dataset</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Datasets</div>
+            <div class="dp-stat-value" x-text="$store.evalStore?.datasets?.length || 0">0</div>
+            <div class="dp-stat-change" style="color: var(--dp-text-muted);">Available</div>
+          </div>
+        </div>
       </div>
-      <div class="fp-metric-card">
-        <span class="kde-metric-label">Tests Run</span>
-        <span class="kde-metric-value" x-text="$store.evalStore?.testCount || '1,247'">1,247</span>
-        <span class="kde-metric-change">Last run: 2 hours ago</span>
+
+      <!-- Tabs -->
+      <div class="dp-tabs">
+        <button class="dp-tab" :class="{ 'active': activeTab === 'suites' }" @click="activeTab = 'suites'">
+          <span class="material-symbols-outlined">quiz</span>
+          Suites
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'results' }" @click="activeTab = 'results'">
+          <span class="material-symbols-outlined">assessment</span>
+          Results
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'benchmarks' }" @click="activeTab = 'benchmarks'">
+          <span class="material-symbols-outlined">speed</span>
+          Benchmarks
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'datasets' }" @click="activeTab = 'datasets'">
+          <span class="material-symbols-outlined">dataset</span>
+          Datasets
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeTab === 'grader' }" @click="activeTab = 'grader'">
+          <span class="material-symbols-outlined">grading</span>
+          Grader
+        </button>
       </div>
-      <div class="fp-metric-card">
-        <span class="kde-metric-label">Avg Score</span>
-        <span class="kde-metric-value" x-text="$store.evalStore?.avgScore || '87.5'">87.5</span>
-        <span class="kde-metric-change">Out of 100 points</span>
+
+      <!-- ========== SUITES TAB ========== -->
+      <div x-show="activeTab === 'suites'" x-transition>
+        <template x-if="$store.evalStore?.loading">
+          <div class="dp-card" style="text-align: center; padding: 40px;">
+            <span class="material-symbols-outlined dp-spin" style="font-size: 32px; color: var(--dp-text-accent);">progress_activity</span>
+            <div style="margin-top: 12px; color: var(--dp-text-muted);">Loading suites...</div>
+          </div>
+        </template>
+
+        <template x-if="!$store.evalStore?.loading && ($store.evalStore?.suites?.length || 0) === 0">
+          <div class="dp-card" style="text-align: center; padding: 48px 24px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">quiz</span>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No test suites found</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Create evaluation suites to test model performance</div>
+          </div>
+        </template>
+
+        <div x-show="!$store.evalStore?.loading && ($store.evalStore?.suites?.length || 0) > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;">
+          <template x-for="(suite, idx) in ($store.evalStore?.suites || []).filter(s => !searchQuery || (s.name || '').toLowerCase().includes(searchQuery.toLowerCase()))" :key="suite.id || idx">
+            <div class="dp-card">
+              <div class="dp-card-header">
+                <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                  <div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(88, 166, 255, 0.15);">
+                    <span class="material-symbols-outlined" style="font-size: 22px; color: var(--dp-text-accent);">quiz</span>
+                  </div>
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);" x-text="suite.name || 'Unnamed Suite'"></div>
+                    <div style="font-size: 11px; color: var(--dp-text-muted);" x-text="(suite.tests || suite.cases || []).length + ' test cases'"></div>
+                  </div>
+                </div>
+                <span class="dp-badge" :class="suite.status === 'passed' ? 'dp-badge-success' : (suite.status === 'failed' ? 'dp-badge-danger' : 'dp-badge-default')" x-text="(suite.status || 'pending').toUpperCase()"></span>
+              </div>
+              <div class="dp-card-body" style="padding: 12px 16px;">
+                <div style="font-size: 12px; color: var(--dp-text-muted); line-height: 1.5;" x-text="suite.description || 'No description'"></div>
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                  <span class="dp-badge dp-badge-info" x-show="suite.model" x-text="suite.model"></span>
+                  <span class="dp-badge dp-badge-default" x-show="suite.grader" x-text="'Grader: ' + suite.grader"></span>
+                </div>
+              </div>
+              <div class="dp-card-footer">
+                <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.evalStore?.runSuite?.(suite.id || suite.name)">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+                  Run
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
       </div>
-      <div class="fp-metric-card">
-        <span class="kde-metric-label">Regressions</span>
-        <span class="kde-metric-value negative" x-text="$store.evalStore?.regressionCount || '3'">3</span>
-        <span class="kde-metric-change">Requires attention</span>
+
+      <!-- ========== RESULTS TAB ========== -->
+      <div x-show="activeTab === 'results'" x-transition>
+        <template x-if="($store.evalStore?.results?.length || 0) === 0">
+          <div class="dp-card" style="text-align: center; padding: 48px 24px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">assessment</span>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No results yet</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Run a test suite to see results</div>
+          </div>
+        </template>
+
+        <div x-show="($store.evalStore?.results?.length || 0) > 0" style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--dp-border);">
+                <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Suite</th>
+                <th style="padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Model</th>
+                <th style="padding: 10px 12px; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Score</th>
+                <th style="padding: 10px 12px; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Latency</th>
+                <th style="padding: 10px 12px; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(result, idx) in $store.evalStore?.results || []" :key="result.id || idx">
+                <tr style="border-bottom: 1px solid var(--dp-border);">
+                  <td style="padding: 12px;">
+                    <span style="font-size: 13px; font-weight: 600; color: var(--dp-text-primary);" x-text="result.suite || result.name || '-'"></span>
+                  </td>
+                  <td style="padding: 12px;">
+                    <span class="dp-badge dp-badge-info" x-text="result.model || '-'"></span>
+                  </td>
+                  <td style="padding: 12px; text-align: center;">
+                    <span style="font-size: 14px; font-weight: 700;" :style="(result.score || 0) >= 0.8 ? 'color: var(--dp-text-success);' : ((result.score || 0) >= 0.5 ? 'color: var(--dp-text-warning);' : 'color: var(--dp-text-danger);')" x-text="Math.round((result.score || 0) * 100) + '%'"></span>
+                  </td>
+                  <td style="padding: 12px; text-align: center;">
+                    <span style="font-size: 12px; color: var(--dp-text-muted);" x-text="(result.latency || result.avgLatency || '-') + (result.latency ? 'ms' : '')"></span>
+                  </td>
+                  <td style="padding: 12px; text-align: center;">
+                    <span class="dp-badge" :class="result.status === 'passed' ? 'dp-badge-success' : (result.status === 'failed' ? 'dp-badge-danger' : 'dp-badge-default')" x-text="(result.status || 'done').toUpperCase()"></span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      <!-- ========== BENCHMARKS TAB ========== -->
+      <div x-show="activeTab === 'benchmarks'" x-transition>
+        <template x-if="($store.evalStore?.benchmarkRuns?.length || 0) === 0">
+          <div class="dp-card" style="text-align: center; padding: 48px 24px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">speed</span>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No benchmark runs</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Benchmark runs will appear here</div>
+          </div>
+        </template>
+
+        <div x-show="($store.evalStore?.benchmarkRuns?.length || 0) > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;">
+          <template x-for="(run, idx) in $store.evalStore?.benchmarkRuns || []" :key="run.id || idx">
+            <div class="dp-card">
+              <div class="dp-card-header">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">speed</span>
+                  <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);" x-text="run.name || run.benchmark || 'Benchmark'"></span>
+                </div>
+                <span class="dp-badge" :class="run.status === 'completed' ? 'dp-badge-success' : 'dp-badge-default'" x-text="(run.status || 'pending').toUpperCase()"></span>
+              </div>
+              <div class="dp-card-body" style="padding: 12px 16px;">
+                <div style="display: flex; gap: 16px; font-size: 12px; color: var(--dp-text-muted);">
+                  <div x-show="run.model">Model: <span style="color: var(--dp-text-primary);" x-text="run.model"></span></div>
+                  <div x-show="run.score">Score: <span style="color: var(--dp-text-success); font-weight: 600;" x-text="run.score"></span></div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- ========== DATASETS TAB ========== -->
+      <div x-show="activeTab === 'datasets'" x-transition>
+        <template x-if="($store.evalStore?.datasets?.length || 0) === 0">
+          <div class="dp-card" style="text-align: center; padding: 48px 24px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">dataset</span>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No datasets available</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Upload datasets for evaluation</div>
+          </div>
+        </template>
+
+        <div x-show="($store.evalStore?.datasets?.length || 0) > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+          <template x-for="(ds, idx) in $store.evalStore?.datasets || []" :key="ds.id || idx">
+            <div class="dp-card">
+              <div class="dp-card-header">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="material-symbols-outlined" style="color: #a78bfa;">dataset</span>
+                  <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);" x-text="ds.name || 'Unnamed'"></span>
+                </div>
+              </div>
+              <div class="dp-card-body" style="padding: 12px 16px;">
+                <div style="display: flex; gap: 12px; font-size: 12px; color: var(--dp-text-muted);">
+                  <div x-show="ds.size"><span style="color: var(--dp-text-primary);" x-text="ds.size"></span> samples</div>
+                  <div x-show="ds.format">Format: <span x-text="ds.format"></span></div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- ========== GRADER TAB ========== -->
+      <div x-show="activeTab === 'grader'" x-transition>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">grading</span>
+                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Grader Configuration</span>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: 16px;">
+              <div style="margin-bottom: 16px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Grading Type</label>
+                <select class="dp-input" x-model="$store.evalStore.graderConfig.type" style="width: 100%;">
+                  <option value="exact_match">Exact Match</option>
+                  <option value="llm_judge">LLM Judge</option>
+                  <option value="regex">Regex</option>
+                  <option value="custom">Custom Script</option>
+                </select>
+              </div>
+              <div style="margin-bottom: 16px;" x-show="$store.evalStore?.graderConfig?.type === 'llm_judge'">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">LLM Model</label>
+                <input type="text" class="dp-input" x-model="$store.evalStore.graderConfig.llmModel" placeholder="e.g. gpt-4" style="width: 100%;">
+              </div>
+              <div style="margin-bottom: 16px;" x-show="$store.evalStore?.graderConfig?.type === 'regex'">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Regex Pattern</label>
+                <input type="text" class="dp-input" x-model="$store.evalStore.graderConfig.customRegex" placeholder="e.g. ^\\d+$" style="width: 100%; font-family: monospace;">
+              </div>
+              <button class="dp-btn dp-btn-primary" @click="$store.evalStore?.saveGrader?.($store.evalStore?.graderConfig)">
+                <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
+                Save Grader Config
+              </button>
+            </div>
+          </div>
+
+          <div class="dp-card">
+            <div class="dp-card-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">notifications</span>
+                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Alert Rules</span>
+              </div>
+            </div>
+            <div class="dp-card-body" style="padding: 8px 0; max-height: 280px; overflow-y: auto;">
+              <template x-if="($store.evalStore?.alerts?.rules?.length || 0) === 0">
+                <div style="text-align: center; padding: 24px; color: var(--dp-text-muted); font-size: 12px;">No alert rules configured</div>
+              </template>
+              <template x-for="(rule, idx) in ($store.evalStore?.alerts?.rules || [])" :key="idx">
+                <div style="padding: 10px 16px; border-bottom: 1px solid var(--dp-border);">
+                  <div style="font-size: 13px; font-weight: 500; color: var(--dp-text-primary);" x-text="rule.name || rule.condition || 'Alert'"></div>
+                  <div style="font-size: 11px; color: var(--dp-text-muted); margin-top: 2px;" x-text="rule.description || ''"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
-    
-    <!-- Tab Bar -->
-    <nav class="fp-tabs">
-      <button 
-        class="fp-tab" 
-        :class="activeTab === 'benchmarks' ? 'active' : ''"
-        @click="activeTab = 'benchmarks'">
-        <span class="material-symbols-outlined">speed</span>
-        Benchmarks
-      </button>
-      <button 
-        class="fp-tab" 
-        :class="activeTab === 'results' ? 'active' : ''"
-        @click="activeTab = 'results'">
-        <span class="material-symbols-outlined">checklist</span>
-        Results
-      </button>
-      <button 
-        class="fp-tab" 
-        :class="activeTab === 'datasets' ? 'active' : ''"
-        @click="activeTab = 'datasets'">
-        <span class="material-symbols-outlined">database</span>
-        Datasets
-      </button>
-      <button 
-        class="fp-tab" 
-        :class="activeTab === 'abtests' ? 'active' : ''"
-        @click="activeTab = 'abtests'">
-        <span class="material-symbols-outlined">compare_arrows</span>
-        A/B Tests
-      </button>
-    </nav>
-    
-    <!-- Benchmark Cards -->
-    <div class="kde-benchmarks-grid" x-show="activeTab === 'benchmarks'">
-      <!-- Benchmark Card 1 -->
-      <div class="kde-benchmark-card">
-        <div class="kde-benchmark-header">
-          <h3 class="kde-benchmark-name">LLM Reasoning Test</h3>
-          <span class="fp-badge success">Passed</span>
-        </div>
-        <div class="kde-progress-section">
-          <div class="kde-progress-header">
-            <span class="kde-progress-label">Score</span>
-            <span class="kde-progress-value">92%</span>
-          </div>
-          <div class="kde-progress-bar">
-            <div class="kde-progress-fill high" style="width: 92%"></div>
-          </div>
-        </div>
-        <div class="kde-benchmark-meta">
-          <span class="material-symbols-outlined">schedule</span>
-          <span>Last run: Today, 10:23 AM</span>
-        </div>
-        <div class="kde-benchmark-actions">
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">play_arrow</span>
-            Run
-          </button>
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">visibility</span>
-            View
-          </button>
-        </div>
+
+    <!-- Error Toast -->
+    <template x-if="$store.evalStore?.error">
+      <div x-transition style="position: fixed; bottom: 24px; right: 24px; z-index: 1001; display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: rgba(248, 81, 73, 0.15); border: 1px solid var(--dp-text-danger); border-radius: 8px; backdrop-filter: blur(10px);">
+        <span class="material-symbols-outlined" style="color: var(--dp-text-danger);">error</span>
+        <span style="font-size: 13px; color: var(--dp-text-danger);" x-text="$store.evalStore?.error"></span>
+        <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="$store.evalStore.error = null">
+          <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+        </button>
       </div>
-      
-      <!-- Benchmark Card 2 -->
-      <div class="kde-benchmark-card">
-        <div class="kde-benchmark-header">
-          <h3 class="kde-benchmark-name">Code Generation Eval</h3>
-          <span class="fp-badge warning">Running</span>
-        </div>
-        <div class="kde-progress-section">
-          <div class="kde-progress-header">
-            <span class="kde-progress-label">Progress</span>
-            <span class="kde-progress-value">67%</span>
-          </div>
-          <div class="kde-progress-bar">
-            <div class="kde-progress-fill medium" style="width: 67%"></div>
-          </div>
-        </div>
-        <div class="kde-benchmark-meta">
-          <span class="material-symbols-outlined">schedule</span>
-          <span>Started: Today, 11:45 AM</span>
-        </div>
-        <div class="kde-benchmark-actions">
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">pause</span>
-            Pause
-          </button>
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">visibility</span>
-            View
-          </button>
-        </div>
-      </div>
-      
-      <!-- Benchmark Card 3 -->
-      <div class="kde-benchmark-card">
-        <div class="kde-benchmark-header">
-          <h3 class="kde-benchmark-name">Multi-Agent Coordination</h3>
-          <span class="fp-badge error">Failed</span>
-        </div>
-        <div class="kde-progress-section">
-          <div class="kde-progress-header">
-            <span class="kde-progress-label">Score</span>
-            <span class="kde-progress-value">45%</span>
-          </div>
-          <div class="kde-progress-bar">
-            <div class="kde-progress-fill low" style="width: 45%"></div>
-          </div>
-        </div>
-        <div class="kde-benchmark-meta">
-          <span class="material-symbols-outlined">schedule</span>
-          <span>Last run: Yesterday, 4:30 PM</span>
-        </div>
-        <div class="kde-benchmark-actions">
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">play_arrow</span>
-            Re-run
-          </button>
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">visibility</span>
-            View
-          </button>
-        </div>
-      </div>
-      
-      <!-- Benchmark Card 4 -->
-      <div class="kde-benchmark-card">
-        <div class="kde-benchmark-header">
-          <h3 class="kde-benchmark-name">Context Window Test</h3>
-          <span class="fp-badge success">Passed</span>
-        </div>
-        <div class="kde-progress-section">
-          <div class="kde-progress-header">
-            <span class="kde-progress-label">Score</span>
-            <span class="kde-progress-value">88%</span>
-          </div>
-          <div class="kde-progress-bar">
-            <div class="kde-progress-fill high" style="width: 88%"></div>
-          </div>
-        </div>
-        <div class="kde-benchmark-meta">
-          <span class="material-symbols-outlined">schedule</span>
-          <span>Last run: Today, 9:15 AM</span>
-        </div>
-        <div class="kde-benchmark-actions">
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">play_arrow</span>
-            Run
-          </button>
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">visibility</span>
-            View
-          </button>
-        </div>
-      </div>
-      
-      <!-- Benchmark Card 5 -->
-      <div class="kde-benchmark-card">
-        <div class="kde-benchmark-header">
-          <h3 class="kde-benchmark-name">Tool Use Accuracy</h3>
-          <span class="fp-badge info">Scheduled</span>
-        </div>
-        <div class="kde-progress-section">
-          <div class="kde-progress-header">
-            <span class="kde-progress-label">Score</span>
-            <span class="kde-progress-value">--</span>
-          </div>
-          <div class="kde-progress-bar">
-            <div class="kde-progress-fill" style="width: 0%"></div>
-          </div>
-        </div>
-        <div class="kde-benchmark-meta">
-          <span class="material-symbols-outlined">event</span>
-          <span>Scheduled: Tomorrow, 8:00 AM</span>
-        </div>
-        <div class="kde-benchmark-actions">
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">play_arrow</span>
-            Run Now
-          </button>
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">edit</span>
-            Edit
-          </button>
-        </div>
-      </div>
-      
-      <!-- Benchmark Card 6 -->
-      <div class="kde-benchmark-card">
-        <div class="kde-benchmark-header">
-          <h3 class="kde-benchmark-name">Response Latency</h3>
-          <span class="fp-badge success">Passed</span>
-        </div>
-        <div class="kde-progress-section">
-          <div class="kde-progress-header">
-            <span class="kde-progress-label">Avg Latency</span>
-            <span class="kde-progress-value">124ms</span>
-          </div>
-          <div class="kde-progress-bar">
-            <div class="kde-progress-fill high" style="width: 95%"></div>
-          </div>
-        </div>
-        <div class="kde-benchmark-meta">
-          <span class="material-symbols-outlined">schedule</span>
-          <span>Last run: Today, 8:00 AM</span>
-        </div>
-        <div class="kde-benchmark-actions">
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">play_arrow</span>
-            Run
-          </button>
-          <button class="fp-btn-secondary">
-            <span class="material-symbols-outlined">visibility</span>
-            View
-          </button>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Placeholder for other tabs -->
-    <div x-show="activeTab === 'results'" style="text-align: center; padding: 60px 20px; color: var(--fp-text-secondary);">
-      <span class="material-symbols-outlined" style="font-size: 64px; opacity: 0.5;">checklist</span>
-      <p style="margin-top: 16px; font-size: 16px;">Results view content would appear here</p>
-    </div>
-    
-    <div x-show="activeTab === 'datasets'" style="text-align: center; padding: 60px 20px; color: var(--fp-text-secondary);">
-      <span class="material-symbols-outlined" style="font-size: 64px; opacity: 0.5;">database</span>
-      <p style="margin-top: 16px; font-size: 16px;">Datasets view content would appear here</p>
-    </div>
-    
-    <div x-show="activeTab === 'abtests'" style="text-align: center; padding: 60px 20px; color: var(--fp-text-secondary);">
-      <span class="material-symbols-outlined" style="font-size: 64px; opacity: 0.5;">compare_arrows</span>
-      <p style="margin-top: 16px; font-size: 16px;">A/B Tests view content would appear here</p>
-    </div>
-    
+    </template>
+
   </div>
 </body>
+
+<style>
+  @keyframes dp-spin-anim { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .dp-spin { animation: dp-spin-anim 1s linear infinite; }
+</style>
 </html>

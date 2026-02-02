@@ -60,7 +60,7 @@ def compress_response(response):
     # corrupts the frame header and causes "Invalid frame header" errors.
     if request.headers.get('Upgrade', '').lower() == 'websocket':
         return response
-    if (response.content_length and response.content_length < 500):
+    if (response.content_length and response.content_length < 1024):
         return response
     if 'gzip' not in (request.headers.get('Accept-Encoding', '')):
         return response
@@ -94,11 +94,12 @@ socketio = socket_handler.init_socketio(
     webapp,
     async_mode='threading',
     cors_allowed_origins='*',
-    ping_timeout=20,               # detect dead connections faster (was 60)
-    ping_interval=5,               # keep-alive every 5s to hold the connection open
-    max_http_buffer_size=10 * 1024 * 1024 * 1024,  # 10 GB max message size
+    ping_timeout=30,               # detect dead connections (generous to avoid false drops)
+    ping_interval=10,              # keep-alive every 10s (was 5s — reduced overhead)
+    max_http_buffer_size=50 * 1024 * 1024,  # 50 MB max message size (was 10GB — unreasonable)
     logger=False,
     engineio_logger=False,
+    transports=['websocket', 'polling'],  # prefer websocket, fallback to polling
 )
 
 # Import socket_io module to register event handlers

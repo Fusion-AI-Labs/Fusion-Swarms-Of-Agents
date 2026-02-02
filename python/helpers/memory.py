@@ -88,7 +88,7 @@ class Memory:
             knowledge_subdirs = get_knowledge_subdirs_by_memory_subdir(
                 memory_subdir, agent.config.knowledge_subdirs or []
             )
-            if knowledge_subdirs and agent.config.memory_recall_enabled:
+            if knowledge_subdirs and set["memory_recall_enabled"]:
                 await wrap.preload_knowledge(log_item, knowledge_subdirs, memory_subdir)
             return wrap
         else:
@@ -472,6 +472,21 @@ class Memory:
         )  # float precision can cause values like 1.0000000596046448
         return res
 
+    @staticmethod
+    def format_docs_plain(docs: list[Document]) -> list[str]:
+        result = []
+        for doc in docs:
+            text = ""
+            for k, v in doc.metadata.items():
+                text += f"{k}: {v}\n"
+            text += f"Content: {doc.page_content}"
+            result.append(text)
+        return result
+
+    @staticmethod
+    def get_timestamp():
+        return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
 
 class NullEmbeddings(Embeddings):
     """Fallback embedding model that returns zero vectors if the real one fails to load."""
@@ -487,22 +502,6 @@ class NullEmbeddings(Embeddings):
 
     async def aembed_query(self, text: str) -> List[float]:
         return self.embed_query(text)
-
-
-    @staticmethod
-    def format_docs_plain(docs: list[Document]) -> list[str]:
-        result = []
-        for doc in docs:
-            text = ""
-            for k, v in doc.metadata.items():
-                text += f"{k}: {v}\n"
-            text += f"Content: {doc.page_content}"
-            result.append(text)
-        return result
-
-    @staticmethod
-    def get_timestamp():
-        return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
 def get_custom_knowledge_subdir_abs(agent: Agent) -> str:

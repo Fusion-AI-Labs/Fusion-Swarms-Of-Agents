@@ -58,7 +58,24 @@ class RecallMemories(Extension):
 
 
         set = settings.get_settings()
-        # try:
+
+        # Wrap entire search in a timeout to prevent infinite hangs
+        try:
+            return await asyncio.wait_for(
+                self._do_search(log_item, loop_data, set, extras),
+                timeout=30.0,  # 30s max for entire memory recall pipeline
+            )
+        except asyncio.TimeoutError:
+            log_item.update(heading="Memory search timed out (30s limit)")
+            return
+        except Exception as e:
+            err = errors.format_error(e)
+            self.agent.context.log.log(
+                type="error", heading="Memory recall error:", content=err
+            )
+            return
+
+    async def _do_search(self, log_item: log.LogItem, loop_data: LoopData, set, extras):
 
         # get system message and chat history for util llm
         system = self.agent.read_prompt("memory.memories_query.sys.md")
@@ -80,12 +97,20 @@ class RecallMemories(Extension):
         if set["memory_recall_query_prep"]:
             try:
                 # call util llm to generate search query from the conversation
-                query = await self.agent.call_utility_model(
-                    system=system,
-                    message=message,
-                    callback=log_callback,
+                # with its own timeout to avoid hanging on slow LLM
+                query = await asyncio.wait_for(
+                    self.agent.call_utility_model(
+                        system=system,
+                        message=message,
+                        callback=log_callback,
+                    ),
+                    timeout=15.0,  # 15s max for query generation LLM call
                 )
                 query = query.strip()
+            except asyncio.TimeoutError:
+                log_item.update(heading="Memory query generation timed out")
+                # Fall back to using raw user instruction as query
+                query = user_instruction[:500] if user_instruction else ""
             except Exception as e:
                 err = errors.format_error(e)
                 self.agent.context.log.log(
@@ -99,7 +124,7 @@ class RecallMemories(Extension):
                     heading="Failed to generate memory query",
                 )
                 return
-        
+
         # otherwise use the message and history as query
         else:
             query = user_instruction + "\n\n" + history
@@ -114,21 +139,33 @@ class RecallMemories(Extension):
         # get memory database
         db = await Memory.get(self.agent)
 
-        # search for general memories and fragments
-        memories = await db.search_similarity_threshold(
-            query=query,
-            limit=set["memory_recall_memories_max_search"],
-            threshold=set["memory_recall_similarity_threshold"],
-            filter=f"area == '{Memory.Area.MAIN.value}' or area == '{Memory.Area.FRAGMENTS.value}'",  # exclude solutions
-        )
+        # search for general memories and fragments (with timeout)
+        try:
+            memories = await asyncio.wait_for(
+                db.search_similarity_threshold(
+                    query=query,
+                    limit=set["memory_recall_memories_max_search"],
+                    threshold=set["memory_recall_similarity_threshold"],
+                    filter=f"area == '{Memory.Area.MAIN.value}' or area == '{Memory.Area.FRAGMENTS.value}'",
+                ),
+                timeout=10.0,  # 10s max for FAISS search
+            )
+        except asyncio.TimeoutError:
+            memories = []
 
-        # search for solutions
-        solutions = await db.search_similarity_threshold(
-            query=query,
-            limit=set["memory_recall_solutions_max_search"],
-            threshold=set["memory_recall_similarity_threshold"],
-            filter=f"area == '{Memory.Area.SOLUTIONS.value}'",  # exclude solutions
-        )
+        # search for solutions (with timeout)
+        try:
+            solutions = await asyncio.wait_for(
+                db.search_similarity_threshold(
+                    query=query,
+                    limit=set["memory_recall_solutions_max_search"],
+                    threshold=set["memory_recall_similarity_threshold"],
+                    filter=f"area == '{Memory.Area.SOLUTIONS.value}'",
+                ),
+                timeout=10.0,  # 10s max for FAISS search
+            )
+        except asyncio.TimeoutError:
+            solutions = []
 
         if not memories and not solutions:
             log_item.update(

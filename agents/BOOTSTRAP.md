@@ -11,17 +11,24 @@
 
 ## Health Checks
 On startup, verify:
-- [ ] Flask server responding on port 5000
-- [ ] Rust WebSocket server on port 5679
+- [ ] Flask server responding on port 9009
+- [ ] Socket.IO WebSocket connections accepted
 - [ ] CSRF token generation working
-- [ ] SocketIO connections accepted
-- [ ] Tool registry loaded
+- [ ] Tool registry loaded (24 tools)
+- [ ] Extension pipeline initialized (46 modules)
+- [ ] Memory/FAISS index accessible
+- [ ] Knowledge base indexed
+- [ ] MCP Hub registered (Ollama + Provider Bridge)
+- [ ] Ollama reachable on port 11434 (optional)
+- [ ] Rust WebSocket on port 5679 (optional — not yet built)
 
 ## Environment Requirements
 - Python 3.12+ with venv
-- Rust 1.85+ (for core)
+- BlackArch Linux (Arch-based)
 - Playwright (for browser tools)
 - Git (for checkpoints)
+- Rust 1.85+ (optional — for god_agent_network core)
+- PostgreSQL (optional — for god_agent_network)
 
 ## Configuration Hierarchy
 1. System defaults (hardcoded)

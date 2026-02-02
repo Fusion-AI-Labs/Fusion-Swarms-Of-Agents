@@ -145,10 +145,60 @@ BlackArch Linux is the default OS. All tools installable via `pacman -S <tool>` 
 | **Discord** | Discord Bot integration |
 | **Email** | SMTP/IMAP email channel |
 
+## Swarm Orchestration (Multi-Agent Multi-Model)
+| Tool | Description |
+|------|-------------|
+| `swarm_orchestrate` | Create and execute multi-step plans across multiple AI workers |
+| `swarm_status` | Query execution status, metrics, and step-by-step results |
+
+### Swarm Worker Types
+| Worker | Method | Best For |
+|--------|--------|----------|
+| **Claude** | Direct API | Complex reasoning, architecture, review, critical fixes |
+| **Ollama** | MCP tool | Local inference, docs, boilerplate, helpers |
+| **Gemini** | CLI | Complex codegen, cross-checking, architecture |
+| **OpenCode** | CLI | Fast code edits, refactors, small tasks |
+| **Provider** | MCP bridge | Any of 40+ configured LLM providers |
+
+### Swarm Pipeline
+1. SwarmPlanner decomposes task → multi-step plan
+2. SwarmExecutor dispatches each step to assigned worker
+3. SwarmReviewer validates results, delegates fixes (3-tries rule)
+4. SwarmStorage persists plans and execution history
+
+## 40+ LLM Providers (via LiteLLM)
+| Provider | Key Models |
+|----------|-----------|
+| Anthropic | Claude 3 Opus, Sonnet, Haiku |
+| OpenAI | GPT-4, GPT-4 Turbo, GPT-3.5 |
+| Google | Gemini Pro, Flash, Ultra |
+| Ollama | Llama 3, Mistral, Phi-3 (local) |
+| Groq | LPU-accelerated Llama, Mixtral |
+| Mistral | Large, Medium, Small |
+| DeepSeek | V3, Coder |
+| Moonshot/Kimi | K2.5 (256K context) |
+| xAI | Grok |
+| OpenRouter | 100+ models from all providers |
+| Together AI | Fast open-source inference |
+| Azure | OpenAI on Azure (enterprise) |
+| AWS Bedrock | Multi-provider managed |
+| NVIDIA NIM | GPU-optimized endpoints |
+| Cohere | Command R, Embed |
+| Perplexity | Sonar (search-augmented) |
+| HuggingFace | Thousands of open models |
+| LM Studio | Local desktop models |
+| Cerebras | Wafer-scale inference |
+| Meta | Llama 3, Code Llama direct |
+| Venice.ai | Privacy-first, uncensored |
+| Qwen/Alibaba | Chinese/English, coding |
+| Tencent Hunyuan | Multimodal Chinese |
+| Yi/01.AI | Bilingual Chinese-English |
+| + 15 more | Upstage, Sambanova, Databricks, GitHub Copilot, Voyage, Z.AI, etc. |
+
 ## MCP & External Integrations
 | Integration | Description |
 |-------------|-------------|
-| **MCP Hub** | Model Context Protocol federation for external tool discovery |
+| **MCP Hub** | Model Context Protocol — Ollama MCP + Provider Bridge (40+ providers as MCP tools) |
 | **n8n Workflows** | Visual automation workflows with AI agent nodes |
 | **Codex IDE** | IDE integration for code editing and execution |
 | **Google Stitch** | UI generation from text/image descriptions |

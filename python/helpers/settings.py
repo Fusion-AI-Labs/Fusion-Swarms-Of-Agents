@@ -152,6 +152,9 @@ class Settings(TypedDict):
 
     update_check_enabled: bool
 
+    # Provider panel: list of enabled provider IDs (from model_providers.yaml)
+    enabled_providers: list[str]
+
 class PartialSettings(Settings, total=False):
     pass
 
@@ -455,6 +458,26 @@ def _write_sensitive_settings(settings: Settings):
 
 
 
+def _get_all_provider_ids() -> list[str]:
+    """Return all chat provider IDs from model_providers.yaml as the default enabled set."""
+    try:
+        import yaml
+        yaml_path = files.get_abs_path("conf/model_providers.yaml")
+        if os.path.exists(yaml_path):
+            with open(yaml_path, "r") as f:
+                data = yaml.safe_load(f)
+            return list(data.get("chat", {}).keys())
+    except Exception:
+        pass
+    # Fallback: a reasonable static list
+    return [
+        "openai", "anthropic", "google", "azure", "bedrock", "deepseek",
+        "mistral", "groq", "cohere", "openrouter", "ollama", "together",
+        "perplexity", "huggingface", "cerebras", "nvidia", "sambanova",
+        "xai", "qwen", "meta", "venice", "databricks",
+    ]
+
+
 def get_default_settings() -> Settings:
     return Settings(
         version=_get_version(),
@@ -493,16 +516,16 @@ def get_default_settings() -> Settings:
         browser_model_kwargs=get_default_value("browser_model_kwargs", {"temperature": "0"}),
         browser_http_headers=get_default_value("browser_http_headers", {}),
         memory_recall_enabled=get_default_value("memory_recall_enabled", True),
-        memory_recall_delayed=get_default_value("memory_recall_delayed", False),
-        memory_recall_interval=get_default_value("memory_recall_interval", 3),
-        memory_recall_history_len=get_default_value("memory_recall_history_len", 10000),
-        memory_recall_memories_max_search=get_default_value("memory_recall_memories_max_search", 12),
-        memory_recall_solutions_max_search=get_default_value("memory_recall_solutions_max_search", 8),
-        memory_recall_memories_max_result=get_default_value("memory_recall_memories_max_result", 5),
-        memory_recall_solutions_max_result=get_default_value("memory_recall_solutions_max_result", 3),
-        memory_recall_similarity_threshold=get_default_value("memory_recall_similarity_threshold", 0.7),
+        memory_recall_delayed=get_default_value("memory_recall_delayed", True),       # non-blocking: agent responds immediately while search runs in background
+        memory_recall_interval=get_default_value("memory_recall_interval", 5),        # search every 5th iteration (was 3 — reduces LLM calls)
+        memory_recall_history_len=get_default_value("memory_recall_history_len", 5000),  # less history for faster query prep (was 10000)
+        memory_recall_memories_max_search=get_default_value("memory_recall_memories_max_search", 8),   # fewer FAISS results (was 12)
+        memory_recall_solutions_max_search=get_default_value("memory_recall_solutions_max_search", 5), # fewer FAISS results (was 8)
+        memory_recall_memories_max_result=get_default_value("memory_recall_memories_max_result", 3),   # fewer final results (was 5)
+        memory_recall_solutions_max_result=get_default_value("memory_recall_solutions_max_result", 2), # fewer final results (was 3)
+        memory_recall_similarity_threshold=get_default_value("memory_recall_similarity_threshold", 0.4),  # much lower threshold so results actually return (was 0.7)
         memory_recall_query_prep=get_default_value("memory_recall_query_prep", True),
-        memory_recall_post_filter=get_default_value("memory_recall_post_filter", True),
+        memory_recall_post_filter=get_default_value("memory_recall_post_filter", False),  # disable expensive LLM post-filter (was True — adds full LLM call per search)
         memory_memorize_enabled=get_default_value("memory_memorize_enabled", True),
         memory_memorize_consolidation=get_default_value("memory_memorize_consolidation", True),
         memory_memorize_replace_threshold=get_default_value("memory_memorize_replace_threshold", 0.9),
@@ -535,6 +558,7 @@ def get_default_settings() -> Settings:
         secrets="",
         litellm_global_kwargs=get_default_value("litellm_global_kwargs", {}),
         update_check_enabled=get_default_value("update_check_enabled", True),
+        enabled_providers=get_default_value("enabled_providers", _get_all_provider_ids()),
     )
 
 

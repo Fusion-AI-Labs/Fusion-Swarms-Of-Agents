@@ -79,6 +79,26 @@ class AnthropicProvider(BaseProvider):
             for m, c in self.MODEL_CAPS.items()
         ]
 
+    async def list_models_live(self) -> List[Dict[str, Any]]:
+        """Query Anthropic API for available models."""
+        if not self._api_key:
+            return self.list_models()
+        try:
+            client = self._get_client()
+            resp = await client.models.list(limit=100)
+            models = []
+            for m in resp.data:
+                models.append({
+                    "id": m.id,
+                    "provider": "anthropic",
+                    "display_name": getattr(m, "display_name", ""),
+                    "created": getattr(m, "created_at", None),
+                })
+            return models if models else self.list_models()
+        except Exception as e:
+            logger.debug(f"Live model listing failed, using static: {e}")
+            return self.list_models()
+
     async def generate(
         self,
         messages: List[UnifiedMessage],

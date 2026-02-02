@@ -11,7 +11,6 @@
     import { store as dashNav } from "/js/dashboard-nav-store.js";
   </script>
   <style>
-    /* Category Filter Chips */
     .dp-chip {
       display: inline-flex;
       align-items: center;
@@ -37,8 +36,6 @@
       border-color: var(--dp-accent-primary);
       color: var(--dp-text-accent);
     }
-    
-    /* Template Card Specific Styles */
     .dp-template-card {
       background: var(--dp-bg-surface);
       border: 1px solid var(--dp-border-default);
@@ -53,94 +50,36 @@
       border-color: var(--dp-border-muted);
       background: var(--dp-bg-elevated);
     }
-    .dp-template-card-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--dp-space-3);
-    }
-    .dp-template-card-title {
-      font-size: var(--dp-font-md);
-      font-weight: 600;
-      color: #ffffff !important;
-      margin-bottom: var(--dp-space-1);
-    }
-    .dp-template-card-meta {
-      display: flex;
-      align-items: center;
-      gap: var(--dp-space-2);
-      flex-wrap: wrap;
-    }
-    .dp-template-card-desc {
-      font-size: var(--dp-font-sm);
-      color: var(--dp-text-secondary);
-      line-height: 1.5;
-      flex: 1;
-    }
-    .dp-template-card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--dp-space-2);
-      padding-top: var(--dp-space-3);
-      border-top: 1px solid var(--dp-border-default);
-    }
-    .dp-template-card-stats {
-      display: flex;
-      align-items: center;
-      gap: var(--dp-space-3);
-      font-size: var(--dp-font-xs);
-      color: var(--dp-text-muted);
-    }
-    .dp-template-card-actions {
-      display: flex;
-      align-items: center;
-      gap: var(--dp-space-2);
-    }
-    .dp-rating {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      color: #FFB800;
-      font-size: var(--dp-font-sm);
-      font-weight: 600;
-    }
-    
-    /* Filter Bar */
-    .dp-filter-bar {
-      display: flex;
-      align-items: center;
-      gap: var(--dp-space-2);
-      margin-bottom: var(--dp-space-4);
-      flex-wrap: wrap;
-    }
-    .dp-filter-bar .dp-spacer {
-      flex: 1;
-    }
-    .dp-search-wrapper {
-      position: relative;
-    }
-    .dp-search-wrapper .material-symbols-outlined {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--dp-text-muted);
-      font-size: 18px;
-    }
-    .dp-search-wrapper .dp-input {
-      padding-left: 34px;
-      width: 240px;
-    }
   </style>
 </head>
 <body>
-  <div x-data="{ 
-    activeTab: 'library',
+  <div x-data="{
     searchQuery: '',
-    selectedCategory: 'all'
+    selectedCategory: 'all',
+    get categories() {
+      const cats = new Set();
+      ($store.promptsStore?.templates || []).forEach(t => {
+        if (t.category) cats.add(t.category);
+      });
+      return ['all', ...Array.from(cats)];
+    },
+    get filteredTemplates() {
+      let templates = $store.promptsStore?.templates || [];
+      const q = this.searchQuery.toLowerCase().trim();
+      if (q) {
+        templates = templates.filter(t =>
+          (t.name || '').toLowerCase().includes(q) ||
+          (t.description || '').toLowerCase().includes(q) ||
+          (t.category || '').toLowerCase().includes(q)
+        );
+      }
+      if (this.selectedCategory !== 'all') {
+        templates = templates.filter(t => (t.category || '').toLowerCase() === this.selectedCategory.toLowerCase());
+      }
+      return templates;
+    }
   }" x-init="$store.promptsStore?.init()" class="dp-app">
-    
+
     <!-- Header -->
     <header class="dp-header">
       <div class="dp-header-left">
@@ -151,10 +90,10 @@
         </div>
       </div>
       <div class="dp-header-right">
-        <button class="dp-btn dp-btn-ghost" @click="$store.promptsStore?.refresh()">
+        <button class="dp-btn dp-btn-ghost dp-btn-icon" @click="$store.promptsStore?.refresh()">
           <span class="material-symbols-outlined" :class="$store.promptsStore?.loading ? 'dp-spinner' : ''">refresh</span>
         </button>
-        <button class="dp-btn dp-btn-primary" @click="$store.promptsStore?.createTemplate()">
+        <button class="dp-btn dp-btn-primary" @click="$store.promptsStore?.selectTemplate(null); $store.promptsStore?.setTab('editor')">
           <span class="material-symbols-outlined">add</span>
           New Template
         </button>
@@ -163,7 +102,7 @@
 
     <!-- Content -->
     <div class="dp-content">
-      
+
       <!-- Stats Grid -->
       <div class="dp-stats-grid">
         <div class="dp-stat-card">
@@ -172,11 +111,7 @@
           </div>
           <div class="dp-stat-content">
             <div class="dp-stat-label">Total Templates</div>
-            <div class="dp-stat-value" x-text="$store.promptsStore?.totalCount || 48">48</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">add</span>
-              +3 this week
-            </div>
+            <div class="dp-stat-value" x-text="$store.promptsStore?.templateCount || 0">0</div>
           </div>
         </div>
 
@@ -186,308 +121,187 @@
           </div>
           <div class="dp-stat-content">
             <div class="dp-stat-label">Categories</div>
-            <div class="dp-stat-value" x-text="$store.promptsStore?.categoryCount || 8">8</div>
-            <div class="dp-stat-change">
-              <span class="material-symbols-outlined" style="font-size: 12px;">folder</span>
-              Organized
-            </div>
+            <div class="dp-stat-value" x-text="categories.length - 1">0</div>
           </div>
         </div>
 
         <div class="dp-stat-card">
           <div class="dp-stat-icon">
-            <span class="material-symbols-outlined">trending_up</span>
+            <span class="material-symbols-outlined">filter_list</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Active Usage</div>
-            <div class="dp-stat-value" x-text="$store.promptsStore?.usageCount || '1,247'">1,247</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
-              +18% this week
-            </div>
+            <div class="dp-stat-label">Showing</div>
+            <div class="dp-stat-value" x-text="filteredTemplates.length">0</div>
           </div>
         </div>
 
         <div class="dp-stat-card">
           <div class="dp-stat-icon">
-            <span class="material-symbols-outlined">star</span>
+            <span class="material-symbols-outlined">edit_note</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Avg Rating</div>
-            <div class="dp-stat-value" x-text="$store.promptsStore?.avgRating || '4.7'">4.7</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">thumb_up</span>
-              Excellent
-            </div>
+            <div class="dp-stat-label">Selected</div>
+            <div class="dp-stat-value" x-text="$store.promptsStore?.selectedTemplate ? '1' : 'None'" style="font-size: 16px;">None</div>
           </div>
         </div>
       </div>
 
       <!-- Category Filters & Search -->
-      <div class="dp-filter-bar">
-        <button class="dp-chip" :class="{ 'active': selectedCategory === 'all' }" @click="selectedCategory = 'all'">
-          All Templates
-        </button>
-        <button class="dp-chip" :class="{ 'active': selectedCategory === 'system' }" @click="selectedCategory = 'system'">
-          System
-        </button>
-        <button class="dp-chip" :class="{ 'active': selectedCategory === 'coding' }" @click="selectedCategory = 'coding'">
-          Coding
-        </button>
-        <button class="dp-chip" :class="{ 'active': selectedCategory === 'writing' }" @click="selectedCategory = 'writing'">
-          Writing
-        </button>
-        <button class="dp-chip" :class="{ 'active': selectedCategory === 'analysis' }" @click="selectedCategory = 'analysis'">
-          Analysis
-        </button>
-        <button class="dp-chip" :class="{ 'active': selectedCategory === 'creative' }" @click="selectedCategory = 'creative'">
-          Creative
-        </button>
-        <div class="dp-spacer"></div>
-        <div class="dp-search-wrapper">
-          <span class="material-symbols-outlined">search</span>
-          <input type="text" class="dp-input" placeholder="Search templates..." x-model="searchQuery">
+      <div style="display: flex; align-items: center; gap: var(--dp-space-2); margin-bottom: var(--dp-space-4); flex-wrap: wrap;">
+        <template x-for="cat in categories" :key="cat">
+          <button class="dp-chip" :class="{ 'active': selectedCategory === cat }" @click="selectedCategory = cat">
+            <span x-text="cat === 'all' ? 'All Templates' : cat" style="text-transform: capitalize;"></span>
+          </button>
+        </template>
+        <div style="flex: 1;"></div>
+        <div style="position: relative;">
+          <span class="material-symbols-outlined" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--dp-text-muted); font-size: 18px;">search</span>
+          <input type="text" class="dp-input" placeholder="Search templates..." x-model="searchQuery" style="padding-left: 34px; width: 240px;">
         </div>
       </div>
 
       <!-- Tabs -->
       <div class="dp-tabs">
-        <button class="dp-tab" :class="{ 'active': activeTab === 'library' }" @click="activeTab = 'library'">
+        <button class="dp-tab" :class="{ 'active': $store.promptsStore?.activeTab === 'registry' }" @click="$store.promptsStore?.setTab('registry')">
           <span class="material-symbols-outlined">library_books</span>
           Library
         </button>
-        <button class="dp-tab" :class="{ 'active': activeTab === 'editor' }" @click="activeTab = 'editor'">
+        <button class="dp-tab" :class="{ 'active': $store.promptsStore?.activeTab === 'editor' }" @click="$store.promptsStore?.setTab('editor')">
           <span class="material-symbols-outlined">edit</span>
           Editor
         </button>
-        <button class="dp-tab" :class="{ 'active': activeTab === 'versions' }" @click="activeTab = 'versions'">
-          <span class="material-symbols-outlined">history</span>
-          Versions
-        </button>
       </div>
 
-      <!-- Template Grid -->
-      <div class="dp-content-grid">
-        
-        <!-- Template Card 1 -->
-        <div class="dp-template-card">
-          <div class="dp-template-card-header">
-            <div>
-              <div class="dp-template-card-title">Code Reviewer</div>
-              <div class="dp-template-card-meta">
-                <span class="dp-badge dp-badge-info">Coding</span>
-                <span class="dp-badge dp-badge-success">v2.3</span>
-              </div>
-            </div>
-            <div class="dp-rating">
-              <span class="material-symbols-outlined" style="font-size: 16px;">star</span>
-              <span>4.9</span>
-            </div>
-          </div>
-          <div class="dp-template-card-desc">
-            Expert code review assistant that analyzes code quality, suggests improvements, and identifies potential bugs.
-          </div>
-          <div class="dp-template-card-footer">
-            <div class="dp-template-card-stats">
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">commit</span>
-                12 versions
-              </span>
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                2d ago
-              </span>
-            </div>
-            <div class="dp-template-card-actions">
-              <button class="dp-btn dp-btn-secondary dp-btn-sm">Use</button>
-              <button class="dp-btn dp-btn-ghost dp-btn-sm">Edit</button>
-            </div>
-          </div>
+      <!-- Library Tab -->
+      <div x-show="$store.promptsStore?.activeTab === 'registry' || !$store.promptsStore?.activeTab">
+
+        <!-- Loading -->
+        <div x-show="$store.promptsStore?.loading && filteredTemplates.length === 0" class="dp-empty">
+          <div class="dp-spinner" style="width: 32px; height: 32px;"></div>
+          <p>Loading templates...</p>
         </div>
 
-        <!-- Template Card 2 -->
-        <div class="dp-template-card">
-          <div class="dp-template-card-header">
-            <div>
-              <div class="dp-template-card-title">System Architect</div>
-              <div class="dp-template-card-meta">
-                <span class="dp-badge dp-badge-info">System</span>
-                <span class="dp-badge dp-badge-success">v1.8</span>
+        <!-- Template Grid -->
+        <div class="dp-content-grid" x-show="filteredTemplates.length > 0">
+          <template x-for="template in filteredTemplates" :key="template.id || template.name">
+            <div class="dp-template-card">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--dp-space-3);">
+                <div>
+                  <div style="font-size: var(--dp-font-md); font-weight: 600; color: #ffffff; margin-bottom: var(--dp-space-1);" x-text="template.name || 'Untitled'"></div>
+                  <div style="display: flex; align-items: center; gap: var(--dp-space-2); flex-wrap: wrap;">
+                    <span class="dp-badge dp-badge-info" x-text="template.category || 'General'"></span>
+                    <span class="dp-badge dp-badge-success" x-show="template.version" x-text="'v' + template.version"></span>
+                  </div>
+                </div>
+                <template x-if="template.rating">
+                  <div style="display: flex; align-items: center; gap: 4px; color: #FFB800; font-size: var(--dp-font-sm); font-weight: 600;">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">star</span>
+                    <span x-text="template.rating"></span>
+                  </div>
+                </template>
+              </div>
+              <div style="font-size: var(--dp-font-sm); color: var(--dp-text-secondary); line-height: 1.5; flex: 1;" x-text="template.description || 'No description'"></div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--dp-space-2); padding-top: var(--dp-space-3); border-top: 1px solid var(--dp-border-default);">
+                <div style="display: flex; align-items: center; gap: var(--dp-space-3); font-size: var(--dp-font-xs); color: var(--dp-text-muted);">
+                  <span x-show="template.variables" style="display: flex; align-items: center; gap: 4px;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">data_object</span>
+                    <span x-text="(template.variables || []).length + ' vars'"></span>
+                  </span>
+                  <span x-show="template.updatedAt" style="display: flex; align-items: center; gap: 4px;">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                    <span x-text="template.updatedAt ? new Date(template.updatedAt).toLocaleDateString() : ''"></span>
+                  </span>
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
+                  <button class="dp-btn dp-btn-secondary dp-btn-sm" @click="$store.promptsStore?.selectTemplate(template)">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">edit</span>
+                    Edit
+                  </button>
+                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="navigator.clipboard?.writeText(template.content || template.prompt || '')">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span>
+                    Copy
+                  </button>
+                </div>
               </div>
             </div>
-            <div class="dp-rating">
-              <span class="material-symbols-outlined" style="font-size: 16px;">star</span>
-              <span>4.8</span>
-            </div>
-          </div>
-          <div class="dp-template-card-desc">
-            Design scalable system architectures with best practices for microservices, APIs, and database design.
-          </div>
-          <div class="dp-template-card-footer">
-            <div class="dp-template-card-stats">
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">commit</span>
-                8 versions
-              </span>
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                5d ago
-              </span>
-            </div>
-            <div class="dp-template-card-actions">
-              <button class="dp-btn dp-btn-secondary dp-btn-sm">Use</button>
-              <button class="dp-btn dp-btn-ghost dp-btn-sm">Edit</button>
-            </div>
-          </div>
+          </template>
         </div>
 
-        <!-- Template Card 3 -->
-        <div class="dp-template-card">
-          <div class="dp-template-card-header">
-            <div>
-              <div class="dp-template-card-title">Technical Writer</div>
-              <div class="dp-template-card-meta">
-                <span class="dp-badge dp-badge-info">Writing</span>
-                <span class="dp-badge dp-badge-success">v3.1</span>
+        <!-- Empty State -->
+        <div class="dp-empty" x-show="!$store.promptsStore?.loading && filteredTemplates.length === 0" x-cloak>
+          <div class="dp-empty-icon">
+            <span class="material-symbols-outlined" style="font-size: 48px;">description</span>
+          </div>
+          <div class="dp-empty-title" x-text="searchQuery || selectedCategory !== 'all' ? 'No matching templates' : 'No templates yet'"></div>
+          <div class="dp-empty-desc" x-text="searchQuery ? 'Try a different search or category' : 'Create your first prompt template to get started'"></div>
+          <button class="dp-btn dp-btn-primary" x-show="!searchQuery && selectedCategory === 'all'" @click="$store.promptsStore?.setTab('editor')">
+            <span class="material-symbols-outlined">add</span>
+            Create Template
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Tab -->
+      <div x-show="$store.promptsStore?.activeTab === 'editor'" x-cloak>
+        <div class="dp-card">
+          <div class="dp-card-header">
+            <div class="dp-card-title">
+              <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
+              <span x-text="$store.promptsStore?.selectedTemplate ? 'Edit Template' : 'New Template'">Template Editor</span>
+            </div>
+          </div>
+          <div class="dp-card-body">
+            <div class="dp-grid dp-grid-2" style="gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label class="dp-label">Name</label>
+                <input type="text" class="dp-input"
+                       :value="$store.promptsStore?.selectedTemplate?.name || ''"
+                       placeholder="Template name...">
+              </div>
+              <div>
+                <label class="dp-label">Category</label>
+                <input type="text" class="dp-input"
+                       :value="$store.promptsStore?.selectedTemplate?.category || ''"
+                       placeholder="e.g. Coding, Writing, Analysis...">
               </div>
             </div>
-            <div class="dp-rating">
-              <span class="material-symbols-outlined" style="font-size: 16px;">star</span>
-              <span>4.7</span>
+            <div style="margin-bottom: 16px;">
+              <label class="dp-label">Description</label>
+              <input type="text" class="dp-input"
+                     :value="$store.promptsStore?.selectedTemplate?.description || ''"
+                     placeholder="Brief description of this template...">
             </div>
-          </div>
-          <div class="dp-template-card-desc">
-            Create clear, concise technical documentation with proper structure, examples, and formatting.
-          </div>
-          <div class="dp-template-card-footer">
-            <div class="dp-template-card-stats">
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">commit</span>
-                15 versions
-              </span>
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                1w ago
-              </span>
-            </div>
-            <div class="dp-template-card-actions">
-              <button class="dp-btn dp-btn-secondary dp-btn-sm">Use</button>
-              <button class="dp-btn dp-btn-ghost dp-btn-sm">Edit</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Template Card 4 -->
-        <div class="dp-template-card">
-          <div class="dp-template-card-header">
             <div>
-              <div class="dp-template-card-title">Data Analyst</div>
-              <div class="dp-template-card-meta">
-                <span class="dp-badge dp-badge-info">Analysis</span>
-                <span class="dp-badge dp-badge-success">v2.0</span>
-              </div>
-            </div>
-            <div class="dp-rating">
-              <span class="material-symbols-outlined" style="font-size: 16px;">star</span>
-              <span>4.6</span>
+              <label class="dp-label">Prompt Content</label>
+              <textarea class="dp-input" rows="12"
+                        :value="$store.promptsStore?.selectedTemplate?.content || $store.promptsStore?.selectedTemplate?.prompt || ''"
+                        placeholder="Enter your prompt template here. Use {{variable}} for placeholders..."
+                        style="font-family: monospace; resize: vertical;"></textarea>
             </div>
           </div>
-          <div class="dp-template-card-desc">
-            Analyze datasets, generate insights, and create visualizations with statistical rigor.
-          </div>
-          <div class="dp-template-card-footer">
-            <div class="dp-template-card-stats">
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">commit</span>
-                6 versions
-              </span>
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                2w ago
-              </span>
-            </div>
-            <div class="dp-template-card-actions">
-              <button class="dp-btn dp-btn-secondary dp-btn-sm">Use</button>
-              <button class="dp-btn dp-btn-ghost dp-btn-sm">Edit</button>
-            </div>
+          <div class="dp-card-footer">
+            <button class="dp-btn dp-btn-ghost" @click="$store.promptsStore?.setTab('registry')">Cancel</button>
+            <button class="dp-btn dp-btn-primary">
+              <span class="material-symbols-outlined" style="font-size: 16px;">save</span>
+              Save Template
+            </button>
           </div>
         </div>
-
-        <!-- Template Card 5 -->
-        <div class="dp-template-card">
-          <div class="dp-template-card-header">
-            <div>
-              <div class="dp-template-card-title">Creative Storyteller</div>
-              <div class="dp-template-card-meta">
-                <span class="dp-badge dp-badge-info">Creative</span>
-                <span class="dp-badge dp-badge-success">v1.5</span>
-              </div>
-            </div>
-            <div class="dp-rating">
-              <span class="material-symbols-outlined" style="font-size: 16px;">star</span>
-              <span>4.8</span>
-            </div>
-          </div>
-          <div class="dp-template-card-desc">
-            Generate creative stories, narratives, and imaginative content with compelling character development.
-          </div>
-          <div class="dp-template-card-footer">
-            <div class="dp-template-card-stats">
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">commit</span>
-                5 versions
-              </span>
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                3d ago
-              </span>
-            </div>
-            <div class="dp-template-card-actions">
-              <button class="dp-btn dp-btn-secondary dp-btn-sm">Use</button>
-              <button class="dp-btn dp-btn-ghost dp-btn-sm">Edit</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Template Card 6 -->
-        <div class="dp-template-card">
-          <div class="dp-template-card-header">
-            <div>
-              <div class="dp-template-card-title">API Designer</div>
-              <div class="dp-template-card-meta">
-                <span class="dp-badge dp-badge-info">Coding</span>
-                <span class="dp-badge dp-badge-success">v2.1</span>
-              </div>
-            </div>
-            <div class="dp-rating">
-              <span class="material-symbols-outlined" style="font-size: 16px;">star</span>
-              <span>4.5</span>
-            </div>
-          </div>
-          <div class="dp-template-card-desc">
-            Design RESTful and GraphQL APIs with proper documentation, authentication, and best practices.
-          </div>
-          <div class="dp-template-card-footer">
-            <div class="dp-template-card-stats">
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">commit</span>
-                9 versions
-              </span>
-              <span style="display: flex; align-items: center; gap: 4px;">
-                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
-                1w ago
-              </span>
-            </div>
-            <div class="dp-template-card-actions">
-              <button class="dp-btn dp-btn-secondary dp-btn-sm">Use</button>
-              <button class="dp-btn dp-btn-ghost dp-btn-sm">Edit</button>
-            </div>
-          </div>
-        </div>
-
       </div>
 
     </div>
+
+    <!-- Error Toast -->
+    <template x-if="$store.promptsStore?.error">
+      <div style="position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--dp-accent-danger); color: white; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
+        <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+        <span x-text="$store.promptsStore.error"></span>
+        <button @click="$store.promptsStore.error = null" style="background: none; border: none; color: inherit; cursor: pointer; margin-left: 8px;">
+          <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+        </button>
+      </div>
+    </template>
+
   </div>
 </body>
 </html>

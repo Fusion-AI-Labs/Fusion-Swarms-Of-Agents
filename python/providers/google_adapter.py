@@ -76,6 +76,29 @@ class GoogleProvider(BaseProvider):
             for m, c in self.MODEL_CAPS.items()
         ]
 
+    async def list_models_live(self) -> List[Dict[str, Any]]:
+        """Query Google Generative AI API for available models."""
+        if not self._api_key or genai is None:
+            return self.list_models()
+        try:
+            self._ensure_configured()
+            models = []
+            for m in genai.list_models():
+                name = getattr(m, "name", "")
+                # Filter to generative models only
+                if "generateContent" in getattr(m, "supported_generation_methods", []):
+                    model_id = name.replace("models/", "") if name.startswith("models/") else name
+                    models.append({
+                        "id": model_id,
+                        "provider": "google",
+                        "display_name": getattr(m, "display_name", ""),
+                        "description": getattr(m, "description", ""),
+                    })
+            return models if models else self.list_models()
+        except Exception as e:
+            logger.debug(f"Live model listing failed, using static: {e}")
+            return self.list_models()
+
     async def generate(
         self,
         messages: List[UnifiedMessage],
