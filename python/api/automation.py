@@ -4,6 +4,7 @@ import uuid
 import datetime
 import threading
 import logging
+import requests
 from typing import Dict, Any, Optional
 
 # Global in-memory state for approvals (MockDB for now, as per Rust impl)
@@ -149,10 +150,38 @@ class AutomationAPI:
              
         record["status"] = decision
         record["decided_at"] = datetime.datetime.utcnow().isoformat()
-        
+
         self.logger.info(f"Approval {approval_id} decided: {decision}")
-        
-        # TODO: Implement Resume Logic (Call the resume_url)
-        # requests.post(record["resume_url"], json={"decision": decision})
-        
-        return jsonify({"status": "success", "decision": decision}), 200
+
+        # Resume Logic: Call the resume_url to notify n8n/workflow of decision
+        resume_url = record.get("resume_url")
+        if resume_url:
+            try:
+                response = requests.post(
+                    resume_url,
+                    json={"decision": decision, "approval_id": approval_id},
+                    timeout=10
+                )
+                if response.status_code == 200:
+                    self.logger.info(f"Successfully resumed workflow at {resume_url}")
+                    record["resumed"] = True
+                    record["resume_response"] = response.json()
+                else:
+                    self.logger.error(f"Resume failed: {response.status_code} {response.text}")
+                    record["resumed"] = False
+                    record["resume_error"] = f"HTTP {response.status_code}: {response.text}"
+            except requests.exceptions.RequestException as e:
+                self.logger.error(f"Failed to call resume_url {resume_url}: {e}")
+                record["resumed"] = False
+                record["resume_error"] = str(e)
+        else:
+            self.logger.warning(f"No resume_url provided for approval {approval_id}")
+            record["resumed"] = False
+            record["resume_error"] = "No resume_url"
+
+        return jsonify({
+            "status": "success",
+            "decision": decision,
+            "resumed": record.get("resumed", False),
+            "resume_error": record.get("resume_error")
+        }), 200
