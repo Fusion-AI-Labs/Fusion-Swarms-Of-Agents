@@ -7,7 +7,9 @@ from python.helpers import errors
 from python.helpers import runtime
 
 
-SLEEP_TIME = 60
+# Reduced from 60s to 30s — safe because task_scheduler.py already has duplicate
+# prevention via TaskState.RUNNING check in _run_task_wrapper (line 811-826)
+SLEEP_TIME = 30
 
 keep_running = True
 pause_time = 0
@@ -31,7 +33,7 @@ async def run_loop():
                 await scheduler_tick()
             except Exception as e:
                 PrintStyle().error(errors.format_error(e))
-        await asyncio.sleep(SLEEP_TIME)  # TODO! - if we lower it under 1min, it can run a 5min job multiple times in it's target minute
+        await asyncio.sleep(SLEEP_TIME)
 
 
 async def scheduler_tick():
