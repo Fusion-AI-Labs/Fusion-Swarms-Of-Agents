@@ -384,12 +384,71 @@ class History(Record):
             self.topics.append(self.current)
             self.current = Topic(history=self)
 
-    def output(self) -> list[OutputMessage]:
-        result: list[OutputMessage] = []
-        result += [m for b in self.bulks for m in b.output()]
-        result += [m for t in self.topics for m in t.output()]
-        result += self.current.output()
+    def output(
+        self,
+        start_index: int | None = None,
+        end_index: int | None = None,
+        topic_filter: str | None = None,
+        only_current_topic: bool = False,
+    ) -> list[OutputMessage]:
+        """
+        Output history messages with optional filtering.
+
+        Args:
+            start_index: Start from this message index (0-based)
+            end_index: End at this message index (exclusive)
+            topic_filter: Only include topics with this keyword in summary
+            only_current_topic: If True, only return current topic messages
+        """
+        if only_current_topic:
+            result = self.current.output()
+        else:
+            result: list[OutputMessage] = []
+
+            # Apply topic filter if specified
+            if topic_filter:
+                topic_filter_lower = topic_filter.lower()
+                # Include matching bulks
+                for bulk in self.bulks:
+                    if bulk.summary and topic_filter_lower in bulk.summary.lower():
+                        result += bulk.output()
+                # Include matching topics
+                for topic in self.topics:
+                    if topic.summary and topic_filter_lower in topic.summary.lower():
+                        result += topic.output()
+            else:
+                # No topic filter - include all
+                result += [m for b in self.bulks for m in b.output()]
+                result += [m for t in self.topics for m in t.output()]
+
+            # Always include current topic
+            result += self.current.output()
+
+        # Apply index range filter
+        if start_index is not None or end_index is not None:
+            start = start_index or 0
+            end = end_index if end_index is not None else len(result)
+            result = result[start:end]
+
         return result
+
+    def output_text(
+        self,
+        human_label="user",
+        ai_label="assistant",
+        start_index: int | None = None,
+        end_index: int | None = None,
+        topic_filter: str | None = None,
+        only_current_topic: bool = False,
+    ):
+        """Output history as text with optional filtering."""
+        messages = self.output(
+            start_index=start_index,
+            end_index=end_index,
+            topic_filter=topic_filter,
+            only_current_topic=only_current_topic,
+        )
+        return output_text(messages, ai_label, human_label)
 
     @staticmethod
     def from_dict(data: dict, history: "History"):

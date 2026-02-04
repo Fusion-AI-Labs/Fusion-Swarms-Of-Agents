@@ -652,9 +652,31 @@ class Agent:
         return self.hist_add_message(False, content=data)
 
     def concat_messages(
-        self, messages
-    ):  # TODO add param for message range, topic, history
-        return self.history.output_text(human_label="user", ai_label="assistant")
+        self,
+        messages,
+        start_index: int | None = None,
+        end_index: int | None = None,
+        topic_filter: str | None = None,
+        only_current_topic: bool = False,
+    ):
+        """
+        Concatenate messages from history with optional filtering.
+
+        Args:
+            messages: Legacy parameter (unused, for backward compat)
+            start_index: Start from this message index (0-based)
+            end_index: End at this message index (exclusive)
+            topic_filter: Only include messages with this topic keyword in summary
+            only_current_topic: If True, only return current topic messages
+        """
+        return self.history.output_text(
+            human_label="user",
+            ai_label="assistant",
+            start_index=start_index,
+            end_index=end_index,
+            topic_filter=topic_filter,
+            only_current_topic=only_current_topic,
+        )
 
     def get_chat_model(self):
         return models.get_chat_model(
