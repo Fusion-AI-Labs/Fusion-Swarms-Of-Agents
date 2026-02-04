@@ -215,8 +215,8 @@ class Topic(Record):
         return False
 
     async def summarize_messages(self, messages: list[Message]):
-        # FIXME: vision bytes are sent to utility LLM, send summary instead
-        msg_txt = [m.output_text() for m in messages]
+        # Extract text-only content for summarization (strip vision bytes)
+        msg_txt = [self._extract_text_for_summary(m) for m in messages]
         summary = await self.history.agent.call_utility_model(
             system=self.history.agent.read_prompt("fw.topic_summary.sys.md"),
             message=self.history.agent.read_prompt(
@@ -224,6 +224,57 @@ class Topic(Record):
             ),
         )
         return summary
+
+    def _extract_text_for_summary(self, message: Message) -> str:
+        """Extract text content from message, replacing vision content with placeholders."""
+        output = message.output()
+        if not output:
+            return ""
+
+        # Get the message content
+        content = output[0]["content"] if output else ""
+
+        # If it's already a string, return as-is
+        if isinstance(content, str):
+            return content
+
+        # Handle structured content (list of content blocks with text/images)
+        if isinstance(content, list):
+            text_parts = []
+            image_count = 0
+            for item in content:
+                if isinstance(item, dict):
+                    if item.get("type") == "text":
+                        text_parts.append(item.get("text", ""))
+                    elif item.get("type") in ["image", "image_url"]:
+                        image_count += 1
+                        # Add placeholder instead of base64 bytes
+                        text_parts.append(f"[Image {image_count}]")
+                elif isinstance(item, str):
+                    text_parts.append(item)
+            return " ".join(text_parts)
+
+        # Handle dict content
+        if isinstance(content, dict):
+            # Check for vision content patterns
+            if "type" in content:
+                if content["type"] == "text":
+                    return content.get("text", "")
+                elif content["type"] in ["image", "image_url"]:
+                    return "[Image]"
+            # Generic dict - try to extract text fields
+            text_fields = []
+            for key, value in content.items():
+                if key in ["text", "content", "message"] and isinstance(value, str):
+                    text_fields.append(value)
+            if text_fields:
+                return " ".join(text_fields)
+
+        # Fallback to string representation (but trim if too long)
+        text = str(content)
+        if len(text) > RAW_MESSAGE_OUTPUT_TEXT_TRIM:
+            return text[:RAW_MESSAGE_OUTPUT_TEXT_TRIM] + "... (content truncated for summary)"
+        return text
 
     def to_dict(self):
         return {
