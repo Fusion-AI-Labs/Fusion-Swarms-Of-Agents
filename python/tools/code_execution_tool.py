@@ -14,18 +14,18 @@ import re
 
 # Timeouts for python, nodejs, and terminal runtimes.
 CODE_EXEC_TIMEOUTS: dict[str, int] = {
-    "first_output_timeout": 30,
-    "between_output_timeout": 15,
-    "max_exec_timeout": 180,
-    "dialog_timeout": 5,
+    "first_output_timeout": 15,
+    "between_output_timeout": 10,
+    "max_exec_timeout": 60,
+    "dialog_timeout": 3,
 }
 
 # Timeouts for output runtime.
 OUTPUT_TIMEOUTS: dict[str, int] = {
-    "first_output_timeout": 320,
-    "between_output_timeout": 45,
-    "max_exec_timeout": 300,
-    "dialog_timeout": 5,
+    "first_output_timeout": 30,
+    "between_output_timeout": 15,
+    "max_exec_timeout": 90,
+    "dialog_timeout": 3,
 }
 
 @dataclass
