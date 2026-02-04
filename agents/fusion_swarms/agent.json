@@ -1,5 +1,5 @@
 {
-  "title": "Fusion Swarms",
-  "description": "Main agent of the system communicating directly with the user.",
-  "context": ""
+  "title": "Fusion Swarms Orchestrator",
+  "description": "Main orchestrator agent. Delegates code tasks to developer, security to hacker, research to researcher.",
+  "context": "Primary agent that receives user requests, decomposes them, and delegates to specialized subordinates."
 }

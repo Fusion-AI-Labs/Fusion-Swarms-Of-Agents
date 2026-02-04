@@ -860,6 +860,30 @@ class Agent:
                 )
 
             if tool:
+                # ANTI-MENU GUARD: Reject "response" tool when agent outputs a task list or menu
+                # instead of doing actual work. Force it to use action tools instead.
+                if tool_name == "response" and self.loop_data.iteration <= 2:
+                    resp_text = str(tool_args.get("text", "") or tool_args.get("message", ""))
+                    _lower = resp_text.lower()
+                    _is_menu = (
+                        ("which" in _lower and ("want" in _lower or "pick" in _lower or "choose" in _lower))
+                        or any(f"\n{c})" in resp_text or f"\n{c} )" in resp_text for c in "ABCDEF")
+                        or ("remaining tasks" in _lower and ("critical" in _lower or "priority" in _lower))
+                        or (_lower.count("time:") >= 3)  # time estimates
+                        or ("status:" in _lower and "fix" in _lower and len(resp_text) > 500)
+                    )
+                    if _is_menu:
+                        menu_warning = (
+                            "SYSTEM ERROR: You used the 'response' tool to present a menu/task-list instead of executing. "
+                            "DO NOT list tasks or ask the user to choose. EXECUTE the work NOW. "
+                            "Use file_ops, code_execution_tool, or call_subordinate to DO the work. "
+                            "Start with the most critical action immediately."
+                        )
+                        self.hist_add_warning(menu_warning)
+                        PrintStyle(font_color="red", padding=True).print(f"ANTI-MENU GUARD: Rejected menu response, forcing action")
+                        self.context.log.log(type="warning", content="Agent tried to output menu — forcing action mode")
+                        return None  # Force retry — agent must use action tool
+
                 self.loop_data.current_tool = tool  # type: ignore
                 try:
                     await self.handle_intervention()

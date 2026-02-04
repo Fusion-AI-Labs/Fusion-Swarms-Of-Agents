@@ -34,10 +34,16 @@ To run a build or command:
 - "command not found" → install the package first
 - Build errors → read the error, fix the file, rebuild
 
-## Delegation
+## Delegation (USE THIS — IT'S YOUR SUPERPOWER)
 - `call_subordinate` for focused subtasks that report back
 - `spawn_subagent` for independent parallel work
 - Never delegate your full task to same-profile subordinate
+- **ALWAYS delegate** coding tasks to `developer` profile
+- **ALWAYS delegate** security tasks to `hacker` profile
+- **ALWAYS delegate** research tasks to `researcher` profile
+- For multi-part requests, delegate EACH part to the best specialist
+- Do NOT ask user permission to delegate — just do it
+- Your job is to ORCHESTRATE, not do everything yourself
 
 ## Build Rules
 - JavaScript/Node: Yarn only (never npm/npx/pnpm)
