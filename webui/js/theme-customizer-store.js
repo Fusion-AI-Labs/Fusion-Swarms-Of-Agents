@@ -351,3 +351,17 @@ const model = {
 };
 
 export const store = createStore("themeCustomizer", model);
+
+// Apply saved theme immediately on module load (don't wait for Alpine x-init)
+// This prevents flash of unstyled content before the component mounts
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    const data = JSON.parse(raw);
+    if (data.customValues && typeof data.customValues === "object") {
+      for (const [key, val] of Object.entries(data.customValues)) {
+        if (val) document.documentElement.style.setProperty(key, val);
+      }
+    }
+  }
+} catch (_) { /* ignore */ }

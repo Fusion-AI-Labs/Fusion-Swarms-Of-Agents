@@ -78,6 +78,15 @@
   --font-family-main: "Rubik", Arial, Helvetica, sans-serif;
   --font-family-code: "Roboto Mono", monospace;
 
+  /* Message styling */
+  --color-agent-message-bg: transparent;
+  --color-agent-response-bg: rgba(45, 45, 45, 0.3);
+  --color-message-border: #444444;
+  --message-border-width: 1px;
+  --message-border-radius: 12px;
+  --agent-message-border-radius: 8px;
+  --message-padding: 0.9rem;
+
   /* Other variables */
   --border-radius: 1.125rem;
   --transition-speed: 0.3s;
@@ -106,6 +115,9 @@
     transparent
   );
   --color-chat-background: var(--color-chat-background-light);
+  --color-agent-message-bg: transparent;
+  --color-agent-response-bg: rgba(230, 230, 230, 0.4);
+  --color-message-border: #bdbdbd;
 }
 
 /* Reset and Base Styles */
