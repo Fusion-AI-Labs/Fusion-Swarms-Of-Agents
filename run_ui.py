@@ -60,14 +60,15 @@ def compress_response(response):
     # corrupts the frame header and causes "Invalid frame header" errors.
     if request.headers.get('Upgrade', '').lower() == 'websocket':
         return response
+    # Skip Socket.IO / Engine.IO transport paths — engine.io handles its own encoding
+    # Must check BEFORE content-length or accept-encoding to prevent any compression
+    if request.path.startswith('/socket.io') or 'EIO=' in (request.query_string.decode('utf-8', errors='ignore')):
+        return response
     if (response.content_length and response.content_length < 1024):
         return response
     if 'gzip' not in (request.headers.get('Accept-Encoding', '')):
         return response
     if 'gzip' in (response.headers.get('Content-Encoding') or ''):
-        return response
-    # Skip Socket.IO transport paths — engine.io handles its own encoding
-    if request.path.startswith('/socket.io'):
         return response
     content_type = response.content_type or ''
     if any(t in content_type for t in ['json', 'text', 'javascript', 'css', 'html', 'xml']):

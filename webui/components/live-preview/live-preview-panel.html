@@ -143,29 +143,46 @@
          style="height:100%;">
       <iframe class="lp-iframe-view"
               :srcdoc="$store.livePreview.htmlContent"
-              sandbox="allow-scripts allow-same-origin"
+              sandbox="allow-scripts"
               title="HTML Preview"></iframe>
     </div>
 
     <!-- DIFF TAB -->
     <div class="lp-diff-view"
          x-show="$store.livePreview.activeTab === 'diff' && $store.livePreview.tabs.includes('diff')">
+
+      <!-- File header bar -->
+      <div class="lp-diff-file-header"
+           x-show="$store.livePreview.diffFilename">
+        <span class="lp-diff-file-name"
+              x-text="$store.livePreview.diffFilename"></span>
+        <span class="lp-diff-badge">EDIT</span>
+      </div>
+
+      <!-- Diff hunks -->
       <template x-for="(hunk, hi) in $store.livePreview.diffHunks" :key="hi">
         <div class="lp-diff-hunk">
-          <div class="lp-diff-hunk-header" x-text="hunk.header"></div>
           <template x-for="(line, li) in hunk.lines" :key="li">
-            <div :class="{
-              'lp-line-added': line.type === 'add',
-              'lp-line-removed': line.type === 'remove'
-            }"
-            style="font-family:var(--font-family-code,monospace);font-size:0.76rem;line-height:1.5;padding:1px 12px;">
-              <span x-text="line.type === 'add' ? '+' : (line.type === 'remove' ? '-' : ' ')"
-                    style="opacity:0.5;margin-right:8px;display:inline-block;width:10px;"></span>
-              <span x-text="line.text"></span>
+            <div class="lp-diff-line"
+                 :class="{
+                   'lp-line-added': line.type === 'add',
+                   'lp-line-removed': line.type === 'remove',
+                   'lp-line-context': line.type === 'ctx'
+                 }">
+              <span class="lp-diff-gutter"
+                    x-text="line.type === 'add' ? '+' : (line.type === 'remove' ? '-' : ' ')"></span>
+              <span class="lp-diff-code" x-text="line.text"></span>
             </div>
           </template>
         </div>
       </template>
+
+      <!-- Empty state -->
+      <div class="lp-empty"
+           x-show="$store.livePreview.diffHunks.length === 0">
+        <span class="material-symbols-outlined">difference</span>
+        <span class="lp-empty-text">No diffs yet</span>
+      </div>
     </div>
   </div>
 

@@ -144,6 +144,7 @@ const model = {
     const enableAudio = () => {
       if (!this.userHasInteracted) {
         this.userHasInteracted = true;
+        this._audioPromptShown = false;
         console.log("User interaction detected - audio playback enabled");
 
         // Create a dummy audio context to "unlock" audio
@@ -413,20 +414,27 @@ const model = {
     return finalChunks.map((chunk) => chunk.trimEnd());
   },
 
-  // Show a prompt to user to enable audio (throttled to avoid console spam)
+  // Show a prompt to user to enable audio (only once until user interacts)
   _audioPromptShown: false,
+  _audioPromptNotified: false,
   showAudioPermissionPrompt() {
     if (this._audioPromptShown) return;
     this._audioPromptShown = true;
-    shortcuts.frontendNotification({
-      type: "info",
-      message: "Click anywhere to enable audio playback",
-      displayTime: 5000,
-      frontendOnly: true,
-    });
-    console.log("Please click anywhere on the page to enable audio playback");
-    // Reset after 10s so it can show again if needed
-    setTimeout(() => { this._audioPromptShown = false; }, 10000);
+
+    // Only show the UI notification once per page load
+    if (!this._audioPromptNotified) {
+      this._audioPromptNotified = true;
+      shortcuts.frontendNotification({
+        type: "info",
+        message: "Click anywhere to enable audio playback",
+        displayTime: 5000,
+        frontendOnly: true,
+      });
+      console.log("Please click anywhere on the page to enable audio playback");
+    }
+
+    // Reset throttle after 30s (longer window to reduce spam)
+    setTimeout(() => { this._audioPromptShown = false; }, 30000);
   },
 
   // Browser TTS — rejects if speechSynthesis is unavailable or has no voices

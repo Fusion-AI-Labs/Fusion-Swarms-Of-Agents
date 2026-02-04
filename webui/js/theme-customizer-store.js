@@ -12,9 +12,24 @@ const SECTIONS = [
       { key: "--color-background",      label: "App Background",      fallback: "#131313" },
       { key: "--color-chat-background",  label: "Chat Background",     fallback: "#2d2d2d" },
       { key: "--color-panel",            label: "Panel / Sidebar",     fallback: "#1a1a1a" },
-      { key: "--color-message-bg",       label: "Message Bubble",      fallback: "#2d2d2d" },
       { key: "--color-input",            label: "Input Field",         fallback: "#131313" },
       { key: "--color-input-focus",      label: "Input Focus",         fallback: "#101010" },
+    ],
+  },
+  {
+    id: "messages",
+    label: "Chat Messages",
+    icon: "chat_bubble",
+    vars: [
+      { key: "--color-message-bg",           label: "User Message BG",      fallback: "#2d2d2d" },
+      { key: "--color-agent-message-bg",     label: "Agent Message BG",     fallback: "transparent",         type: "text" },
+      { key: "--color-agent-response-bg",    label: "Agent Response BG",    fallback: "rgba(45,45,45,0.3)", type: "text" },
+      { key: "--color-message-border",       label: "Message Border Color", fallback: "#444444" },
+      { key: "--message-border-width",       label: "Border Thickness",     fallback: "1px",   type: "text" },
+      { key: "--message-border-radius",      label: "Corner Rounding",      fallback: "12px",  type: "text" },
+      { key: "--agent-message-border-radius",label: "Agent Corner Rounding",fallback: "8px",   type: "text" },
+      { key: "--color-message-text",         label: "Message Text",         fallback: "#e0e0e0" },
+      { key: "--message-padding",            label: "Message Padding",      fallback: "0.9rem", type: "text" },
     ],
   },
   {
@@ -24,7 +39,6 @@ const SECTIONS = [
     vars: [
       { key: "--color-text",             label: "Primary Text",        fallback: "#ffffff" },
       { key: "--color-text-muted",       label: "Muted Text",          fallback: "#d4d4d4" },
-      { key: "--color-message-text",     label: "Message Text",        fallback: "#e0e0e0" },
     ],
   },
   {
@@ -44,7 +58,7 @@ const SECTIONS = [
     icon: "border_style",
     vars: [
       { key: "--color-border",           label: "Border Color",        fallback: "#444444" },
-      { key: "--border-radius",          label: "Border Radius",       fallback: "1.125rem", type: "text" },
+      { key: "--border-radius",          label: "Global Radius",       fallback: "1.125rem", type: "text" },
     ],
   },
   {
@@ -89,6 +103,12 @@ const PRESETS = [
       "--color-chat-background": "#111827",
       "--color-panel": "#0f1729",
       "--color-message-bg": "#1e293b",
+      "--color-agent-message-bg": "rgba(30,41,59,0.5)",
+      "--color-agent-response-bg": "rgba(30,41,59,0.6)",
+      "--color-message-border": "#1e3a5f",
+      "--message-border-radius": "12px",
+      "--agent-message-border-radius": "8px",
+      "--message-border-width": "1px",
       "--color-input": "#0b1120",
       "--color-border": "#1e3a5f",
       "--color-highlight": "#3b82f6",
@@ -105,6 +125,12 @@ const PRESETS = [
       "--color-chat-background": "#111f1a",
       "--color-panel": "#0d1915",
       "--color-message-bg": "#1a2e26",
+      "--color-agent-message-bg": "rgba(26,46,38,0.5)",
+      "--color-agent-response-bg": "rgba(26,46,38,0.6)",
+      "--color-message-border": "#1a3d30",
+      "--message-border-radius": "12px",
+      "--agent-message-border-radius": "8px",
+      "--message-border-width": "1px",
       "--color-input": "#0a1210",
       "--color-border": "#1a3d30",
       "--color-highlight": "#10b981",
@@ -121,6 +147,12 @@ const PRESETS = [
       "--color-chat-background": "#2a1810",
       "--color-panel": "#1f1410",
       "--color-message-bg": "#352218",
+      "--color-agent-message-bg": "rgba(53,34,24,0.5)",
+      "--color-agent-response-bg": "rgba(53,34,24,0.6)",
+      "--color-message-border": "#4a2f1e",
+      "--message-border-radius": "12px",
+      "--agent-message-border-radius": "8px",
+      "--message-border-width": "1px",
       "--color-input": "#1a0f0a",
       "--color-border": "#4a2f1e",
       "--color-highlight": "#f59e0b",
@@ -137,6 +169,12 @@ const PRESETS = [
       "--color-chat-background": "#1a1528",
       "--color-panel": "#151020",
       "--color-message-bg": "#241e35",
+      "--color-agent-message-bg": "rgba(36,30,53,0.5)",
+      "--color-agent-response-bg": "rgba(36,30,53,0.6)",
+      "--color-message-border": "#3b2d5e",
+      "--message-border-radius": "14px",
+      "--agent-message-border-radius": "10px",
+      "--message-border-width": "1px",
       "--color-input": "#110e1a",
       "--color-border": "#3b2d5e",
       "--color-highlight": "#8b5cf6",
@@ -153,6 +191,12 @@ const PRESETS = [
       "--color-chat-background": "#111d22",
       "--color-panel": "#0d171b",
       "--color-message-bg": "#1a2c33",
+      "--color-agent-message-bg": "rgba(26,44,51,0.5)",
+      "--color-agent-response-bg": "rgba(26,44,51,0.6)",
+      "--color-message-border": "#1a3d45",
+      "--message-border-radius": "12px",
+      "--agent-message-border-radius": "8px",
+      "--message-border-width": "1px",
       "--color-input": "#0a1214",
       "--color-border": "#1a3d45",
       "--color-highlight": "#06b6d4",
@@ -194,7 +238,14 @@ const model = {
     if (this.customValues[varKey]) return this.customValues[varKey];
     // Read from computed style
     const computed = getComputedStyle(document.documentElement).getPropertyValue(varKey).trim();
-    return computed || "";
+    if (computed) return computed;
+    // Fall back to the defined fallback from SECTIONS
+    for (const section of SECTIONS) {
+      for (const v of section.vars) {
+        if (v.key === varKey) return v.fallback || "";
+      }
+    }
+    return "";
   },
 
   // --- Set a single variable ---

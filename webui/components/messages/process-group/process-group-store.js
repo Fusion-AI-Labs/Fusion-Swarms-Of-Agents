@@ -46,7 +46,8 @@ const model = {
   expandedSteps: {},
   
   // Default collapsed state for new process groups
-  defaultCollapsed: true,
+  // false = new groups start expanded so user sees live streaming activity
+  defaultCollapsed: false,
 
   init() {
     try {
@@ -56,7 +57,8 @@ const model = {
         const parsed = JSON.parse(stored);
         this.expandedGroups = parsed.expandedGroups || {};
         this.expandedSteps = parsed.expandedSteps || {};
-        this.defaultCollapsed = parsed.defaultCollapsed ?? true;
+        // Always start expanded for live streaming visibility
+        this.defaultCollapsed = false;
       }
     } catch (e) {
       console.error("Failed to load process group state", e);
@@ -158,6 +160,12 @@ const model = {
       'done': 'status-end'
     };
     return colors[type] || 'status-gen';
+  },
+
+  // Auto-collapse a completed group (called when process group finishes)
+  collapseCompleted(groupId) {
+    this.expandedGroups[groupId] = false;
+    this._persist();
   },
 
   // Clear state for a specific context (when chat is reset)

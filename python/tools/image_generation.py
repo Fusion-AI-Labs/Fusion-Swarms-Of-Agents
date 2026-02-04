@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from python.helpers.tool import Tool, Response
+
 logger = logging.getLogger("FusionImageGen")
 
 
@@ -382,3 +384,74 @@ def get_image_engine() -> ImageGenerationEngine:
     if _engine is None:
         _engine = ImageGenerationEngine()
     return _engine
+
+
+class ImageGeneration(Tool):
+    """Tool wrapper so the agent can call image_generation as a tool."""
+
+    async def execute(self, **kwargs) -> Response:
+        engine = get_image_engine()
+        action = self.args.get("action", "text_to_image")
+
+        config = ImageGenConfig(
+            prompt=self.args.get("prompt", ""),
+            negative_prompt=self.args.get("negative_prompt", ""),
+            model=self.args.get("model", ""),
+            provider=self.args.get("provider", ""),
+            width=self.args.get("width", 1024),
+            height=self.args.get("height", 1024),
+            quality=self.args.get("quality", "standard"),
+            style=self.args.get("style", "natural"),
+            n=self.args.get("count", self.args.get("n", 1)),
+            seed=self.args.get("seed"),
+            guidance_scale=self.args.get("guidance_scale", 7.5),
+            steps=self.args.get("steps", 30),
+            init_image=self.args.get("init_image"),
+            mask=self.args.get("mask"),
+        )
+
+        # Load init_image from path if provided
+        image_path = self.args.get("image_path", "")
+        if image_path and not config.init_image:
+            try:
+                with open(image_path, "rb") as f:
+                    config.init_image = base64.b64encode(f.read()).decode("utf-8")
+            except Exception as e:
+                return Response(message=f"Failed to read image: {e}", break_loop=False)
+
+        # Apply resolution preset if given
+        preset = self.args.get("resolution_preset", "")
+        if preset:
+            engine.set_resolution_preset(config, preset)
+
+        try:
+            if action == "text_to_image":
+                results = await engine.text_to_image(config)
+            elif action == "edit_image":
+                results = await engine.edit_image(config)
+            elif action == "create_variations":
+                results = await engine.create_variations(config)
+            elif action == "style_transfer":
+                results = await engine.style_transfer(config)
+            elif action == "image_to_image":
+                results = await engine.image_to_image(config)
+            elif action == "history":
+                history = engine.get_history(limit=self.args.get("limit", 50))
+                return Response(message=json.dumps(history, indent=2), break_loop=False)
+            else:
+                return Response(message=f"Unknown action: {action}", break_loop=False)
+
+            summary = []
+            for img in results:
+                entry = {"id": img.id, "provider": img.provider, "model": img.model,
+                         "size": f"{img.width}x{img.height}", "style": img.style}
+                if img.url:
+                    entry["url"] = img.url
+                summary.append(entry)
+
+            return Response(
+                message=f"Generated {len(results)} image(s):\n{json.dumps(summary, indent=2)}",
+                break_loop=False,
+            )
+        except Exception as e:
+            return Response(message=f"Image generation failed: {e}", break_loop=False)

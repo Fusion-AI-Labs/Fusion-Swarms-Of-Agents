@@ -96,6 +96,20 @@
                 </div>
               </template>
 
+              <!-- Range slider (for numeric px values) -->
+              <template x-if="v.type === 'range'">
+                <div class="theme-range-input">
+                  <input type="range"
+                         :min="v.min || 0"
+                         :max="v.max || 30"
+                         :step="v.step || 1"
+                         :value="parseInt($store.themeCustomizer.getValue(v.key) || v.fallback)"
+                         @input="$store.themeCustomizer.setValue(v.key, $event.target.value + (v.unit || 'px'))">
+                  <span class="theme-range-value"
+                        x-text="$store.themeCustomizer.getValue(v.key) || v.fallback"></span>
+                </div>
+              </template>
+
             </div>
           </template>
         </div>

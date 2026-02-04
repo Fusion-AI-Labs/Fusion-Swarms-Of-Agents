@@ -8,6 +8,17 @@
  *   - "detached" : floating popup window (drag anywhere, dual monitors)
  */
 
+// Load neon highlighter dynamically — fallback to inline if unavailable
+let _neonEsc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;");
+let _neonHighlight = (code, lang) => _neonEsc(code); // plain fallback
+try {
+  const _nh = await import("./neon-highlight.js");
+  _neonEsc = _nh.escHtml;
+  _neonHighlight = _nh.highlightCode;
+} catch (_e) {
+  console.warn("[LivePreview] neon-highlight.js not available, using plain text fallback");
+}
+
 // Load marked dynamically to avoid module import blocking store registration
 let _marked = null;
 try {
@@ -56,6 +67,7 @@ function _registerStore() {
 
     // Diff state
     diffHunks: [],
+    diffFilename: "",
 
     // Stats
     totalUpdates: 0,
@@ -246,6 +258,18 @@ function _registerStore() {
         }
       }
 
+      // 1b) EDIT DETECTION: file_ops:edit with old_string -> build diff
+      if (toolArgs && toolArgs.old_string != null && toolArgs.new_string != null) {
+        const editFile = toolArgs.file_path || toolArgs.path || toolArgs.file || toolArgs.filename || "";
+        this._buildEditDiff(editFile, String(toolArgs.old_string), String(toolArgs.new_string));
+        foundContent = true;
+      } else if (toolArgs && toolName.includes("edit") && toolArgs.old_string != null) {
+        // Fallback: old_string present but new_string might be empty string
+        const editFile = toolArgs.file_path || toolArgs.path || toolArgs.file || toolArgs.filename || "";
+        this._buildEditDiff(editFile, String(toolArgs.old_string), String(toolArgs.new_string || ""));
+        foundContent = true;
+      }
+
       // 2) RESPONSE / DELEGATION: extract markdown text AND fenced code blocks
       if (type === "response" || type === "delegation") {
         const { markdown, blocks } = this._splitContent(str);
@@ -274,7 +298,10 @@ function _registerStore() {
       if (!foundContent) return;
       this._updateCodeStats();
       this._ensureTab("code");
-      this.activeTab = "code";
+      // Only switch to code tab if diff tab wasn't just activated by edit detection
+      if (this.activeTab !== "diff") {
+        this.activeTab = "code";
+      }
       this.isStreaming = true;
       this.totalUpdates++;
       this.lastUpdateTime = new Date();
@@ -312,6 +339,7 @@ function _registerStore() {
       this.mediaItems = [];
       this.htmlContent = "";
       this.diffHunks = [];
+      this.diffFilename = "";
       this.tabs = [];
       this.isStreaming = false;
       this.totalUpdates = 0;
@@ -362,32 +390,9 @@ function _registerStore() {
     },
 
     // ===================== Neon Syntax Highlighting =====================
+    // Delegates to shared neon-highlight.js module
     _highlightCode(code, lang) {
-      const esc = this._escHtml(code);
-      const lines = esc.split("\n");
-      return lines.map(line => this._highlightLine(line, lang)).join("\n");
-    },
-
-    _highlightLine(line, lang) {
-      // Comments
-      line = line.replace(/(\/\/.*$|#.*$)/g, '<span class="neon-comment">$1</span>');
-      // Strings (double and single quoted)
-      line = line.replace(/(&quot;[^&]*?&quot;|&#x27;[^&]*?&#x27;|"[^"]*?"|'[^']*?')/g, '<span class="neon-string">$1</span>');
-      // Template literals
-      line = line.replace(/(`[^`]*?`)/g, '<span class="neon-string">$1</span>');
-      // Numbers
-      line = line.replace(/\b(\d+\.?\d*)\b/g, '<span class="neon-number">$1</span>');
-      // Keywords
-      line = line.replace(/\b(import|from|export|default|const|let|var|function|async|await|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|new|class|extends|super|this|typeof|instanceof|in|of|yield|delete|void|static|get|set|def|fn|pub|mod|use|struct|enum|impl|trait|match|loop|mut|ref|self|crate|where|type|interface|as|is|not|and|or|True|False|None|with|elif|except|raise|pass|lambda|global|nonlocal)\b/g, '<span class="neon-keyword">$1</span>');
-      // Built-in types / special
-      line = line.replace(/\b(String|str|int|float|bool|Vec|Option|Result|Some|None|Ok|Err|true|false|null|undefined|NaN|Infinity|console|window|document|Math|Array|Object|Promise|Map|Set|Error)\b/g, '<span class="neon-type">$1</span>');
-      // Function calls
-      line = line.replace(/\b([a-zA-Z_]\w*)\s*\(/g, '<span class="neon-func">$1</span>(');
-      // Decorators / attributes
-      line = line.replace(/(^|\s)(@\w+)/g, '$1<span class="neon-decorator">$2</span>');
-      // Operators
-      line = line.replace(/(=&gt;|&lt;=|&gt;=|===|!==|==|!=|&amp;&amp;|\|\||=&gt;|\+\+|--|\.\.\.|\.\.|::|-&gt;)/g, '<span class="neon-operator">$1</span>');
-      return line;
+      return _neonHighlight(code, lang);
     },
 
     // ===================== Resize Handle =====================
@@ -521,7 +526,7 @@ function _registerStore() {
     <div id="popup-markdown" class="lp-markdown-section" style="display:none;"><div id="popup-markdown-body" class="lp-markdown-body"></div></div>
     <div id="popup-code-blocks" style="display:none;"></div>
     <div class="lp-media-view" id="popup-media" style="display:none;"></div>
-    <div id="popup-html-wrap" style="display:none;height:100%;"><iframe id="popup-html-iframe" class="lp-iframe-view" sandbox="allow-scripts allow-same-origin" title="HTML Preview"></iframe></div>
+    <div id="popup-html-wrap" style="display:none;height:100%;"><iframe id="popup-html-iframe" class="lp-iframe-view" sandbox="allow-scripts" title="HTML Preview"></iframe></div>
     <div class="lp-diff-view" id="popup-diff" style="display:none;"></div>
   </div>
   <div class="lp-statusbar">
@@ -582,6 +587,28 @@ function _registerStore() {
         if (htmlWrap) htmlWrap.style.display = (this.activeTab === "html" && this.tabs.includes("html")) ? "block" : "none";
         if (diff) diff.style.display = (this.activeTab === "diff" && this.tabs.includes("diff")) ? "block" : "none";
 
+        // Diff content
+        if (diff && this.activeTab === "diff" && this.tabs.includes("diff")) {
+          let diffHtml = "";
+          if (this.diffFilename) {
+            diffHtml += `<div class="lp-diff-file-header"><span class="lp-diff-file-name">${this._escHtml(this.diffFilename)}</span><span class="lp-diff-badge">EDIT</span></div>`;
+          }
+          if (this.diffHunks.length > 0) {
+            for (const hunk of this.diffHunks) {
+              diffHtml += `<div class="lp-diff-hunk">`;
+              for (const line of hunk.lines) {
+                const cls = line.type === "add" ? "lp-line-added" : line.type === "remove" ? "lp-line-removed" : "lp-line-context";
+                const gutter = line.type === "add" ? "+" : line.type === "remove" ? "-" : " ";
+                diffHtml += `<div class="lp-diff-line ${cls}"><span class="lp-diff-gutter">${gutter}</span><span class="lp-diff-code">${this._escHtml(line.text)}</span></div>`;
+              }
+              diffHtml += `</div>`;
+            }
+          } else {
+            diffHtml += `<div class="lp-empty"><span class="material-symbols-outlined">difference</span><span class="lp-empty-text">No diffs yet</span></div>`;
+          }
+          diff.innerHTML = diffHtml;
+        }
+
         // Markdown
         const mdBody = doc.getElementById("popup-markdown-body");
         if (mdBody) mdBody.innerHTML = this.markdownHtml;
@@ -614,7 +641,70 @@ function _registerStore() {
     },
 
     _escHtml(s) {
-      return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;");
+      return _neonEsc(s);
+    },
+
+    // ===================== Edit Diff Builder =====================
+    /**
+     * Build diff hunks from old_string vs new_string of a file_ops:edit.
+     * Uses LCS to produce line-level add/remove/ctx entries.
+     */
+    _buildEditDiff(filename, oldStr, newStr) {
+      const oldLines = oldStr.split("\n");
+      const newLines = newStr.split("\n");
+      const diffLines = this._diffLines(oldLines, newLines);
+
+      this.diffFilename = filename || "unknown";
+      this.diffHunks = [{ header: filename || "Edit", lines: diffLines }];
+      this._ensureTab("diff");
+      this.activeTab = "diff";
+    },
+
+    /**
+     * O(n*m) LCS diff producing {type, text} entries.
+     * Falls back to simple all-removed + all-added when combined lines > 500.
+     */
+    _diffLines(oldLines, newLines) {
+      const n = oldLines.length;
+      const m = newLines.length;
+
+      // Guard: too large for LCS
+      if (n + m > 500) {
+        const out = [];
+        for (const l of oldLines) out.push({ type: "remove", text: l });
+        for (const l of newLines) out.push({ type: "add", text: l });
+        return out;
+      }
+
+      // Build LCS table
+      const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = 1; i <= n; i++) {
+        for (let j = 1; j <= m; j++) {
+          if (oldLines[i - 1] === newLines[j - 1]) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+      }
+
+      // Backtrack to produce diff
+      const result = [];
+      let i = n, j = m;
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && oldLines[i - 1] === newLines[j - 1]) {
+          result.push({ type: "ctx", text: oldLines[i - 1] });
+          i--; j--;
+        } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+          result.push({ type: "add", text: newLines[j - 1] });
+          j--;
+        } else {
+          result.push({ type: "remove", text: oldLines[i - 1] });
+          i--;
+        }
+      }
+      result.reverse();
+      return result;
     },
 
     // ===================== Internal Helpers =====================

@@ -82,8 +82,9 @@
 .message-user {
   text-align: end;
   margin-bottom: var(--spacing-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
+  background-color: var(--color-message-bg, #2d2d2d);
+  border: var(--message-border-width, 1px) solid var(--color-message-border, var(--color-border));
+  border-radius: var(--message-border-radius, var(--border-radius));
 }
 
 .message-user > div {
@@ -112,7 +113,7 @@
 } */
 
 .message-ai {
-  /* border-bottom-left-radius: var(--spacing-xxs); */
+  border-radius: var(--agent-message-border-radius, 8px);
 }
 
 .message-center {
@@ -126,8 +127,7 @@
 }
 
 .message-followup .message {
-  border-radius: 0;
-  /* border-top-left-radius: var(--spacing-xxs); */
+  border-radius: var(--agent-message-border-radius, 8px);
 }
 
 .message-followup + .message-followup {
@@ -145,9 +145,9 @@
 .message-info,
 .message-util,
 .message-warning {
-  color: #e0e0e0;
+  color: var(--color-message-text, #e0e0e0);
   background-color: transparent;
-  border-radius: 0;
+  border-radius: var(--agent-message-border-radius, 8px);
   box-shadow: none;
 }
 
@@ -156,25 +156,32 @@
 }
 
 .message-agent {
-  background-color: transparent;
+  background-color: var(--color-agent-message-bg, transparent);
+  border: var(--message-border-width, 1px) solid var(--color-message-border, transparent);
+  border-radius: var(--agent-message-border-radius, 8px);
 }
 
 .message-agent-response {
   min-width: 255px;
-  background-color: transparent;
-  opacity: 0.85;
+  background-color: var(--color-agent-response-bg, rgba(45,45,45,0.3));
+  border: var(--message-border-width, 1px) solid var(--color-message-border, transparent);
+  border-radius: var(--agent-message-border-radius, 8px);
+  padding: var(--message-padding, 0.9rem);
 }
 
 .message-agent-delegation {
-  background-color: transparent;
+  background-color: var(--color-agent-message-bg, transparent);
+  border-radius: var(--agent-message-border-radius, 8px);
 }
 
 .message-tool {
   background-color: transparent;
+  border-radius: var(--agent-message-border-radius, 8px);
 }
 
 .message-code-exe {
   background-color: transparent;
+  border-radius: var(--agent-message-border-radius, 8px);
 }
 
 /* Terminal-style code execution block */
@@ -670,17 +677,15 @@
 }
 
 .message {
-  /* background-color: var(--color-message-bg); */
-  /* border-radius: 0; */
-  padding: 0.9rem var(--spacing-sm) 0.7rem var(--spacing-sm);
+  padding: var(--message-padding, 0.9rem) var(--spacing-sm) 0.7rem var(--spacing-sm);
   overflow-x: auto;
   width: auto;
   max-width: 100%;
   box-sizing: border-box;
-  /* display: block; */
   word-break: break-word;
   overflow-wrap: anywhere;
   box-shadow: none;
+  border-radius: var(--agent-message-border-radius, 8px);
 }
 
 /* shades */

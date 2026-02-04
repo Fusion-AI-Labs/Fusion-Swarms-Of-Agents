@@ -122,14 +122,31 @@ class CodeExecution(Tool):
         else:
             shells = self.state.shells.copy()
 
+        # Detect and remove stale/dead sessions before proceeding
+        if session is not None and session in shells and not reset:
+            shell_wrap = shells[session]
+            if self._is_session_dead(shell_wrap):
+                PrintStyle.warning(f"Detected dead shell session {session}, resetting.")
+                try:
+                    await shell_wrap.session.close()
+                except Exception:
+                    pass
+                del shells[session]
+
         # Only reset the specified session if provided
         if reset and session is not None and session in shells:
-            await shells[session].session.close()
+            try:
+                await shells[session].session.close()
+            except Exception:
+                pass
             del shells[session]
         elif reset and not session:
             # Close all sessions if full reset requested
             for s in list(shells.keys()):
-                await shells[s].session.close()
+                try:
+                    await shells[s].session.close()
+                except Exception:
+                    pass
             shells = {}
 
         # initialize local or remote interactive shell interface for session 0 if needed
@@ -189,8 +206,8 @@ class CodeExecution(Tool):
             if response := await self.handle_running_session(session):
                 return response
         
-        # try again on lost connection
-        for i in range(2):
+        # try again on lost connection (attempt 0 = first try, attempt 1 = retry after reset)
+        for attempt in range(2):
             try:
 
                 self.state.shells[session].running = True
@@ -212,12 +229,13 @@ class CodeExecution(Tool):
                 return await self.get_terminal_output(session=session, prefix=prefix, timeouts=(timeouts or CODE_EXEC_TIMEOUTS))
 
             except Exception as e:
-                if i == 1:
-                    # try again on lost connection
-                    PrintStyle.error(str(e))
+                if attempt == 0:
+                    # first failure: reset connection and retry
+                    PrintStyle.error(f"Shell session error, resetting: {e}")
                     await self.prepare_state(reset=True, session=session)
                     continue
                 else:
+                    # second failure: give up
                     raise e
 
     def format_command_for_output(self, command: str):
@@ -426,6 +444,31 @@ class CodeExecution(Tool):
         # Mark session as idle - command finished
         if self.state and session in self.state.shells:
             self.state.shells[session].running = False
+
+    def _is_session_dead(self, shell_wrap: ShellWrap) -> bool:
+        """Check if the underlying PTY/SSH process has died."""
+        session = shell_wrap.session
+        # Local PTY session: check if the subprocess is still alive
+        if isinstance(session, LocalInteractiveSession):
+            if session.session and session.session._proc:
+                proc = session.session._proc
+                # returncode is set when process has exited
+                if getattr(proc, "returncode", None) is not None:
+                    return True
+            elif not session.session:
+                return True
+        # SSH session: check if transport is alive
+        elif isinstance(session, SSHInteractiveSession):
+            try:
+                if hasattr(session, "ssh") and session.ssh:
+                    transport = session.ssh.get_transport()
+                    if transport is None or not transport.is_active():
+                        return True
+                elif not hasattr(session, "ssh") or not session.ssh:
+                    return True
+            except Exception:
+                return True
+        return False
 
     async def reset_terminal(self, session=0, reason: str | None = None):
         # Print the reason for the reset to the console if provided

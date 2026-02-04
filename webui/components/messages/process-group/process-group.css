@@ -652,6 +652,23 @@
   font-size: 0.72rem;
 }
 
+.process-step-detail-content .terminal-code {
+  margin: 0;
+  padding: var(--spacing-xs);
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 4px 4px 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.process-step-detail-content .terminal-code + .terminal-output {
+  border-radius: 0 0 4px 4px;
+  margin-top: 0;
+}
+
 .process-step-detail-content .terminal-output {
   margin: var(--spacing-xs) 0 0 0;
   padding: var(--spacing-xs);

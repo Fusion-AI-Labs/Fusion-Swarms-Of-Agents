@@ -226,10 +226,14 @@ class RecallMemories(Extension):
         memories = memories[: set["memory_recall_memories_max_result"]]
         solutions = solutions[: set["memory_recall_solutions_max_result"]]
 
-        # log the search result
-        log_item.update(
-            heading=f"{len(memories)} memories and {len(solutions)} relevant solutions found",
-        )
+        # log the search result — deduplicate if heading hasn't changed
+        new_heading = f"{len(memories)} memories and {len(solutions)} relevant solutions found"
+        prev_heading = self.agent.get_data("_recall_last_heading")
+        if new_heading != prev_heading:
+            log_item.update(heading=new_heading)
+            self.agent.set_data("_recall_last_heading", new_heading)
+        else:
+            log_item.update(heading=f"{new_heading} (unchanged)")
 
         memories_txt = "\n\n".join([mem.page_content for mem in memories]) if memories else ""
         solutions_txt = "\n\n".join([sol.page_content for sol in solutions]) if solutions else ""

@@ -309,7 +309,7 @@ class Agent:
 
         # non-config vars
         self.number = number
-        self.agent_name = f"A{self.number}"
+        self.agent_name = f"Fusion Swarm {self.number}"
 
         self.history = history.History(self)  # type: ignore[abstract]
         self.last_user_message: history.Message | None = None
@@ -806,7 +806,7 @@ class Agent:
             if not raw_tool_name:
                 self.loop_data.misformat_retries += 1
                 if self.loop_data.misformat_retries >= 3:
-                    error_msg = f"A0 ERROR: Model repeatedly failed to provide 'tool_name' after {self.loop_data.misformat_retries} attempts. Aborting task."
+                    error_msg = f"{self.agent_name} ERROR: Model repeatedly failed to provide 'tool_name' after {self.loop_data.misformat_retries} attempts. Aborting task."
                     PrintStyle(font_color="white", background_color="red", padding=True).print(error_msg)
                     self.context.log.log(type="error", content=error_msg)
                     return Response(message=error_msg, break_loop=True)
@@ -903,7 +903,7 @@ class Agent:
             # Check for retry limit
             self.loop_data.misformat_retries += 1
             if self.loop_data.misformat_retries >= 3:
-                error_msg = f"A0 ERROR: Model repeatedly failed to output valid JSON after {self.loop_data.misformat_retries} attempts. Aborting task to prevent loop."
+                error_msg = f"{self.agent_name} ERROR: Model repeatedly failed to output valid JSON after {self.loop_data.misformat_retries} attempts. Aborting task to prevent loop."
                 PrintStyle(font_color="white", background_color="red", padding=True).print(error_msg)
                 self.context.log.log(type="error", content=error_msg)
                 # Return a dummy response to break the monologue loop

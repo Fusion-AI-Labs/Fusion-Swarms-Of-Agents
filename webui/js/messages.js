@@ -1,6 +1,11 @@
 // message actions and components
 import { store as imageViewerStore } from "../components/modals/image-viewer/image-viewer-store.js";
 import { marked } from "../vendor/marked/marked.esm.js";
+// Lazy-load neon highlighter — dynamic import so a load failure never breaks messages
+let _neonHL = null;
+import("./neon-highlight.js").then(m => { _neonHL = m; }).catch(() => {
+  console.warn("[messages] neon-highlight.js not available, code blocks will render plain");
+});
 import { store as _messageResizeStore } from "/components/messages/resize/message-resize-store.js"; // keep here, required in html
 import { store as attachmentsStore } from "/components/chat/attachments/attachmentsStore.js";
 import { addActionButtonsToElement } from "/components/messages/action-buttons/simple-action-buttons.js";
@@ -261,8 +266,8 @@ export function _drawMessage(
       headingElement.appendChild(headingH4);
     }
     headingH4.innerHTML = convertIcons(escapeHTML(heading));
-
-    // Remove heading if it exists but heading is null
+  } else {
+    // Remove heading if it exists but heading is null/empty
     const existingHeading = messageDiv.querySelector(".msg-heading");
     if (existingHeading) {
       existingHeading.remove();
@@ -307,6 +312,38 @@ export function _drawMessage(
       processedContent = addBlankTargetsToLinks(processedContent);
 
       spanElement.innerHTML = processedContent;
+
+      // Neon syntax highlighting for fenced code blocks (only if module loaded)
+      if (_neonHL) {
+        spanElement.querySelectorAll("pre > code").forEach((codeEl) => {
+          const pre = codeEl.parentElement;
+          // Detect language from class (marked adds "language-xxx")
+          let lang = "";
+          for (const cls of codeEl.classList) {
+            if (cls.startsWith("language-")) {
+              lang = cls.slice(9);
+              break;
+            }
+          }
+          // Get raw text, highlight, replace
+          const raw = codeEl.textContent || "";
+          codeEl.innerHTML = _neonHL.highlightCode(raw, lang);
+          pre.classList.add("lp-neon-code");
+        });
+      }
+
+      // Streaming cursor: append blinking cursor to last code block while temp
+      if (temp) {
+        const allPres = spanElement.querySelectorAll("pre.lp-neon-code");
+        if (allPres.length > 0) {
+          const lastPre = allPres[allPres.length - 1];
+          if (!lastPre.querySelector(".lp-cursor")) {
+            const cursor = document.createElement("span");
+            cursor.className = "lp-cursor";
+            lastPre.appendChild(cursor);
+          }
+        }
+      }
 
       // KaTeX rendering for markdown
       if (latex) {
@@ -442,9 +479,9 @@ export function drawMessageAgent(
     "message-agent",
     kvpsFlat,
     ["message-ai"],
-    ["msg-json"],
+    [],
     false,
-    false
+    true
   );
 }
 
@@ -628,7 +665,7 @@ export function drawMessageTool(
     ["message-ai"],
     ["msg-output"],
     false,
-    false
+    true
   );
 }
 
@@ -652,7 +689,7 @@ export function drawMessageCodeExe(
     ["message-ai"],
     [],
     false,
-    false
+    true
   );
 }
 
@@ -674,9 +711,9 @@ export function drawMessageBrowser(
     "message-browser",
     kvps,
     ["message-ai"],
-    ["msg-json"],
+    [],
     false,
-    false
+    true
   );
 }
 
@@ -1542,11 +1579,11 @@ function cleanStepTitle(text, maxLength) {
 function renderStepDetailContent(container, content, kvps, type = null) {
   container.innerHTML = "";
   
-  // Special handling for response type - show content as markdown (for subordinate responses)
-  if (type === "response" && content && content.trim()) {
+  // Render content as markdown for response and agent types (code blocks, formatting)
+  if ((type === "response" || type === "agent" || type === "tool") && content && content.trim()) {
     const responseDiv = document.createElement("div");
     responseDiv.classList.add("step-response-content");
-    
+
     // Parse markdown
     let processedContent = content;
     processedContent = convertImageTags(processedContent);
@@ -1554,10 +1591,26 @@ function renderStepDetailContent(container, content, kvps, type = null) {
     processedContent = marked.parse(processedContent, { breaks: true });
     processedContent = convertPathsToLinks(processedContent);
     processedContent = addBlankTargetsToLinks(processedContent);
-    
+
     responseDiv.innerHTML = processedContent;
+
+    // Neon syntax highlighting for fenced code blocks
+    if (_neonHL) {
+      responseDiv.querySelectorAll("pre > code").forEach((codeEl) => {
+        const pre = codeEl.parentElement;
+        let lang = "";
+        for (const cls of codeEl.classList) {
+          if (cls.startsWith("language-")) { lang = cls.slice(9); break; }
+        }
+        const raw = codeEl.textContent || "";
+        codeEl.innerHTML = _neonHL.highlightCode(raw, lang);
+        pre.classList.add("lp-neon-code");
+      });
+    }
+
     container.appendChild(responseDiv);
-    return;
+    if (type === "response") return;
+    // For agent/tool types, also show kvps below the content
   }
   
   // Special handling for warning/error types - always show content prominently
@@ -1574,11 +1627,25 @@ function renderStepDetailContent(container, content, kvps, type = null) {
     const runtime = kvps.runtime || kvps.Runtime || "bash";
     const code = kvps.code || kvps.Code || "";
     const output = content || "";
-    
+
     if (code || output) {
       const terminalDiv = document.createElement("div");
       terminalDiv.classList.add("step-terminal");
-  
+
+      // Show code with syntax highlighting
+      if (code && code.trim()) {
+        const codePre = document.createElement("pre");
+        codePre.classList.add("terminal-code", "lp-neon-code");
+        const codeEl = document.createElement("code");
+        if (_neonHL) {
+          codeEl.innerHTML = _neonHL.highlightCode(code, runtime);
+        } else {
+          codeEl.textContent = code;
+        }
+        codePre.appendChild(codeEl);
+        terminalDiv.appendChild(codePre);
+      }
+
       // Show output if present
       if (output && output.trim()) {
         const outputPre = document.createElement("pre");
@@ -1586,7 +1653,7 @@ function renderStepDetailContent(container, content, kvps, type = null) {
         outputPre.textContent = truncateText(output, 1000);
         terminalDiv.appendChild(outputPre);
       }
-      
+
       container.appendChild(terminalDiv);
     }
     
@@ -1931,7 +1998,16 @@ function markProcessGroupComplete(group, responseTitle) {
   
   // Add completed class to group
   group.classList.add("process-group-completed");
-  
+
+  // Auto-collapse completed group after a short delay so user sees the final state
+  const groupId = group.getAttribute("data-group-id");
+  if (groupId) {
+    setTimeout(() => {
+      processGroupStore.collapseCompleted(groupId);
+      group.classList.remove("expanded");
+    }, 800);
+  }
+
   // Calculate final duration from backend data (sum of all step durations)
   const steps = group.querySelectorAll(".process-step");
   let totalDurationMs = 0;

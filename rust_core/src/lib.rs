@@ -10,6 +10,15 @@ pub mod websocket;
 pub mod file_ops;
 pub mod process;
 
+// Domain modules
+pub mod creative;
+pub mod healthcare;
+pub mod education;
+pub mod law;
+pub mod psychological;
+pub mod predictive;
+pub mod scraping;
+
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use chrono::{DateTime, Utc};
