@@ -9,7 +9,8 @@ if TYPE_CHECKING:
     from agent import AgentContext
 
 PROJECTS_PARENT_DIR = "usr/projects"
-PROJECT_META_DIR = ".a0proj"
+PROJECT_META_DIR = ".fsproj"  # Renamed from .a0proj (Fusion Swarms rebranding)
+PROJECT_META_DIR_LEGACY = ".a0proj"  # Backward compatibility
 PROJECT_INSTRUCTIONS_DIR = "instructions"
 PROJECT_KNOWLEDGE_DIR = "knowledge"
 PROJECT_HEADER_FILE = "project.json"
@@ -57,7 +58,25 @@ def get_project_folder(name: str):
 
 
 def get_project_meta_folder(name: str, *sub_dirs: str):
-    return files.get_abs_path(get_project_folder(name), PROJECT_META_DIR, *sub_dirs)
+    """
+    Get project metadata folder, with automatic migration from .a0proj to .fsproj.
+    Checks for .fsproj first, falls back to .a0proj if exists, migrates on first access.
+    """
+    project_folder = get_project_folder(name)
+    new_meta = files.get_abs_path(project_folder, PROJECT_META_DIR, *sub_dirs)
+    legacy_meta = files.get_abs_path(project_folder, PROJECT_META_DIR_LEGACY, *sub_dirs)
+
+    # If new .fsproj exists, use it
+    if files.exists(files.get_abs_path(project_folder, PROJECT_META_DIR)):
+        return new_meta
+
+    # If legacy .a0proj exists, migrate it
+    if files.exists(files.get_abs_path(project_folder, PROJECT_META_DIR_LEGACY)):
+        _migrate_project_meta(name)
+        return new_meta
+
+    # Neither exists - return new path (will be created)
+    return new_meta
 
 
 def delete_project(name: str):
@@ -426,4 +445,36 @@ def get_file_structure(name: str, basic_data: BasicProjectData|None=None) -> str
 
     return tree
 
-    
+
+def _migrate_project_meta(project_name: str):
+    """
+    Migrate project from .a0proj to .fsproj (one-time automatic migration).
+    Renames the directory and logs the migration.
+    """
+    import shutil
+
+    project_folder = get_project_folder(project_name)
+    old_path = files.get_abs_path(project_folder, PROJECT_META_DIR_LEGACY)
+    new_path = files.get_abs_path(project_folder, PROJECT_META_DIR)
+
+    # Safety check
+    if not files.exists(old_path):
+        return
+
+    if files.exists(new_path):
+        PrintStyle.warning(
+            f"Project '{project_name}' migration skipped: .fsproj already exists"
+        )
+        return
+
+    try:
+        # Rename .a0proj to .fsproj
+        shutil.move(old_path, new_path)
+        PrintStyle.info(
+            f"✓ Migrated project '{project_name}': .a0proj → .fsproj"
+        )
+    except Exception as e:
+        PrintStyle.error(
+            f"Failed to migrate project '{project_name}': {e}"
+        )
+        raise

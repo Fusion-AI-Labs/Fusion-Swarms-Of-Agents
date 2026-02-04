@@ -17,7 +17,7 @@
                         <label class="projects-form-label">Project-specific memory</label>
                         <span class="projects-form-description">When turned on, the agent's memory while working on this
                             project will be isolated from the global memory. The memory will be stored in <strong><span
-                                    x-text="$store.projects.getSelectedAbsPath('.a0proj','memory')"></span></strong>.
+                                    x-text="$store.projects.getSelectedAbsPath('.fsproj','memory')"></span></strong>.
                                 <br>
                             Project-specific knowledge files can be used only when project-specific memory is turned on.</span>
                     </div>
@@ -33,7 +33,7 @@
                     <label class="projects-form-label">Knowledge files</label>
                     <div class="projects-input-with-button-wrapper">
                         <span class="projects-form-description">Additional knowledge files in <strong><span
-                                    x-text="$store.projects.getSelectedAbsPath('.a0proj','knowledge')"></span></strong>.
+                                    x-text="$store.projects.getSelectedAbsPath('.fsproj','knowledge')"></span></strong>.
                             Knowledge files are imported into memory and are used when relevant based on the context of the conversation.</span>
                         <span class="projects-form-description">Currently there are <strong><span
                                     x-text="$store.projects.selectedProject.knowledge_files_count || 0"></span></strong>

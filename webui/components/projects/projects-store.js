@@ -333,7 +333,7 @@ const model = {
   },
 
   async browseInstructionFiles() {
-    await this.browseSelected(".a0proj", "instructions");
+    await this.browseSelected(".fsproj", "instructions");
     try {
       const newData = await this._createEditProjectData(
         this.selectedProject.name
@@ -346,7 +346,7 @@ const model = {
   },
 
   async browseKnowledgeFiles() {
-    await this.browseSelected(".a0proj", "knowledge");
+    await this.browseSelected(".fsproj", "knowledge");
     // refresh and reindex project
     try {
       // progress notification
