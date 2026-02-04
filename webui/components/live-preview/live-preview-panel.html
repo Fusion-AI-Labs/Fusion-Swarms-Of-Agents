@@ -1,0 +1,189 @@
+<html>
+<head>
+    <title>Live Preview Panel</title>
+</head>
+<body>
+
+<div id="live-preview-panel"
+     x-data
+     :class="{
+       'open': $store.livePreview && $store.livePreview.isOpen,
+       'detached': $store.livePreview && $store.livePreview.mode === 'detached'
+     }"
+     x-show="$store.livePreview && $store.livePreview.isOpen && $store.livePreview.mode === 'docked'"
+     x-cloak>
+
+  <!-- Title Bar -->
+  <div class="lp-titlebar">
+    <div class="lp-titlebar-left">
+      <span class="material-symbols-outlined" style="font-size:18px;color:#60a5fa;">preview</span>
+      <span class="lp-title">Live Preview</span>
+      <span class="lp-badge"
+            :class="$store.livePreview.isStreaming ? 'live' : 'idle'">
+        <span class="lp-dot"></span>
+        <span x-text="$store.livePreview.isStreaming ? 'LIVE' : 'IDLE'"></span>
+      </span>
+      <span class="lp-mode-chip" x-show="$store.livePreview.mode === 'docked'">DOCKED</span>
+    </div>
+    <div class="lp-titlebar-controls">
+      <!-- Detach to popup window -->
+      <button class="lp-btn-detach"
+              @click="$store.livePreview.detach()"
+              title="Detach to floating window (dual monitor)">
+        <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
+        <span class="lp-detach-tooltip">Pop out to window</span>
+      </button>
+      <!-- Clear -->
+      <button @click="$store.livePreview.clear()" title="Clear preview">
+        <span class="material-symbols-outlined" style="font-size:16px;">delete_sweep</span>
+      </button>
+      <!-- Close -->
+      <button @click="$store.livePreview.close()" title="Close panel">
+        <span class="material-symbols-outlined" style="font-size:16px;">close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="lp-tabs" x-show="$store.livePreview.tabs.length > 0">
+    <template x-for="tab in $store.livePreview.tabs" :key="tab">
+      <div class="lp-tab"
+           :class="{ 'active': $store.livePreview.activeTab === tab }"
+           @click="$store.livePreview.setTab(tab)">
+        <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;margin-right:4px;"
+              x-text="$store.livePreview.tabIcon(tab)"></span>
+        <span x-text="$store.livePreview.tabLabel(tab)"></span>
+      </div>
+    </template>
+  </div>
+
+  <!-- Content Area -->
+  <div class="lp-content">
+
+    <!-- Empty State -->
+    <div class="lp-empty"
+         x-show="$store.livePreview.tabs.length === 0">
+      <span class="material-symbols-outlined">monitor</span>
+      <span class="lp-empty-text">Waiting for agent output...</span>
+    </div>
+
+    <!-- CODE TAB — file list, markdown, then code blocks -->
+    <div class="lp-code-view"
+         x-show="$store.livePreview.activeTab === 'code' && $store.livePreview.tabs.includes('code')">
+
+      <!-- File List Index -->
+      <div class="lp-file-list"
+           x-show="$store.livePreview.codeBlocks.length > 0">
+        <div class="lp-file-list-header">
+          <span class="material-symbols-outlined" style="font-size:14px;color:#60a5fa;">folder_open</span>
+          <span>Files</span>
+          <span class="lp-file-count"
+                x-text="$store.livePreview.codeBlocks.length"></span>
+        </div>
+        <div class="lp-file-list-items">
+          <template x-for="(block, idx) in $store.livePreview.codeBlocks" :key="'fl-'+idx">
+            <div class="lp-file-list-item"
+                 @click="document.getElementById('lp-code-scroll-' + idx)?.scrollIntoView({behavior:'smooth'})">
+              <span class="material-symbols-outlined lp-file-icon"
+                    x-text="block.lang === 'shell' ? 'terminal' : 'description'"></span>
+              <span class="lp-file-list-name"
+                    x-text="block.filename || 'untitled'"></span>
+              <span class="lp-file-list-lang"
+                    x-text="block.lang || 'text'"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Rendered Markdown Section (agent text, separate from code) -->
+      <div class="lp-markdown-section"
+           x-show="$store.livePreview.markdownHtml">
+        <div class="lp-markdown-body"
+             x-html="$store.livePreview.markdownHtml"></div>
+      </div>
+
+      <!-- Code Blocks Section (streaming neon code, spaced apart) -->
+      <div class="lp-code-blocks-container">
+        <template x-for="(block, idx) in $store.livePreview.codeBlocks" :key="'cb-'+idx">
+          <div class="lp-code-block-section">
+            <div class="lp-code-header">
+              <span class="lp-code-filename"
+                    x-text="block.filename || 'untitled'"></span>
+              <span class="lp-code-lang"
+                    x-text="block.lang || 'text'"></span>
+            </div>
+            <div class="lp-code-body lp-neon-code" :id="'lp-code-scroll-' + idx">
+              <pre><code x-html="$store.livePreview._highlightCode(block.code, block.lang)"></code><span
+                class="lp-cursor"
+                x-show="$store.livePreview.isStreaming && idx === $store.livePreview.codeBlocks.length - 1"></span></pre>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- MEDIA TAB -->
+    <div class="lp-media-view"
+         x-show="$store.livePreview.activeTab === 'media' && $store.livePreview.tabs.includes('media')">
+      <template x-for="(item, idx) in $store.livePreview.mediaItems" :key="idx">
+        <div class="lp-media-item">
+          <template x-if="item.type === 'image'">
+            <img :src="item.src" :alt="item.caption" loading="lazy">
+          </template>
+          <template x-if="item.type === 'video'">
+            <video :src="item.src" controls></video>
+          </template>
+          <div class="lp-media-caption" x-show="item.caption" x-text="item.caption"></div>
+        </div>
+      </template>
+    </div>
+
+    <!-- HTML PREVIEW TAB -->
+    <div x-show="$store.livePreview.activeTab === 'html' && $store.livePreview.tabs.includes('html')"
+         style="height:100%;">
+      <iframe class="lp-iframe-view"
+              :srcdoc="$store.livePreview.htmlContent"
+              sandbox="allow-scripts allow-same-origin"
+              title="HTML Preview"></iframe>
+    </div>
+
+    <!-- DIFF TAB -->
+    <div class="lp-diff-view"
+         x-show="$store.livePreview.activeTab === 'diff' && $store.livePreview.tabs.includes('diff')">
+      <template x-for="(hunk, hi) in $store.livePreview.diffHunks" :key="hi">
+        <div class="lp-diff-hunk">
+          <div class="lp-diff-hunk-header" x-text="hunk.header"></div>
+          <template x-for="(line, li) in hunk.lines" :key="li">
+            <div :class="{
+              'lp-line-added': line.type === 'add',
+              'lp-line-removed': line.type === 'remove'
+            }"
+            style="font-family:var(--font-family-code,monospace);font-size:0.76rem;line-height:1.5;padding:1px 12px;">
+              <span x-text="line.type === 'add' ? '+' : (line.type === 'remove' ? '-' : ' ')"
+                    style="opacity:0.5;margin-right:8px;display:inline-block;width:10px;"></span>
+              <span x-text="line.text"></span>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="lp-statusbar">
+    <div class="lp-statusbar-left">
+      <span x-show="$store.livePreview.codeLines > 0"
+            x-text="$store.livePreview.codeLines + ' lines'"></span>
+      <span x-show="$store.livePreview.codeBlocks.length > 0"
+            x-text="$store.livePreview.codeBlocks.length + ' blocks'"></span>
+      <span x-show="$store.livePreview.mediaItems.length > 0"
+            x-text="$store.livePreview.mediaItems.length + ' media'"></span>
+    </div>
+    <div class="lp-statusbar-right">
+      <span x-text="$store.livePreview.totalUpdates + ' updates'"></span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

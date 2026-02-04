@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="css/theme-customizer.css">
     <link rel="stylesheet" href="css/chat-archive.css">
     <link rel="stylesheet" href="css/desktop-pro-theme.css">
+    <link rel="stylesheet" href="css/live-preview.css">
 
     <!-- Flatpickr for datetime picker -->
     <link rel="stylesheet" href="vendor/flatpickr/flatpickr.min.css">
@@ -42,6 +43,7 @@
     <script type="module" src="js/window-manager.js"></script>
     <script type="module" src="js/theme-customizer-store.js"></script>
     <script type="module" src="js/standby-store.js?v=3"></script>
+    <script type="module" src="js/live-preview-store.js"></script>
     <script type="module" src="components/settings/settings-dash-store.js"></script>
 
     <!-- Bootstrap JS (only for logic, importing bundled CSS => UI conflicts) -->
@@ -94,6 +96,11 @@
         </div>
         <!-- Left Sidebar (Header Icons, Quick Actions, Tabs, Chats, Tasks) -->
         <x-component path="sidebar/left-sidebar.html"></x-component>
+
+        <!-- Live Preview Panel (inline flexbox — left of chat) -->
+        <x-component path="live-preview/live-preview-panel.html"></x-component>
+        <!-- Resize handle between preview and chat -->
+        <div id="lp-resize-handle" class="lp-resize-handle" style="display:none;" x-data></div>
 
         <!-- Right Panel (Message History and Input Section) -->
         <div id="right-panel" class="panel">

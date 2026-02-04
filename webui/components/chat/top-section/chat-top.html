@@ -59,6 +59,24 @@
                     </button>
                 </div>
 
+                <!-- Live Preview Toggle -->
+                <button class="right-sidebar-toggle"
+                        @click="$store.livePreview && $store.livePreview.toggle()"
+                        :class="{'active': $store.livePreview && $store.livePreview.isOpen}"
+                        title="Toggle Live Preview Panel"
+                        style="margin-right: 2px;">
+                    <span class="material-symbols-outlined"
+                          x-text="($store.livePreview && $store.livePreview.mode === 'detached') ? 'picture_in_picture' : 'preview'"></span>
+                </button>
+                <!-- Detach / Dock Live Preview -->
+                <button class="right-sidebar-toggle"
+                        x-show="$store.livePreview && $store.livePreview.isOpen"
+                        @click="$store.livePreview && $store.livePreview.toggleDetach()"
+                        :title="($store.livePreview && $store.livePreview.mode === 'detached') ? 'Dock preview back' : 'Detach to floating window'"
+                        style="margin-right: 2px;">
+                    <span class="material-symbols-outlined" style="font-size:18px;"
+                          x-text="($store.livePreview && $store.livePreview.mode === 'detached') ? 'dock_to_left' : 'open_in_new'"></span>
+                </button>
                 <!-- Project Selector -->
                 <x-component path="projects/project-selector.html"></x-component>
                 <!-- Right Sidebar Toggle -->

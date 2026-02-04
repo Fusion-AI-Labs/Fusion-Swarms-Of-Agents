@@ -1,7 +1,0 @@
---- STARTING 1GB PETRI DISH BENCHMARK (536M PARAMS) ---
-[Status] Isolating venv environment (1GB Constraint)...
-[Status] Phase-Shift to Solid-State Complete.
-[Result] Stability Index: 2.68e+30
-[Output] Estimated Throughput: 22,222.22 tokens/sec
-[Output] Estimated Latency: 0.0450 ms
---- BENCHMARK COMPLETE: 1GB ORACLE IS STABLE ---

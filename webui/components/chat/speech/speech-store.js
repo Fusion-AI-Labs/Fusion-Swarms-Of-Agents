@@ -413,8 +413,11 @@ const model = {
     return finalChunks.map((chunk) => chunk.trimEnd());
   },
 
-  // Show a prompt to user to enable audio
+  // Show a prompt to user to enable audio (throttled to avoid console spam)
+  _audioPromptShown: false,
   showAudioPermissionPrompt() {
+    if (this._audioPromptShown) return;
+    this._audioPromptShown = true;
     shortcuts.frontendNotification({
       type: "info",
       message: "Click anywhere to enable audio playback",
@@ -422,6 +425,8 @@ const model = {
       frontendOnly: true,
     });
     console.log("Please click anywhere on the page to enable audio playback");
+    // Reset after 10s so it can show again if needed
+    setTimeout(() => { this._audioPromptShown = false; }, 10000);
   },
 
   // Browser TTS — rejects if speechSynthesis is unavailable or has no voices

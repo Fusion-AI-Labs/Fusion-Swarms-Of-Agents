@@ -76,6 +76,22 @@ function initSocket() {
           log.agent_number || 0
         );
 
+        // Feed live preview panel
+        try {
+          const lpStore = globalThis.Alpine?.store('livePreview');
+          if (lpStore) {
+            lpStore.feedMessage(log.type, log.heading, log.content, log.kvps);
+            // End stream when response is finished
+            if (log.type === 'response' && log.kvps?.finished === true) {
+              lpStore.endStream();
+            }
+            // Clear preview on new user message
+            if (log.type === 'user') {
+              lpStore.clear();
+            }
+          }
+        } catch (_e) { /* live preview store not loaded yet */ }
+
         // Feed model metrics to performance dashboard store
         if (data.model_metrics) {
           try {
