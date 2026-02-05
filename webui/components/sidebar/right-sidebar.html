@@ -28,7 +28,7 @@
           </button>
         </div>
 
-        <!-- ══════════════ UNIFIED DATA SCOPE ══════════════ -->
+        <!-- UNIFIED DATA SCOPE -->
         <div x-data="{
           settings: {},
           status: null,
@@ -47,47 +47,71 @@
             if (role === 'embed') return (t.messages_per_min || 0) > 3;
             return false;
           },
-          hasModel(v) { return v && v !== 'Not set' && v !== ''; }
+          hasModel(v) { return v && v !== 'Not set' && v !== ''; },
+
+          async loadSettings() {
+            const fn = globalThis.fetchApi || globalThis.fetch;
+            try {
+              const r = await fn('/settings_get', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(null)
+              });
+              this.backendOk = r.ok;
+              if (r.ok) {
+                const d = await r.json();
+                this.settings = d.settings || d || {};
+              }
+            } catch(e) {
+              this.backendOk = false;
+            }
+          },
+
+          async loadStatus() {
+            const fn = globalThis.fetchApi || globalThis.fetch;
+            try {
+              const r = await fn('/api/cli/status', {
+                method: 'GET', credentials: 'same-origin'
+              });
+              if (r.ok) {
+                this.status = await r.json();
+              }
+            } catch(e) {}
+          },
+
+          async checkOllama() {
+            const fn = globalThis.fetchApi || globalThis.fetch;
+            try {
+              const r = await fn('/api/cli/ollama/status', {
+                method: 'GET', credentials: 'same-origin'
+              });
+              const d = await r.json();
+              this.ollamaOk = d.ok;
+              this.ollamaCount = d.count || 0;
+            } catch(e) {
+              this.ollamaOk = false;
+              this.ollamaCount = 0;
+            }
+          },
+
+          handleModelChange(changes) {
+            this.loadSettings();
+            this.changedModels = Object.keys(changes || {})
+              .filter(k => k.includes('_name'))
+              .map(k => k.replace('_model_name', ''));
+            setTimeout(() => { this.changedModels = []; }, 4000);
+          }
         }" x-init="
-          /* ── Settings loader (needs CSRF via fetchApi) ── */
-          const _api = globalThis.fetchApi || globalThis.fetch;
-          let loadSettings = () => _api('/settings_get', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'same-origin',
-            body: JSON.stringify(null)
-          }).then(r => { backendOk = r.ok; return r.json(); })
-            .then(d => { settings = d.settings || d || {}; })
-            .catch(() => { backendOk = false; });
-
-          /* ── CLI status loader ── */
-          let loadStatus = () => _api('/api/cli/status', {
-            method: 'GET', credentials: 'same-origin'
-          }).then(r => r.ok ? r.json() : null).then(d => { if (d) status = d; }).catch(() => {});
-
-          /* ── Ollama checker (proxied through backend to avoid CORS) ── */
-          let checkOllama = () => _api('/api/cli/ollama/status', {
-            method: 'GET', credentials: 'same-origin'
-          }).then(r => r.json())
-            .then(d => { ollamaOk = d.ok; ollamaCount = d.count || 0; })
-            .catch(() => { ollamaOk = false; ollamaCount = 0; });
-
           loadSettings(); loadStatus(); checkOllama();
-          setInterval(loadSettings, 10000);
-          setInterval(loadStatus, 5000);
-          setInterval(checkOllama, 15000);
+          setInterval(() => loadSettings(), 10000);
+          setInterval(() => loadStatus(), 5000);
+          setInterval(() => checkOllama(), 15000);
 
           document.addEventListener('model-selector-changed', () => loadSettings());
           document.addEventListener('settings-updated', () => loadSettings());
-          document.addEventListener('model-auto-changed', (e) => {
-            loadSettings();
-            changedModels = Object.keys(e.detail.changes || {})
-              .filter(k => k.includes('_name'))
-              .map(k => k.replace('_model_name', ''));
-            setTimeout(() => changedModels = [], 4000);
-          });
+          document.addEventListener('model-auto-changed', (e) => handleModelChange(e.detail.changes));
 
-          /* Track agent busy from loading bar */
           const obs = new MutationObserver(() => {
             const b = document.getElementById('loading-bar-container');
             agentBusy = b ? b.classList.contains('active') : false;
@@ -97,19 +121,12 @@
             if (b) obs.observe(b, { attributes: true, attributeFilter: ['class'] });
           });
 
-          /* Socket.IO real-time model_change */
           if (window._fusionSocket) {
-            window._fusionSocket.on('model_change', (data) => {
-              loadSettings();
-              changedModels = Object.keys(data.changes || {})
-                .filter(k => k.includes('_name'))
-                .map(k => k.replace('_model_name', ''));
-              setTimeout(() => changedModels = [], 4000);
-            });
+            window._fusionSocket.on('model_change', (data) => handleModelChange(data.changes));
           }
         ">
 
-          <!-- ── Active Models ── -->
+          <!-- Active Models -->
           <div class="right-sidebar-section">
             <div class="section-title">
               <span class="material-symbols-outlined">smart_toy</span>
@@ -182,7 +199,7 @@
             </div>
           </div>
 
-          <!-- ── System Status ── -->
+          <!-- System Status -->
           <div class="right-sidebar-section">
             <div class="section-title">
               <span class="material-symbols-outlined">monitoring</span>
@@ -203,7 +220,7 @@
               </div>
               <div class="status-row">
                 <span class="status-dot" :class="status && status.active_agents > 0 ? 'dot-pulse' : 'dot-dim'"></span>
-                <span class="status-label" x-text="'Active Agents: ' + (status ? status.active_agents : 0)"></span>
+                <span class="status-label" x-text="'Active Agents: ' + (status ? (status.active_agents || 0) : 0)"></span>
               </div>
               <div class="status-row">
                 <span class="status-dot" :class="status && status.provider_stats && status.provider_stats.available_providers > 0 ? 'dot-on' : 'dot-err'"></span>
@@ -224,7 +241,7 @@
             </div>
           </div>
 
-          <!-- ── Performance ── -->
+          <!-- Performance -->
           <div class="right-sidebar-section" x-show="status && status.provider_stats">
             <div class="section-title">
               <span class="material-symbols-outlined">speed</span>
@@ -253,7 +270,7 @@
 
         </div><!-- end unified x-data -->
 
-        <!-- ── Quick Actions ── -->
+        <!-- Quick Actions -->
         <div class="right-sidebar-section">
           <div class="section-title">
             <span class="material-symbols-outlined">bolt</span>
@@ -292,10 +309,7 @@
   </div>
 
   <style>
-    /* ═══════════════════════════════════════════════
-       RIGHT SIDEBAR — Fusion Swarms
-       All text 0.85 rem, left-aligned, unified
-       ═══════════════════════════════════════════════ */
+    /* RIGHT SIDEBAR — Fusion Swarms */
 
     #right-sidebar {
       background: #000;
@@ -320,7 +334,6 @@
       margin-right: -280px; width: 0; min-width: 0; padding: 0; overflow: hidden;
     }
 
-    /* ── Header ── */
     .right-sidebar-header {
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: var(--spacing-md);
@@ -336,7 +349,6 @@
     .close-btn:hover { opacity: 1; background: var(--color-background-hover); }
     .close-btn .material-symbols-outlined { font-size: 20px; color: var(--color-text); }
 
-    /* ── Section ── */
     .right-sidebar-section { margin-bottom: var(--spacing-lg); }
     .section-title {
       display: flex; align-items: center; gap: 6px;
@@ -346,7 +358,7 @@
     }
     .section-title .material-symbols-outlined { font-size: 16px; }
 
-    /* ═══════ MODEL ROWS ═══════ */
+    /* MODEL ROWS */
     .model-list { display: flex; flex-direction: column; gap: 6px; }
 
     .model-row {
@@ -408,7 +420,7 @@
     }
     .model-row.clickable:hover .edit-icon { opacity: .7; }
 
-    /* ═══════ USAGE DOTS ═══════ */
+    /* USAGE DOTS */
     .usage-dot {
       width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
       transition: all .3s ease;
@@ -429,7 +441,7 @@
       50%     { transform: scale(1.3); box-shadow: 0 0 14px #0f0, 0 0 28px rgba(0,255,0,.55); }
     }
 
-    /* ═══════ FLASH GREEN (auto-switch) ═══════ */
+    /* FLASH GREEN (auto-switch) */
     @keyframes flash-green {
       0%   { border-color: #0f0; box-shadow: 0 0 12px #0f0; }
       50%  { border-color: #0f0; box-shadow: 0 0 24px #0f0, 0 0 48px rgba(0,255,0,.3); }
@@ -441,7 +453,7 @@
     }
     @keyframes pulse-green { from { opacity:.7; } to { opacity:1; } }
 
-    /* ═══════ STATUS ROWS ═══════ */
+    /* STATUS ROWS */
     .status-list { display: flex; flex-direction: column; gap: 5px; }
 
     .status-row {
@@ -468,7 +480,7 @@
       animation: dot-pulse 1.4s ease-in-out infinite;
     }
 
-    /* ═══════ PERF GRID ═══════ */
+    /* PERF GRID */
     .perf-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     }
@@ -490,7 +502,7 @@
       color: var(--color-text-muted); margin-top: 2px;
     }
 
-    /* ═══════ QUICK ACTIONS ═══════ */
+    /* QUICK ACTIONS */
     .actions-col { display: flex; flex-direction: column; gap: 6px; }
     .quick-action-btn {
       display: flex; align-items: center; gap: 8px;
@@ -508,7 +520,7 @@
     .quick-action-btn .material-symbols-outlined { font-size: 18px; opacity: .8; }
     .quick-action-btn.full-width { width: 100%; }
 
-    /* ═══════ FALLBACK ═══════ */
+    /* FALLBACK */
     .fallback-box {
       display: flex; flex-direction: column; gap: 4px;
       padding: 10px; background: var(--color-input); border-radius: 6px;
@@ -517,10 +529,8 @@
     .fallback-on { font-size: .85rem; font-weight: 500; color: #00c340; }
     .fallback-box small { font-size: .75rem; color: var(--color-text-muted); }
 
-    /* Light mode */
     .light-mode #right-sidebar { box-shadow: -1px 0 10px rgba(0,0,0,.1); }
 
-    /* Responsive */
     @media (max-width: 1024px) {
       #right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; z-index: 1003; }
     }
