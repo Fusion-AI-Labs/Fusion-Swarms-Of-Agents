@@ -37,6 +37,8 @@
           backendOk: false,
           ollamaOk: false,
           ollamaCount: 0,
+          agentsList: [],
+          agentsTotal: 0,
 
           isActive(role) {
             if (role === 'chat') return this.agentBusy;
@@ -101,12 +103,36 @@
               .filter(k => k.includes('_name'))
               .map(k => k.replace('_model_name', ''));
             setTimeout(() => { this.changedModels = []; }, 4000);
+          },
+
+          async loadAgents() {
+            const fn = globalThis.fetchApi || globalThis.fetch;
+            try {
+              const r = await fn('/api/agents/list', { method: 'GET', credentials: 'same-origin' });
+              if (r.ok) {
+                const d = await r.json();
+                this.agentsList = d.agents || [];
+                this.agentsTotal = d.total || 0;
+              }
+            } catch(e) {
+              this.agentsList = [];
+              this.agentsTotal = 0;
+            }
+          },
+
+          agentAge(seconds) {
+            if (!seconds && seconds !== 0) return '';
+            if (seconds < 60) return seconds + 's ago';
+            if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+            return Math.floor(seconds / 86400) + 'd ago';
           }
         }" x-init="
-          loadSettings(); loadStatus(); checkOllama();
+          loadSettings(); loadStatus(); checkOllama(); loadAgents();
           setInterval(() => loadSettings(), 10000);
           setInterval(() => loadStatus(), 5000);
           setInterval(() => checkOllama(), 15000);
+          setInterval(() => loadAgents(), 5000);
 
           document.addEventListener('model-selector-changed', () => loadSettings());
           document.addEventListener('settings-updated', () => loadSettings());
@@ -200,6 +226,64 @@
             </div>
           </div>
 
+          <!-- Live Agents -->
+          <div class="right-sidebar-section">
+            <div class="section-title">
+              <span class="material-symbols-outlined">groups</span>
+              Agents
+              <span class="agent-count-badge" x-text="agentsTotal" x-show="agentsTotal > 0"></span>
+            </div>
+            <div class="agents-list">
+              <template x-if="agentsList.length === 0">
+                <div class="agent-empty">No agents active</div>
+              </template>
+              <template x-for="ag in agentsList" :key="ag.id">
+                <div class="agent-card" :class="{ 'agent-busy': ag.busy, 'agent-paused': ag.paused }">
+                  <div class="agent-card-header">
+                    <span class="usage-dot" :class="ag.busy ? 'dot-live' : (ag.paused ? 'dot-off' : 'dot-idle')"></span>
+                    <span class="agent-card-name" :class="ag.busy ? 'name-live' : 'name-idle'" x-text="ag.agent_name"></span>
+                    <span class="agent-status-tag" :class="ag.busy ? 'tag-busy' : (ag.paused ? 'tag-paused' : 'tag-idle')"
+                      x-text="ag.busy ? 'BUSY' : (ag.paused ? 'PAUSED' : 'IDLE')"></span>
+                  </div>
+                  <div class="agent-card-details">
+                    <div class="agent-detail-row">
+                      <span class="agent-detail-label">Model</span>
+                      <span class="agent-detail-value" :class="ag.chat_model ? 'name-idle' : ''" x-text="ag.chat_model || 'none'"></span>
+                    </div>
+                    <div class="agent-detail-row">
+                      <span class="agent-detail-label">Provider</span>
+                      <span class="prov-tag" x-text="ag.chat_provider || 'none'" style="font-size:.55rem"></span>
+                    </div>
+                    <div class="agent-detail-row" x-show="ag.subordinates > 0">
+                      <span class="agent-detail-label">Subs</span>
+                      <span class="agent-detail-value" x-text="ag.subordinates"></span>
+                    </div>
+                    <div class="agent-detail-row">
+                      <span class="agent-detail-label">Activity</span>
+                      <span class="agent-detail-value" x-text="agentAge(ag.last_message_age)"></span>
+                    </div>
+                    <div class="agent-detail-row">
+                      <span class="agent-detail-label">Messages</span>
+                      <span class="agent-detail-value" x-text="ag.log_length"></span>
+                    </div>
+                  </div>
+                  <!-- Sub-agent chain -->
+                  <template x-if="ag.agent_chain && ag.agent_chain.length > 1">
+                    <div class="agent-chain">
+                      <template x-for="(name, i) in ag.agent_chain" :key="i">
+                        <span class="chain-node">
+                          <span class="chain-dot" :class="i === ag.agent_chain.length - 1 && ag.busy ? 'dot-live' : 'dot-idle'"></span>
+                          <span class="chain-name" x-text="name"></span>
+                          <span class="chain-arrow" x-show="i < ag.agent_chain.length - 1">&rarr;</span>
+                        </span>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </div>
+
           <!-- System Status -->
           <div class="right-sidebar-section">
             <div class="section-title">
@@ -220,14 +304,18 @@
                 <span class="status-label">RTX 4090 GPU</span>
               </div>
               <div class="status-row">
-                <span class="status-dot" :class="status && status.active_agents > 0 ? 'dot-pulse' : 'dot-dim'"></span>
-                <span class="status-label" x-text="'Active Agents: ' + (status ? (status.active_agents || 0) : 0)"></span>
+                <span class="status-dot" :class="agentsTotal > 0 ? 'dot-pulse' : 'dot-dim'"></span>
+                <span class="status-label" x-text="'Active Agents: ' + agentsTotal"></span>
               </div>
               <div class="status-row">
-                <span class="status-dot" :class="status && status.provider_stats && status.provider_stats.available_providers > 0 ? 'dot-on' : 'dot-err'"></span>
+                <span class="status-dot" :class="agentsList.some(a => a.busy) ? 'dot-pulse' : (agentsTotal > 0 ? 'dot-on' : 'dot-dim')"></span>
+                <span class="status-label" x-text="agentsList.filter(a => a.busy).length + ' busy / ' + agentsTotal + ' total'"></span>
+              </div>
+              <div class="status-row">
+                <span class="status-dot" :class="(status && status.provider_stats && status.provider_stats.available_providers > 0) ? 'dot-on' : (backendOk ? 'dot-dim' : 'dot-err')"></span>
                 <span class="status-label" x-text="status && status.provider_stats
                   ? status.provider_stats.available_providers + ' / ' + status.provider_stats.total_providers + ' Providers'
-                  : 'Checking providers...'"></span>
+                  : (backendOk ? 'CLI Monitor inactive' : 'Checking providers...')"></span>
               </div>
               <div class="status-row">
                 <span class="status-dot" :class="status && status.traffic_stats && status.traffic_stats.messages_per_min > 0 ? 'dot-pulse' : 'dot-dim'"></span>
@@ -467,6 +555,100 @@
       border-color: #0f0;
     }
     @keyframes pulse-green { from { opacity:.7; } to { opacity:1; } }
+
+    /* AGENTS PANEL */
+    .agents-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .agent-empty {
+      font-size: .8rem; color: var(--color-text-muted); padding: 8px;
+      text-align: center; font-style: italic;
+    }
+
+    .agent-count-badge {
+      font-size: .6rem; font-weight: 700;
+      background: rgba(0,255,0,.2); color: #0f0;
+      padding: 1px 5px; border-radius: 8px;
+      margin-left: auto;
+    }
+
+    .agent-card {
+      padding: 8px 10px;
+      background: var(--color-input);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      transition: all .3s ease;
+    }
+    .agent-card.agent-busy {
+      border-color: #00c340;
+      box-shadow: 0 0 8px rgba(0,195,64,.25);
+    }
+    .agent-card.agent-paused {
+      opacity: .6;
+    }
+
+    .agent-card-header {
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .agent-card-name {
+      font-size: .8rem; font-weight: 600;
+      font-family: var(--font-family-code);
+      flex: 1; overflow: hidden;
+      white-space: nowrap; text-overflow: ellipsis;
+      transition: color .3s ease, text-shadow .3s ease;
+    }
+
+    .agent-status-tag {
+      font-size: .5rem; font-weight: 700; letter-spacing: .06em;
+      padding: 1px 5px; border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .agent-status-tag.tag-busy {
+      background: rgba(0,255,0,.2); color: #0f0;
+      animation: pulse-green 1s ease-in-out infinite alternate;
+    }
+    .agent-status-tag.tag-idle {
+      background: rgba(255,255,255,.06); color: var(--color-text-muted);
+    }
+    .agent-status-tag.tag-paused {
+      background: rgba(255,165,0,.15); color: #f5a623;
+    }
+
+    .agent-card-details {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px 8px; margin-top: 5px;
+    }
+
+    .agent-detail-row {
+      display: flex; align-items: center; gap: 4px;
+    }
+    .agent-detail-label {
+      font-size: .6rem; color: var(--color-text-muted);
+      text-transform: uppercase; letter-spacing: .03em;
+      min-width: 42px;
+    }
+    .agent-detail-value {
+      font-size: .7rem; font-family: var(--font-family-code);
+      color: var(--color-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .agent-chain {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 2px; margin-top: 5px;
+      padding-top: 4px; border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .chain-node {
+      display: flex; align-items: center; gap: 2px;
+      font-size: .6rem; color: var(--color-text-muted);
+    }
+    .chain-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+    }
+    .chain-dot.dot-live { background: #0f0; box-shadow: 0 0 4px #0f0; }
+    .chain-dot.dot-idle { background: #00c340; }
+    .chain-name { font-family: var(--font-family-code); }
+    .chain-arrow { color: #555; margin: 0 1px; }
 
     /* STATUS ROWS */
     .status-list { display: flex; flex-direction: column; gap: 5px; }
