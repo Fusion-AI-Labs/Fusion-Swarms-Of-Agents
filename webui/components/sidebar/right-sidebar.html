@@ -65,9 +65,13 @@
               if (r.ok) {
                 const d = await r.json();
                 this.settings = d.settings || d || {};
+                console.log('[Sidebar] Settings loaded:', this.settings.chat_model_name, '/', this.settings.chat_model_provider);
+              } else {
+                console.warn('[Sidebar] Settings fetch failed:', r.status);
               }
             } catch(e) {
               this.backendOk = false;
+              console.error('[Sidebar] Settings error:', e.message);
             }
           },
 
@@ -79,8 +83,13 @@
               });
               if (r.ok) {
                 this.status = await r.json();
+                console.log('[Sidebar] CLI status:', this.status.running ? 'RUNNING' : 'stopped');
+              } else {
+                console.warn('[Sidebar] CLI status:', r.status, '(route may not be registered yet)');
               }
-            } catch(e) {}
+            } catch(e) {
+              console.error('[Sidebar] CLI status error:', e.message);
+            }
           },
 
           async checkOllama() {
@@ -89,16 +98,24 @@
               const r = await fn('/api/cli/ollama/status', {
                 method: 'GET', credentials: 'same-origin'
               });
-              const d = await r.json();
-              this.ollamaOk = d.ok;
-              this.ollamaCount = d.count || 0;
+              if (r.ok) {
+                const d = await r.json();
+                this.ollamaOk = d.ok;
+                this.ollamaCount = d.count || 0;
+                console.log('[Sidebar] Ollama:', d.ok ? d.count + ' models' : 'offline');
+              } else {
+                this.ollamaOk = false;
+                console.warn('[Sidebar] Ollama status:', r.status);
+              }
             } catch(e) {
               this.ollamaOk = false;
               this.ollamaCount = 0;
+              console.error('[Sidebar] Ollama error:', e.message);
             }
           },
 
           handleModelChange(changes) {
+            console.log('[Sidebar] Model auto-change detected:', changes);
             this.loadSettings();
             this.changedModels = Object.keys(changes || {})
               .filter(k => k.includes('_name'))
@@ -114,10 +131,14 @@
                 const d = await r.json();
                 this.agentsList = d.agents || [];
                 this.agentsTotal = d.total || 0;
+                console.log('[Sidebar] Agents:', this.agentsTotal, 'total,', this.agentsList.filter(a => a.busy).length, 'busy');
+              } else {
+                console.warn('[Sidebar] Agents list:', r.status, '(need server restart to register /api/agents/list)');
               }
             } catch(e) {
               this.agentsList = [];
               this.agentsTotal = 0;
+              console.error('[Sidebar] Agents error:', e.message);
             }
           },
 
@@ -133,10 +154,20 @@
             const fn = globalThis.fetchApi || globalThis.fetch;
             try {
               const r = await fn('/api/gpu/status', { method: 'GET', credentials: 'same-origin' });
-              if (r.ok) { this.gpu = await r.json(); }
-            } catch(e) { this.gpu = null; }
+              if (r.ok) {
+                this.gpu = await r.json();
+                console.log('[Sidebar] GPU:', this.gpu.temp_c + '°C', Math.round(this.gpu.vram_used_mb) + '/' + Math.round(this.gpu.vram_total_mb) + 'MB', this.gpu.gpu_util_pct + '%');
+              } else {
+                console.warn('[Sidebar] GPU status:', r.status, '(need server restart to register /api/gpu/status)');
+              }
+            } catch(e) {
+              this.gpu = null;
+              console.error('[Sidebar] GPU error:', e.message);
+            }
           }
         }" x-init="
+          console.log('[Sidebar] Initializing right-sidebar data scope...');
+          console.log('[Sidebar] fetchApi available:', !!globalThis.fetchApi);
           loadSettings(); loadStatus(); checkOllama(); loadAgents(); loadGpu();
           setInterval(() => loadSettings(), 10000);
           setInterval(() => loadStatus(), 5000);
