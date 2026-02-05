@@ -22,7 +22,7 @@ class AutoModelSelector(Extension):
         if self.agent.number != 0:
             return
 
-        counter = self.agent.get_data("_auto_model_counter", 0)
+        counter = self.agent.get_data("_auto_model_counter") or 0
         self.agent.set_data("_auto_model_counter", counter + 1)
 
         cfg = settings.get_settings()
