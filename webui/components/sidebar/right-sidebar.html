@@ -112,9 +112,10 @@
           document.addEventListener('settings-updated', () => loadSettings());
           document.addEventListener('model-auto-changed', (e) => handleModelChange(e.detail.changes));
 
+          const self = this;
           const obs = new MutationObserver(() => {
             const b = document.getElementById('loading-bar-container');
-            agentBusy = b ? b.classList.contains('active') : false;
+            self.agentBusy = b ? b.classList.contains('active') : false;
           });
           $nextTick(() => {
             const b = document.getElementById('loading-bar-container');
@@ -139,7 +140,7 @@
                 @click="$store.modelSelectorStore.openSync('chat', settings.chat_model_name); openModal('modals/model-selector/model-selector.html')">
                 <span class="usage-dot" :class="isActive('chat') ? 'dot-live' : (hasModel(settings.chat_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" x-text="settings.chat_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="isActive('chat') ? 'name-live' : (hasModel(settings.chat_model_name) ? 'name-idle' : '')" x-text="settings.chat_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">CHAT</span>
                     <span class="prov-tag" x-text="settings.chat_model_provider" x-show="settings.chat_model_provider"></span>
@@ -155,7 +156,7 @@
                 @click="$store.modelSelectorStore.openSync('utility', settings.util_model_name); openModal('modals/model-selector/model-selector.html')">
                 <span class="usage-dot" :class="isActive('util') ? 'dot-live' : (hasModel(settings.util_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" x-text="settings.util_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="isActive('util') ? 'name-live' : (hasModel(settings.util_model_name) ? 'name-idle' : '')" x-text="settings.util_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">UTIL</span>
                     <span class="prov-tag" x-text="settings.util_model_provider" x-show="settings.util_model_provider"></span>
@@ -171,7 +172,7 @@
                 @click="$store.modelSelectorStore.openSync('browser', settings.browser_model_name); openModal('modals/model-selector/model-selector.html')">
                 <span class="usage-dot" :class="isActive('browser') ? 'dot-live' : (hasModel(settings.browser_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" x-text="settings.browser_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="isActive('browser') ? 'name-live' : (hasModel(settings.browser_model_name) ? 'name-idle' : '')" x-text="settings.browser_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">BROWSER</span>
                     <span class="prov-tag" x-text="settings.browser_model_provider" x-show="settings.browser_model_provider"></span>
@@ -187,7 +188,7 @@
                 @click="$store.modelSelectorStore.openSync('embedding', settings.embed_model_name); openModal('modals/model-selector/model-selector.html')">
                 <span class="usage-dot" :class="isActive('embed') ? 'dot-live' : (hasModel(settings.embed_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" x-text="settings.embed_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="isActive('embed') ? 'name-live' : (hasModel(settings.embed_model_name) ? 'name-idle' : '')" x-text="settings.embed_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">EMBED</span>
                     <span class="prov-tag" x-text="settings.embed_model_provider" x-show="settings.embed_model_provider"></span>
@@ -388,6 +389,20 @@
       color: var(--color-text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       line-height: 1.3;
+      transition: color .3s ease, text-shadow .3s ease;
+    }
+    .model-name.name-live {
+      color: #0f0;
+      text-shadow: 0 0 8px rgba(0,255,0,.6), 0 0 16px rgba(0,255,0,.3);
+      animation: name-pulse 1.1s ease-in-out infinite;
+    }
+    .model-name.name-idle {
+      color: #00c340;
+      text-shadow: 0 0 4px rgba(0,195,64,.3);
+    }
+    @keyframes name-pulse {
+      0%,100% { color: #0f0; text-shadow: 0 0 6px rgba(0,255,0,.5), 0 0 12px rgba(0,255,0,.2); }
+      50%     { color: #5f5; text-shadow: 0 0 14px rgba(0,255,0,.8), 0 0 28px rgba(0,255,0,.4); }
     }
 
     .model-meta {
