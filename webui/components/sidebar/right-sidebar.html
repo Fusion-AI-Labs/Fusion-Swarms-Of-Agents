@@ -49,21 +49,27 @@
           },
           hasModel(v) { return v && v !== 'Not set' && v !== ''; }
         }" x-init="
-          /* ── Settings loader ── */
-          let loadSettings = () => fetch('/settings_get', {
-            headers: { 'Origin': window.location.origin }
+          /* ── Settings loader (needs CSRF via fetchApi) ── */
+          const _api = globalThis.fetchApi || globalThis.fetch;
+          let loadSettings = () => _api('/settings_get', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(null)
           }).then(r => { backendOk = r.ok; return r.json(); })
-            .then(d => settings = d.settings || {})
+            .then(d => { settings = d.settings || d || {}; })
             .catch(() => { backendOk = false; });
 
           /* ── CLI status loader ── */
-          let loadStatus = () => fetch('/api/cli/status')
-            .then(r => r.json()).then(d => status = d).catch(() => {});
+          let loadStatus = () => _api('/api/cli/status', {
+            method: 'GET', credentials: 'same-origin'
+          }).then(r => r.ok ? r.json() : null).then(d => { if (d) status = d; }).catch(() => {});
 
-          /* ── Ollama checker ── */
-          let checkOllama = () => fetch('http://localhost:11434/api/tags')
-            .then(r => r.json())
-            .then(d => { ollamaOk = true; ollamaCount = (d.models || []).length; })
+          /* ── Ollama checker (proxied through backend to avoid CORS) ── */
+          let checkOllama = () => _api('/api/cli/ollama/status', {
+            method: 'GET', credentials: 'same-origin'
+          }).then(r => r.json())
+            .then(d => { ollamaOk = d.ok; ollamaCount = d.count || 0; })
             .catch(() => { ollamaOk = false; ollamaCount = 0; });
 
           loadSettings(); loadStatus(); checkOllama();

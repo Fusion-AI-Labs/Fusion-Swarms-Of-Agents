@@ -223,6 +223,19 @@ def register_cli_monitor_routes(app: Flask):
             return jsonify({"chain": ranker.get_fallback_chain(task_type)})
         return jsonify({"chain": daemon.ranker.get_fallback_chain(task_type)})
 
+    @app.route("/api/cli/ollama/status", methods=["GET"])
+    def cli_ollama_status():
+        """Proxy Ollama status for sidebar (avoids CORS)."""
+        import urllib.request
+        try:
+            host = request.args.get("host", "http://localhost:11434")
+            r = urllib.request.urlopen(f"{host}/api/tags", timeout=3)
+            data = json.loads(r.read())
+            models = data.get("models", [])
+            return jsonify({"ok": True, "count": len(models), "models": [m["name"] for m in models]})
+        except Exception:
+            return jsonify({"ok": False, "count": 0, "models": []})
+
     # ── Anti-Gaming / Collusion Detection endpoints ────────────
 
     @app.route("/api/cli/anti-gaming/status", methods=["GET"])
