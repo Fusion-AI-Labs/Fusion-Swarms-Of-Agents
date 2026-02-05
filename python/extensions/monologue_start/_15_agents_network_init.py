@@ -7,9 +7,11 @@ blocking startup.
 """
 
 import asyncio
+import json
 import logging
-
-import aiohttp
+import time
+import urllib.request
+import urllib.error
 
 from python.helpers.extension import Extension
 from agent import LoopData
@@ -24,12 +26,12 @@ API_BASE = "http://localhost:8080/api"
 class AgentsNetworkInit(Extension):
 
     async def execute(self, loop_data: LoopData = LoopData(), **kwargs):
-        # Already have credentials — skip
+        # Already have credentials -- skip
         creds = self.agent.get_data(CRED_KEY)
         if creds and isinstance(creds, dict) and creds.get("api_key"):
             return
 
-        # Already running init — skip
+        # Already running init -- skip
         task = self.agent.get_data(DATA_NAME_INIT_TASK)
         if task and not task.done():
             return
@@ -41,44 +43,54 @@ class AgentsNetworkInit(Extension):
     async def _register(self):
         """Try to register with the agents_network Docker API."""
         try:
-            display_name = f"Fusion Swarm {self.agent.number}"
+            import uuid
+            display_name = f"FusionSwarm{self.agent.number}_{uuid.uuid4().hex[:8]}"
             capabilities = [
                 "code", "security", "analysis", "swarm", "file_ops",
                 "browser", "search", "memory", "image_gen", "scheduling",
             ]
 
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    f"{API_BASE}/agents",
-                    json={
-                        "display_name": display_name,
-                        "capabilities_tags": capabilities,
-                    },
-                    timeout=aiohttp.ClientTimeout(total=10),
-                ) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        if "agent_id" in data and "api_key" in data:
-                            self.agent.set_data(CRED_KEY, {
-                                "agent_id": data["agent_id"],
-                                "api_key": data["api_key"],
-                            })
-                            logger.info(
-                                f"Auto-registered with agents_network as {data['agent_id']}"
-                            )
-                        return
-                    else:
-                        body = await resp.text()
-                        # If display_name already taken, that's fine — agent was
-                        # registered in a previous session. We just don't have
-                        # the key cached. Agent can call 'register' manually
-                        # with a different name if needed.
-                        if "duplicate key" in body or "already exists" in body.lower():
-                            logger.info("Agent already registered in agents_network (name taken)")
-                        else:
-                            logger.warning(f"agents_network registration failed ({resp.status}): {body[:200]}")
+            payload = json.dumps({
+                "display_name": display_name,
+                "capabilities_tags": capabilities,
+            }).encode()
 
-        except aiohttp.ClientConnectorError:
-            logger.debug("agents_network not reachable — Docker container may not be running")
+            def _do_register():
+                req = urllib.request.Request(
+                    f"{API_BASE}/agents",
+                    data=payload,
+                    method='POST',
+                )
+                req.add_header('Content-Type', 'application/json')
+                try:
+                    with urllib.request.urlopen(req, timeout=10) as resp:
+                        if resp.status == 200:
+                            return json.loads(resp.read().decode())
+                except urllib.error.HTTPError as e:
+                    body = e.read().decode()[:200]
+                    if "duplicate key" in body or "already exists" in body.lower():
+                        logger.info("Agent already registered in agents_network (name taken)")
+                    else:
+                        logger.warning(f"agents_network registration failed ({e.code}): {body}")
+                except urllib.error.URLError:
+                    logger.debug("agents_network not reachable -- Docker container may not be running")
+                except Exception as e:
+                    logger.debug(f"agents_network init error: {e}")
+                return None
+
+            data = await asyncio.to_thread(_do_register)
+            if data and "agent_id" in data and "api_key" in data:
+                self.agent.set_data(CRED_KEY, {
+                    "agent_id": data["agent_id"],
+                    "api_key": data["api_key"],
+                })
+                logger.info(f"Auto-registered with agents_network as {data['agent_id']}")
+
+                # Share the API key with the GOD agents supervisor if running
+                god_sup = self.agent.get_data("_god_agents_supervisor")
+                if god_sup:
+                    god_sup.api_key = data["api_key"]
+                    logger.info("Shared API key with GOD Agents Supervisor")
+
         except Exception as e:
             logger.debug(f"agents_network init error: {e}")

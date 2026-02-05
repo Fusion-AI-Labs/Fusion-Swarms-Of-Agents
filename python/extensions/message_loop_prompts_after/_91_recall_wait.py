@@ -1,3 +1,4 @@
+import asyncio
 from python.helpers.extension import Extension
 from agent import LoopData
 from python.extensions.message_loop_prompts_after._50_recall_memories import DATA_NAME_TASK as DATA_NAME_TASK_MEMORIES, DATA_NAME_ITER as DATA_NAME_ITER_MEMORIES
@@ -13,16 +14,20 @@ class RecallWait(Extension):
         iter = self.agent.get_data(DATA_NAME_ITER_MEMORIES) or 0
 
         if task and not task.done():
+            # On iteration 0, wait up to 5s so the first response has knowledge
+            if loop_data.iteration == 0:
+                try:
+                    await asyncio.wait_for(asyncio.shield(task), timeout=5.0)
+                except asyncio.TimeoutError:
+                    pass  # Still not ready — fall through to delay message
 
-            # if memory recall is set to delayed mode, do not await on the iteration it was called
-            if set["memory_recall_delayed"]:
-                if iter == loop_data.iteration:
-                    # insert info about delayed memory to extras
-                    delay_text = self.agent.read_prompt("memory.recall_delay_msg.md")
-                    loop_data.extras_temporary["memory_recall_delayed"] = delay_text
-                    return
-            
-            # otherwise await the task
+            if not task.done():
+                delay_text = self.agent.read_prompt("memory.recall_delay_msg.md")
+                loop_data.extras_temporary["memory_recall_delayed"] = delay_text
+                return
+
+        if task and task.done():
+            # Propagate any exception from the completed task
             await task
 
         # task = self.agent.get_data(DATA_NAME_TASK_SOLUTIONS)

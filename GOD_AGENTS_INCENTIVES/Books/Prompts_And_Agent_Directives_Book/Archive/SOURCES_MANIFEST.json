@@ -1,0 +1,837 @@
+{
+  "generated_at": "2026-02-04T15:31:52.506297",
+  "items": [
+    {
+      "source_path": "prompts/agent.context.extras.md",
+      "archived_path": "Archive/prompts/agent.context.extras.md",
+      "sha256": "3cfc686de63078d5554fb480adeeb61f273d8bdf08035d09c66f988ba10c9754",
+      "bytes": 19,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.extras.agent_info.md",
+      "archived_path": "Archive/prompts/agent.extras.agent_info.md",
+      "sha256": "41157efa82e6c8906ec5a50db1df490d6605851017d224e584a4e9966f296c01",
+      "bytes": 58,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.extras.project.file_structure.md",
+      "archived_path": "Archive/prompts/agent.extras.project.file_structure.md",
+      "sha256": "07a753704f2c35456f5a8a150705dbb8d0275b79db38991ef9423de871b7bd21",
+      "bytes": 201,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.behaviour.md",
+      "archived_path": "Archive/prompts/agent.system.behaviour.md",
+      "sha256": "5ebd283e08b54b7e0ab969f17ee93172a1db60f2030cbb6d7a3bcbe956be93cf",
+      "bytes": 32,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.behaviour_default.md",
+      "archived_path": "Archive/prompts/agent.system.behaviour_default.md",
+      "sha256": "36bdb69f5b3e45f9a077826571f2666d0ba18eb2c218411de74552bd7db6eef0",
+      "bytes": 73,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.datetime.md",
+      "archived_path": "Archive/prompts/agent.system.datetime.md",
+      "sha256": "ec4710a9d9c24a378558deae0f8d0686ee3ac74ed30cd5ad9651331bfe9d8dcc",
+      "bytes": 111,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.instruments.md",
+      "archived_path": "Archive/prompts/agent.system.instruments.md",
+      "sha256": "a564e15815ef4b193309b621093f6201cd4f69ebe668e98d8345eb7f8825a7ea",
+      "bytes": 127,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.main.communication_additions.md",
+      "archived_path": "Archive/prompts/agent.system.main.communication_additions.md",
+      "sha256": "cdbf869080968e41b26afa52c6a109d01bc92a55863b522852e55bd56cf1cab7",
+      "bytes": 1113,
+      "mtime": "2026-02-01T03:06:07.748708",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.main.environment.md",
+      "archived_path": "Archive/prompts/agent.system.main.environment.md",
+      "sha256": "12d0742d19190f911cbce0482515479785f2ebcd4b3ff6e174f3e5dea689f4ba",
+      "bytes": 2605,
+      "mtime": "2026-02-01T02:36:32.697027",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.main.md",
+      "archived_path": "Archive/prompts/agent.system.main.md",
+      "sha256": "e1b90f2d6341aed3d81c61e95b09b32f47801c353d23591840c160e0acfb9859",
+      "bytes": 274,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.main.role.md",
+      "archived_path": "Archive/prompts/agent.system.main.role.md",
+      "sha256": "d2279994649cbe5d72a0434e6a3377dfb9445a2dd60408f23af1e6ea9136b97a",
+      "bytes": 9244,
+      "mtime": "2026-02-01T02:36:32.697060",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.mcp_tools.md",
+      "archived_path": "Archive/prompts/agent.system.mcp_tools.md",
+      "sha256": "cc32a5b6d4ba25a0c4a5f29cf4e190ec69f7627912e50ad12ef03672193ba3cb",
+      "bytes": 10,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.memories.md",
+      "archived_path": "Archive/prompts/agent.system.memories.md",
+      "sha256": "f7581ca54dc95edd2cb86b059ff189384b294d0d99e741efd5414d9eb16ef426",
+      "bytes": 138,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.projects.active.md",
+      "archived_path": "Archive/prompts/agent.system.projects.active.md",
+      "sha256": "a9d25f3e55b8f9dcc52058a8cbd5f40aa796601e5d3f5dacdf6cf5536da8b07f",
+      "bytes": 365,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.projects.inactive.md",
+      "archived_path": "Archive/prompts/agent.system.projects.inactive.md",
+      "sha256": "ca024c288185406955fc3053fec6586da371a1436fdf3e6149b95c439bbeaf9b",
+      "bytes": 30,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.projects.main.md",
+      "archived_path": "Archive/prompts/agent.system.projects.main.md",
+      "sha256": "60a6dceb9b89a39fe6499c2460bfd72367c626a2b8a0518e570f211b7e5996ad",
+      "bytes": 276,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.secrets.md",
+      "archived_path": "Archive/prompts/agent.system.secrets.md",
+      "sha256": "807f6092caab51af7823057a157b43127082ef81007b38f29361507282d08fe7",
+      "bytes": 609,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.solutions.md",
+      "archived_path": "Archive/prompts/agent.system.solutions.md",
+      "sha256": "559693738641a0112c670fee3db9252b5bfb3ad35c1990a1daf450949859c3f8",
+      "bytes": 168,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.a2a_chat.md",
+      "archived_path": "Archive/prompts/agent.system.tool.a2a_chat.md",
+      "sha256": "30573c9b23c37e06ce2505f83ce272666b5d47ded6d57f90843bb1dcd023a4cf",
+      "bytes": 2442,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.behaviour.md",
+      "archived_path": "Archive/prompts/agent.system.tool.behaviour.md",
+      "sha256": "d59cf7ea823e720071127009c6c48cc5055c5c8db99007bbf76d982d103a2867",
+      "bytes": 347,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.browser.md",
+      "archived_path": "Archive/prompts/agent.system.tool.browser.md",
+      "sha256": "d2d1f9ec5dcb28cd1c72ebb9637940032e101389b6817d04468b8a2eef28788b",
+      "bytes": 960,
+      "mtime": "2026-02-01T03:06:04.062624",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.call_sub.md",
+      "archived_path": "Archive/prompts/agent.system.tool.call_sub.md",
+      "sha256": "76047af0d8a39e08fb4b456f27950e0e1e2af26f320f6517ce17a9a2d37f5929",
+      "bytes": 1097,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.code_exe.md",
+      "archived_path": "Archive/prompts/agent.system.tool.code_exe.md",
+      "sha256": "d4e1b5c298969c4dae3b9f83a582e09ab9d602bc24cd035d5ce90ae2d78bd533",
+      "bytes": 2131,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.document_query.md",
+      "archived_path": "Archive/prompts/agent.system.tool.document_query.md",
+      "sha256": "f9838259739b2d91e89e2009597691f3c6deb329579cfb6ca8bce108bbf36ee3",
+      "bytes": 1385,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.input.md",
+      "archived_path": "Archive/prompts/agent.system.tool.input.md",
+      "sha256": "6ed84ad8a01177d24b4cdcaee7d5033a1c4598ee0c159af642de1f0dfa28ed8d",
+      "bytes": 393,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.memory.md",
+      "archived_path": "Archive/prompts/agent.system.tool.memory.md",
+      "sha256": "1b9163b32097b1f4c9c7dcea21c4149af318ae0b3d64e5a1499c0aaa40ff23fd",
+      "bytes": 1844,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.notify_user.md",
+      "archived_path": "Archive/prompts/agent.system.tool.notify_user.md",
+      "sha256": "5aa49bfa79abfb4b18b6981e7d5056cac199acad09030d88736c68a6f00b6926",
+      "bytes": 1450,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.scheduler.md",
+      "archived_path": "Archive/prompts/agent.system.tool.scheduler.md",
+      "sha256": "7c39029a0665bcc0ba7e7d8e8aa021bea6ef7d2fb6aa05a5cb182ad38c07ec29",
+      "bytes": 11168,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.search_engine.md",
+      "archived_path": "Archive/prompts/agent.system.tool.search_engine.md",
+      "sha256": "623c1d15e54992baf54ca5322354a76a2d13f7bf58629d5f3fbac9a586fea0a9",
+      "bytes": 311,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.wait.md",
+      "archived_path": "Archive/prompts/agent.system.tool.wait.md",
+      "sha256": "44cd336adb659656b2e7e2ac9c81ba1c42dd57e125fd4a4b563b7020a000e8cc",
+      "bytes": 587,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tools.md",
+      "archived_path": "Archive/prompts/agent.system.tools.md",
+      "sha256": "343cf286717a2840e46c52581db5e5c9a4f6fb8359ac9d1b19e677dd016c5c99",
+      "bytes": 30,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tools_vision.md",
+      "archived_path": "Archive/prompts/agent.system.tools_vision.md",
+      "sha256": "b356931e6995df25454e2dfce7eabb80a6356255c74f180304ce83981256d27e",
+      "bytes": 442,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/behaviour.merge.msg.md",
+      "archived_path": "Archive/prompts/behaviour.merge.msg.md",
+      "sha256": "b24440bb024029a70e92d5458b4b2e7d4fcc9a597bb7c57e6c13be77925addf2",
+      "bytes": 66,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/behaviour.merge.sys.md",
+      "archived_path": "Archive/prompts/behaviour.merge.sys.md",
+      "sha256": "bd1f48b570fd2822b38bd621439160ee8e13779ffafc21c1c87e78a5fb470edc",
+      "bytes": 499,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/behaviour.search.sys.md",
+      "archived_path": "Archive/prompts/behaviour.search.sys.md",
+      "sha256": "2464f690d021b49237795cb079835ad207e9fa4100e2b082abf0da311b1431ab",
+      "bytes": 777,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/behaviour.updated.md",
+      "archived_path": "Archive/prompts/behaviour.updated.md",
+      "sha256": "2cc3a01ca90f1b40f9e125d8caa690938e677f7dc1eee28d056d0ee3a8ab8c83",
+      "bytes": 27,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/browser_agent.system.md",
+      "archived_path": "Archive/prompts/browser_agent.system.md",
+      "sha256": "dde3cfe27d1d5b753df3b1f5ed880d19f7b738808d00142e3783fefa1fff04c1",
+      "bytes": 1367,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.ai_response.md",
+      "archived_path": "Archive/prompts/fw.ai_response.md",
+      "sha256": "21e536caf6f2870857967c9a82beb9093b792433e6d1deef3661148f3e61785b",
+      "bytes": 11,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.bulk_summary.msg.md",
+      "archived_path": "Archive/prompts/fw.bulk_summary.msg.md",
+      "sha256": "02ff70a19752e9647acef588c391fcdd3e0de2e52ba889f9086a2c3a97ae70cf",
+      "bytes": 43,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.bulk_summary.sys.md",
+      "archived_path": "Archive/prompts/fw.bulk_summary.sys.md",
+      "sha256": "2e3649273929960acf84a75a6a4d20304fd234219aaa47442e17aabad14ae453",
+      "bytes": 455,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.info.md",
+      "archived_path": "Archive/prompts/fw.code.info.md",
+      "sha256": "86cb4510f6e254650e620035019d818c1683a62ab7be829f478c9719f41f270a",
+      "bytes": 19,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.max_time.md",
+      "archived_path": "Archive/prompts/fw.code.max_time.md",
+      "sha256": "4f6024b103fe51e4aa98c2d336dd0a53d467fa4527983a1da768a52b0f8fa047",
+      "bytes": 158,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.no_out_time.md",
+      "archived_path": "Archive/prompts/fw.code.no_out_time.md",
+      "sha256": "1cd77ca696d4cfc24339fd1593a4d5262a3d453b3b9fc0897ef042146a0573fc",
+      "bytes": 160,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.no_output.md",
+      "archived_path": "Archive/prompts/fw.code.no_output.md",
+      "sha256": "f3a7c967352c802ac7ecbdbf7a28e351edf7fc55af9c79a42c6e45058ff50db5",
+      "bytes": 77,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.pause_dialog.md",
+      "archived_path": "Archive/prompts/fw.code.pause_dialog.md",
+      "sha256": "d0ccd1b01ea8a38a6cc6bc13b368be83dce8474c531def8c7838b8448c682239",
+      "bytes": 243,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.pause_time.md",
+      "archived_path": "Archive/prompts/fw.code.pause_time.md",
+      "sha256": "4e30da8d732df1ffb9ce982e4c1fb931e990704fd76d81aaa192d85662e51635",
+      "bytes": 170,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.reset.md",
+      "archived_path": "Archive/prompts/fw.code.reset.md",
+      "sha256": "f54cb95ab01cb3b50a13af927ea7875d7add5f0590a3f95ced1430531c435271",
+      "bytes": 32,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.running.md",
+      "archived_path": "Archive/prompts/fw.code.running.md",
+      "sha256": "ad09710a5b616f6beb947bfc9b2fe347087108c2ddc5f1039bffdb5dfb10e903",
+      "bytes": 139,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.code.runtime_wrong.md",
+      "archived_path": "Archive/prompts/fw.code.runtime_wrong.md",
+      "sha256": "6342fa28a06e91c09968d0f5ddc28b9ab590d77a40ad61c5ca203c4f0411bfde",
+      "bytes": 150,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.document_query.optmimize_query.md",
+      "archived_path": "Archive/prompts/fw.document_query.optmimize_query.md",
+      "sha256": "34d9cc8ef6f298f5460865928188daaae1cea82e60904bc6e05cd6dd7ca33b75",
+      "bytes": 987,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.document_query.system_prompt.md",
+      "archived_path": "Archive/prompts/fw.document_query.system_prompt.md",
+      "sha256": "60d84318d83066c91d0ac6bc92617d526c6886637200183f9f85e06f5c04cd0f",
+      "bytes": 599,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.error.md",
+      "archived_path": "Archive/prompts/fw.error.md",
+      "sha256": "7b012783e63cd29f4e8a7866c143a1fb145c3e6781ec3416bc4d9504293e9467",
+      "bytes": 47,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.hint.call_sub.md",
+      "archived_path": "Archive/prompts/fw.hint.call_sub.md",
+      "sha256": "0d19d9aa1cf0faafd214b64edc454d1d3595655dc3c9c7a264a3e27826574fe8",
+      "bytes": 63,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.initial_message.md",
+      "archived_path": "Archive/prompts/fw.initial_message.md",
+      "sha256": "5587dcdf5177bc0674427fa353ea24c6c4d4cdb09793bbda02d96f82e3d20109",
+      "bytes": 689,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.intervention.md",
+      "archived_path": "Archive/prompts/fw.intervention.md",
+      "sha256": "408880a91a473fb5616ba49f01e3b662844db4336203d5a6dc43cd1fe1ea9aa8",
+      "bytes": 125,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.knowledge_tool.response.md",
+      "archived_path": "Archive/prompts/fw.knowledge_tool.response.md",
+      "sha256": "4e9ad4ebe9806400b42ea74b4bd8996ca7faef3e33665611f957b2d10b661151",
+      "bytes": 56,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.memories_deleted.md",
+      "archived_path": "Archive/prompts/fw.memories_deleted.md",
+      "sha256": "529b2226513d1a824590f2dc87abadab19b80a4c2841861421250222725f0cc1",
+      "bytes": 58,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.memories_not_found.md",
+      "archived_path": "Archive/prompts/fw.memories_not_found.md",
+      "sha256": "93761ccdfee225237f425c76854fc4b852a20ae414e078baa3a805e7291c8f99",
+      "bytes": 80,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.memory.hist_suc.sys.md",
+      "archived_path": "Archive/prompts/fw.memory.hist_suc.sys.md",
+      "sha256": "242bb160cfe71600a35326f833c5c4ad2c0c56e8ba2f7f834d7cc4f70d2d4e73",
+      "bytes": 1163,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.memory.hist_sum.sys.md",
+      "archived_path": "Archive/prompts/fw.memory.hist_sum.sys.md",
+      "sha256": "4c40b63c0fb58f9de3b96a4abfa5aa1c3b6b0431611dfca4d94b8f145c9d6339",
+      "bytes": 1019,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.memory_saved.md",
+      "archived_path": "Archive/prompts/fw.memory_saved.md",
+      "sha256": "cab0c7734f4eb0b528df7e5e6939a1d09b49fdfc7950d5108d30339c2e7c08c8",
+      "bytes": 34,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_cleanup.md",
+      "archived_path": "Archive/prompts/fw.msg_cleanup.md",
+      "sha256": "1ed4858b81e9aaefbf3f1d93c7a63365a7874b1dd9cbad49b56192da9e9187fa",
+      "bytes": 420,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_critical_error.md",
+      "archived_path": "Archive/prompts/fw.msg_critical_error.md",
+      "sha256": "833654b2d7f3149fce090bf2357a714fe67e2fe4beb3c5df79e07ba8d980840f",
+      "bytes": 88,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_from_subordinate.md",
+      "archived_path": "Archive/prompts/fw.msg_from_subordinate.md",
+      "sha256": "1808087a402a5b9cb6fe67ff7c8a6b996e23b7ac5a375d02964f8ab8f9386df6",
+      "bytes": 46,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_repeat.md",
+      "archived_path": "Archive/prompts/fw.msg_repeat.md",
+      "sha256": "654ba14c7d7a65f7ce828a0b0e416d53fe4a0cf570168ad4dd69f2a2ff48897c",
+      "bytes": 68,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_summary.md",
+      "archived_path": "Archive/prompts/fw.msg_summary.md",
+      "sha256": "335c9188f362e86a274d99b362176ac7ce6b1c20ad01d83e4369a3922681165a",
+      "bytes": 50,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_timeout.md",
+      "archived_path": "Archive/prompts/fw.msg_timeout.md",
+      "sha256": "3e38ce783d1b62899e37b3b848bad4ff1d12c1668ee73e9f548bbeac7ce936f4",
+      "bytes": 490,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_truncated.md",
+      "archived_path": "Archive/prompts/fw.msg_truncated.md",
+      "sha256": "ff0b5e435c09bd441dd700e266f1c1457d151a503fddf87c76634c8926794632",
+      "bytes": 49,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.notify_user.notification_sent.md",
+      "archived_path": "Archive/prompts/fw.notify_user.notification_sent.md",
+      "sha256": "fc364b87a0a3048d44a89f23e04f4d97766239d5c68b6ecd30c0eb6e5a9c6726",
+      "bytes": 44,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.rename_chat.msg.md",
+      "archived_path": "Archive/prompts/fw.rename_chat.msg.md",
+      "sha256": "05c3c5067a99f6b99a39bde8d0867d89d23ba064a1d39dc747bd856594b3a7a2",
+      "bytes": 120,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.rename_chat.sys.md",
+      "archived_path": "Archive/prompts/fw.rename_chat.sys.md",
+      "sha256": "016af5d83d40679eb25a626edf2b2359ce45beecbfd6e808348ac28eaeb0dc27",
+      "bytes": 669,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.tool_not_found.md",
+      "archived_path": "Archive/prompts/fw.tool_not_found.md",
+      "sha256": "2f08b393d1f3e8af3078971761ba0007b4cb8a99768a2e65b579b3bdce1c15b1",
+      "bytes": 65,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.tool_result.md",
+      "archived_path": "Archive/prompts/fw.tool_result.md",
+      "sha256": "5ecf7ede0622bdec3fe1286a58c8b0e85778d804782e13ffe17920dbf43b9278",
+      "bytes": 83,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.topic_summary.msg.md",
+      "archived_path": "Archive/prompts/fw.topic_summary.msg.md",
+      "sha256": "02ff70a19752e9647acef588c391fcdd3e0de2e52ba889f9086a2c3a97ae70cf",
+      "bytes": 43,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.topic_summary.sys.md",
+      "archived_path": "Archive/prompts/fw.topic_summary.sys.md",
+      "sha256": "2e3649273929960acf84a75a6a4d20304fd234219aaa47442e17aabad14ae453",
+      "bytes": 455,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.user_message.md",
+      "archived_path": "Archive/prompts/fw.user_message.md",
+      "sha256": "9350bc8d347e9d61726d9a0b1722f7af058f4da47652b258651e2659fd4c6fb6",
+      "bytes": 120,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.wait_complete.md",
+      "archived_path": "Archive/prompts/fw.wait_complete.md",
+      "sha256": "35f3c31a837b2d54ffd6f43797978e55bfc07181d81cf856ab18b7e906e9b79b",
+      "bytes": 39,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.warning.md",
+      "archived_path": "Archive/prompts/fw.warning.md",
+      "sha256": "432dd2d586ea345622c0a02c80357e881236d6b88fb99489a454ff413c16d58d",
+      "bytes": 48,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.consolidation.msg.md",
+      "archived_path": "Archive/prompts/memory.consolidation.msg.md",
+      "sha256": "1c407a6acdc0f006959fbd1643f324c7249598a6b967326452e95160dc662a37",
+      "bytes": 282,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.consolidation.sys.md",
+      "archived_path": "Archive/prompts/memory.consolidation.sys.md",
+      "sha256": "c80805596a9ecd01b4c7791eacd5cc1df25d7cb38506c10a899a5918b81c063b",
+      "bytes": 6215,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.keyword_extraction.msg.md",
+      "archived_path": "Archive/prompts/memory.keyword_extraction.msg.md",
+      "sha256": "8f033449ecf2d2dc20fae2940b354e04d1f402db5b5c025522fa8970c9455574",
+      "bytes": 118,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.keyword_extraction.sys.md",
+      "archived_path": "Archive/prompts/memory.keyword_extraction.sys.md",
+      "sha256": "b5b68aa9bf81ddb2cfeead1fc0afc0a4b5520e3234fae84d6870736ded5b1bc3",
+      "bytes": 2090,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.memories_filter.msg.md",
+      "archived_path": "Archive/prompts/memory.memories_filter.msg.md",
+      "sha256": "89a1676564375becddbc0c8464fe49e7569a224e4d90420ca746af3b87254de7",
+      "bytes": 211,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.memories_filter.sys.md",
+      "archived_path": "Archive/prompts/memory.memories_filter.sys.md",
+      "sha256": "eb3a190eac11c738b6c3cc6238dc730fd3323904f8d4adabd42310b5e67623c0",
+      "bytes": 1496,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.memories_query.msg.md",
+      "archived_path": "Archive/prompts/memory.memories_query.msg.md",
+      "sha256": "e946881b0853ff0fa10b67743ee769618b01e7cf495417abd4a7b8a173b0b58d",
+      "bytes": 122,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.memories_query.sys.md",
+      "archived_path": "Archive/prompts/memory.memories_query.sys.md",
+      "sha256": "c920bf29d1b70e706ce80cf44cbfa98f5305c554511a106c40ec03c96af75fb4",
+      "bytes": 903,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.memories_sum.sys.md",
+      "archived_path": "Archive/prompts/memory.memories_sum.sys.md",
+      "sha256": "4b1c0ef802414790e6ac59b905b3e78602f4fd446718de63bff89b59daea813e",
+      "bytes": 2501,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.recall_delay_msg.md",
+      "archived_path": "Archive/prompts/memory.recall_delay_msg.md",
+      "sha256": "e40822eed7d3b9b42a7ecbbeef668e04b98f33b678542fa9f7e7fbb12fee0a44",
+      "bytes": 150,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.solutions_query.sys.md",
+      "archived_path": "Archive/prompts/memory.solutions_query.sys.md",
+      "sha256": "1f4c169e9383bb6c58e625f2ca8271007058fe593ea0a2273069d813d5f917bf",
+      "bytes": 594,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/memory.solutions_sum.sys.md",
+      "archived_path": "Archive/prompts/memory.solutions_sum.sys.md",
+      "sha256": "179fb52d7bf0de9e274dc28cf9e50e0984519dc012d3a6f5d5d83e92fbb42bd7",
+      "bytes": 2326,
+      "mtime": "2026-02-01T02:22:30.338111",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.swarm_orchestrate.md",
+      "archived_path": "Archive/prompts/agent.system.tool.swarm_orchestrate.md",
+      "sha256": "94b46749134597842a3821c30ed9316d06c473904bd07a93a1e783bd2913d351",
+      "bytes": 1686,
+      "mtime": "2026-02-02T11:59:26.844809",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.swarm_status.md",
+      "archived_path": "Archive/prompts/agent.system.tool.swarm_status.md",
+      "sha256": "92d57a8d8ba6678cf30d1ca681ab2aacf0c7909e5e72e01c4f1b0ffe19cdcab1",
+      "bytes": 874,
+      "mtime": "2026-02-02T11:59:31.398910",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/GOD_AGENT.md",
+      "archived_path": "Archive/prompts/GOD_AGENT.md",
+      "sha256": "d2d679c5f5cb3c58441fc1395cdf7c14ac0e1b5993b0503eebe85e728713dfd0",
+      "bytes": 3251,
+      "mtime": "2026-02-04T13:51:59.576309",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.main.communication.md",
+      "archived_path": "Archive/prompts/agent.system.main.communication.md",
+      "sha256": "057f6a0f99a7b33b8312621ae1b2e2bc3370e74f8551534b7180008f935427cc",
+      "bytes": 1775,
+      "mtime": "2026-02-04T08:47:50.894954",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.main.solving.md",
+      "archived_path": "Archive/prompts/agent.system.main.solving.md",
+      "sha256": "aa3eb0821c8ccd8a8f3a2e575fd22275b609e1ba1ccfe6e3b1a03c7d08e0f9d7",
+      "bytes": 3860,
+      "mtime": "2026-02-04T08:44:26.933131",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.main.tips.md",
+      "archived_path": "Archive/prompts/agent.system.main.tips.md",
+      "sha256": "f0e7beebc4a1575442f72cebe4894e0874fed70b5a555c95189464193d66b04f",
+      "bytes": 2194,
+      "mtime": "2026-02-04T08:45:44.012961",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.response_tool_tips.md",
+      "archived_path": "Archive/prompts/agent.system.response_tool_tips.md",
+      "sha256": "5aa41777d8037da12384032e487224a46b560c0a62dee650e6f03d31ce530a97",
+      "bytes": 772,
+      "mtime": "2026-02-04T08:25:11.867077",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.agents_network.md",
+      "archived_path": "Archive/prompts/agent.system.tool.agents_network.md",
+      "sha256": "094712860061e9efa0ed65e431779749f661a1c179d8a33adab5b77e7f1f21eb",
+      "bytes": 5195,
+      "mtime": "2026-02-04T13:56:05.358824",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.file_ops.md",
+      "archived_path": "Archive/prompts/agent.system.tool.file_ops.md",
+      "sha256": "b18ecc87da386a113b9a805ae0e022adddc5d3dca96ad4089ed60d8995ad7198",
+      "bytes": 1737,
+      "mtime": "2026-02-04T07:52:58.428239",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.image_generation.md",
+      "archived_path": "Archive/prompts/agent.system.tool.image_generation.md",
+      "sha256": "32713b6b35fdd221633fb3f5f8617e5138b1326a8e328775266511b36c1c4c9c",
+      "bytes": 2258,
+      "mtime": "2026-02-04T07:33:40.486627",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.response.md",
+      "archived_path": "Archive/prompts/agent.system.tool.response.md",
+      "sha256": "3d73b62fc3056b9fb7f9e07d124d55822289f57c05065020790738da1c6f045d",
+      "bytes": 872,
+      "mtime": "2026-02-04T08:47:40.312705",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.spawn_subagent.md",
+      "archived_path": "Archive/prompts/agent.system.tool.spawn_subagent.md",
+      "sha256": "2f4990d0bb715a89d3eb22d640bbf78c2d3c6f0832387a4e68204062ee254e09",
+      "bytes": 2002,
+      "mtime": "2026-02-04T07:33:57.562004",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/agent.system.tool.vision_load.md",
+      "archived_path": "Archive/prompts/agent.system.tool.vision_load.md",
+      "sha256": "ae0febb9ab52ffd7ca023bf24420f1d4d5a8d9069a6b4ecf2c3fd9445bbe1cfa",
+      "bytes": 1247,
+      "mtime": "2026-02-04T07:33:47.324778",
+      "chapter": "Prompt Corpus"
+    },
+    {
+      "source_path": "prompts/fw.msg_misformat.md",
+      "archived_path": "Archive/prompts/fw.msg_misformat.md",
+      "sha256": "943cac7a8edd3588eff61b67c1eead88cf3b4d1fade09217d7552483ed0aaf06",
+      "bytes": 673,
+      "mtime": "2026-02-04T07:42:22.486166",
+      "chapter": "Prompt Corpus"
+    }
+  ]
+}

@@ -20,10 +20,10 @@ const model = {
       this.refreshBanners();
     }
 
-    // Watch for context changes with faster polling for immediate response
+    // Watch for context changes — use a moderate interval to avoid DOM thrashing
     setInterval(() => {
       this.updateVisibility();
-    }, 50); // 50ms for very responsive updates
+    }, 1000);
   },
 
   // Update visibility based on current context
@@ -202,10 +202,12 @@ const model = {
     const totalFrames = 145;
     let currentFrame = 0;
     const frameInterval = 41;
-    
+
     if (el._animInterval) clearInterval(el._animInterval);
-    
+
     el._animInterval = setInterval(() => {
+        // Stop loading images when welcome screen is hidden
+        if (!this.isVisible) return;
         el.src = '/splash_images/seq_0_' + currentFrame + '.png';
         currentFrame = (currentFrame + 1) % totalFrames;
     }, frameInterval);

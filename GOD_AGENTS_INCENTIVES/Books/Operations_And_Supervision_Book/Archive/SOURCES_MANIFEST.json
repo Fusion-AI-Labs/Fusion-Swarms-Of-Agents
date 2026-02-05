@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-02-04T15:31:52.508765",
+  "items": [
+    {
+      "source_path": "AGENT_INSTRUCTIONS.txt",
+      "archived_path": "Archive/AGENT_INSTRUCTIONS.txt",
+      "sha256": "3434d9a419305f405662af872d3d84723c5735f9b63777b2a2ced72d527338d2",
+      "bytes": 8395,
+      "mtime": "2026-02-04T09:32:09.043463",
+      "chapter": "Supervisor Directives and Training"
+    },
+    {
+      "source_path": "HANDOFF_DIRECTIVE.md",
+      "archived_path": "Archive/HANDOFF_DIRECTIVE.md",
+      "sha256": "51621138d6e5da2ed92387056407bddbb7c71fd6d616d1b6c57585daf0254252",
+      "bytes": 5591,
+      "mtime": "2026-02-04T11:37:59.929756",
+      "chapter": "Supervisor Directives and Training"
+    },
+    {
+      "source_path": "MANDATORY_AGENT_BEHAVIOR.txt",
+      "archived_path": "Archive/MANDATORY_AGENT_BEHAVIOR.txt",
+      "sha256": "cf177d2c2fa4fc23dd5aa72ba32916d193fe808b041171363d4b779e29a9e85d",
+      "bytes": 7725,
+      "mtime": "2026-02-04T09:37:58.378413",
+      "chapter": "Supervisor Directives and Training"
+    },
+    {
+      "source_path": "TRAINING_AGENT_TO_DELEGATE.md",
+      "archived_path": "Archive/TRAINING_AGENT_TO_DELEGATE.md",
+      "sha256": "c0574fe8e60fd5014a0072ac2325a6bb5362f201f3a00d10e6130c559d27d9d9",
+      "bytes": 4432,
+      "mtime": "2026-02-04T10:26:19.724161",
+      "chapter": "Supervisor Directives and Training"
+    },
+    {
+      "source_path": "ACTIVE_SUPERVISION_SESSION.md",
+      "archived_path": "Archive/ACTIVE_SUPERVISION_SESSION.md",
+      "sha256": "6830d29660ad11b8874cf97e89b147970a872ab6475a160dee8c5f1952cdf12d",
+      "bytes": 737,
+      "mtime": "2026-02-04T10:25:09.847295",
+      "chapter": "Active Session Files and Reports"
+    },
+    {
+      "source_path": "FINAL_REPORT_FOR_USER.md",
+      "archived_path": "Archive/FINAL_REPORT_FOR_USER.md",
+      "sha256": "00f23cc877a046e140918805a64fe9dfa2aa327bc51703fc887d186d446b92ee",
+      "bytes": 5422,
+      "mtime": "2026-02-04T09:57:16.889794",
+      "chapter": "Active Session Files and Reports"
+    },
+    {
+      "source_path": "STATUS_REPORT_FOR_USER.md",
+      "archived_path": "Archive/STATUS_REPORT_FOR_USER.md",
+      "sha256": "523c331a8258e8c9c4e0b5f6fc89357817367a65618213176062fa2f3bca5eec",
+      "bytes": 4875,
+      "mtime": "2026-02-04T09:37:02.145133",
+      "chapter": "Active Session Files and Reports"
+    },
+    {
+      "source_path": "SUPERVISION_ACTIVE.md",
+      "archived_path": "Archive/SUPERVISION_ACTIVE.md",
+      "sha256": "30c1643a4234bd2e1e8823403256de3fb719062ef3dc145de2d70937a1971ca3",
+      "bytes": 3517,
+      "mtime": "2026-02-04T09:55:58.987172",
+      "chapter": "Active Session Files and Reports"
+    },
+    {
+      "source_path": "SUPERVISOR_REPORT.md",
+      "archived_path": "Archive/SUPERVISOR_REPORT.md",
+      "sha256": "099fb9556f364ea19698031838d55585fc84e953479c63f13cd34327cbb10a51",
+      "bytes": 7075,
+      "mtime": "2026-02-04T10:19:25.135489",
+      "chapter": "Active Session Files and Reports"
+    },
+    {
+      "source_path": "USER_RETURN_SUMMARY.md",
+      "archived_path": "Archive/USER_RETURN_SUMMARY.md",
+      "sha256": "688bb62f68a3cc9e01d7356010cf9d81206b11cced9dc95f5dd74b3d323155b6",
+      "bytes": 5306,
+      "mtime": "2026-02-04T10:01:21.433940",
+      "chapter": "Active Session Files and Reports"
+    },
+    {
+      "source_path": "task_1_import_audit_report.md",
+      "archived_path": "Archive/task_1_import_audit_report.md",
+      "sha256": "7da9e57389ed6e480852e247b0c5d97556018e35c164c0abe21f4dc5f8fb2e83",
+      "bytes": 7074,
+      "mtime": "2026-02-04T15:06:21.905629",
+      "chapter": "Active Session Files and Reports"
+    }
+  ]
+}

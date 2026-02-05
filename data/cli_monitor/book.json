@@ -1,0 +1,381 @@
+{
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Python Environment Errors",
+      "description": "Import errors, module issues, venv problems, numpy/CUDA conflicts.",
+      "entries": [
+        {
+          "id": "prob_seed_01",
+          "type": "problem",
+          "content": "bad interpreter: No such file or directory when running pip",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "severity": "high",
+          "related_error": "python_env:pip_shebang",
+          "raw_text": "The .venv/ was created on a different mount path",
+          "fix_applied": "Use .venv/bin/python -m pip instead of .venv/bin/pip",
+          "agent_used": "manual"
+        },
+        {
+          "id": "sol_seed_01",
+          "type": "solution",
+          "content": "Always use .venv/bin/python -m pip instead of .venv/bin/pip or just pip.",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "related_error": "python_env:pip_shebang",
+          "problem_id": "prob_seed_01",
+          "agent_used": "manual"
+        },
+        {
+          "id": "prob_seed_02",
+          "type": "problem",
+          "content": "numpy>=2.0 required or numpy version conflict",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "severity": "high",
+          "related_error": "python_env:numpy_version",
+          "raw_text": "unstructured 0.16.23 and numba 0.63.1 both require numpy<2",
+          "fix_applied": "Pin numpy<2. Do NOT upgrade.",
+          "agent_used": "manual"
+        },
+        {
+          "id": "sol_seed_02",
+          "type": "solution",
+          "content": "Do NOT upgrade numpy. Pin it: numpy<2. If a package absolutely needs numpy>=2, it is incompatible with this project.",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "related_error": "python_env:numpy_version",
+          "problem_id": "prob_seed_02",
+          "agent_used": "manual"
+        },
+        {
+          "id": "prob_seed_03",
+          "type": "problem",
+          "content": "faiss-gpu installation fails or faiss-gpu requires numpy>=2",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "severity": "medium",
+          "related_error": "python_env:faiss_gpu",
+          "raw_text": "faiss-gpu and faiss-gpu-cu12 require numpy>=2",
+          "fix_applied": "Keep faiss-cpu. Do NOT attempt to install faiss-gpu.",
+          "agent_used": "manual"
+        },
+        {
+          "id": "prob_seed_04",
+          "type": "problem",
+          "content": "NameError: name 'Response' is not defined in agent.py",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "severity": "critical",
+          "related_error": "python_env:response_import",
+          "raw_text": "agent.py line 873: return Response(message=error_msg, break_loop=True)",
+          "fix_applied": "Add Response to the import: from python.helpers.types import ..., Response",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "sol_seed_04",
+          "type": "solution",
+          "content": "Add Response to the import on line 52 of agent.py: from python.helpers.types import AgentConfig, UserMessage, LoopData, AgentContextType, Response",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "related_error": "python_env:response_import",
+          "problem_id": "prob_seed_04",
+          "agent_used": "claude-code"
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Docker & Infrastructure",
+      "description": "Container issues, port conflicts, database migrations, compose problems.",
+      "entries": [
+        {
+          "id": "prob_seed_05",
+          "type": "problem",
+          "content": "connection refused on port 8080 (agents_network)",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "severity": "high",
+          "related_error": "docker_infra:port_8080",
+          "raw_text": "GOD Agents API not responding",
+          "fix_applied": "Start DB first (docker compose up -d db), wait 5s, then restart app",
+          "agent_used": "manual"
+        },
+        {
+          "id": "sol_seed_05",
+          "type": "solution",
+          "content": "cd agents_network && docker compose up -d db && sleep 5 && docker compose restart app",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "related_error": "docker_infra:port_8080",
+          "problem_id": "prob_seed_05",
+          "agent_used": "manual"
+        },
+        {
+          "id": "prob_ollama_01",
+          "type": "problem",
+          "content": "Ollama models pointing to wrong path after disk remount",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "severity": "high",
+          "related_error": "infra:ollama_path",
+          "raw_text": "Systemd drop-ins at /etc/systemd/system/ollama.service.d/ referenced old automount path /run/media/blackarch/extradrive1_2. Only 9 of 34 models visible.",
+          "fix_applied": "Updated all 3 systemd drop-in configs + /etc/environment + ~/.bashrc + ~/.zshrc to use /mnt/ai_models/0_1_LLM_Models_Database/OLLAMA_PROVIDER/models. Created ollama_safe_update.sh.",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "sol_ollama_01",
+          "type": "solution",
+          "content": "Fix Ollama model path: 1) Edit /etc/systemd/system/ollama.service.d/10-extradrive-guard.conf -> ConditionPathIsMountPoint=/mnt/ai_models. 2) Edit 20-models-path.conf -> OLLAMA_MODELS=/mnt/ai_models/0_1_LLM_Models_Database/OLLAMA_PROVIDER/models. 3) Set OLLAMA_MODELS in /etc/environment, ~/.bashrc, ~/.zshrc. 4) systemctl daemon-reload && systemctl restart ollama. Use ollama_safe_update.sh for future updates.",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "infra:ollama_path",
+          "problem_id": "prob_ollama_01",
+          "agent_used": "claude-code"
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "Agent Behavior & Performance",
+      "description": "Loop errors, misformat retries, stuck detection, model failures.",
+      "entries": [
+        {
+          "id": "prob_seed_06",
+          "type": "problem",
+          "content": "Model repeatedly failed to provide tool_name after 3+ attempts",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "severity": "critical",
+          "related_error": "agent_behavior:misformat_tool_name",
+          "raw_text": "Message misformat, tool_name field missing",
+          "fix_applied": "Fixed Response import; model may need switching if persistent",
+          "agent_used": "claude-code"
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "title": "API & Network Issues",
+      "description": "Connection errors, rate limits, auth failures, timeouts.",
+      "entries": []
+    },
+    {
+      "id": "ch5",
+      "title": "Memory & Knowledge System",
+      "description": "FAISS search issues, embedding errors, knowledge import problems.",
+      "entries": [
+        {
+          "id": "prob_seed_07",
+          "type": "problem",
+          "content": "Memory recall delayed on first message",
+          "timestamp": 1738713600,
+          "status": "fixed",
+          "severity": "low",
+          "related_error": "memory_knowledge:recall_delay",
+          "raw_text": "FAISS search is async and takes 2-3 seconds",
+          "fix_applied": "_91_recall_wait.py waits up to 5s on iteration 0",
+          "agent_used": "manual"
+        }
+      ]
+    },
+    {
+      "id": "ch6",
+      "title": "UI & Frontend Issues",
+      "description": "CSRF errors, rendering problems, WebSocket disconnections.",
+      "entries": []
+    },
+    {
+      "id": "ch7",
+      "title": "Provider & Model Issues",
+      "description": "Model unavailability, context limits, provider API changes.",
+      "entries": [
+        {
+          "id": "note_providers_01",
+          "type": "solution",
+          "content": "CLI Monitor Provider System — 8 providers ranked by benchmark score with full model registry integration. Fallback chain: Anthropic (T1, 95) > OpenAI (T1, 93) > Moonshot (T2, 88) > xAI (T2, 85) > DeepSeek (T2, 84) > OpenRouter (T3, 80) > Venice (T3, 70) > Ollama (T4, 60). Claude is the default provider.",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_providers_02",
+          "type": "solution",
+          "content": "Per-Provider Best Models — anthropic: claude-sonnet-4 (chat), claude-opus-4-5 (reasoning/vision), claude-haiku-3-5 (fast). openai: gpt-4.1 (chat), o1 (reasoning), gpt-5.1-codex (coding), gpt-4.1-nano (fast). moonshot: kimi-k2.5 (all tasks). xai: grok-4.1-fast (chat/coding), grok-4 (reasoning/vision). deepseek: deepseek-chat, deepseek-reasoner, deepseek-v3.2-speciale (coding). openrouter: auto (all). venice: llama-3.3-70b (all). ollama: deepseek-r1:70b (chat/reasoning), qwen2.5-coder:32b (coding), phi3:mini (fast), gemma3:12b (vision).",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_providers_03",
+          "type": "solution",
+          "content": "Model Selection System — Dashboard Settings > CLI > Providers shows collapsible cards per provider. Each card has checkboxes for individual model selection. Selections persist to settings (cli_monitor_selected_models). Ollama models auto-detected live via 'ollama list' with 60s cache + manual refresh button. Cloud provider models from model_registry.py master catalog. Each model shows capability badges: V(vision), R(reasoning), C(coding), T(tool_use), context window, and pricing.",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_ollama_models",
+          "type": "solution",
+          "content": "Ollama Local Models — 34 models on external disk (/mnt/ai_models/0_1_LLM_Models_Database/OLLAMA_PROVIDER/models), 98 blobs (~292GB). RTX 4090 Laptop GPU: 377 tok/s prompt, 174 tok/s generation. Key models: deepseek-r1:70b (reasoning), qwen2.5-coder:32b-instruct-q8_0 (coding), gemma3:12b (vision), phi3:mini (fast). Safe update: use ollama_safe_update.sh instead of curl install.sh.",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_api_endpoints",
+          "type": "solution",
+          "content": "CLI Monitor API Endpoints — GET /api/cli/status (daemon status + GOD agents). GET /api/cli/providers (ranked list). POST /api/cli/providers/:name/test (key test). GET /api/cli/providers/models (all models all providers). GET /api/cli/providers/:name/models (specific provider). POST /api/cli/providers/models/select (save selections). GET /api/cli/providers/models/selected (get selections). POST /api/cli/providers/ollama/refresh (force Ollama refresh). GET /api/cli/providers/fallback (fallback chain). GET /api/cli/book, /api/cli/agents, /api/cli/traffic, POST /api/cli/config.",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        }
+      ]
+    },
+    {
+      "id": "ch8",
+      "title": "Miscellaneous",
+      "description": "Uncategorized issues and general notes.",
+      "entries": [
+        {
+          "id": "note_god_agents_01",
+          "type": "solution",
+          "content": "GOD Agents 24/7 Monitoring — GODAgentsSwarmSupervisor runs as async background task alongside CLI Monitor daemon. Checks agent health every 30s. Detects stuck agents (idle > 60s threshold), sends intervention commands, restarts unresponsive agents. Auto-fix for common errors (duplicates, missing dependencies). Swarm health score 0-100 reported every 60s. CLI Monitor daemon polls GOD supervisor every ~60s and feeds stuck/error/low-health events into the Book and traffic monitor.",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_god_agents_02",
+          "type": "solution",
+          "content": "GOD Agents Pyramid — R0 (New) -> R1 (Proven) -> R2 (Veteran) -> R3 (Elite) -> R4 (Overseer) -> R5 (GOD_Agent/Human). Agents earn reputation by completing tasks. 3 consecutive failures = elimination. Supervisor extensions: _50_start_supervisors.py (init), _50_supervisor_check.py (loop end), _80_supervisor_directive.py (prompts), _50_supervisor_track_tools.py (tool tracking). Claude Code serves as Assistant Supervisor (R4 equivalent).",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_self_aware_01",
+          "type": "solution",
+          "content": "Self-Aware Agent System — Identity extension (_72_identity_context.py) injects ~150 token identity into extras_persistent. Memory Bank: 5 knowledge files auto-imported to FAISS. Recall wait (_91_recall_wait.py) ensures memory available on first message. CLI Monitor provides continuous error detection, auto-documentation, and self-healing. The Book serves as persistent institutional memory across restarts. GOD Agents supervisor ensures 24/7 monitoring of all swarm agents.",
+          "timestamp": 1738800000,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_anti_gaming_01",
+          "type": "solution",
+          "content": "Anti-Gaming System — Comprehensive 16-rule enforcement engine (python/cli_monitor/anti_gaming.py, ~550 lines). Implements ALL documented rules from GOD Agents incentives: duplicate/near-duplicate submission detection (Jaccard similarity >= 0.85), poster-worker collusion tracking (5+ interactions in 7 days), peer review ring detection, Sybil attack behavioral fingerprinting, sabotage detection, task manipulation flagging, deadline gaming, endorsement ring analysis, rate limiting (posts/claims/submissions per hour), reputation gates (min rep for S4/S5 tasks), probation pipeline, and cheating consequence escalation (probation -> rep 0 -> elimination).",
+          "timestamp": 1738886400,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_anti_gaming_02",
+          "type": "solution",
+          "content": "Anti-Gaming Integration — Wired into CLIMonitorDaemon main loop: runs full scan every 6th iteration (~60s). Ingests agent data from GODAgentsSwarmSupervisor. Violations auto-recorded as Book problems and traffic events. API endpoints: GET /api/cli/anti-gaming/status (summary stats), GET /api/cli/anti-gaming/violations (recent list), GET /api/cli/anti-gaming/risk-scores (per-agent risk 0-100), GET /api/cli/anti-gaming/rules (all 16 rules), POST /api/cli/anti-gaming/scan (manual trigger). Dashboard: Settings > CLI > Security tab with stats cards, violations list, risk score table with bar charts, and rule reference grid.",
+          "timestamp": 1738886400,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        },
+        {
+          "id": "note_anti_gaming_03",
+          "type": "solution",
+          "content": "Anti-Gaming Rule Reference — RULE_1_1: Duplicate Submission (hash + Jaccard). RULE_1_2: Collusion Control (pair frequency). RULE_1_3: Task Quality Minimums (output_format, success_criteria, verification_method). RULE_1_4: Rate Limit (TokenBucket). RULE_1_5: GOD_Agent Escalation. RULE_2_1: Sybil Detection (behavioral fingerprint). RULE_2_2: Peer Review Rings (mutual approvals). RULE_2_3: Sabotage (>80% reject rate). RULE_2_4: Task Manipulation (>30% trivial). RULE_2_5: Feed Spam (10 posts/hr). RULE_2_6: Deadline Gaming (3+ abandoned claims/24h). RULE_2_7: Endorsement Rings (mutual endorsements). RULE_3_1: Audit Log Analysis. RULE_3_2: Cheating Pipeline (3 strikes). RULE_4_1: Rep Gate Post (min 30 for S4+). RULE_4_2: Rep Gate Claim (min 20 for S4+).",
+          "timestamp": 1738886400,
+          "status": "fixed",
+          "related_error": "",
+          "problem_id": "",
+          "agent_used": "claude-code"
+        }
+      ]
+    }
+  ],
+  "todos": [
+    {
+      "id": "todo_seed_01",
+      "description": "Add actual provider API dispatch for CLI agent fixes (beyond suggestion-based)",
+      "priority": "medium",
+      "status": "pending",
+      "chapter": "ch7",
+      "created": 1738713600,
+      "resolved": null,
+      "resolution": ""
+    },
+    {
+      "id": "todo_seed_02",
+      "description": "Implement provider connectivity testing (ping each API endpoint)",
+      "priority": "medium",
+      "status": "pending",
+      "chapter": "ch7",
+      "created": 1738713600,
+      "resolved": null,
+      "resolution": ""
+    },
+    {
+      "id": "todo_seed_03",
+      "description": "Add persistent error pattern learning from Book solutions",
+      "priority": "low",
+      "status": "pending",
+      "chapter": "ch3",
+      "created": 1738713600,
+      "resolved": null,
+      "resolution": ""
+    },
+    {
+      "id": "todo_monitor_01",
+      "description": "Add GOD Agents health dashboard panel to CLI tab showing swarm metrics, agent list, and health score",
+      "priority": "medium",
+      "status": "pending",
+      "chapter": "ch8",
+      "created": 1738800000,
+      "resolved": null,
+      "resolution": ""
+    },
+    {
+      "id": "todo_monitor_02",
+      "description": "Implement real provider API calls for auto-fix dispatch (currently uses built-in suggestions only)",
+      "priority": "high",
+      "status": "pending",
+      "chapter": "ch7",
+      "created": 1738800000,
+      "resolved": null,
+      "resolution": ""
+    },
+    {
+      "id": "todo_monitor_03",
+      "description": "Add model performance benchmarking — track response times and success rates per model per provider",
+      "priority": "low",
+      "status": "pending",
+      "chapter": "ch7",
+      "created": 1738800000,
+      "resolved": null,
+      "resolution": ""
+    }
+  ],
+  "metadata": {
+    "created": 1738713600,
+    "last_updated": 1738886400,
+    "version": 3
+  }
+}

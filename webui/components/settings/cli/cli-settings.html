@@ -1,0 +1,180 @@
+<html>
+<head><title>CLI Monitor Settings</title></head>
+<body>
+<script type="module">
+  import { store as cliStore } from "/components/settings/cli/cli-store.js";
+</script>
+
+<div x-data x-init="$store.cliStore.fetchAll()">
+  <template x-if="$store.cliStore">
+    <div class="cli-settings-container">
+
+      <!-- Status Banner -->
+      <div class="cli-status-banner" :class="$store.cliStore.status?.running ? 'status-active' : 'status-inactive'">
+        <span class="material-symbols-outlined" x-text="$store.cliStore.status?.running ? 'monitor_heart' : 'heart_broken'"></span>
+        <span x-text="$store.cliStore.status?.running ? 'CLI Monitor Active' : 'CLI Monitor Inactive'"></span>
+        <span class="cli-status-stats" x-show="$store.cliStore.status?.running">
+          — <span x-text="$store.cliStore.status?.active_agents || 0"></span> agents,
+          <span x-text="$store.cliStore.status?.pending_todos || 0"></span> TODOs,
+          <span x-text="$store.cliStore.status?.provider_stats?.available || 0"></span> providers
+        </span>
+        <button class="btn btn-sm cli-refresh-btn" @click="$store.cliStore.fetchAll()" title="Refresh">
+          <span class="material-symbols-outlined" :class="$store.cliStore.isLoading ? 'spinning' : ''">refresh</span>
+        </button>
+      </div>
+
+      <!-- Section Navigation -->
+      <div class="cli-section-nav">
+        <button class="cli-nav-btn" :class="{'active': $store.cliStore.activeSection === 'providers'}"
+                @click="$store.cliStore.switchSection('providers')">
+          <span class="material-symbols-outlined">hub</span> Providers
+        </button>
+        <button class="cli-nav-btn" :class="{'active': $store.cliStore.activeSection === 'agents'}"
+                @click="$store.cliStore.switchSection('agents')">
+          <span class="material-symbols-outlined">smart_toy</span> Agents
+        </button>
+        <button class="cli-nav-btn" :class="{'active': $store.cliStore.activeSection === 'book'}"
+                @click="$store.cliStore.switchSection('book')">
+          <span class="material-symbols-outlined">menu_book</span> The Book
+        </button>
+        <button class="cli-nav-btn" :class="{'active': $store.cliStore.activeSection === 'traffic'}"
+                @click="$store.cliStore.switchSection('traffic')">
+          <span class="material-symbols-outlined">monitoring</span> Traffic
+        </button>
+        <button class="cli-nav-btn" :class="{'active': $store.cliStore.activeSection === 'security'}"
+                @click="$store.cliStore.switchSection('security')">
+          <span class="material-symbols-outlined">shield</span> Security
+        </button>
+        <button class="cli-nav-btn" :class="{'active': $store.cliStore.activeSection === 'config'}"
+                @click="$store.cliStore.switchSection('config')">
+          <span class="material-symbols-outlined">settings</span> Config
+        </button>
+      </div>
+
+      <!-- Section Content -->
+      <div class="cli-section-content">
+        <div x-show="$store.cliStore.activeSection === 'providers'">
+          <x-component path="settings/cli/cli_providers.html"></x-component>
+        </div>
+        <div x-show="$store.cliStore.activeSection === 'agents'">
+          <x-component path="settings/cli/cli_agents.html"></x-component>
+        </div>
+        <div x-show="$store.cliStore.activeSection === 'book'">
+          <x-component path="settings/cli/cli_book.html"></x-component>
+        </div>
+        <div x-show="$store.cliStore.activeSection === 'traffic'">
+          <x-component path="settings/cli/cli_traffic.html"></x-component>
+        </div>
+        <div x-show="$store.cliStore.activeSection === 'security'">
+          <x-component path="settings/cli/cli_security.html"></x-component>
+        </div>
+        <div x-show="$store.cliStore.activeSection === 'config'">
+          <x-component path="settings/cli/cli_config.html"></x-component>
+        </div>
+      </div>
+
+    </div>
+  </template>
+</div>
+</body>
+</html>
+
+<style>
+.cli-settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cli-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.cli-status-banner.status-active {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(0, 191, 255, 0.1));
+  color: #2ecc71;
+  border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.cli-status-banner.status-inactive {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+.cli-status-stats {
+  font-weight: 400;
+  opacity: 0.8;
+  font-size: 0.85rem;
+}
+
+.cli-refresh-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.cli-refresh-btn:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.cli-section-nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.cli-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary, #999);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cli-nav-btn:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--color-text-primary, #fff);
+}
+
+.cli-nav-btn.active {
+  background: rgba(0, 191, 255, 0.12);
+  color: #00BFFF;
+  border-color: rgba(0, 191, 255, 0.3);
+}
+
+.cli-nav-btn .material-symbols-outlined {
+  font-size: 1.1rem;
+}
+
+.cli-section-content {
+  min-height: 300px;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+</style>

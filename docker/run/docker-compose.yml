@@ -6,6 +6,16 @@ services:
       - ./fusion-swarms:/fs
     ports:
       - "50080:80"
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     depends_on:
       fusion-rust-core:
         condition: service_healthy

@@ -1,15 +1,18 @@
 """
 Global LLM Provider & Model Registry — Complete 2026 Landscape.
 
-Master catalog of all 30+ providers, their models, capabilities, pricing,
-and API configuration. Updated with verified industry data Jan 31, 2026.
+Master catalog of all 40 providers, their models, capabilities, pricing,
+and API configuration. Updated with live API data Feb 5, 2026.
 
-Covers: OpenAI, Anthropic, Google DeepMind, Meta/Llama, DeepSeek, Alibaba/Qwen,
-Mistral AI, xAI/Grok, Cohere, Tencent/Hunyuan, Microsoft/Phi, IBM/Granite,
-TII/Falcon, G42/Inception, Cerebras, Groq, SambaNova, Together AI,
-Perplexity, Hugging Face, NVIDIA, AWS/Bedrock, Moonshot AI, Zhipu AI,
-01.AI, Naver, AI Singapore, Upstage, Databricks, Venice.ai, Voyage AI,
-Salesforce, ServiceNow, SAP, Oracle, Apple, Kyutai, Ollama.
+Covers: OpenAI (20), Anthropic (3), Google DeepMind (4), Meta/Llama (3),
+DeepSeek (3), Alibaba/Qwen (7), Mistral AI (4), xAI/Grok (12), Cohere (4),
+Tencent/Hunyuan (3), Microsoft/Phi (2), Cerebras (1), Groq (3), NVIDIA (1),
+G42/Inception (2), TII/Falcon (3), SambaNova (1), AWS/Bedrock (2),
+Moonshot AI/Kimi (14), Zhipu AI (2), Z.ai (4), Perplexity (2), 01.AI (1),
+Hugging Face (1), Together AI (2), Databricks (1), Venice.ai (27), Voyage AI (1),
+AI Singapore (1), Upstage (1), Ollama (10 defaults + live detection),
+IBM (1), Salesforce (2), ServiceNow (1), SAP (1), Oracle (1), Apple (1),
+Baidu (1), Naver (1), Kyutai (1).
 """
 
 import logging
@@ -181,6 +184,7 @@ OPENAI = ProviderSpec(
             capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _BATCH),
             input_cost_per_1m=3.0, output_cost_per_1m=12.0,
             release_date="2025-11", notes="Adaptive reasoning. Dynamic thinking time.",
+            aliases=["gpt-5.1-chat-latest"],
         ),
         ModelSpec(
             id="gpt-5.1-codex", name="GPT-5.1 Codex", provider="openai", family="gpt-5",
@@ -230,6 +234,88 @@ OPENAI = ProviderSpec(
             capabilities=_cap(_IMG_GEN, _VISION),
             input_cost_per_1m=5.0, output_cost_per_1m=40.0,
             release_date="2025-04", notes="Native image generation.",
+        ),
+        ModelSpec(
+            id="gpt-5", name="GPT-5", provider="openai", family="gpt-5",
+            version="5.0", context_window=256000, max_output=32768,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _BATCH),
+            input_cost_per_1m=4.0, output_cost_per_1m=12.0,
+            release_date="2025-09", notes="Base GPT-5 model. Strong general-purpose reasoning.",
+            aliases=["gpt-5-chat-latest"],
+        ),
+        ModelSpec(
+            id="gpt-5-pro", name="GPT-5 Pro", provider="openai", family="gpt-5",
+            version="5.0-pro", context_window=256000, max_output=32768,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=10.0, output_cost_per_1m=30.0,
+            release_date="2025-09", notes="Premium reasoning variant. Extended thinking.",
+        ),
+        ModelSpec(
+            id="gpt-5-mini", name="GPT-5 Mini", provider="openai", family="gpt-5",
+            version="5.0-mini", context_window=256000, max_output=16384,
+            capabilities=_cap(_TEXT, _CODE, _VISION, _TOOL, _STREAM, _JSON, _BATCH),
+            input_cost_per_1m=0.8, output_cost_per_1m=3.2,
+            release_date="2025-09", notes="Cost-efficient GPT-5 variant.",
+        ),
+        ModelSpec(
+            id="gpt-5-nano", name="GPT-5 Nano", provider="openai", family="gpt-5",
+            version="5.0-nano", context_window=256000, max_output=16384,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON, _BATCH),
+            input_cost_per_1m=0.15, output_cost_per_1m=0.6,
+            release_date="2025-09", notes="Ultra-cheap GPT-5 for classification and routing.",
+        ),
+        ModelSpec(
+            id="gpt-5-codex", name="GPT-5 Codex", provider="openai", family="gpt-5",
+            version="5.0-codex", context_window=256000, max_output=65536,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=3.0, output_cost_per_1m=12.0,
+            release_date="2025-09", notes="GPT-5 Codex variant for agentic coding tasks.",
+        ),
+        ModelSpec(
+            id="gpt-5-search-api", name="GPT-5 Search API", provider="openai", family="gpt-5",
+            version="5.0-search", context_window=256000, max_output=16384,
+            capabilities=_cap(_TEXT, _SEARCH, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=3.0, output_cost_per_1m=12.0,
+            release_date="2025-09", notes="Search-augmented generation with web grounding.",
+        ),
+        ModelSpec(
+            id="gpt-4o", name="GPT-4o", provider="openai", family="gpt-4o",
+            version="4o", context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _CODE, _VISION, _AUDIO_IN, _AUDIO_OUT, _TOOL, _STREAM, _JSON, _FT, _BATCH),
+            input_cost_per_1m=2.5, output_cost_per_1m=10.0,
+            release_date="2024-05", notes="Omni model. Native multimodal (text, vision, audio).",
+        ),
+        ModelSpec(
+            id="gpt-4o-mini", name="GPT-4o Mini", provider="openai", family="gpt-4o",
+            version="4o-mini", context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _CODE, _VISION, _TOOL, _STREAM, _JSON, _FT, _BATCH),
+            input_cost_per_1m=0.15, output_cost_per_1m=0.6,
+            release_date="2024-07", notes="Cost-efficient multimodal model.",
+        ),
+        ModelSpec(
+            id="computer-use-preview", name="Computer Use Preview", provider="openai",
+            family="computer-use", context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=3.0, output_cost_per_1m=12.0,
+            release_date="2025-03", notes="Agentic computer use — GUI interaction and automation.",
+        ),
+        ModelSpec(
+            id="gpt-audio", name="GPT Audio", provider="openai", family="gpt-audio",
+            context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _AUDIO_IN, _AUDIO_OUT, _STREAM),
+            release_date="2025-06", notes="Audio-native model for speech tasks.",
+        ),
+        ModelSpec(
+            id="gpt-4o-transcribe", name="GPT-4o Transcribe", provider="openai", family="gpt-4o",
+            version="4o-transcribe", context_window=128000,
+            capabilities=_cap(_AUDIO_IN, _TEXT, _STREAM),
+            release_date="2025-03", notes="Optimized for speech-to-text transcription.",
+        ),
+        ModelSpec(
+            id="gpt-4o-mini-transcribe", name="GPT-4o Mini Transcribe", provider="openai",
+            family="gpt-4o", version="4o-mini-transcribe", context_window=128000,
+            capabilities=_cap(_AUDIO_IN, _TEXT, _STREAM),
+            release_date="2025-03", notes="Cost-efficient transcription model.",
         ),
     ],
 )
@@ -666,20 +752,44 @@ XAI = ProviderSpec(
     supports_streaming=True, supports_tool_use=True,
     models=[
         ModelSpec(
-            id="grok-4", name="Grok 4", provider="xai", family="grok-4",
+            id="grok-4-0709", name="Grok 4", provider="xai", family="grok-4",
             context_window=130000, max_output=32768,
             capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _SEARCH),
             input_cost_per_1m=3.0, output_cost_per_1m=15.0,
             release_date="2025-07",
             notes="First model 50% on Humanity's Last Exam. Always-reasoning.",
+            aliases=["grok-4"],
         ),
         ModelSpec(
-            id="grok-4.1-fast", name="Grok 4.1 Fast", provider="xai", family="grok-4",
+            id="grok-4-1-fast-reasoning", name="Grok 4.1 Fast Reasoning", provider="xai", family="grok-4",
             context_window=130000, max_output=32768,
             capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON, _SEARCH),
             input_cost_per_1m=3.0, output_cost_per_1m=15.0,
             release_date="2025-10",
-            notes="65% hallucination reduction (12.09%→4.22%). Enterprise-viable.",
+            notes="65% hallucination reduction. Reasoning-enabled fast variant.",
+            aliases=["grok-4.1-fast"],
+        ),
+        ModelSpec(
+            id="grok-4-1-fast-non-reasoning", name="Grok 4.1 Fast Non-Reasoning", provider="xai",
+            family="grok-4", context_window=130000, max_output=32768,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON, _SEARCH),
+            input_cost_per_1m=2.0, output_cost_per_1m=10.0,
+            release_date="2025-10",
+            notes="Fast variant without extended reasoning. Lower cost.",
+        ),
+        ModelSpec(
+            id="grok-4-fast-reasoning", name="Grok 4 Fast Reasoning", provider="xai", family="grok-4",
+            context_window=130000, max_output=32768,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=3.0, output_cost_per_1m=15.0,
+            release_date="2025-07", notes="Grok 4 fast with reasoning enabled.",
+        ),
+        ModelSpec(
+            id="grok-4-fast-non-reasoning", name="Grok 4 Fast Non-Reasoning", provider="xai",
+            family="grok-4", context_window=130000, max_output=32768,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=2.0, output_cost_per_1m=10.0,
+            release_date="2025-07", notes="Grok 4 fast without reasoning. Lower cost, higher speed.",
         ),
         ModelSpec(
             id="grok-3", name="Grok 3", provider="xai", family="grok-3",
@@ -687,6 +797,44 @@ XAI = ProviderSpec(
             capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _SEARCH),
             input_cost_per_1m=3.0, output_cost_per_1m=15.0,
             release_date="2025-02", notes="200K GPU training. Strong AIME/GPQA.",
+        ),
+        ModelSpec(
+            id="grok-3-mini", name="Grok 3 Mini", provider="xai", family="grok-3",
+            context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=0.3, output_cost_per_1m=0.5,
+            release_date="2025-02", notes="Lightweight Grok 3 variant.",
+        ),
+        ModelSpec(
+            id="grok-code-fast-1", name="Grok Code Fast 1", provider="xai", family="grok-code",
+            context_window=130000, max_output=65536,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            input_cost_per_1m=2.0, output_cost_per_1m=10.0,
+            release_date="2025-10", notes="Specialized for fast coding tasks.",
+        ),
+        ModelSpec(
+            id="grok-2-vision-1212", name="Grok 2 Vision", provider="xai", family="grok-2",
+            context_window=32768,
+            capabilities=_cap(_TEXT, _VISION, _STREAM, _JSON),
+            input_cost_per_1m=2.0, output_cost_per_1m=10.0,
+            release_date="2024-12", notes="Grok 2 with vision capabilities.",
+        ),
+        ModelSpec(
+            id="grok-2-image-1212", name="Grok 2 Image", provider="xai", family="grok-2",
+            context_window=32768,
+            capabilities=_cap(_IMG_GEN, _TEXT),
+            input_cost_per_1m=2.0, output_cost_per_1m=10.0,
+            release_date="2024-12", notes="Grok 2 image generation model.",
+        ),
+        ModelSpec(
+            id="grok-imagine-image", name="Grok Imagine Image", provider="xai", family="grok-imagine",
+            capabilities=_cap(_IMG_GEN, _TEXT, _VISION),
+            release_date="2025-10", notes="Next-gen image generation from xAI.",
+        ),
+        ModelSpec(
+            id="grok-imagine-video", name="Grok Imagine Video", provider="xai", family="grok-imagine",
+            capabilities=_cap(_VID_GEN, _TEXT),
+            release_date="2025-10", notes="Video generation model from xAI.",
         ),
     ],
 )
@@ -811,16 +959,90 @@ AWS = ProviderSpec(
 # =====================================================================
 MOONSHOT = ProviderSpec(
     key="moonshot", name="Moonshot AI", tier=ProviderTier.FRONTIER_LAB, rank=19,
-    region="China", api_base_url="https://api.moonshot.cn/v1",
+    region="China", api_base_url="https://api.moonshot.ai/v1",
     api_key_env="MOONSHOT_API_KEY", api_format="openai",
-    website="https://moonshot.cn",
-    description="Kimi K2.5. Strong reasoning rivalling GPT-4o.",
+    website="https://moonshot.ai",
+    description="Kimi K2.5 series. Strong reasoning rivalling GPT-4o. Vision + thinking modes.",
+    supports_streaming=True, supports_tool_use=True,
     models=[
         ModelSpec(
-            id="kimi-k2.5", name="Kimi K2.5", provider="moonshot", family="kimi",
-            context_window=128000,
+            id="kimi-k2.5", name="Kimi K2.5", provider="moonshot", family="kimi-k2",
+            context_window=262144, max_output=16384,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            release_date="2025-06", notes="Flagship. 262K context. Rivals GPT-4o on reasoning.",
+            aliases=["kimi-latest"],
+        ),
+        ModelSpec(
+            id="kimi-k2-thinking", name="Kimi K2 Thinking", provider="moonshot", family="kimi-k2",
+            context_window=131072, max_output=16384,
             capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
-            release_date="2025-06", notes="High reasoning. Rivals GPT-4o.",
+            release_date="2025-06", notes="Extended thinking mode for complex reasoning.",
+        ),
+        ModelSpec(
+            id="kimi-k2-thinking-turbo", name="Kimi K2 Thinking Turbo", provider="moonshot",
+            family="kimi-k2", context_window=131072, max_output=16384,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            release_date="2025-06", notes="Fast thinking variant. Optimized latency.",
+        ),
+        ModelSpec(
+            id="kimi-k2-turbo-preview", name="Kimi K2 Turbo Preview", provider="moonshot",
+            family="kimi-k2", context_window=131072, max_output=16384,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            release_date="2025-06", notes="Turbo speed variant for utility tasks.",
+        ),
+        ModelSpec(
+            id="kimi-k2-0711-preview", name="Kimi K2 0711 Preview", provider="moonshot",
+            family="kimi-k2", context_window=131072,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            release_date="2025-07", notes="July 2025 preview release.",
+        ),
+        ModelSpec(
+            id="kimi-k2-0905-preview", name="Kimi K2 0905 Preview", provider="moonshot",
+            family="kimi-k2", context_window=131072,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            release_date="2025-09", notes="September 2025 preview release.",
+        ),
+        ModelSpec(
+            id="moonshot-v1-auto", name="Moonshot V1 Auto", provider="moonshot",
+            family="moonshot-v1", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="Auto context-length selection (8k/32k/128k).",
+        ),
+        ModelSpec(
+            id="moonshot-v1-128k", name="Moonshot V1 128K", provider="moonshot",
+            family="moonshot-v1", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            notes="128K context window variant.",
+        ),
+        ModelSpec(
+            id="moonshot-v1-32k", name="Moonshot V1 32K", provider="moonshot",
+            family="moonshot-v1", context_window=32000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="32K context window variant.",
+        ),
+        ModelSpec(
+            id="moonshot-v1-8k", name="Moonshot V1 8K", provider="moonshot",
+            family="moonshot-v1", context_window=8000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="8K context window variant. Fastest.",
+        ),
+        ModelSpec(
+            id="moonshot-v1-128k-vision-preview", name="Moonshot V1 128K Vision", provider="moonshot",
+            family="moonshot-v1", context_window=128000,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            notes="128K vision-enabled preview.",
+        ),
+        ModelSpec(
+            id="moonshot-v1-32k-vision-preview", name="Moonshot V1 32K Vision", provider="moonshot",
+            family="moonshot-v1", context_window=32000,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON),
+            notes="32K vision-enabled preview.",
+        ),
+        ModelSpec(
+            id="moonshot-v1-8k-vision-preview", name="Moonshot V1 8K Vision", provider="moonshot",
+            family="moonshot-v1", context_window=8000,
+            capabilities=_cap(_TEXT, _VISION, _STREAM, _JSON),
+            notes="8K vision-enabled preview. Fastest vision model.",
         ),
     ],
 )
@@ -846,6 +1068,48 @@ ZHIPU = ProviderSpec(
             context_window=128000,
             capabilities=_cap(_TEXT, _CODE, _VISION, _TOOL, _STREAM, _JSON),
             release_date="2024-06", notes="Top-tier C-Eval performance.",
+        ),
+    ],
+)
+
+# =====================================================================
+# 20b. Z.ai (International Zhipu / GLM)
+# =====================================================================
+ZAI = ProviderSpec(
+    key="zai", name="Z.ai", tier=ProviderTier.FRONTIER_LAB, rank=20,
+    region="Global", api_base_url="https://api.z.ai/api/paas/v4",
+    api_key_env="ZAI_API_KEY", api_format="openai",
+    website="https://z.ai",
+    description="Z.ai (international GLM). GLM-4.5/4.6/4.7 models. Coding 89%, reasoning 95%.",
+    supports_streaming=True, supports_tool_use=True,
+    models=[
+        ModelSpec(
+            id="glm-4.7", name="GLM-4.7", provider="zai", family="glm-4",
+            context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _MULTI_LANG),
+            release_date="2025-11",
+            notes="#1 open-source. Coding 89%, reasoning 95%. Free to download.",
+        ),
+        ModelSpec(
+            id="glm-4.6", name="GLM-4.6", provider="zai", family="glm-4",
+            context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _MULTI_LANG),
+            release_date="2025-09",
+            notes="Strong multilingual reasoning model.",
+        ),
+        ModelSpec(
+            id="glm-4.5", name="GLM-4.5", provider="zai", family="glm-4",
+            context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _CODE, _VISION, _TOOL, _STREAM, _JSON, _MULTI_LANG),
+            release_date="2025-06",
+            notes="General-purpose GLM with vision support.",
+        ),
+        ModelSpec(
+            id="glm-4.5-air", name="GLM-4.5 Air", provider="zai", family="glm-4",
+            context_window=128000, max_output=16384,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON, _MULTI_LANG),
+            release_date="2025-06",
+            notes="Lightweight GLM-4.5 variant. Fast and cost-efficient.",
         ),
     ],
 )
@@ -964,13 +1228,182 @@ VENICE = ProviderSpec(
     region="US", api_base_url="https://api.venice.ai/api/v1",
     api_key_env="VENICE_API_KEY", api_format="openai",
     website="https://venice.ai",
-    description="Uncensored/private cloud. No logging. Privacy-first.",
+    description="Uncensored/private cloud. 27 models from top providers. No logging. Privacy-first.",
+    supports_streaming=True, supports_tool_use=True,
     models=[
+        # === Anthropic proxied ===
+        ModelSpec(
+            id="claude-opus-45", name="Claude Opus 4.5 (Venice)", provider="venice",
+            family="claude-4.5", context_window=200000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON),
+            notes="Anthropic Claude Opus 4.5 via Venice privacy layer.",
+        ),
+        ModelSpec(
+            id="claude-sonnet-45", name="Claude Sonnet 4.5 (Venice)", provider="venice",
+            family="claude-4.5", context_window=200000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON),
+            notes="Anthropic Claude Sonnet 4.5 via Venice.",
+        ),
+        # === OpenAI proxied ===
+        ModelSpec(
+            id="openai-gpt-52", name="GPT-5.2 (Venice)", provider="venice",
+            family="gpt-5", context_window=256000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON),
+            notes="OpenAI GPT-5.2 via Venice privacy layer.",
+        ),
+        ModelSpec(
+            id="openai-gpt-52-codex", name="GPT-5.2 Codex (Venice)", provider="venice",
+            family="gpt-5", context_window=256000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="OpenAI GPT-5.2 Codex via Venice.",
+        ),
+        ModelSpec(
+            id="openai-gpt-oss-120b", name="GPT-OSS 120B (Venice)", provider="venice",
+            family="gpt-oss", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="OpenAI open-source 120B model via Venice.",
+        ),
+        # === Google proxied ===
+        ModelSpec(
+            id="gemini-3-pro-preview", name="Gemini 3 Pro (Venice)", provider="venice",
+            family="gemini-3", context_window=1000000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            notes="Google Gemini 3 Pro via Venice.",
+        ),
+        ModelSpec(
+            id="gemini-3-flash-preview", name="Gemini 3 Flash (Venice)", provider="venice",
+            family="gemini-3", context_window=1000000,
+            capabilities=_cap(_TEXT, _CODE, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            notes="Google Gemini 3 Flash via Venice.",
+        ),
+        ModelSpec(
+            id="google-gemma-3-27b-it", name="Gemma 3 27B (Venice)", provider="venice",
+            family="gemma-3", params_total="27B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _VISION, _STREAM, _JSON),
+            notes="Google Gemma 3 27B instruction-tuned via Venice.",
+        ),
+        # === xAI proxied ===
+        ModelSpec(
+            id="grok-41-fast", name="Grok 4.1 Fast (Venice)", provider="venice",
+            family="grok-4", context_window=130000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            notes="xAI Grok 4.1 Fast via Venice.",
+        ),
+        ModelSpec(
+            id="grok-code-fast-1", name="Grok Code Fast 1 (Venice)", provider="venice",
+            family="grok-code", context_window=130000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="xAI Grok Code Fast via Venice.",
+        ),
+        # === DeepSeek proxied ===
+        ModelSpec(
+            id="deepseek-v3.2", name="DeepSeek V3.2 (Venice)", provider="venice",
+            family="deepseek-v3", context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            notes="DeepSeek V3.2 via Venice privacy layer.",
+        ),
+        # === Moonshot/Kimi proxied ===
+        ModelSpec(
+            id="kimi-k2-5", name="Kimi K2.5 (Venice)", provider="venice",
+            family="kimi-k2", context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            notes="Moonshot Kimi K2.5 via Venice.",
+        ),
+        ModelSpec(
+            id="kimi-k2-thinking", name="Kimi K2 Thinking (Venice)", provider="venice",
+            family="kimi-k2", context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _STREAM, _JSON),
+            notes="Moonshot Kimi K2 Thinking via Venice.",
+        ),
+        # === Qwen proxied ===
+        ModelSpec(
+            id="qwen3-235b-a22b-instruct-2507", name="Qwen3-235B Instruct (Venice)", provider="venice",
+            family="qwen3", params_total="235B", context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON, _MULTI_LANG),
+            notes="Alibaba Qwen3-235B instruction-tuned via Venice.",
+        ),
+        ModelSpec(
+            id="qwen3-235b-a22b-thinking-2507", name="Qwen3-235B Thinking (Venice)", provider="venice",
+            family="qwen3", params_total="235B", context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _STREAM, _JSON, _MULTI_LANG),
+            notes="Alibaba Qwen3-235B with thinking mode via Venice.",
+        ),
+        ModelSpec(
+            id="qwen3-coder-480b-a35b-instruct", name="Qwen3 Coder 480B (Venice)", provider="venice",
+            family="qwen3-coder", params_total="480B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="Alibaba Qwen3-Coder-480B via Venice. Top-tier open coding model.",
+        ),
+        ModelSpec(
+            id="qwen3-next-80b", name="Qwen3-Next 80B (Venice)", provider="venice",
+            family="qwen3-next", params_total="80B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="Alibaba Qwen3-Next-80B via Venice.",
+        ),
+        ModelSpec(
+            id="qwen3-vl-235b-a22b", name="Qwen3 VL 235B (Venice)", provider="venice",
+            family="qwen3-vl", params_total="235B", context_window=128000,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON),
+            notes="Alibaba Qwen3-VL vision-language model via Venice.",
+        ),
+        ModelSpec(
+            id="qwen3-4b", name="Qwen3 4B (Venice)", provider="venice",
+            family="qwen3", params_total="4B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _STREAM, _JSON, _ON_DEVICE),
+            notes="Lightweight Qwen3 via Venice.",
+        ),
+        # === Mistral proxied ===
+        ModelSpec(
+            id="mistral-31-24b", name="Mistral 3.1 24B (Venice)", provider="venice",
+            family="mistral-3", params_total="24B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="Mistral AI 24B model via Venice.",
+        ),
+        # === MiniMax proxied ===
+        ModelSpec(
+            id="minimax-m21", name="MiniMax M21 (Venice)", provider="venice",
+            family="minimax", context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            notes="MiniMax M21 via Venice privacy layer.",
+        ),
+        # === Meta Llama proxied ===
+        ModelSpec(
+            id="hermes-3-llama-3.1-405b", name="Hermes 3 Llama 3.1 405B (Venice)", provider="venice",
+            family="llama-3.1", params_total="405B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="NousResearch Hermes 3 fine-tune of Llama 3.1 405B via Venice.",
+        ),
         ModelSpec(
             id="llama-3.3-70b", name="Llama 3.3 70B (Venice)", provider="venice",
+            family="llama-3.3", params_total="70B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _STREAM, _JSON),
+            notes="Meta Llama 3.3 70B uncensored via Venice.",
+        ),
+        ModelSpec(
+            id="llama-3.2-3b", name="Llama 3.2 3B (Venice)", provider="venice",
+            family="llama-3.2", params_total="3B", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _STREAM, _JSON, _ON_DEVICE),
+            notes="Lightweight Meta Llama 3.2 via Venice.",
+        ),
+        # === Z.ai proxied ===
+        ModelSpec(
+            id="zai-org-glm-4.7", name="GLM-4.7 (Venice)", provider="venice",
+            family="glm-4", context_window=128000,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _TOOL, _STREAM, _JSON),
+            notes="Zhipu/Z.ai GLM-4.7 via Venice.",
+        ),
+        ModelSpec(
+            id="zai-org-glm-4.7-flash", name="GLM-4.7 Flash (Venice)", provider="venice",
+            family="glm-4", context_window=128000,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON),
+            notes="Zhipu/Z.ai GLM-4.7 Flash (fast) via Venice.",
+        ),
+        # === Venice Native ===
+        ModelSpec(
+            id="venice-uncensored", name="Venice Uncensored", provider="venice",
             context_window=128000,
             capabilities=_cap(_TEXT, _CODE, _STREAM, _JSON),
-            notes="Uncensored. No content logging.",
+            notes="Venice's own uncensored model. No content filtering, no logging.",
         ),
     ],
 )
@@ -1169,7 +1602,7 @@ ALL_PROVIDERS: Dict[str, ProviderSpec] = {
     p.key: p for p in [
         OPENAI, ANTHROPIC, GOOGLE, META, DEEPSEEK, ALIBABA, MISTRAL,
         CEREBRAS, GROQ, TENCENT, MICROSOFT, COHERE, XAI, NVIDIA,
-        G42, TII, SAMBANOVA, AWS, MOONSHOT, ZHIPU,
+        G42, TII, SAMBANOVA, AWS, MOONSHOT, ZHIPU, ZAI,
         PERPLEXITY, ZERO_ONE, HUGGINGFACE, TOGETHER, DATABRICKS,
         VENICE, VOYAGE, AI_SINGAPORE, UPSTAGE, OLLAMA,
         IBM, SALESFORCE, SERVICENOW, SAP, ORACLE, APPLE,
@@ -1224,7 +1657,8 @@ def get_provider_for_model(model_id: str) -> Optional[ProviderSpec]:
         "granite": "ibm",
         "jais": "g42",
         "hunyuan": "tencent",
-        "glm": "zhipu",
+        "glm": "zai",
+        "zai": "zai",
         "yi-": "01ai",
         "sonar": "perplexity",
         "solar": "upstage",
@@ -1293,5 +1727,5 @@ def summary() -> Dict[str, Any]:
         "tiers": {t.value: sum(1 for p in ALL_PROVIDERS.values() if p.tier == t)
                   for t in ProviderTier},
         "openai_compatible": len(get_openai_compatible_providers()),
-        "updated": "2026-01-31",
+        "updated": "2026-02-05",
     }

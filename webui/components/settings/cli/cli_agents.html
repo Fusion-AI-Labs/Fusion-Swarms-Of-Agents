@@ -1,0 +1,88 @@
+<div x-data="{ dispatchProvider: 'anthropic', dispatchTask: '', dispatching: false }" class="cli-agents-section">
+  <h3 class="cli-section-title">CLI Agents</h3>
+  <p class="cli-section-desc">View active CLI agents, dispatch new agents, and review execution history.</p>
+
+  <!-- Manual Dispatch -->
+  <div class="cli-dispatch-form">
+    <h4>Dispatch Agent</h4>
+    <div class="dispatch-row">
+      <select x-model="dispatchProvider" class="dispatch-select">
+        <template x-for="p in $store.cliStore.providers.filter(p => p.available)" :key="p.provider">
+          <option :value="p.provider" x-text="p.provider + ' (' + p.model + ')'"></option>
+        </template>
+      </select>
+      <input type="text" x-model="dispatchTask" placeholder="Describe the task..."
+             class="dispatch-input" @keydown.enter="if(dispatchTask.trim()) { dispatching=true; $store.cliStore.dispatchAgent(dispatchProvider, dispatchTask).then(() => { dispatching=false; dispatchTask=''; }); }">
+      <button class="btn btn-dispatch"
+              :disabled="!dispatchTask.trim() || dispatching"
+              @click="dispatching=true; $store.cliStore.dispatchAgent(dispatchProvider, dispatchTask).then(() => { dispatching=false; dispatchTask=''; })">
+        <span x-show="dispatching" class="material-symbols-outlined spinning" style="font-size:14px">progress_activity</span>
+        <span x-show="!dispatching">Dispatch</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Active Agents -->
+  <div class="cli-agents-list">
+    <h4>Active Agents (<span x-text="$store.cliStore.agents?.active?.length || 0"></span>)</h4>
+    <div x-show="!$store.cliStore.agents?.active?.length" class="cli-empty">No active agents.</div>
+    <template x-for="agent in ($store.cliStore.agents?.active || [])" :key="agent.id">
+      <div class="agent-card agent-active">
+        <div class="agent-header">
+          <span class="material-symbols-outlined">smart_toy</span>
+          <span class="agent-id" x-text="agent.id"></span>
+          <span class="agent-status status-running" x-text="agent.status"></span>
+        </div>
+        <div class="agent-detail" x-text="agent.task"></div>
+        <div class="agent-meta">
+          <span x-text="'Provider: ' + (agent.provider || '—')"></span>
+          <span x-text="'Started: ' + $store.cliStore.formatTime(agent.started)"></span>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Agent History -->
+  <div class="cli-agents-history">
+    <h4>Recent History (<span x-text="$store.cliStore.agents?.history?.length || 0"></span>)</h4>
+    <div x-show="!$store.cliStore.agents?.history?.length" class="cli-empty">No history yet.</div>
+    <div class="history-list">
+      <template x-for="agent in ($store.cliStore.agents?.history || []).slice(-20).reverse()" :key="agent.id">
+        <div class="agent-card agent-completed">
+          <div class="agent-header">
+            <span class="agent-id" x-text="agent.id"></span>
+            <span class="agent-status status-completed" x-text="agent.status"></span>
+          </div>
+          <div class="agent-detail" x-text="agent.task"></div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+
+<style>
+.cli-agents-section { display: flex; flex-direction: column; gap: 1rem; }
+.cli-agents-section h4 { margin: 0.5rem 0 0.25rem; font-size: 0.9rem; color: var(--color-text-secondary, #999); }
+
+.cli-dispatch-form { padding: 1rem; background: rgba(0,191,255,0.05); border: 1px solid rgba(0,191,255,0.15); border-radius: 8px; }
+.dispatch-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.dispatch-select { flex: 0 0 auto; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.2); color: inherit; font-size: 0.85rem; }
+.dispatch-input { flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.2); color: inherit; font-size: 0.85rem; }
+.btn-dispatch { padding: 6px 16px; border: 1px solid rgba(0,191,255,0.3); background: rgba(0,191,255,0.1); color: #00BFFF; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+.btn-dispatch:hover { background: rgba(0,191,255,0.2); }
+.btn-dispatch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.agent-card { padding: 0.75rem; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; margin-bottom: 0.5rem; }
+.agent-card.agent-active { border-color: rgba(46,204,113,0.3); background: rgba(46,204,113,0.05); }
+.agent-card.agent-completed { border-color: rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); }
+.agent-header { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+.agent-id { font-weight: 600; font-family: monospace; font-size: 0.8rem; }
+.agent-status { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-left: auto; }
+.status-running { background: rgba(46,204,113,0.2); color: #2ecc71; }
+.status-completed { background: rgba(149,165,166,0.2); color: #95a5a6; }
+.agent-detail { font-size: 0.85rem; margin-top: 0.25rem; color: var(--color-text-secondary, #ccc); }
+.agent-meta { font-size: 0.75rem; margin-top: 0.25rem; color: var(--color-text-secondary, #999); display: flex; gap: 1rem; }
+
+.cli-empty { font-size: 0.85rem; color: var(--color-text-secondary, #666); font-style: italic; padding: 0.5rem 0; }
+.history-list { max-height: 300px; overflow-y: auto; }
+</style>

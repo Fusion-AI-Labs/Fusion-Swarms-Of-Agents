@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-02-04T15:31:52.509998",
+  "items": [
+    {
+      "source_path": "KDE_Plasma_Wayland_UI_Design_Specification.md",
+      "archived_path": "Archive/KDE_Plasma_Wayland_UI_Design_Specification.md",
+      "sha256": "86115e72171419d33d12210349b5e80c800dc2eafd4de32c387b2b84376672b1",
+      "bytes": 20201,
+      "mtime": "2026-02-02T06:47:22.742049",
+      "chapter": "Design System and UI Specs"
+    },
+    {
+      "source_path": "docs/DESIGN_SYSTEM_QUICK_REFERENCE.md",
+      "archived_path": "Archive/docs/DESIGN_SYSTEM_QUICK_REFERENCE.md",
+      "sha256": "7db4a2d14e046dd767aa6f0f869231ba850d5bc501455e91d86b890a07ae804d",
+      "bytes": 5319,
+      "mtime": "2026-02-02T08:44:09.113064",
+      "chapter": "Design System and UI Specs"
+    },
+    {
+      "source_path": "docs/DESKTOP_DASHBOARD_DESIGN_SPECIFICATION.md",
+      "archived_path": "Archive/docs/DESKTOP_DASHBOARD_DESIGN_SPECIFICATION.md",
+      "sha256": "80c1e4b24420d3adcc39193bdd75def450b9e682470be4be88dcd22af7e1baad",
+      "bytes": 34101,
+      "mtime": "2026-02-02T08:38:28.834424",
+      "chapter": "Design System and UI Specs"
+    }
+  ]
+}

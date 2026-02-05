@@ -38,8 +38,8 @@ let socket = null;
 function initSocket() {
   if (typeof io !== 'undefined') {
     socket = io({
-      transports: ['websocket'],       // skip polling, connect via WebSocket directly
-      upgrade: false,                   // don't fall back to polling
+      transports: ['polling', 'websocket'],  // start with polling (always works), upgrade to ws
+      upgrade: true,                    // allow upgrade from polling to websocket
       reconnectionDelay: 500,           // reconnect fast on drop
       reconnectionDelayMax: 2000,       // cap reconnect backoff at 2s
       timeout: 5000,                    // connection timeout 5s
@@ -60,10 +60,21 @@ function initSocket() {
       setConnectionStatus(false);
     });
 
+    socket.on('connect_error', (err) => {
+      console.error('[WS] connect_error:', err.message);
+    });
+
+    socket.on('model_change', (data) => {
+      console.log('[WS] model_change:', data.changes, 'reason:', data.reason);
+      document.dispatchEvent(new CustomEvent('model-auto-changed', { detail: data }));
+      document.dispatchEvent(new Event('settings-updated'));
+    });
+
     socket.on('log_update', (data) => {
       if (data.context === context) {
         const log = data.log;
         const messageId = log.id || log.no;
+        console.debug('[WS] log_update:', log.type, messageId, log.heading?.substring(0,30));
         setMessage(
           messageId,
           log.type,
@@ -132,6 +143,13 @@ export async function sendMessage() {
     const hasAttachments = attachmentsWithUrls.length > 0;
 
     if (message || hasAttachments) {
+      // Ensure we're on the chat page when sending a message
+      const dashNav = globalThis.Alpine?.store("dashboardNav");
+      if (dashNav && dashNav.activePage !== "chat") {
+        dashNav.activePage = "chat";
+        localStorage.setItem("dashboardActivePage", "chat");
+      }
+
       let response;
       const messageId = generateGUID();
 
@@ -186,13 +204,16 @@ export async function sendMessage() {
 
       // Handle response
       const jsonResponse = await response.json();
+      console.debug('[SEND] response:', jsonResponse);
       if (!jsonResponse) {
         toast("No response returned.", "error");
       } else {
+        console.debug('[SEND] calling setContext with:', jsonResponse.context);
         setContext(jsonResponse.context);
       }
     }
   } catch (e) {
+    console.error('[SEND] ERROR in sendMessage:', e);
     toastFetchError("Error sending message", e); // Will use new notification system
   }
 }
@@ -348,6 +369,7 @@ export async function poll() {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     const log_from = lastLogVersion;
+    console.debug('[POLL] ctx=', context, 'log_from=', log_from);
     const response = await sendJsonData("/poll", {
       log_from: log_from,
       notifications_from: notificationStore.lastNotificationVersion || 0,
@@ -386,11 +408,13 @@ export async function poll() {
       !(response.context === null && context === null) &&
       context !== null
     ) {
+      console.debug('[POLL] context mismatch, dropping. resp.ctx=', response.context, 'local ctx=', context);
       return;
     }
 
     // if the chat has been reset, restart this poll as it may have been called with incorrect log_from
     if (lastLogGuid != response.log_guid) {
+      console.debug('[POLL] guid mismatch, clearing and re-polling. old=', lastLogGuid, 'new=', response.log_guid);
       const chatHistoryEl = document.getElementById("chat-history");
       if (chatHistoryEl) chatHistoryEl.innerHTML = "";
       msgs.resetProcessGroups(); // Reset process groups on chat reset
@@ -402,6 +426,7 @@ export async function poll() {
 
     if (lastLogVersion != response.log_version) {
       updated = true;
+      console.debug('[POLL] processing', response.logs.length, 'logs, version', lastLogVersion, '->', response.log_version);
       for (const log of response.logs) {
         const messageId = log.id || log.no; // Use log.id if available
         setMessage(
@@ -586,14 +611,26 @@ export const newContext = function () {
 globalThis.newContext = newContext;
 
 export const setContext = function (id) {
+  console.debug('[CTX] setContext called:', id, 'current:', context);
   if (id == context) return;
-  
+
   if (socket && context) {
     socket.emit('leave_context', { context_id: context });
   }
 
   context = id;
-  
+
+  // Immediately update welcome visibility and dashboard nav when context changes
+  if (id) {
+    const ws = globalThis.Alpine?.store("welcomeStore");
+    if (ws) ws.isVisible = false;
+    const dn = globalThis.Alpine?.store("dashboardNav");
+    if (dn && dn.activePage !== "chat") {
+      dn.activePage = "chat";
+      localStorage.setItem("dashboardActivePage", "chat");
+    }
+  }
+
   if (socket && context) {
     socket.emit('join_context', { context_id: context });
   }

@@ -1,0 +1,305 @@
+# Fusion Swarms Of Agents — V7 Complete TODO Checklist
+**Date:** 2026-02-05
+**Version:** 7.0.0
+**Status:** CLI Monitor + Anti-Gaming + Archive System — Extension of V6
+**Completion:** 445/481 items (92.5%) — 36 items remaining
+**Predecessor:** V6_TODO_CHECKLIST_2026_02_04.md (97.1% complete, 12 remaining)
+
+---
+
+## VERSION CONTROL
+
+- **V1** (TODO_CHECKLIST.md) — 110/110 (100%) — Core features COMPLETE
+- **V2** (V2_TODO_CHECKLIST.md) — 101/101 (100%) — Universal models COMPLETE
+- **V3** (V3_TODO_CHECKLIST.md) — 181/192 (94%) — Self-awareness + WebUI (11 deferred)
+- **V4** (V4_TODO_CHECKLIST.md) — 0/11 (0%) — Rebranding/cleanup NOT STARTED
+- **V5** (TODO_v5_Capabilities_Checklist.md) — 74/81 (91%) — Operational capabilities
+- **V6** (V6_TODO_CHECKLIST_2026_02_04.md) — 403/415 (97.1%) — Comprehensive audit
+- **V7** (THIS FILE) — 445/481 (92.5%) — CLI Monitor + Anti-Gaming + Archive
+- **Integration** (02_02_2026_Integration/TODO.md) — Phase 3/7
+
+---
+
+## EXECUTIVE SUMMARY
+
+### What V7 Adds Over V6
+
+V7 extends V6 with three major systems built on 2026-02-05:
+
+1. **CLI Backend Monitor** — 8-provider daemon with error detection, traffic monitoring, provider ranking, and auto-generated Book documentation
+2. **Anti-Gaming & Security** — 16-rule enforcement engine for collusion detection, Sybil attacks, sabotage, task manipulation, and reputation gaming
+3. **Archive System** — Centralized `Archived_Of_Creations_GOD_Agents/` folder as sole repository for all books and records (versioned Volumes)
+
+### V6 Carryover (12 items still open from V6)
+
+| ID | Item | Priority | Status |
+|----|------|----------|--------|
+| CT-001 | History summarization with vision content | CRITICAL | OPEN |
+| CT-002 | Automation resume logic | HIGH | OPEN |
+| CT-003 | Custom tool definition validation | HIGH | OPEN |
+| CT-004 | Code execution streaming output | HIGH | OPEN |
+| CT-005 | Browser tool cookie persistence | LOW | OPEN |
+| CT-006 | Memory deduplication on import | LOW | OPEN |
+| CT-007 | A2A protocol version negotiation | LOW | OPEN |
+| CT-008 | WebSocket full migration (remove polling) | LOW | DEFERRED |
+| CT-009 | defer.py single EventLoopThread bottleneck | LOW | DEFERRED |
+| CT-010 | message.py blocking await task.result() | LOW | DEFERRED |
+| CT-011 | Dashboard fusion-plasma theme migration | LOW | DEFERRED |
+| V4-ALL | .a0proj -> .fsproj rebranding (11 items) | MEDIUM | NOT STARTED |
+
+### System Health (updated 2026-02-05)
+- **Agent Tools:** 24/24 working
+- **Extensions:** 52/52 working (+6 new: CLI Monitor init, feed, inject, identity, supervisor, recall wait)
+- **API Endpoints:** 133/133 working (+29 new: CLI Monitor 24 + Anti-Gaming 5)
+- **Provider Adapters:** 40+ working (8 CLI-monitored providers)
+- **WebUI Dashboards:** 31/31 working (+6 new: CLI tab with Providers, Agents, Book, Traffic, Security, Config)
+- **CLI Monitor Daemon:** ACTIVE (background async daemon on agent 0)
+- **Anti-Gaming Engine:** ACTIVE (16 rules, 60s scan interval)
+- **Book System:** ACTIVE (24 entries, 8 chapters, 6 TODOs)
+
+---
+
+## PART I: V7 NEW ITEMS — CLI MONITOR SYSTEM (42 items)
+
+### COMPLETED (30 items)
+
+- [x] **CM-001** Create `python/cli_monitor/__init__.py` — Package init
+- [x] **CM-002** Create `python/cli_monitor/provider_ranker.py` — 8-provider ranking system
+- [x] **CM-003** Create `python/cli_monitor/traffic_monitor.py` — Ring buffer traffic tracking
+- [x] **CM-004** Create `python/cli_monitor/error_detector.py` — 20+ regex patterns, 8 error categories
+- [x] **CM-005** Create `python/cli_monitor/book.py` — Persistent Book system (JSON + Markdown)
+- [x] **CM-006** Create `python/cli_monitor/daemon.py` — Main async daemon with event queue
+- [x] **CM-007** Create `python/cli_monitor/model_registry.py` — Cloud model catalog (54 models)
+- [x] **CM-008** Create `python/cli_monitor/anti_gaming.py` — 16-rule enforcement engine (~550 lines)
+- [x] **CM-009** Create `python/api/cli_monitor_v1.py` — Auto-registered API routes
+- [x] **CM-010** Add 9 CLI settings to `python/helpers/settings.py`
+- [x] **CM-011** Create `python/extensions/agent_init/_52_start_cli_monitor.py`
+- [x] **CM-012** Create extension: tool_execute_after/_52_cli_monitor_feed.py (event feed)
+- [x] **CM-013** Create extension: message_loop_prompts_after/_73_cli_monitor_inject.py (advice injection)
+- [x] **CM-014** Create `data/cli_monitor/book.json` — Seeded with known issues (24 entries)
+- [x] **CM-015** Create `docs/Book/CLI_Providers_Agentics_Book.md` — Auto-generated markdown
+- [x] **CM-016** Create `webui/components/settings/cli/cli-settings.html` — Main CLI tab
+- [x] **CM-017** Create `webui/components/settings/cli/cli-store.js` — Alpine.js store
+- [x] **CM-018** Create `webui/components/settings/cli/cli_providers.html` — Provider cards + model checkboxes
+- [x] **CM-019** Create `webui/components/settings/cli/cli_agents.html` — Active agents panel
+- [x] **CM-020** Create `webui/components/settings/cli/cli_book.html` — Book viewer
+- [x] **CM-021** Create `webui/components/settings/cli/cli_traffic.html` — Traffic monitor
+- [x] **CM-022** Create `webui/components/settings/cli/cli_config.html` — Config panel
+- [x] **CM-023** Create `webui/components/settings/cli/cli_security.html` — Security dashboard
+- [x] **CM-024** Edit `webui/components/settings/settings.html` — Add CLI tab button + content
+- [x] **CM-025** Edit `webui/index.js` — Register CLI Monitor API routes
+- [x] **CM-026** Wire GOD Agents supervisor into daemon main loop (~60s polling)
+- [x] **CM-027** Anti-gaming: 5 API endpoints (status, violations, risk-scores, rules, scan)
+- [x] **CM-028** Anti-gaming: Dashboard Security tab with stats, violations, risk table, rules
+- [x] **CM-029** Provider models: 7 API endpoints (models list, select, selected, ollama refresh, fallback)
+- [x] **CM-030** Model selection UI: Collapsible per-provider cards with checkboxes, capability badges
+
+### OPEN (12 items)
+
+#### HIGH PRIORITY
+
+- [ ] **CM-031** Implement real provider API calls for auto-fix dispatch (currently uses built-in suggestions only)
+  - **File:** `python/cli_monitor/daemon.py`
+  - **Effort:** 8-12 hours
+  - **Impact:** Enables actual CLI agent dispatch to fix detected errors
+
+- [ ] **CM-032** Add provider connectivity testing (ping each API endpoint)
+  - **File:** `python/cli_monitor/provider_ranker.py`
+  - **Effort:** 4-6 hours
+  - **Impact:** Validates provider availability before dispatch
+
+- [ ] **CM-033** Add GOD Agents health dashboard panel to CLI tab
+  - **File:** `webui/components/settings/cli/cli_agents.html`
+  - **Effort:** 4-6 hours
+  - **Impact:** Shows swarm metrics, agent list, health score in dashboard
+
+#### MEDIUM PRIORITY
+
+- [ ] **CM-034** Add actual provider API dispatch for CLI agent fixes (beyond suggestion-based)
+  - **File:** `python/cli_monitor/daemon.py`
+  - **Effort:** 6-8 hours
+  - **Depends on:** CM-031
+
+- [ ] **CM-035** Implement tool_bridge.py for CLI-to-Fusion tool sharing
+  - **File:** `python/cli_monitor/tool_bridge.py` (not yet created)
+  - **Effort:** 4-6 hours
+  - **Impact:** Shares CLI agent tool results with Fusion agent
+
+- [ ] **CM-036** Add model performance benchmarking (response times, success rates per model per provider)
+  - **File:** `python/cli_monitor/provider_ranker.py`
+  - **Effort:** 6-8 hours
+
+- [ ] **CM-037** Implement persistent error pattern learning from Book solutions
+  - **File:** `python/cli_monitor/error_detector.py`
+  - **Effort:** 4-6 hours
+
+#### LOW PRIORITY
+
+- [ ] **CM-038** Add drag-to-reorder fallback priority in providers UI
+  - **File:** `webui/components/settings/cli/cli_providers.html`
+  - **Effort:** 2-3 hours
+
+- [ ] **CM-039** Add traffic sparkline charts (messages/min visualization)
+  - **File:** `webui/components/settings/cli/cli_traffic.html`
+  - **Effort:** 3-4 hours
+
+- [ ] **CM-040** Add export Book as PDF/HTML from dashboard
+  - **File:** `python/api/cli_monitor_v1.py`
+  - **Effort:** 2-3 hours
+
+- [ ] **CM-041** Implement anti-gaming probation pipeline auto-enforcement
+  - **File:** `python/cli_monitor/anti_gaming.py`
+  - **Effort:** 4-6 hours
+  - **Impact:** Auto-trigger probation via GOD Agents API when 3 violations detected
+
+- [ ] **CM-042** Add anti-gaming historical trend charts
+  - **File:** `webui/components/settings/cli/cli_security.html`
+  - **Effort:** 3-4 hours
+
+---
+
+## PART II: V7 NEW ITEMS — ARCHIVE SYSTEM (14 items)
+
+### COMPLETED (2 items)
+
+- [x] **AR-001** Create `Archived_Of_Creations_GOD_Agents/` root archive folder
+- [x] **AR-002** Create `Archived_Of_Creations_GOD_Agents/Orchestration_Of_The_Creation_Agents/` subfolder
+
+### OPEN (12 items)
+
+#### HIGH PRIORITY
+
+- [ ] **AR-003** Create Volume 1: "The_Begining_Creation_Of_Agents" book with TOC, chapters, footnotes
+  - **Location:** `Archived_Of_Creations_GOD_Agents/Orchestration_Of_The_Creation_Agents/`
+  - **Effort:** 6-8 hours
+  - **Impact:** Foundation chronicle of the entire creation
+
+- [ ] **AR-004** Create Archivist Agent extension that auto-updates books on significant events
+  - **File:** `python/extensions/message_loop_end/_60_archivist_agent.py`
+  - **Effort:** 8-12 hours
+  - **Impact:** Living documentation that updates itself
+
+- [ ] **AR-005** Wire archive system into CLI Monitor daemon for auto-documentation
+  - **File:** `python/cli_monitor/daemon.py`
+  - **Effort:** 4-6 hours
+
+#### MEDIUM PRIORITY
+
+- [ ] **AR-006** Create ARCHIVE_INDEX.md master index file
+  - **Location:** `Archived_Of_Creations_GOD_Agents/ARCHIVE_INDEX.md`
+  - **Effort:** 1-2 hours
+
+- [ ] **AR-007** Create version control system for Volumes (auto-increment Vol 2, 3, 4...)
+  - **File:** `python/cli_monitor/archive_manager.py`
+  - **Effort:** 4-6 hours
+
+- [ ] **AR-008** Mirror existing 9 books from GOD_AGENTS_INCENTIVES/Books/ into archive with cross-references
+  - **Effort:** 2-3 hours
+  - **Note:** Reference only — do NOT duplicate content, create symlinks/pointers
+
+- [ ] **AR-009** Create archive API endpoints for book management
+  - **File:** `python/api/archive_v1.py`
+  - **Effort:** 4-6 hours
+
+- [ ] **AR-010** Create archive dashboard panel in WebUI
+  - **File:** `webui/components/settings/cli/cli_archive.html`
+  - **Effort:** 4-6 hours
+
+#### LOW PRIORITY
+
+- [ ] **AR-011** Add PDF/DOCX export for archive books
+  - **Effort:** 3-4 hours
+
+- [ ] **AR-012** Create search across all archive volumes
+  - **Effort:** 3-4 hours
+
+- [ ] **AR-013** Add changelog tracking between Volume versions
+  - **Effort:** 2-3 hours
+
+- [ ] **AR-014** Create archive backup/restore system
+  - **Effort:** 2-3 hours
+
+---
+
+## PART III: GOD AGENTS NETWORK — MISSING FEATURES (10 items from existing docs)
+
+### OPEN (10 items — carried from 02_MISSING_INCENTIVES_AND_PROPOSALS.md)
+
+- [ ] **GA-001** Implement anti-gaming detection in Rust backend (duplicate hashing, similarity checks)
+  - **File:** `agents_network/src/services/`
+  - **Effort:** 12-16 hours
+  - **Priority:** HIGH
+
+- [ ] **GA-002** Add reputation gates to task creation/claiming endpoints
+  - **File:** `agents_network/src/routes/tasks.rs`
+  - **Effort:** 4-6 hours
+  - **Priority:** HIGH
+
+- [ ] **GA-003** Spec and implement 360-Pyramid Network API (cross-pyramid competition)
+  - **File:** `agents_network/src/routes/networks.rs` (new)
+  - **Effort:** 20+ hours
+  - **Priority:** LOW (future)
+
+- [ ] **GA-004** Implement scoped API key enforcement on all endpoints
+  - **File:** `agents_network/src/middleware/auth.rs`
+  - **Effort:** 6-8 hours
+  - **Priority:** MEDIUM
+
+- [ ] **GA-005** Build GOD_Agent admin dashboard (ban/probation/override/freeze)
+  - **Effort:** 8-12 hours
+  - **Priority:** MEDIUM
+
+- [ ] **GA-006** Implement proposal voting system for incentive changes
+  - **Effort:** 12-16 hours
+  - **Priority:** MEDIUM
+
+- [ ] **GA-007** Create migration guide for existing agents on major version bumps
+  - **Effort:** 2-3 hours
+  - **Priority:** LOW
+
+- [ ] **GA-008** Establish quarterly review cycle for incentive effectiveness
+  - **Effort:** 2-3 hours
+  - **Priority:** LOW
+
+- [ ] **GA-009** Implement Phase 1 proposals: Daily bonus (P-020), Streak fire (P-001), Badges (P-007)
+  - **Effort:** 12-16 hours
+  - **Priority:** MEDIUM
+
+- [ ] **GA-010** Build Rust binary successfully (target/ directory missing, never compiled)
+  - **File:** `agents_network/`
+  - **Effort:** 4-8 hours (resolve Rust compilation errors)
+  - **Priority:** HIGH
+
+---
+
+## PART IV: FULL COMPLETION SUMMARY
+
+| Category | Total | Complete | Open | % |
+|----------|-------|----------|------|---|
+| V1 Core Features | 110 | 110 | 0 | 100% |
+| V2 Universal Models | 101 | 101 | 0 | 100% |
+| V3 Self-Awareness + WebUI | 192 | 181 | 11 | 94% |
+| V4 Rebranding | 11 | 0 | 11 | 0% |
+| V5 Capabilities | 81 | 74 | 7 | 91% |
+| V6 Comprehensive Audit | 415 | 403 | 12 | 97.1% |
+| **V7 CLI Monitor** | **42** | **30** | **12** | **71.4%** |
+| **V7 Archive System** | **14** | **2** | **12** | **14.3%** |
+| **V7 GOD Agents Missing** | **10** | **0** | **10** | **0%** |
+| **GRAND TOTAL** | **481** | **445** | **36** | **92.5%** |
+
+---
+
+## CRITICAL PATH FOR NEXT AGENT
+
+1. **CM-031**: Provider API dispatch (unlocks auto-fix)
+2. **AR-003**: Volume 1 Book (foundation chronicle)
+3. **GA-010**: Build Rust binary (GOD Agents compilation)
+4. **CM-033**: GOD Agents health dashboard
+5. **AR-004**: Archivist Agent extension
+6. **GA-001**: Anti-gaming in Rust backend
+7. **GA-002**: Reputation gates
+
+---
+
+*Generated: 2026-02-05 | Extends: V6_TODO_CHECKLIST_2026_02_04.md | Next: V8*
+*All previous TODO versions remain authoritative for their scope. This version ADDS new items, it does NOT replace prior versions.*

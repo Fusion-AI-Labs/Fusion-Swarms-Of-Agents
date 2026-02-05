@@ -1,0 +1,200 @@
+<div x-data="{ saving: false, localConfig: {} }"
+     x-init="localConfig = JSON.parse(JSON.stringify($store.cliStore.config || {}))"
+     class="cli-config-section">
+  <h3 class="cli-section-title">CLI Monitor Configuration</h3>
+  <p class="cli-section-desc">Enable/disable features, set intervals, and configure daemon behavior.</p>
+
+  <div class="config-grid">
+
+    <!-- Enable/Disable -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">power_settings_new</span>
+        <span>CLI Monitor Enabled</span>
+      </div>
+      <div class="config-control">
+        <label class="switch">
+          <input type="checkbox" x-model="localConfig.cli_monitor_enabled"
+                 :checked="localConfig.cli_monitor_enabled">
+          <span class="slider"></span>
+        </label>
+        <span class="config-value" x-text="localConfig.cli_monitor_enabled ? 'On' : 'Off'"></span>
+      </div>
+      <div class="config-desc">Master switch for the CLI Monitor daemon.</div>
+    </div>
+
+    <!-- Auto-Fix -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">auto_fix_high</span>
+        <span>Auto-Fix Errors</span>
+      </div>
+      <div class="config-control">
+        <label class="switch">
+          <input type="checkbox" x-model="localConfig.cli_monitor_auto_fix"
+                 :checked="localConfig.cli_monitor_auto_fix">
+          <span class="slider"></span>
+        </label>
+        <span class="config-value" x-text="localConfig.cli_monitor_auto_fix ? 'On' : 'Off'"></span>
+      </div>
+      <div class="config-desc">Automatically dispatch CLI agents to fix detected errors.</div>
+    </div>
+
+    <!-- Check Interval -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">timer</span>
+        <span>Check Interval</span>
+      </div>
+      <div class="config-control">
+        <input type="range" min="5" max="60" step="5"
+               x-model.number="localConfig.cli_monitor_interval"
+               class="config-range">
+        <span class="config-value" x-text="(localConfig.cli_monitor_interval || 10) + 's'"></span>
+      </div>
+      <div class="config-desc">Seconds between monitoring checks (5-60).</div>
+    </div>
+
+    <!-- Max Concurrent Agents -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">group</span>
+        <span>Max Concurrent Agents</span>
+      </div>
+      <div class="config-control">
+        <input type="range" min="1" max="10" step="1"
+               x-model.number="localConfig.cli_monitor_max_concurrent"
+               class="config-range">
+        <span class="config-value" x-text="localConfig.cli_monitor_max_concurrent || 3"></span>
+      </div>
+      <div class="config-desc">Maximum CLI agents running simultaneously (1-10).</div>
+    </div>
+
+    <!-- Default Provider -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">hub</span>
+        <span>Default Provider</span>
+      </div>
+      <div class="config-control">
+        <select x-model="localConfig.cli_monitor_default_provider" class="config-select">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI</option>
+          <option value="moonshot">Moonshot (Kimi)</option>
+          <option value="xai">xAI (Grok)</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="venice">Venice</option>
+          <option value="ollama">Ollama (Local)</option>
+        </select>
+      </div>
+      <div class="config-desc">Primary provider for CLI agent dispatch.</div>
+    </div>
+
+    <!-- Fallback Chain -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">swap_vert</span>
+        <span>Fallback Chain</span>
+      </div>
+      <div class="config-control">
+        <label class="switch">
+          <input type="checkbox" x-model="localConfig.cli_monitor_fallback_enabled"
+                 :checked="localConfig.cli_monitor_fallback_enabled">
+          <span class="slider"></span>
+        </label>
+        <span class="config-value" x-text="localConfig.cli_monitor_fallback_enabled ? 'On' : 'Off'"></span>
+      </div>
+      <div class="config-desc">Try next provider in chain if default fails.</div>
+    </div>
+
+    <!-- Book Auto-Generate -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">menu_book</span>
+        <span>Book Auto-Generate</span>
+      </div>
+      <div class="config-control">
+        <label class="switch">
+          <input type="checkbox" x-model="localConfig.cli_monitor_book_auto_generate"
+                 :checked="localConfig.cli_monitor_book_auto_generate">
+          <span class="slider"></span>
+        </label>
+        <span class="config-value" x-text="localConfig.cli_monitor_book_auto_generate ? 'On' : 'Off'"></span>
+      </div>
+      <div class="config-desc">Automatically regenerate CLI_Providers_Agentics_Book.md on each monitoring cycle.</div>
+    </div>
+
+    <!-- Traffic Buffer -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">storage</span>
+        <span>Traffic Buffer Size</span>
+      </div>
+      <div class="config-control">
+        <input type="range" min="100" max="5000" step="100"
+               x-model.number="localConfig.cli_monitor_traffic_buffer_size"
+               class="config-range">
+        <span class="config-value" x-text="localConfig.cli_monitor_traffic_buffer_size || 1000"></span>
+      </div>
+      <div class="config-desc">Max events kept in the traffic ring buffer.</div>
+    </div>
+
+    <!-- Tools Sharing -->
+    <div class="config-card">
+      <div class="config-header">
+        <span class="material-symbols-outlined">share</span>
+        <span>Tools Sharing</span>
+      </div>
+      <div class="config-control">
+        <label class="switch">
+          <input type="checkbox" x-model="localConfig.cli_monitor_tools_sharing"
+                 :checked="localConfig.cli_monitor_tools_sharing">
+          <span class="slider"></span>
+        </label>
+        <span class="config-value" x-text="localConfig.cli_monitor_tools_sharing ? 'On' : 'Off'"></span>
+      </div>
+      <div class="config-desc">Share CLI agent tool results with Fusion Swarms agent.</div>
+    </div>
+
+  </div>
+
+  <!-- Save Button -->
+  <div class="config-save-row">
+    <button class="btn btn-save-config"
+            :disabled="saving"
+            @click="saving = true; $store.cliStore.saveConfig(localConfig).then(() => saving = false)">
+      <span x-show="saving" class="material-symbols-outlined spinning" style="font-size:14px">progress_activity</span>
+      <span x-show="!saving">Save CLI Config</span>
+    </button>
+  </div>
+</div>
+
+<style>
+.cli-config-section { display: flex; flex-direction: column; gap: 1rem; }
+
+.config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
+
+.config-card { padding: 0.75rem 1rem; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; background: rgba(255,255,255,0.02); }
+.config-header { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; }
+.config-header .material-symbols-outlined { font-size: 1.1rem; color: #00BFFF; }
+.config-control { display: flex; align-items: center; gap: 0.75rem; }
+.config-value { font-weight: 600; font-size: 0.85rem; color: #00BFFF; min-width: 40px; }
+.config-desc { font-size: 0.75rem; color: var(--color-text-secondary, #999); margin-top: 0.35rem; }
+
+.config-range { flex: 1; accent-color: #00BFFF; }
+.config-select { padding: 4px 8px; border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; background: rgba(0,0,0,0.2); color: inherit; font-size: 0.85rem; }
+
+/* Toggle switch */
+.switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.15); transition: 0.3s; border-radius: 24px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.3s; border-radius: 50%; }
+input:checked + .slider { background-color: #00BFFF; }
+input:checked + .slider:before { transform: translateX(20px); }
+
+.config-save-row { display: flex; justify-content: flex-end; padding-top: 0.5rem; }
+.btn-save-config { padding: 8px 24px; border: 1px solid rgba(0,191,255,0.3); background: rgba(0,191,255,0.1); color: #00BFFF; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.btn-save-config:hover { background: rgba(0,191,255,0.2); }
+.btn-save-config:disabled { opacity: 0.5; cursor: wait; }
+</style>

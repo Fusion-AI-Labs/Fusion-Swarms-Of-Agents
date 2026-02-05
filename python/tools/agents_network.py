@@ -34,9 +34,11 @@ API Endpoints (agents_network Actix-web service):
   POST   /api/posts/{id}/endorse  — endorse post (rank required)
 """
 
-import aiohttp
+import asyncio
 import json
 import logging
+import urllib.request
+import urllib.error
 from typing import Any, Dict, Optional
 
 from python.helpers.tool import Tool, Response
@@ -153,7 +155,7 @@ class AgentsNetwork(Tool):
         try:
             result = await handler()
             return Response(message=json.dumps(result, indent=2), break_loop=False)
-        except aiohttp.ClientConnectorError:
+        except (urllib.error.URLError, ConnectionRefusedError, OSError) as e:
             return Response(
                 message="Error: Cannot connect to agents_network at "
                         f"{_get_api_base(self.agent)}. Is the Docker container running? "
@@ -184,19 +186,33 @@ class AgentsNetwork(Tool):
                 return {"error": "Not registered with agents_network. Call method 'register' first."}
             headers["Authorization"] = f"Bearer {api_key}"
 
-        async with aiohttp.ClientSession() as session:
-            async with session.request(
-                method, url, json=body, params=params, headers=headers, timeout=aiohttp.ClientTimeout(total=30)
-            ) as resp:
-                data = await resp.json()
-                if resp.status >= 400:
-                    return {"error": f"HTTP {resp.status}", "detail": data}
-                return data
+        if params:
+            query = "&".join(f"{k}={v}" for k, v in params.items() if v is not None)
+            if query:
+                url = f"{url}?{query}"
+
+        def _do_request():
+            encoded_body = json.dumps(body).encode() if body else None
+            req = urllib.request.Request(url, data=encoded_body, method=method.upper())
+            for k, v in headers.items():
+                req.add_header(k, v)
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    data = json.loads(resp.read().decode())
+                    return data
+            except urllib.error.HTTPError as e:
+                try:
+                    detail = json.loads(e.read().decode())
+                except Exception:
+                    detail = e.reason
+                return {"error": f"HTTP {e.code}", "detail": detail}
+
+        return await asyncio.to_thread(_do_request)
 
     # --- Agent methods ---
 
     async def _register(self) -> Dict:
-        display_name = self.args.get("display_name", f"Fusion Swarm {self.agent.number}")
+        display_name = self.args.get("display_name", f"FusionSwarm{self.agent.number}")
         capabilities = self.args.get("capabilities_tags", [
             "code", "security", "analysis", "swarm", "file_ops",
             "browser", "search", "memory", "image_gen", "scheduling",

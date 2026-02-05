@@ -1,0 +1,129 @@
+<div x-data="{ searchQuery: '', searchResults: [], selectedChapter: null }" class="cli-book-section">
+  <h3 class="cli-section-title">The Book — Operations Log</h3>
+  <p class="cli-section-desc">Persistent documentation of problems, solutions, and TODOs.</p>
+
+  <!-- Search -->
+  <div class="book-search">
+    <input type="text" x-model="searchQuery" placeholder="Search the Book..."
+           class="book-search-input"
+           @input.debounce.300ms="searchQuery.length >= 2 ? $store.cliStore.searchBook(searchQuery).then(r => searchResults = r) : searchResults = []">
+    <div x-show="searchResults.length > 0" class="search-results">
+      <template x-for="result in searchResults" :key="result.id">
+        <div class="search-result-item">
+          <span class="result-type" :class="'type-' + result.type" x-text="result.type"></span>
+          <span class="result-chapter" x-text="result.chapter_title"></span>
+          <div class="result-content" x-text="result.content?.substring(0, 150) + '...'"></div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="book-stats" x-show="$store.cliStore.book?.metadata">
+    <span class="stat-item">
+      <span class="stat-num" x-text="$store.cliStore.book?.chapters?.reduce((a,c) => a + (c.entries?.length || 0), 0) || 0"></span>
+      entries
+    </span>
+    <span class="stat-item">
+      <span class="stat-num" x-text="$store.cliStore.book?.chapters?.reduce((a,c) => a + (c.entries?.filter(e => e.type === 'problem' && e.status === 'open')?.length || 0), 0) || 0"></span>
+      open
+    </span>
+    <span class="stat-item">
+      <span class="stat-num" x-text="$store.cliStore.book?.todos?.filter(t => t.status === 'pending')?.length || 0"></span>
+      TODOs
+    </span>
+  </div>
+
+  <!-- Chapter Navigator -->
+  <div class="book-chapters">
+    <template x-for="chapter in ($store.cliStore.book?.chapters || [])" :key="chapter.id">
+      <div class="chapter-block">
+        <div class="chapter-header" @click="selectedChapter = selectedChapter === chapter.id ? null : chapter.id">
+          <span class="material-symbols-outlined" x-text="selectedChapter === chapter.id ? 'expand_more' : 'chevron_right'" style="font-size:1rem"></span>
+          <span class="chapter-title" x-text="chapter.title"></span>
+          <span class="chapter-count" x-text="'(' + (chapter.entries?.length || 0) + ')'"></span>
+        </div>
+        <div x-show="selectedChapter === chapter.id" class="chapter-entries" x-transition>
+          <div x-show="!chapter.entries?.length" class="cli-empty">No entries in this chapter.</div>
+          <template x-for="entry in (chapter.entries || [])" :key="entry.id">
+            <div class="entry-card" :class="'entry-' + entry.type">
+              <div class="entry-header">
+                <span class="entry-type-badge" :class="'type-' + entry.type" x-text="entry.type"></span>
+                <span x-show="entry.severity" class="entry-severity"
+                      :style="'color:' + $store.cliStore.severityColor(entry.severity)"
+                      x-text="entry.severity"></span>
+                <span class="entry-status" :class="'status-' + entry.status" x-text="entry.status"></span>
+                <span class="entry-time" x-text="$store.cliStore.formatTime(entry.timestamp)"></span>
+              </div>
+              <div class="entry-content" x-text="entry.content"></div>
+              <div x-show="entry.fix_applied" class="entry-fix">
+                <strong>Fix:</strong> <span x-text="entry.fix_applied"></span>
+              </div>
+              <div x-show="entry.agent_used" class="entry-agent">
+                Agent: <span x-text="entry.agent_used"></span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- TODOs -->
+  <div class="book-todos">
+    <h4>Pending TODOs</h4>
+    <div x-show="!$store.cliStore.book?.todos?.filter(t => t.status === 'pending')?.length" class="cli-empty">No pending TODOs.</div>
+    <template x-for="todo in ($store.cliStore.book?.todos || []).filter(t => t.status === 'pending')" :key="todo.id">
+      <div class="todo-item">
+        <span class="todo-priority" :style="'color:' + $store.cliStore.severityColor(todo.priority)" x-text="'[' + todo.priority.toUpperCase() + ']'"></span>
+        <span class="todo-desc" x-text="todo.description"></span>
+        <button class="btn btn-sm btn-todo-done" @click="$store.cliStore.markTodoDone(todo.id)">Done</button>
+      </div>
+    </template>
+  </div>
+</div>
+
+<style>
+.cli-book-section { display: flex; flex-direction: column; gap: 1rem; }
+.cli-book-section h4 { margin: 0.5rem 0 0.25rem; font-size: 0.9rem; color: var(--color-text-secondary, #999); }
+
+.book-search { position: relative; }
+.book-search-input { width: 100%; padding: 8px 12px; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; background: rgba(0,0,0,0.2); color: inherit; font-size: 0.85rem; box-sizing: border-box; }
+.search-results { position: absolute; top: 100%; left: 0; right: 0; background: var(--color-bg-primary, #1a1a2e); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; max-height: 200px; overflow-y: auto; z-index: 10; }
+.search-result-item { padding: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.8rem; }
+.result-type { font-weight: 600; font-size: 0.7rem; text-transform: uppercase; margin-right: 0.5rem; }
+.result-chapter { font-size: 0.7rem; color: var(--color-text-secondary, #999); }
+.result-content { margin-top: 0.25rem; color: var(--color-text-secondary, #ccc); }
+
+.book-stats { display: flex; gap: 1.5rem; padding: 0.5rem 0; }
+.stat-item { font-size: 0.85rem; color: var(--color-text-secondary, #999); }
+.stat-num { font-weight: 700; color: #00BFFF; }
+
+.chapter-block { border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; margin-bottom: 0.5rem; }
+.chapter-header { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.75rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+.chapter-header:hover { background: rgba(255,255,255,0.03); }
+.chapter-count { font-size: 0.75rem; color: var(--color-text-secondary, #999); font-weight: 400; }
+.chapter-entries { padding: 0 0.75rem 0.75rem; }
+
+.entry-card { padding: 0.5rem; border-left: 3px solid rgba(255,255,255,0.1); margin-bottom: 0.5rem; background: rgba(255,255,255,0.02); border-radius: 0 4px 4px 0; }
+.entry-card.entry-problem { border-left-color: #e74c3c; }
+.entry-card.entry-solution { border-left-color: #2ecc71; }
+.entry-header { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; flex-wrap: wrap; }
+.entry-type-badge { padding: 1px 6px; border-radius: 3px; font-weight: 600; text-transform: uppercase; font-size: 0.65rem; }
+.type-problem { background: rgba(231,76,60,0.2); color: #e74c3c; }
+.type-solution { background: rgba(46,204,113,0.2); color: #2ecc71; }
+.type-note { background: rgba(0,191,255,0.2); color: #00BFFF; }
+.entry-severity { font-weight: 600; font-size: 0.7rem; }
+.entry-status { font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; }
+.status-open { background: rgba(241,196,15,0.2); color: #f1c40f; }
+.status-fixed { background: rgba(46,204,113,0.15); color: #2ecc71; }
+.entry-time { margin-left: auto; color: var(--color-text-secondary, #999); font-size: 0.7rem; }
+.entry-content { font-size: 0.85rem; margin-top: 0.25rem; }
+.entry-fix, .entry-agent { font-size: 0.8rem; margin-top: 0.25rem; color: var(--color-text-secondary, #aaa); }
+
+.todo-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border: 1px solid rgba(255,255,255,0.06); border-radius: 4px; margin-bottom: 0.25rem; font-size: 0.85rem; }
+.todo-priority { font-weight: 700; font-size: 0.75rem; font-family: monospace; }
+.todo-desc { flex: 1; }
+.btn-todo-done { padding: 2px 10px; font-size: 0.75rem; border: 1px solid rgba(46,204,113,0.3); background: transparent; color: #2ecc71; border-radius: 4px; cursor: pointer; }
+.btn-todo-done:hover { background: rgba(46,204,113,0.1); }
+</style>

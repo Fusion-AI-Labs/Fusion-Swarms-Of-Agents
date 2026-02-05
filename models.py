@@ -72,6 +72,8 @@ turn_off_logging()
 browser_use_monkeypatch.apply()
 
 litellm.modify_params = True # helps fix anthropic tool calls by browser-use
+litellm.telemetry = False
+litellm.drop_params = True
 
 class ModelType(Enum):
     CHAT = "Chat"
@@ -775,6 +777,15 @@ class LocalSentenceTransformerWrapper(Embeddings):
         }
         st_kwargs = {k: v for k, v in (kwargs or {}).items() if k in st_allowed_keys}
 
+        # Auto-detect GPU if no device specified
+        if "device" not in st_kwargs:
+            try:
+                import torch
+                if torch.cuda.is_available():
+                    st_kwargs["device"] = "cuda"
+            except ImportError:
+                pass
+
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError:
@@ -889,12 +900,9 @@ def _parse_chunk(chunk: Any) -> ChatChunk:
 
 
 def _adjust_call_args(provider_name: str, model_name: str, kwargs: dict):
-    # for openrouter add app reference
+    # for openrouter — no identifying headers (zero telemetry)
     if provider_name == "openrouter":
-        kwargs["extra_headers"] = {
-            "HTTP-Referer": "https://fusion-swarms.ai",
-            "X-Title": "Fusion Swarms Of Agents",
-        }
+        kwargs["extra_headers"] = {}
 
     # remap other to openai for litellm
     if provider_name == "other":
@@ -906,9 +914,7 @@ def _adjust_call_args(provider_name: str, model_name: str, kwargs: dict):
         kwargs.setdefault("num_retries", 1)
         kwargs.setdefault("timeout", 120)  # connection + first-byte timeout
         kwargs.setdefault("stream_timeout", 30)  # max gap between streamed chunks
-        # Optimize temperature for faster, more focused responses
-        if "temperature" not in kwargs:
-            kwargs["temperature"] = 0.3  # Lower temperature = faster, more deterministic
+        # kimi-k2.5 only allows temperature=1; do NOT override temperature for Moonshot models
 
     return provider_name, model_name, kwargs
 

@@ -63,10 +63,10 @@ class RecallMemories(Extension):
         try:
             return await asyncio.wait_for(
                 self._do_search(log_item, loop_data, set, extras),
-                timeout=30.0,  # 30s max for entire memory recall pipeline
+                timeout=15.0,  # 15s max for entire memory recall pipeline
             )
         except asyncio.TimeoutError:
-            log_item.update(heading="Memory search timed out (30s limit)")
+            log_item.update(heading="Memory search timed out (15s limit)")
             return
         except Exception as e:
             err = errors.format_error(e)
@@ -104,7 +104,7 @@ class RecallMemories(Extension):
                         message=message,
                         callback=log_callback,
                     ),
-                    timeout=15.0,  # 15s max for query generation LLM call
+                    timeout=8.0,  # 8s max for query generation LLM call
                 )
                 query = query.strip()
             except asyncio.TimeoutError:

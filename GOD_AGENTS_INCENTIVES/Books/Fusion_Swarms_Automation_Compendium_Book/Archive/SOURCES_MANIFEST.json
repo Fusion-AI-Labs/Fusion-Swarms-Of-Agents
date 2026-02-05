@@ -1,0 +1,733 @@
+{
+  "generated_at": "2026-02-04T15:31:52.490616",
+  "items": [
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_04_2026_Doc_Must_Be_Completly_Read_Do_Not_Omit_Must_Execute_ALL.txt",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_04_2026_Doc_Must_Be_Completly_Read_Do_Not_Omit_Must_Execute_ALL.txt",
+      "sha256": "9b1ca6f3a9c4cc93618cbfc82118164d8dbb3dc51cdd64857c70acac62524bb3",
+      "bytes": 338809,
+      "mtime": "2026-02-04T05:16:45.536194",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/CHANGELOG_02_04_2026.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/CHANGELOG_02_04_2026.md",
+      "sha256": "f154f05c211d36912b6d84aa89e5f7bdafcc69c3f6be9ff5a76a0e52d66315b2",
+      "bytes": 8637,
+      "mtime": "2026-02-04T08:26:41.446084",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/COMPLETION_REPORT_2026_02_04.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/COMPLETION_REPORT_2026_02_04.md",
+      "sha256": "c0fd8390b50dc0561cd396f99a22fe824f00a591301cdee39ea991241b2472b6",
+      "bytes": 13514,
+      "mtime": "2026-02-04T09:21:21.236752",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/V6_TODO_CHECKLIST_2026_02_04.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/V6_TODO_CHECKLIST_2026_02_04.md",
+      "sha256": "baf74b03322d25098e0029cd9dcc2b837b5db1490021f921988bd0b311aaff97",
+      "bytes": 23669,
+      "mtime": "2026-02-04T09:04:44.361431",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/FUSION_SWARMS_RUST_REBUILD.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/FUSION_SWARMS_RUST_REBUILD.md",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mtime": "2026-01-17T01:00:24.088346",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/ARCHITECTURE_AND_VISION.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/ARCHITECTURE_AND_VISION.md",
+      "sha256": "534a0d20cd1c46d5170dfa26dd600c5720f3b97cd72fe6b8fa0f3b6400c100a2",
+      "bytes": 3432,
+      "mtime": "2026-01-30T21:08:36.842666",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Fusion_Swarms_Of_Agents_Automations.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Fusion_Swarms_Of_Agents_Automations.md",
+      "sha256": "73b21048acd1c36c810c8215eb7afbb51de99a7f647d023211ab94a018266439",
+      "bytes": 254030,
+      "mtime": "2026-01-30T21:14:42.404855",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/INTEGRATION_BLUEPRINT.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/INTEGRATION_BLUEPRINT.md",
+      "sha256": "be71ce5d77718c8069a77789ac7b39f57ed51a10348efc302262375cc78cefd8",
+      "bytes": 2397,
+      "mtime": "2026-01-30T21:16:44.455439",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/DESIGN.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/DESIGN.md",
+      "sha256": "439f5f07e3f37222e27ecdad49e55f547759bf6e500d46e0e53c90cff2cfcf73",
+      "bytes": 24089,
+      "mtime": "2026-01-31T10:21:32.772716",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/WEBUI_DASHBOARD_BLUEPRINT.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/WEBUI_DASHBOARD_BLUEPRINT.md",
+      "sha256": "ab907354d21e36244a0ec2b4491291a05cd0ce7743a7fbd9057910594b212acf",
+      "bytes": 64296,
+      "mtime": "2026-01-31T04:39:54.622303",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/CODEBASE_OVERVIEW.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/CODEBASE_OVERVIEW.md",
+      "sha256": "542f71a17a90b447965e928449f5d78070f34f7ee216a22241117d5ada15c8e7",
+      "bytes": 10783,
+      "mtime": "2026-02-01T03:06:43.027517",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/MASTER_INTEGRATION_BOOK.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/MASTER_INTEGRATION_BOOK.md",
+      "sha256": "72673b1e8fa68795849916432a1e7c49ac7dfad2f365b33f35ee5affdea283ba",
+      "bytes": 37936,
+      "mtime": "2026-02-01T02:40:41.340910",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/RESILIENCE_AND_OPTIMIZATION.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/RESILIENCE_AND_OPTIMIZATION.md",
+      "sha256": "30653e7d86f9b82c1a1a79eb18fb11acd1079f49fb05d8498f16d0e854a780b9",
+      "bytes": 29465,
+      "mtime": "2026-02-01T02:36:32.695933",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/SELF_AWARENESS_AND_METRICS.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/SELF_AWARENESS_AND_METRICS.md",
+      "sha256": "d7aca1f54697f4a991ecea8717153a9a5ecab914bb9e4b93b081199f6ef87e91",
+      "bytes": 35943,
+      "mtime": "2026-02-01T02:40:41.340910",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/TODO_CHECKLIST.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/TODO_CHECKLIST.md",
+      "sha256": "8d79351b3d74c37930046d4eeb7bcf0b9e5cded81b830f3968114472accfebc7",
+      "bytes": 16521,
+      "mtime": "2026-02-01T02:40:41.340910",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/V2_TODO_CHECKLIST.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/V2_TODO_CHECKLIST.md",
+      "sha256": "8c5a85986379042e77252a2f17f855e05e87e7489582da8ff2eddd3d27280ad9",
+      "bytes": 16480,
+      "mtime": "2026-02-01T02:36:32.696202",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/V3_TODO_CHECKLIST.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/V3_TODO_CHECKLIST.md",
+      "sha256": "4bb6fd00a4b9cbacf2efbe215296b84cb95dd0580fa413d167ce0d6035c2d5a3",
+      "bytes": 22873,
+      "mtime": "2026-02-01T02:40:41.340910",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/V4_TODO_CHECKLIST.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/V4_TODO_CHECKLIST.md",
+      "sha256": "215ccc2efd6c5e1900b11c0e5ec46b0623a8c50127d8a5edaf103f7898de0895",
+      "bytes": 4056,
+      "mtime": "2026-02-01T03:26:59.950094",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/WEBUI_BUILD_TRACKER.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/WEBUI_BUILD_TRACKER.md",
+      "sha256": "e7dfdc21ab8b83ab6dc74039487872f66d94e0895e404d8a06a4fbfdd4cdd086",
+      "bytes": 24222,
+      "mtime": "2026-02-01T02:40:41.340910",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/email_setup_documentation.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/email_setup_documentation.md",
+      "sha256": "28d55219e7069252fb85b8c8e947f8cd0fdcb184831ad3356023843e2180ef31",
+      "bytes": 947,
+      "mtime": "2026-02-01T05:07:14.777549",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/setup_documentation.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/setup_documentation.md",
+      "sha256": "051c40ae37a553e9d66078f50c45ed5d0652e4838fcafcce8c4047f4bc71fe39",
+      "bytes": 917,
+      "mtime": "2026-02-01T05:02:36.482211",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/AGENT_BEHAVIOR_FIX_STATUS.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/AGENT_BEHAVIOR_FIX_STATUS.md",
+      "sha256": "fc03660faa48fa01279443b4d673dc78d777bfdf5d360ab039525493c4e22d80",
+      "bytes": 6116,
+      "mtime": "2026-02-04T09:29:33.172918",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/CHANNEL_INTEGRATION_SETUP.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/CHANNEL_INTEGRATION_SETUP.md",
+      "sha256": "3be644f7b5df57029ad0769c72b1c27ea52bb9eeb849470916305bfe5ae3b4da",
+      "bytes": 8758,
+      "mtime": "2026-02-04T09:19:37.406401",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/GOD_AGENTS_NETWORK_GUIDE.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/GOD_AGENTS_NETWORK_GUIDE.md",
+      "sha256": "45e4f33504946da2492c0a14bb88841c2ae20938b85b7eddb21f326c79849e36",
+      "bytes": 22176,
+      "mtime": "2026-02-04T09:28:06.421946",
+      "chapter": "Overview, Changelog, and Status"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/test.txt",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/test.txt",
+      "sha256": "f2ca1bb6c7e907d06dafe4687e579fce76b37e4e93b7605022da52e6ccc26fd2",
+      "bytes": 5,
+      "mtime": "2026-01-17T00:14:17.300299",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/architecture.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/architecture.md",
+      "sha256": "0bb27437d34361c0753a8b805fdbf244adc07b01d3051566b2227b36b1e01629",
+      "bytes": 17347,
+      "mtime": "2026-01-31T01:41:21.593709",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/contribution.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/contribution.md",
+      "sha256": "6aa7823ab63e2eb28916fa0c38801c0a76627c1e9c37b43e613053eaca8cbba9",
+      "bytes": 1975,
+      "mtime": "2026-01-31T01:41:21.576843",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/mcp_setup.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/mcp_setup.md",
+      "sha256": "22c4b0550b54e01f72563d63aaa053008ca0a3bc5b3bbd459f07f124068f4083",
+      "bytes": 11534,
+      "mtime": "2026-01-31T01:41:21.592032",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/notifications.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/notifications.md",
+      "sha256": "1620fd2d510c7f2e949fdf360336b3aedcc63c6dac2803701fc16e14160a3580",
+      "bytes": 5096,
+      "mtime": "2026-01-31T01:41:21.578250",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/quickstart.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/quickstart.md",
+      "sha256": "9a22e8e4990e35ee7ebd89e117c5f3ec721fee9c76c8cb2b161be4aabda6a89b",
+      "bytes": 2308,
+      "mtime": "2026-01-31T01:41:21.598176",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/tasks.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/tasks.md",
+      "sha256": "8ad822da5e41d090f6d7c9158b10a9c1c792914e6f6d6c8fc56eda1d315aa524",
+      "bytes": 6839,
+      "mtime": "2026-01-31T01:41:21.581110",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/todo.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/todo.md",
+      "sha256": "553fbdf9958809bb8746b9267c6afe4f5a9b4fa463d7d2b8bc99b8ff17385a15",
+      "bytes": 1282,
+      "mtime": "2026-01-31T01:41:21.596593",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/tunnel.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/tunnel.md",
+      "sha256": "ea2bd16489c4e8827b21c8db02932cdf2a0b4b6f87747b52d8c9bb6ed745abc9",
+      "bytes": 2576,
+      "mtime": "2026-01-31T01:41:21.585085",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/usage.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/usage.md",
+      "sha256": "60a0fbfe5bbb8a14cf4a17a5c193840934a610a77738f81e7e11674bb127205a",
+      "bytes": 17611,
+      "mtime": "2026-01-31T01:41:21.595263",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/README.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/README.md",
+      "sha256": "db0e6ca18329c2db4928e54b45b8de2905e138ffc81ed63ef5f90d82ac93118d",
+      "bytes": 4692,
+      "mtime": "2026-02-01T03:03:26.774018",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/connectivity.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/connectivity.md",
+      "sha256": "acb36c427b5268dac6607a7be5b104a8f8c0628ef15bd48b983fd3066a3a237a",
+      "bytes": 19743,
+      "mtime": "2026-02-01T03:05:52.913369",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/development.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/development.md",
+      "sha256": "3b752b2c30c18152a65006cbf1e343c629bd0ac096651c18d23c59f372048b59",
+      "bytes": 11318,
+      "mtime": "2026-02-01T03:05:30.759861",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/extensibility.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/extensibility.md",
+      "sha256": "37fcb9f33c2c47cfba230781059585a5cb39ee18fcaa71340a10e50eacd78ddf",
+      "bytes": 13589,
+      "mtime": "2026-02-01T03:06:00.262537",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/General_Docs/installation.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/General_Docs/installation.md",
+      "sha256": "30b214833d0741f4a5a74516acd76ed49f3cb53e000ed508c4abbb7d4592abf9",
+      "bytes": 20160,
+      "mtime": "2026-02-01T03:05:10.208390",
+      "chapter": "General Docs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/AGENT_TOOLS.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/AGENT_TOOLS.md",
+      "sha256": "d481aed16cbf61c0c4c4c9738c7596b237c2ec752f68e0d387add4cdcbbb029a",
+      "bytes": 5054,
+      "mtime": "2026-02-02T12:13:11.777762",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/API_REFERENCE.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/API_REFERENCE.md",
+      "sha256": "a7443babc8ad05218be6791ce05b4500ea0d1763b39eb4711be6f1eea2c9b947",
+      "bytes": 4958,
+      "mtime": "2026-02-02T12:12:45.528205",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/ARCHITECTURE.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/ARCHITECTURE.md",
+      "sha256": "4cca31caafbd7cb0a63a25d2b980ab0dc50e4169d87123a1b79607e7570378ae",
+      "bytes": 5675,
+      "mtime": "2026-02-02T12:11:46.606958",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/DASHBOARD.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/DASHBOARD.md",
+      "sha256": "fbf289294797c558f29b3f108e8dc9236db7249369c7b3f54722f275d2ebca13",
+      "bytes": 4428,
+      "mtime": "2026-02-02T12:13:36.801293",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/FILE_MAP.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/FILE_MAP.md",
+      "sha256": "af19e8c3a33b5932ce1b1b978c6a44c62d96d1109dd57f4b6e5045d6ea8e037f",
+      "bytes": 5913,
+      "mtime": "2026-02-02T12:30:23.180973",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/HARDENING.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/HARDENING.md",
+      "sha256": "70acacb26a1cc163156ac48bec08958696a845bcdec9497be790a0647cb11de2",
+      "bytes": 5840,
+      "mtime": "2026-02-02T12:30:12.611744",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/README.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/README.md",
+      "sha256": "02c6a55e0c2812192355080c12b684c106d10de1668581787f38f10bc0ae36a9",
+      "bytes": 2117,
+      "mtime": "2026-02-02T12:11:16.213316",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Swarm_Orchestration/WORKERS.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Swarm_Orchestration/WORKERS.md",
+      "sha256": "0c6751109e515a75a11b4d1ce133e39b5a06dc48adad22dc1b3ece892fd847de",
+      "bytes": 6287,
+      "mtime": "2026-02-02T12:12:22.961727",
+      "chapter": "Swarm Orchestration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/HANDOFF_v1.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/HANDOFF_v1.md",
+      "sha256": "9c2c3539cfba4b73bb080dc20dfe98b05711daef3145d4d4ec8651f7b3c1362b",
+      "bytes": 10632,
+      "mtime": "2026-02-02T17:22:13.452095",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/INTEGRATION_LOG.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/INTEGRATION_LOG.md",
+      "sha256": "daeb7f7a22b3b87722f3fc935871cec7a20583f9f35b20a208dd379fb7dc6b71",
+      "bytes": 9928,
+      "mtime": "2026-02-02T17:22:34.463669",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/TODO.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/TODO.md",
+      "sha256": "45907c170c1483e7ab53c30a0012f811a6f77cb125919b0fd0a19a4390e0e4da",
+      "bytes": 2617,
+      "mtime": "2026-02-02T17:22:03.317022",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/cli-reference-detailed.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/cli-reference-detailed.md",
+      "sha256": "60bcb44a11c6d961f0f0c5bdf0b0c0a6d431b1e4c3018829b73bc2df956f415a",
+      "bytes": 15861,
+      "mtime": "2026-02-02T16:43:07.718053",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/README.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/README.md",
+      "sha256": "397a1170ea2549936241093411e4343584d10cfd6f9af4cef1a7b5eb5181e6b1",
+      "bytes": 1779,
+      "mtime": "2026-02-02T17:22:18.675340",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/automation-workflows.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/automation-workflows.md",
+      "sha256": "0494dbe418a913c744d2061d0909d7a9444358bd118ea2f65a18aa0ff00546d0",
+      "bytes": 3483,
+      "mtime": "2026-02-02T16:19:15.001435",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/community-projects.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/community-projects.md",
+      "sha256": "60be2f0d87710ab665b02dc8da03c334f91309f1bf2240b7e97b248e98491d06",
+      "bytes": 2657,
+      "mtime": "2026-02-02T16:20:35.701435",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/development-devops.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/development-devops.md",
+      "sha256": "5a81e3e3a7bc2f2df8a9b19951b553ee39ab274a1e861ced025760b52c1705cb",
+      "bytes": 2397,
+      "mtime": "2026-02-02T16:18:51.258234",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/fusionhub.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/fusionhub.md",
+      "sha256": "b8e7aaf2d890c87bd24aef5438353804227e5092aa65caa7fe9ccd864c61596a",
+      "bytes": 4024,
+      "mtime": "2026-02-02T16:21:03.046204",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/home-hardware.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/home-hardware.md",
+      "sha256": "cd9e0ec2891cb5318321b8123ce184fca15cbd4963fb950fdad47e8c9b6ea061",
+      "bytes": 1771,
+      "mtime": "2026-02-02T16:20:13.473420",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/infrastructure-deployment.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/infrastructure-deployment.md",
+      "sha256": "d653e9411ddcbc68ec8185f959ee8877b0f4c46f12d8b31493a96dc36cfba2fb",
+      "bytes": 1927,
+      "mtime": "2026-02-02T16:19:57.448330",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/knowledge-memory.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/knowledge-memory.md",
+      "sha256": "dac08a8e0e07671b0639d9d6a9637e8c0b2e37dca63afc7ade97d32271725ff7",
+      "bytes": 1764,
+      "mtime": "2026-02-02T16:19:30.681154",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/voice-phone.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/community-showcase/voice-phone.md",
+      "sha256": "c1f5bef396457535ada718176aae95832ef91e558976db16e041b92fffbbefee",
+      "bytes": 1222,
+      "mtime": "2026-02-02T16:19:43.244327",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/core-concepts-streaming-groups.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/core-concepts-streaming-groups.md",
+      "sha256": "47f5ca2dc3333535bf8ef07ad09fd7e13f725543167a2cd2e901c23b16f92203",
+      "bytes": 12493,
+      "mtime": "2026-02-02T17:10:54.746707",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/core-concepts.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/core-concepts.md",
+      "sha256": "6ae378ce5e82c2d7c9e580702eb5926ca567c23376c0371d94a46a4bc90c22c1",
+      "bytes": 26233,
+      "mtime": "2026-02-02T17:04:34.131855",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/gateway-ops-advanced.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/gateway-ops-advanced.md",
+      "sha256": "a07a64be798ca3c34bf0cab64204701fd02b0922d4fe62bf93291beaa53b40fa",
+      "bytes": 27300,
+      "mtime": "2026-02-02T17:21:57.483665",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/02_02_2026_Integration/onboarding-installation.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/02_02_2026_Integration/onboarding-installation.md",
+      "sha256": "3c55e694b8ad2c3aa77abc962afa1adc7f982d9366f4b71873627eae15aae941",
+      "bytes": 14530,
+      "mtime": "2026-02-02T16:29:59.927568",
+      "chapter": "Integration (2026-02-02)"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v2_Implementation_Plan.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v2_Implementation_Plan.md",
+      "sha256": "e3b1184efed53334202f9b973191acbecf42d1c972c3b0a92a1a673afe7fb6cb",
+      "bytes": 23005,
+      "mtime": "2026-01-30T22:24:05.655412",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/Handoff_v3.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/Handoff_v3.md",
+      "sha256": "c5463cd1a5e348e0beaf40136a4a6bfe361ca7e917f213b2e0abc0e4ca54cd78",
+      "bytes": 4672,
+      "mtime": "2026-01-30T13:46:36.073285",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/Handoff_v4.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/Handoff_v4.md",
+      "sha256": "94d45dd88cd92b39d7d06a6d3084c28018d10d48defca06e954f6e5cf729727c",
+      "bytes": 2746,
+      "mtime": "2026-01-30T14:33:54.792918",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/Handoff_v5.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/Handoff_v5.md",
+      "sha256": "cd20b686941907eda222732556d00b7a0239ad6bc271db68b8d40331307ec6ca",
+      "bytes": 2719,
+      "mtime": "2026-01-30T15:37:30.993236",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v3_Phase1_RustCore.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v3_Phase1_RustCore.md",
+      "sha256": "1671a7137962c7c0fbad41e1db3173b896315617206b919cfbbf9138510403e3",
+      "bytes": 7836,
+      "mtime": "2026-01-31T00:18:47.509327",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v4_Phase2_CoreTools.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v4_Phase2_CoreTools.md",
+      "sha256": "86b360459893145febd8f0dd3f321af6b62d93bc0178263016532a8e18ef1827",
+      "bytes": 4453,
+      "mtime": "2026-01-31T00:23:43.890419",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v5_Phase3_Browser.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v5_Phase3_Browser.md",
+      "sha256": "14b5fb58dc4a9a57d7ce4da4c4e5354a2f164377d99d69cad08eb063255e409a",
+      "bytes": 2139,
+      "mtime": "2026-01-31T00:27:04.379677",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v6_FeatureCompletion.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/HANDOFF_v6_FeatureCompletion.md",
+      "sha256": "b228da5198637bee512d28b1fd8d16735ac9a7bd067f66c9cc87f2b03395c8a3",
+      "bytes": 4791,
+      "mtime": "2026-01-31T01:39:54.749127",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/Handoff_v1.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/Handoff_v1.md",
+      "sha256": "108503d469f20bad98900a061378c572ff8c0a41a01a3fa5a1bf6d86ae8b1b47",
+      "bytes": 8008,
+      "mtime": "2026-01-31T01:41:21.587775",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/Handoff_v2.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/Handoff_v2.md",
+      "sha256": "096ea1b2b71eb0d3905ae28738b1273ca309b8a819e492e947a720dff1c52f80",
+      "bytes": 6206,
+      "mtime": "2026-01-31T01:41:21.579645",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/Handoff_v6.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/Handoff_v6.md",
+      "sha256": "303514d9e25ec3aad4f8c3b9c89e7eaa2287a639fbbe302548c52b9fc8e49a6a",
+      "bytes": 10593,
+      "mtime": "2026-01-31T01:39:34.941631",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Handoffs/Handoff_v7.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Handoffs/Handoff_v7.md",
+      "sha256": "502fcfcba47c9a67de04faa060c9b9e94d45018702948c1d29fe3b48555c03bb",
+      "bytes": 5448,
+      "mtime": "2026-02-01T03:26:33.972034",
+      "chapter": "Handoffs"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Troubleshooting/troubleshooting_log.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Troubleshooting/troubleshooting_log.md",
+      "sha256": "efbec3efb34e1b511b3973ecf934d6e88077f2af470798de53fd7eca0f41b89c",
+      "bytes": 3456,
+      "mtime": "2026-01-30T14:33:45.877823",
+      "chapter": "Troubleshooting"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Troubleshooting/troubleshooting.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Troubleshooting/troubleshooting.md",
+      "sha256": "9cab7a008b2e79137eaa72c4ca4b92eeb106fd6febc112f2e14bed128959fe12",
+      "bytes": 3646,
+      "mtime": "2026-02-01T02:01:56.317296",
+      "chapter": "Troubleshooting"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/GPU_Config/OLLAMA_GPU_CONFIGURATION_SUMMARY.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/GPU_Config/OLLAMA_GPU_CONFIGURATION_SUMMARY.md",
+      "sha256": "268ca9184a90c2c5be829f918385c7f39da707ca4376c49404424e4422064525",
+      "bytes": 5300,
+      "mtime": "2026-01-30T12:51:34.261141",
+      "chapter": "GPU Configuration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/GPU_Config/README_GPU_FIX.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/GPU_Config/README_GPU_FIX.md",
+      "sha256": "a4bd002570ff86a94cae5582cf7d195136f12f033f615f112abf1d3fe3375ed6",
+      "bytes": 6482,
+      "mtime": "2026-01-30T12:52:31.173873",
+      "chapter": "GPU Configuration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/GPU_Config/ollama_gpu_config_guide.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/GPU_Config/ollama_gpu_config_guide.md",
+      "sha256": "813c873414482876bef20b0d32c4463fa9aa99b6975fa25ec88df04038cf878f",
+      "bytes": 5000,
+      "mtime": "2026-01-30T12:50:30.073049",
+      "chapter": "GPU Configuration"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Stitch_Templates/SITE.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Stitch_Templates/SITE.md",
+      "sha256": "7e2bd338e035a55db6105499e65a805fb24de8800670099262fb5ef606f7eb0d",
+      "bytes": 4082,
+      "mtime": "2026-01-31T10:19:01.951090",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Stitch_Templates/STITCH_LOG.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Stitch_Templates/STITCH_LOG.md",
+      "sha256": "9c326b81fd5caa6b403427f2ec0033fc34cc281d1f9e47c609935292b70f2171",
+      "bytes": 251,
+      "mtime": "2026-01-31T10:20:33.625664",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Stitch_Templates/STITCH_RULES.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Stitch_Templates/STITCH_RULES.md",
+      "sha256": "6f4216b5120943c8cc51f8d1304663f1f629be05c9cef57f300cf469ecfb5f55",
+      "bytes": 4464,
+      "mtime": "2026-01-31T10:19:41.263756",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Stitch_Templates/blackarch-dashboard-spec.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Stitch_Templates/blackarch-dashboard-spec.md",
+      "sha256": "3475e0ae1e20be6f8f2761e56e93bfab28524cc7839457a9afeaa79c2d09e325",
+      "bytes": 8958,
+      "mtime": "2026-01-31T11:08:53.244186",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Stitch_Templates/kali-dashboard-spec.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Stitch_Templates/kali-dashboard-spec.md",
+      "sha256": "a6bb744a1d2e30272865e6be266923506012d704d788aff99df9754162b1901c",
+      "bytes": 8415,
+      "mtime": "2026-01-31T11:09:23.031829",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Stitch_Templates/next-prompt.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Stitch_Templates/next-prompt.md",
+      "sha256": "63b0ff7830fb78e716d48e1f26eba41c5c93e6d4746ab54bf2c0d0d62e00e8e5",
+      "bytes": 1583,
+      "mtime": "2026-01-31T10:19:54.260979",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Designs/backup-specification-backend.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Designs/backup-specification-backend.md",
+      "sha256": "21bdce7adb3c17152672ed8e1760a94899a840552371bbe9accdc3af8a9f676d",
+      "bytes": 67008,
+      "mtime": "2026-02-01T03:06:54.495779",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Designs/backup-specification-frontend.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Designs/backup-specification-frontend.md",
+      "sha256": "431edd26825ed3947ddf03162cab4e097d72051b4b5806fc00c07a64825441db",
+      "bytes": 58397,
+      "mtime": "2026-02-01T03:07:05.171024",
+      "chapter": "Designs and Stitch Templates"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Market_Analysis/Global_LLM_Landscape_2026.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Market_Analysis/Global_LLM_Landscape_2026.md",
+      "sha256": "28f97be64ebba5e60cef88fd0e8f3a9196a996bebbb86436c1627956668ff11c",
+      "bytes": 7276,
+      "mtime": "2026-01-31T03:25:22.627602",
+      "chapter": "Market Analysis"
+    },
+    {
+      "source_path": "docs/Fusion_Swarms_Automation/Market_Analysis/Top_30_LLM_Providers_2026.md",
+      "archived_path": "Archive/docs/Fusion_Swarms_Automation/Market_Analysis/Top_30_LLM_Providers_2026.md",
+      "sha256": "90bed02e103e292265bcb1945ab37cd854ebe7f19a6e848303be5de66aee3c05",
+      "bytes": 7412,
+      "mtime": "2026-01-31T03:20:31.722200",
+      "chapter": "Market Analysis"
+    }
+  ]
+}

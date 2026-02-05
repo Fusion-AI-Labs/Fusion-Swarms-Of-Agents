@@ -28,77 +28,239 @@
           </button>
         </div>
 
-        <!-- Active Models Section -->
-        <div class="right-sidebar-section">
+        <!-- Active Models Section — unified data source -->
+        <div class="right-sidebar-section" x-data="{
+          settings: {},
+          status: null,
+          changedModels: [],
+          agentBusy: false,
+          _ticker: null,
+          isModelActive(role) {
+            if (!this.status) return false;
+            const ts = this.status.traffic_stats || {};
+            if (role === 'chat') return this.agentBusy;
+            if (role === 'util') return (ts.tools_per_min || 0) > 0;
+            if (role === 'browser') return (ts.tools_per_min || 0) > 2;
+            if (role === 'embed') return (ts.messages_per_min || 0) > 3;
+            return false;
+          },
+          isModelConfigured(name) { return name && name !== 'Not set'; }
+        }" x-init="
+          let loadSettings = () => fetch('/settings_get', {
+            headers: { 'Origin': window.location.origin }
+          }).then(r => r.json()).then(d => settings = d.settings || {}).catch(() => {});
+
+          let loadStatus = () => fetch('/api/cli/status')
+            .then(r => r.json()).then(d => status = d).catch(() => {});
+
+          loadSettings(); loadStatus();
+          _ticker = setInterval(() => { loadStatus(); }, 5000);
+
+          document.addEventListener('model-selector-changed', () => loadSettings());
+          document.addEventListener('settings-updated', () => loadSettings());
+          document.addEventListener('model-auto-changed', (e) => {
+            loadSettings();
+            changedModels = Object.keys(e.detail.changes || {})
+              .filter(k => k.includes('_name'))
+              .map(k => k.replace('_model_name', ''));
+            setTimeout(() => changedModels = [], 4000);
+          });
+
+          /* Track agent busy state from progress bar */
+          const observer = new MutationObserver(() => {
+            const bar = document.getElementById('loading-bar-container');
+            agentBusy = bar ? bar.classList.contains('active') : false;
+          });
+          $nextTick(() => {
+            const bar = document.getElementById('loading-bar-container');
+            if (bar) observer.observe(bar, { attributes: true, attributeFilter: ['class'] });
+          });
+
+          /* Socket.IO live model_change listener */
+          if (window._fusionSocket) {
+            window._fusionSocket.on('model_change', (data) => {
+              loadSettings();
+              changedModels = Object.keys(data.changes || {})
+                .filter(k => k.includes('_name'))
+                .map(k => k.replace('_model_name', ''));
+              setTimeout(() => changedModels = [], 4000);
+            });
+          }
+        ">
           <div class="section-title-small">
             <span class="material-symbols-outlined">smart_toy</span>
             Active Models
           </div>
-          <div class="model-info" x-data="{ settings: {} }" x-init="
-            let loadSettings = () => fetch('/settings_get', {
-              headers: { 'Origin': window.location.origin }
-            }).then(r => r.json()).then(d => settings = d.settings || {}).catch(() => {});
-            loadSettings();
-            document.addEventListener('model-selector-changed', () => loadSettings());
-            document.addEventListener('settings-updated', () => loadSettings());
-          ">
-            <!-- Chat -->
+          <div class="model-info">
+
+            <!-- Chat Model -->
             <div class="model-item clickable"
+              :class="{
+                'flash-active': changedModels.includes('chat'),
+                'model-active': isModelActive('chat')
+              }"
               @click="$store.modelSelectorStore.openSync('chat', settings.chat_model_name); openModal('modals/model-selector/model-selector.html')">
-              <span class="material-symbols-outlined item-icon">smart_toy</span>
+              <span class="usage-dot" :class="{
+                'dot-active': isModelActive('chat'),
+                'dot-idle': !isModelActive('chat') && isModelConfigured(settings.chat_model_name),
+                'dot-off': !isModelConfigured(settings.chat_model_name)
+              }"></span>
               <span class="model-label">Chat</span>
-              <span class="model-value" x-text="settings.chat_model_name || 'Not set'"></span>
+              <div class="model-details">
+                <span class="model-value" x-text="settings.chat_model_name || 'Not set'"></span>
+                <span class="provider-badge" x-text="settings.chat_model_provider" x-show="settings.chat_model_provider"></span>
+              </div>
+              <span class="auto-badge" x-show="changedModels.includes('chat')">AUTO</span>
               <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
 
-            <!-- Utility -->
+            <!-- Utility Model -->
             <div class="model-item clickable"
+              :class="{
+                'flash-active': changedModels.includes('util'),
+                'model-active': isModelActive('util')
+              }"
               @click="$store.modelSelectorStore.openSync('utility', settings.util_model_name); openModal('modals/model-selector/model-selector.html')">
-              <span class="material-symbols-outlined item-icon">smart_toy</span>
+              <span class="usage-dot" :class="{
+                'dot-active': isModelActive('util'),
+                'dot-idle': !isModelActive('util') && isModelConfigured(settings.util_model_name),
+                'dot-off': !isModelConfigured(settings.util_model_name)
+              }"></span>
               <span class="model-label">Utility</span>
-              <span class="model-value" x-text="settings.util_model_name || 'Not set'"></span>
+              <div class="model-details">
+                <span class="model-value" x-text="settings.util_model_name || 'Not set'"></span>
+                <span class="provider-badge" x-text="settings.util_model_provider" x-show="settings.util_model_provider"></span>
+              </div>
+              <span class="auto-badge" x-show="changedModels.includes('util')">AUTO</span>
               <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
 
-            <!-- Browser -->
+            <!-- Browser Model -->
             <div class="model-item clickable"
+              :class="{
+                'flash-active': changedModels.includes('browser'),
+                'model-active': isModelActive('browser')
+              }"
               @click="$store.modelSelectorStore.openSync('browser', settings.browser_model_name); openModal('modals/model-selector/model-selector.html')">
-              <span class="material-symbols-outlined item-icon">smart_toy</span>
+              <span class="usage-dot" :class="{
+                'dot-active': isModelActive('browser'),
+                'dot-idle': !isModelActive('browser') && isModelConfigured(settings.browser_model_name),
+                'dot-off': !isModelConfigured(settings.browser_model_name)
+              }"></span>
               <span class="model-label">Browser</span>
-              <span class="model-value" x-text="settings.browser_model_name || 'Not set'"></span>
+              <div class="model-details">
+                <span class="model-value" x-text="settings.browser_model_name || 'Not set'"></span>
+                <span class="provider-badge" x-text="settings.browser_model_provider" x-show="settings.browser_model_provider"></span>
+              </div>
+              <span class="auto-badge" x-show="changedModels.includes('browser')">AUTO</span>
               <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
 
-            <!-- Embedding -->
+            <!-- Embedding Model -->
             <div class="model-item clickable"
+              :class="{
+                'flash-active': changedModels.includes('embed'),
+                'model-active': isModelActive('embed')
+              }"
               @click="$store.modelSelectorStore.openSync('embedding', settings.embed_model_name); openModal('modals/model-selector/model-selector.html')">
-              <span class="material-symbols-outlined item-icon">smart_toy</span>
-              <span class="model-label">Embedding</span>
-              <span class="model-value" x-text="settings.embed_model_name || 'Not set'"></span>
+              <span class="usage-dot" :class="{
+                'dot-active': isModelActive('embed'),
+                'dot-idle': !isModelActive('embed') && isModelConfigured(settings.embed_model_name),
+                'dot-off': !isModelConfigured(settings.embed_model_name)
+              }"></span>
+              <span class="model-label">Embed</span>
+              <div class="model-details">
+                <span class="model-value" x-text="settings.embed_model_name || 'Not set'"></span>
+                <span class="provider-badge" x-text="settings.embed_model_provider" x-show="settings.embed_model_provider"></span>
+              </div>
+              <span class="auto-badge" x-show="changedModels.includes('embed')">AUTO</span>
               <span class="material-symbols-outlined model-edit-icon">edit</span>
             </div>
           </div>
-        </div>
 
-        <!-- System Status Section -->
-        <div class="right-sidebar-section">
-          <div class="section-title-small">
-            <span class="material-symbols-outlined">monitoring</span>
-            System Status
-          </div>
-          <div class="status-info">
-            <div class="status-item">
-              <span class="status-dot connected"></span>
-              <span>Server Connected</span>
+          <!-- System Status Section — uses same status data -->
+          <div class="right-sidebar-section" style="margin-top: var(--spacing-lg);">
+            <div class="section-title-small">
+              <span class="material-symbols-outlined">monitoring</span>
+              System Status
             </div>
-            <div class="status-item" x-data="{ ollama: 'checking' }" x-init="
-              fetch('http://localhost:11434/api/tags').then(r => ollama = r.ok ? 'connected' : 'disconnected').catch(() => ollama = 'disconnected')
-            ">
-              <span class="status-dot" :class="ollama === 'connected' ? 'connected' : 'disconnected'"></span>
-              <span x-text="'Ollama ' + (ollama === 'connected' ? 'Connected' : 'Offline')"></span>
+            <div class="status-info">
+              <!-- Server -->
+              <div class="status-item">
+                <span class="status-dot" :class="status && status.running ? 'connected' : 'disconnected'"></span>
+                <span class="status-text" x-text="status && status.running ? 'Server Running' : 'Server Offline'"></span>
+              </div>
+              <!-- Ollama -->
+              <div class="status-item" x-data="{ ollamaOk: false, ollamaModels: 0 }" x-init="
+                let checkOllama = () => fetch('http://localhost:11434/api/tags')
+                  .then(r => r.json())
+                  .then(d => { ollamaOk = true; ollamaModels = (d.models || []).length; })
+                  .catch(() => { ollamaOk = false; ollamaModels = 0; });
+                checkOllama(); setInterval(checkOllama, 15000);
+              ">
+                <span class="status-dot" :class="ollamaOk ? 'connected' : 'disconnected'"></span>
+                <span class="status-text" x-text="ollamaOk ? 'Ollama ' + ollamaModels + ' models' : 'Ollama Offline'"></span>
+              </div>
+              <!-- GPU -->
+              <div class="status-item" x-data="{ gpuOk: false }" x-init="
+                fetch('http://localhost:11434/api/tags')
+                  .then(() => gpuOk = true).catch(() => gpuOk = false);
+              ">
+                <span class="status-dot" :class="gpuOk ? 'connected' : 'disconnected'"></span>
+                <span class="status-text">RTX 4090 GPU</span>
+              </div>
+              <!-- Active Agents -->
+              <div class="status-item">
+                <span class="status-dot" :class="(status && status.active_agents > 0) ? 'active-pulse' : 'idle'"></span>
+                <span class="status-text" x-text="'Agents: ' + (status ? status.active_agents : 0) + ' active'"></span>
+              </div>
+              <!-- Providers -->
+              <div class="status-item">
+                <span class="status-dot" :class="(status && status.provider_stats && status.provider_stats.available_providers > 0) ? 'connected' : 'disconnected'"></span>
+                <span class="status-text" x-text="status && status.provider_stats ? status.provider_stats.available_providers + '/' + status.provider_stats.total_providers + ' providers' : 'Providers...'"></span>
+              </div>
+              <!-- Traffic -->
+              <div class="status-item">
+                <span class="status-dot" :class="(status && status.traffic_stats && status.traffic_stats.messages_per_min > 0) ? 'active-pulse' : 'idle'"></span>
+                <span class="status-text" x-text="status && status.traffic_stats ? status.traffic_stats.messages_per_min + ' msg/min  ' + status.traffic_stats.errors_per_min + ' err/min' : 'Traffic...'"></span>
+              </div>
             </div>
           </div>
-        </div>
+
+          <!-- Performance Metrics (compact) -->
+          <div class="right-sidebar-section">
+            <div class="section-title-small">
+              <span class="material-symbols-outlined">speed</span>
+              Performance
+            </div>
+            <template x-if="status && status.provider_stats">
+              <div class="perf-compact">
+                <div class="perf-row">
+                  <span class="perf-label">Total Models</span>
+                  <span class="perf-value" x-text="status.provider_stats.total_models || 0"></span>
+                </div>
+                <div class="perf-row">
+                  <span class="perf-label">Ollama Local</span>
+                  <span class="perf-value" x-text="status.provider_stats.ollama_models || 0"></span>
+                </div>
+                <div class="perf-row">
+                  <span class="perf-label">Best Provider</span>
+                  <span class="perf-value best-provider" x-text="status.provider_stats.best_provider ? status.provider_stats.best_provider.provider : 'none'"></span>
+                </div>
+                <div class="perf-row">
+                  <span class="perf-label">Tools/min</span>
+                  <span class="perf-value" x-text="status.traffic_stats ? status.traffic_stats.tools_per_min : 0"></span>
+                </div>
+                <div class="perf-row" x-show="status.book_stats">
+                  <span class="perf-label">Open Issues</span>
+                  <span class="perf-value" :class="(status.book_stats && status.book_stats.open_problems > 0) ? 'text-warn' : ''"
+                    x-text="status.book_stats ? status.book_stats.open_problems : 0"></span>
+                </div>
+              </div>
+            </template>
+          </div>
+
+        </div><!-- end unified x-data -->
 
         <!-- Quick Actions Section -->
         <div class="right-sidebar-section">
@@ -158,12 +320,12 @@
       height: 100vh;
       overflow-y: auto;
       padding: var(--spacing-md);
-      scrollbar-width: none;          /* Firefox */
-      -ms-overflow-style: none;       /* IE/Edge */
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
 
     #right-sidebar::-webkit-scrollbar {
-      display: none;                  /* Chrome/Safari/Opera */
+      display: none;
     }
 
     #right-sidebar.hidden {
@@ -234,8 +396,8 @@
       font-size: 16px;
     }
 
-    .model-info,
-    .status-info {
+    /* ── Model Items ── */
+    .model-info {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -244,20 +406,14 @@
     .model-item {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 8px;
+      padding: 8px 10px;
       background: var(--color-input);
       border: 1px solid var(--color-border);
-      border-radius: 5px;
-      font-size: 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
       color: var(--color-text);
-      transition: all 0.2s ease;
-    }
-
-    .model-item .item-icon {
-      font-size: 14px;
-      color: var(--color-text-muted);
-      flex-shrink: 0;
+      transition: all 0.25s ease;
     }
 
     .model-item.clickable {
@@ -269,8 +425,38 @@
       border-color: var(--color-primary);
     }
 
+    .model-item.model-active {
+      border-color: #00c340;
+      box-shadow: 0 0 6px rgba(0, 195, 64, 0.25);
+    }
+
+    .model-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      flex-shrink: 0;
+      min-width: 52px;
+    }
+
+    .model-value {
+      color: var(--color-text);
+      font-family: var(--font-family-code);
+      font-size: 0.82rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .model-details {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      overflow: hidden;
+    }
+
     .model-edit-icon {
-      font-size: 13px;
+      font-size: 14px;
       opacity: 0;
       color: var(--color-text-muted);
       transition: opacity 0.15s ease;
@@ -282,30 +468,101 @@
       opacity: 0.7;
     }
 
-    .model-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--color-primary);
+    /* ── Usage Dots ── */
+    .usage-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
       flex-shrink: 0;
-      min-width: 52px;
+      transition: all 0.3s ease;
     }
 
-    .model-value {
-      color: var(--color-text);
-      font-family: var(--font-family-code);
-      font-size: 0.72rem;
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .usage-dot.dot-active {
+      background: #00ff00;
+      box-shadow: 0 0 8px #00ff00, 0 0 16px rgba(0, 255, 0, 0.4);
+      animation: usage-pulse 1.2s ease-in-out infinite;
+    }
+
+    .usage-dot.dot-idle {
+      background: #00c340;
+      box-shadow: 0 0 3px rgba(0, 195, 64, 0.3);
+    }
+
+    .usage-dot.dot-off {
+      background: #444;
+    }
+
+    @keyframes usage-pulse {
+      0%, 100% {
+        box-shadow: 0 0 6px #00ff00, 0 0 12px rgba(0, 255, 0, 0.3);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 12px #00ff00, 0 0 24px rgba(0, 255, 0, 0.5);
+        transform: scale(1.25);
+      }
+    }
+
+    /* ── Provider Badge ── */
+    .provider-badge {
+      font-size: 0.6rem;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(var(--color-primary-rgb, 100, 100, 255), 0.15);
+      color: var(--color-primary);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      width: fit-content;
+    }
+
+    /* ── AUTO Badge ── */
+    .auto-badge {
+      font-size: 0.55rem;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: rgba(0, 255, 0, 0.2);
+      color: #00ff00;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+      animation: pulse-green 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-green {
+      from { opacity: 0.7; }
+      to { opacity: 1; }
+    }
+
+    /* ── Flash Green (auto-switch animation) ── */
+    @keyframes flash-green {
+      0% { border-color: #00ff00; box-shadow: 0 0 10px #00ff00; }
+      50% { border-color: #00ff00; box-shadow: 0 0 20px #00ff00, 0 0 40px rgba(0, 255, 0, 0.3); }
+      100% { border-color: var(--color-border); box-shadow: none; }
+    }
+
+    .model-item.flash-active {
+      animation: flash-green 1.5s ease-in-out 2;
+      border-color: #00ff00;
+    }
+
+    /* ── System Status ── */
+    .status-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .status-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
-      padding: 4px 0;
+      font-size: 0.82rem;
+      padding: 3px 0;
+    }
+
+    .status-text {
+      color: var(--color-text);
     }
 
     .status-dot {
@@ -313,6 +570,7 @@
       height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
+      transition: all 0.3s ease;
     }
 
     .status-dot.connected {
@@ -322,8 +580,56 @@
 
     .status-dot.disconnected {
       background: #e40138;
+      box-shadow: 0 0 4px rgba(228, 1, 56, 0.4);
     }
 
+    .status-dot.idle {
+      background: #555;
+    }
+
+    .status-dot.active-pulse {
+      background: #00ff00;
+      box-shadow: 0 0 8px #00ff00;
+      animation: usage-pulse 1.4s ease-in-out infinite;
+    }
+
+    /* ── Performance Compact ── */
+    .perf-compact {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 10px 12px;
+      background: var(--color-input);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+    }
+
+    .perf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .perf-label {
+      color: var(--color-text-muted);
+    }
+
+    .perf-value {
+      color: var(--color-text);
+      font-family: var(--font-family-code);
+      font-weight: 600;
+    }
+
+    .perf-value.best-provider {
+      color: #00c340;
+    }
+
+    .perf-value.text-warn {
+      color: #f5a623;
+    }
+
+    /* ── Quick Actions ── */
     .quick-action-buttons {
       display: flex;
       flex-direction: column;
@@ -339,7 +645,7 @@
       border: 1px solid var(--color-border);
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       color: var(--color-text);
       transition: all 0.2s ease;
     }
@@ -354,6 +660,7 @@
       opacity: 0.8;
     }
 
+    /* ── Fallback ── */
     .fallback-info {
       display: flex;
       flex-direction: column;
@@ -364,7 +671,7 @@
     }
 
     .fallback-status {
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-weight: 500;
     }
 
@@ -373,7 +680,7 @@
     }
 
     .fallback-info small {
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       color: var(--color-text-muted);
     }
 

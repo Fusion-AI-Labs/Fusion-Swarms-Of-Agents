@@ -155,6 +155,18 @@ class Settings(TypedDict):
     # Provider panel: list of enabled provider IDs (from model_providers.yaml)
     enabled_providers: list[str]
 
+    # CLI Monitor settings
+    cli_monitor_enabled: bool
+    cli_monitor_interval: int
+    cli_monitor_auto_fix: bool
+    cli_monitor_max_concurrent: int
+    cli_monitor_default_provider: str
+    cli_monitor_fallback_enabled: bool
+    cli_monitor_book_auto_generate: bool
+    cli_monitor_traffic_buffer_size: int
+    cli_monitor_tools_sharing: bool
+    cli_monitor_selected_models: dict
+
 class PartialSettings(Settings, total=False):
     pass
 
@@ -517,7 +529,7 @@ def get_default_settings() -> Settings:
         browser_http_headers=get_default_value("browser_http_headers", {}),
         memory_recall_enabled=get_default_value("memory_recall_enabled", True),
         memory_recall_delayed=get_default_value("memory_recall_delayed", True),       # non-blocking: agent responds immediately while search runs in background
-        memory_recall_interval=get_default_value("memory_recall_interval", 5),        # search every 5th iteration (was 3 — reduces LLM calls)
+        memory_recall_interval=get_default_value("memory_recall_interval", 8),        # search every 8th iteration (was 5 — reduces LLM calls)
         memory_recall_history_len=get_default_value("memory_recall_history_len", 5000),  # less history for faster query prep (was 10000)
         memory_recall_memories_max_search=get_default_value("memory_recall_memories_max_search", 8),   # fewer FAISS results (was 12)
         memory_recall_solutions_max_search=get_default_value("memory_recall_solutions_max_search", 5), # fewer FAISS results (was 8)
@@ -557,8 +569,18 @@ def get_default_settings() -> Settings:
         variables="",
         secrets="",
         litellm_global_kwargs=get_default_value("litellm_global_kwargs", {}),
-        update_check_enabled=get_default_value("update_check_enabled", True),
+        update_check_enabled=get_default_value("update_check_enabled", False),
         enabled_providers=get_default_value("enabled_providers", _get_all_provider_ids()),
+        cli_monitor_enabled=get_default_value("cli_monitor_enabled", True),
+        cli_monitor_interval=get_default_value("cli_monitor_interval", 10),
+        cli_monitor_auto_fix=get_default_value("cli_monitor_auto_fix", True),
+        cli_monitor_max_concurrent=get_default_value("cli_monitor_max_concurrent", 3),
+        cli_monitor_default_provider=get_default_value("cli_monitor_default_provider", "anthropic"),
+        cli_monitor_fallback_enabled=get_default_value("cli_monitor_fallback_enabled", True),
+        cli_monitor_book_auto_generate=get_default_value("cli_monitor_book_auto_generate", True),
+        cli_monitor_traffic_buffer_size=get_default_value("cli_monitor_traffic_buffer_size", 1000),
+        cli_monitor_tools_sharing=get_default_value("cli_monitor_tools_sharing", True),
+        cli_monitor_selected_models=get_default_value("cli_monitor_selected_models", {}),
     )
 
 
@@ -576,6 +598,22 @@ def _apply_settings(previous: Settings | None):
             while agent:
                 agent.config = ctx.config
                 agent = agent.get_data(agent.DATA_NAME_SUBORDINATE)
+
+        # Emit model_change event if any model/provider settings changed
+        model_keys = [
+            "chat_model_provider", "chat_model_name",
+            "util_model_provider", "util_model_name",
+            "browser_model_provider", "browser_model_name",
+            "embed_model_provider", "embed_model_name",
+        ]
+        if previous:
+            model_changes = {k: _settings[k] for k in model_keys if _settings.get(k) != previous.get(k)}
+            if model_changes:
+                try:
+                    from python.helpers.model_change_emitter import emit_model_change
+                    emit_model_change(model_changes, reason="settings_update")
+                except Exception:
+                    pass  # emitter not critical
 
         # reload whisper model if necessary
         if not previous or _settings["stt_model_size"] != previous["stt_model_size"]:

@@ -3,6 +3,45 @@ import nest_asyncio
 
 nest_asyncio.apply()
 
+# --- Python 3.14 compatibility patches for nest_asyncio ---
+# nest_asyncio patches run_until_complete to allow nested async calls,
+# but Python 3.14 tightened task context checks in asyncio.timeouts and sniffio.
+
+# 1. Fix sniffio: detect asyncio even when nest_asyncio is active
+import sniffio as _sniffio
+_sniffio_original = _sniffio.current_async_library
+def _patched_sniffio():
+    try:
+        return _sniffio_original()
+    except _sniffio.AsyncLibraryNotFoundError:
+        try:
+            loop = asyncio.get_running_loop()
+            if loop is not None:
+                return "asyncio"
+        except RuntimeError:
+            pass
+        raise
+_sniffio.current_async_library = _patched_sniffio
+
+# 2. Fix asyncio.timeouts.Timeout: allow usage outside a formal Task
+#    (nest_asyncio runs coroutines via run_until_complete without creating a Task)
+try:
+    import asyncio.timeouts as _timeouts
+    _orig_timeout_aenter = _timeouts.Timeout.__aenter__
+    async def _patched_timeout_aenter(self):
+        try:
+            return await _orig_timeout_aenter(self)
+        except RuntimeError as e:
+            if "Timeout should be used inside a task" in str(e):
+                self._state = _timeouts._State.ENTERED
+                self._task = None
+                return self
+            raise
+    _timeouts.Timeout.__aenter__ = _patched_timeout_aenter
+except Exception:
+    pass  # Not Python 3.14+ or timeouts module unavailable
+# --- End compatibility patches ---
+
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -10,7 +49,7 @@ from typing import Any, Awaitable, Coroutine, Dict, Literal
 from enum import Enum
 import models
 
-from python.helpers.types import AgentConfig, UserMessage, LoopData, AgentContextType
+from python.helpers.types import AgentConfig, UserMessage, LoopData, AgentContextType, Response
 
 from python.helpers import (
     extract_tools,
@@ -807,27 +846,39 @@ class Agent:
 
         # Fallback: Check if the model hallucinated python code block instead of JSON
         if tool_request is None and "```python" in msg:
-             # Try to extract function call from python code
-             # This is a basic heuristic to catch common hallucinations like "def tool_name(...)" or "tool_name(...)"
              import re
-             # Look for: tool_name(arg1=val1, ...)
              match = re.search(r"(\w+)\s*\((.*)\)", msg)
              if match:
                  potential_tool = match.group(1)
-                 # We won't try to execute it, but we will give a specific warning
                  PrintStyle(font_color="red", padding=True).print(f"RAW MESSAGE CONTENT (Hallucinated Code): {msg}")
                  warning_msg = f"SYSTEM: You are writing Python code to call tool '{potential_tool}' instead of using JSON. STOP. Respond ONLY with the JSON format described in the system prompt."
                  self.hist_add_warning(warning_msg)
                  self.context.log.log(type="error", content=f"{self.agent_name}: {warning_msg}")
                  return None
 
+        # Fallback: If no JSON found at all but msg has substantial text,
+        # auto-wrap it as a response tool call so the agent doesn't loop forever
+        if tool_request is None and len(msg.strip()) > 20:
+            # Check if this looks like a plain-text answer (not code, not error)
+            stripped = msg.strip()
+            # If it doesn't start with { and has been failing, auto-wrap as response
+            if not stripped.startswith("{") and self.loop_data.misformat_retries >= 2:
+                PrintStyle(font_color="yellow", padding=True).print(
+                    f"[Auto-Recovery] Wrapping plain text as response after {self.loop_data.misformat_retries} misformat retries"
+                )
+                tool_request = {
+                    "tool_name": "response",
+                    "tool_args": {"text": stripped[:3000]},
+                }
+                self.loop_data.misformat_retries = 0  # reset counter
+
         if tool_request is not None:
             raw_tool_name = tool_request.get("tool_name", "")  # Get the raw tool name
-            
-            # STICT VALIDATION: If tool_name is missing/empty, treat as misformat
+
+            # STRICT VALIDATION: If tool_name is missing/empty, treat as misformat
             if not raw_tool_name:
                 self.loop_data.misformat_retries += 1
-                if self.loop_data.misformat_retries >= 3:
+                if self.loop_data.misformat_retries >= 5:
                     error_msg = f"{self.agent_name} ERROR: Model repeatedly failed to provide 'tool_name' after {self.loop_data.misformat_retries} attempts. Aborting task."
                     PrintStyle(font_color="white", background_color="red", padding=True).print(error_msg)
                     self.context.log.log(type="error", content=error_msg)
@@ -843,6 +894,9 @@ class Agent:
                 return None # Continue loop to retry
 
             tool_args = tool_request.get("tool_args", {})
+
+            # Valid tool_name found — reset misformat counter
+            self.loop_data.misformat_retries = 0
 
             tool_name = raw_tool_name  # Initialize tool_name with raw_tool_name
             tool_method = None  # Initialize tool_method
@@ -948,12 +1002,11 @@ class Agent:
         else:
             # Check for retry limit
             self.loop_data.misformat_retries += 1
-            if self.loop_data.misformat_retries >= 3:
+            if self.loop_data.misformat_retries >= 5:
                 error_msg = f"{self.agent_name} ERROR: Model repeatedly failed to output valid JSON after {self.loop_data.misformat_retries} attempts. Aborting task to prevent loop."
                 PrintStyle(font_color="white", background_color="red", padding=True).print(error_msg)
                 self.context.log.log(type="error", content=error_msg)
-                # Return a dummy response to break the monologue loop
-                from python.helpers.tool import Response as ToolResponse
+                # Return a response to break the monologue loop
                 return Response(message=error_msg, break_loop=True)
 
             # Log the raw message content for debugging

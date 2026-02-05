@@ -328,7 +328,7 @@ class Log:
                         pass
                 socketio.emit('log_update', emit_data, room=self.context.id)
         except Exception as e:
-            # print(f"Socket emit failed: {e}")
+            PrintStyle.error(f"Socket emit failed for context {self.context.id if self.context else 'None'}: {e}")
             pass
 
     def set_progress(self, progress: str, no: int = 0, active: bool = True):

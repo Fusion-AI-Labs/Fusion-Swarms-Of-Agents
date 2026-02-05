@@ -1,0 +1,286 @@
+<div x-data="{ activeTab: 'overview', scanResult: null }" class="cli-security-section">
+  <h3 class="cli-section-title">Anti-Gaming & Collusion Detection</h3>
+  <p class="cli-section-desc">16-rule enforcement engine protecting GOD Agents pyramid integrity.</p>
+
+  <!-- Status Summary Cards -->
+  <div class="security-stats-grid">
+    <div class="security-stat-card">
+      <div class="stat-icon"><span class="material-symbols-outlined">shield</span></div>
+      <div class="stat-value" x-text="$store.cliStore.antiGaming?.rules_active || 0"></div>
+      <div class="stat-label">Rules Active</div>
+    </div>
+    <div class="security-stat-card">
+      <div class="stat-icon" style="color:#e74c3c"><span class="material-symbols-outlined">warning</span></div>
+      <div class="stat-value" x-text="$store.cliStore.antiGaming?.total_violations || 0"></div>
+      <div class="stat-label">Total Violations</div>
+    </div>
+    <div class="security-stat-card">
+      <div class="stat-icon" style="color:#e67e22"><span class="material-symbols-outlined">schedule</span></div>
+      <div class="stat-value" x-text="$store.cliStore.antiGaming?.recent_violations_1h || 0"></div>
+      <div class="stat-label">Last Hour</div>
+    </div>
+    <div class="security-stat-card">
+      <div class="stat-icon" style="color:#3498db"><span class="material-symbols-outlined">groups</span></div>
+      <div class="stat-value" x-text="$store.cliStore.antiGaming?.agents_tracked || 0"></div>
+      <div class="stat-label">Agents Tracked</div>
+    </div>
+    <div class="security-stat-card">
+      <div class="stat-icon" style="color:#f39c12"><span class="material-symbols-outlined">gavel</span></div>
+      <div class="stat-value" x-text="$store.cliStore.antiGaming?.agents_on_probation || 0"></div>
+      <div class="stat-label">On Probation</div>
+    </div>
+    <div class="security-stat-card">
+      <div class="stat-icon" style="color:#e74c3c"><span class="material-symbols-outlined">block</span></div>
+      <div class="stat-value" x-text="$store.cliStore.antiGaming?.agents_eliminated || 0"></div>
+      <div class="stat-label">Eliminated</div>
+    </div>
+  </div>
+
+  <!-- Manual Scan Button -->
+  <div class="security-actions-row">
+    <button class="btn btn-scan"
+            :disabled="$store.cliStore.antiGamingScanning"
+            @click="$store.cliStore.runAntiGamingScan().then(r => scanResult = r)">
+      <span x-show="$store.cliStore.antiGamingScanning" class="material-symbols-outlined spinning" style="font-size:14px">progress_activity</span>
+      <span x-show="!$store.cliStore.antiGamingScanning" class="material-symbols-outlined" style="font-size:14px">radar</span>
+      <span x-text="$store.cliStore.antiGamingScanning ? 'Scanning...' : 'Run Manual Scan'"></span>
+    </button>
+    <span x-show="scanResult" class="scan-result-msg"
+          x-text="scanResult?.success ? `Scan complete: ${scanResult.violations_found} violation(s)` : scanResult?.error || ''"></span>
+    <span class="security-last-scan" x-show="$store.cliStore.antiGaming?.last_scan">
+      Last scan: <span x-text="$store.cliStore.formatTime($store.cliStore.antiGaming?.last_scan)"></span>
+    </span>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="security-tabs">
+    <button class="security-tab" :class="{'active': activeTab === 'overview'}" @click="activeTab = 'overview'">Overview</button>
+    <button class="security-tab" :class="{'active': activeTab === 'violations'}" @click="activeTab = 'violations'">Violations</button>
+    <button class="security-tab" :class="{'active': activeTab === 'risk'}" @click="activeTab = 'risk'">Risk Scores</button>
+    <button class="security-tab" :class="{'active': activeTab === 'rules'}" @click="activeTab = 'rules'">Rules (16)</button>
+  </div>
+
+  <!-- Overview Tab -->
+  <div x-show="activeTab === 'overview'" class="security-tab-content">
+    <h4>Violations by Category</h4>
+    <div class="violation-categories">
+      <template x-for="[cat, count] in Object.entries($store.cliStore.antiGaming?.violations_by_category || {})" :key="cat">
+        <div class="cat-badge">
+          <span class="cat-name" x-text="cat"></span>
+          <span class="cat-count" x-text="count"></span>
+        </div>
+      </template>
+      <div x-show="!Object.keys($store.cliStore.antiGaming?.violations_by_category || {}).length" class="empty-msg">No violations detected yet.</div>
+    </div>
+
+    <h4>Violations by Severity</h4>
+    <div class="violation-categories">
+      <template x-for="sev in ['critical', 'high', 'medium', 'low']" :key="sev">
+        <div class="sev-badge" x-show="($store.cliStore.antiGaming?.violations_by_severity || {})[sev]"
+             :style="`border-color: ${$store.cliStore.severityColor(sev)}`">
+          <span class="sev-dot" :style="`background: ${$store.cliStore.severityColor(sev)}`"></span>
+          <span x-text="sev"></span>
+          <span class="cat-count" x-text="($store.cliStore.antiGaming?.violations_by_severity || {})[sev] || 0"></span>
+        </div>
+      </template>
+    </div>
+
+    <h4>Pair Interactions Tracked</h4>
+    <p class="security-metric" x-text="$store.cliStore.antiGaming?.pair_interactions_tracked || 0"></p>
+  </div>
+
+  <!-- Violations Tab -->
+  <div x-show="activeTab === 'violations'" class="security-tab-content">
+    <div x-show="!$store.cliStore.antiGamingViolations.length" class="empty-msg">
+      No violations recorded. The system is monitoring for 16 anti-gaming rules.
+    </div>
+    <div class="violations-list">
+      <template x-for="v in $store.cliStore.antiGamingViolations" :key="v.timestamp">
+        <div class="violation-card" :style="`border-left: 3px solid ${$store.cliStore.severityColor(v.severity)}`">
+          <div class="violation-header">
+            <span class="violation-rule" x-text="v.rule_id"></span>
+            <span class="violation-severity"
+                  :style="`color: ${$store.cliStore.severityColor(v.severity)}`"
+                  x-text="v.severity.toUpperCase()"></span>
+            <span class="violation-time" x-text="$store.cliStore.formatTime(v.timestamp)"></span>
+          </div>
+          <div class="violation-agent">
+            <span class="material-symbols-outlined" style="font-size:14px">smart_toy</span>
+            <span x-text="v.agent_name"></span>
+          </div>
+          <div class="violation-desc" x-text="v.description"></div>
+          <div class="violation-meta">
+            <span class="violation-category" x-text="v.category"></span>
+            <span class="violation-action" x-text="v.action_taken"></span>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Risk Scores Tab -->
+  <div x-show="activeTab === 'risk'" class="security-tab-content">
+    <div x-show="!$store.cliStore.antiGamingRiskScores.length" class="empty-msg">
+      No agents tracked yet. Risk scores populate as agents interact with the GOD Agents network.
+    </div>
+    <div class="risk-table" x-show="$store.cliStore.antiGamingRiskScores.length">
+      <div class="risk-header-row">
+        <span class="risk-col-name">Agent</span>
+        <span class="risk-col-score">Risk</span>
+        <span class="risk-col-status">Status</span>
+        <span class="risk-col-rep">Rep</span>
+        <span class="risk-col-violations">Violations</span>
+      </div>
+      <template x-for="a in $store.cliStore.antiGamingRiskScores" :key="a.agent_id">
+        <div class="risk-row" :class="{'risk-high': a.risk_score >= 50, 'risk-critical': a.risk_score >= 80}">
+          <span class="risk-col-name" x-text="a.agent_name"></span>
+          <span class="risk-col-score">
+            <span class="risk-bar-bg"><span class="risk-bar-fill" :style="`width: ${a.risk_score}%; background: ${a.risk_score >= 80 ? '#e74c3c' : a.risk_score >= 50 ? '#e67e22' : a.risk_score >= 20 ? '#f1c40f' : '#2ecc71'}`"></span></span>
+            <span x-text="a.risk_score"></span>
+          </span>
+          <span class="risk-col-status" :class="`status-${a.status}`" x-text="a.status"></span>
+          <span class="risk-col-rep" x-text="a.reputation?.toFixed(0) || '—'"></span>
+          <span class="risk-col-violations" x-text="a.violations"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Rules Tab -->
+  <div x-show="activeTab === 'rules'" class="security-tab-content">
+    <p class="rules-intro">All 16 documented anti-gaming rules from the GOD Agents incentive system.</p>
+    <div class="rules-grid">
+      <template x-for="rule in $store.cliStore.antiGamingRules" :key="rule.id">
+        <div class="rule-card" :style="`border-left: 3px solid ${$store.cliStore.severityColor(rule.severity)}`">
+          <div class="rule-id" x-text="rule.id"></div>
+          <div class="rule-name" x-text="rule.name"></div>
+          <div class="rule-meta">
+            <span class="rule-category" x-text="rule.category"></span>
+            <span class="rule-severity" :style="`color: ${$store.cliStore.severityColor(rule.severity)}`" x-text="rule.severity"></span>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+
+<style>
+.cli-security-section { display: flex; flex-direction: column; gap: 1rem; }
+
+.security-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; }
+.security-stat-card {
+  padding: 0.75rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.02);
+  text-align: center;
+}
+.stat-icon { font-size: 1.2rem; color: #00BFFF; margin-bottom: 0.25rem; }
+.stat-icon .material-symbols-outlined { font-size: 1.3rem; }
+.stat-value { font-size: 1.4rem; font-weight: 700; color: #fff; }
+.stat-label { font-size: 0.7rem; color: var(--color-text-secondary, #999); text-transform: uppercase; letter-spacing: 0.5px; }
+
+.security-actions-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.btn-scan {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 8px 16px;
+  border: 1px solid rgba(0,191,255,0.3);
+  background: rgba(0,191,255,0.1);
+  color: #00BFFF;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.btn-scan:hover { background: rgba(0,191,255,0.2); }
+.btn-scan:disabled { opacity: 0.5; cursor: wait; }
+.scan-result-msg { font-size: 0.8rem; color: #2ecc71; }
+.security-last-scan { margin-left: auto; font-size: 0.75rem; color: var(--color-text-secondary, #999); }
+
+.security-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.security-tab {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary, #999);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.security-tab:hover { color: #fff; }
+.security-tab.active { color: #00BFFF; border-bottom-color: #00BFFF; }
+
+.security-tab-content { min-height: 200px; padding-top: 0.5rem; }
+.security-tab-content h4 { font-size: 0.85rem; color: var(--color-text-secondary, #999); margin: 0.75rem 0 0.4rem; }
+
+.empty-msg { font-size: 0.85rem; color: var(--color-text-secondary, #999); padding: 1rem 0; font-style: italic; }
+
+.violation-categories { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cat-badge, .sev-badge {
+  display: flex; align-items: center; gap: 0.35rem;
+  padding: 4px 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  font-size: 0.8rem;
+}
+.cat-count { font-weight: 700; color: #00BFFF; }
+.sev-dot { width: 8px; height: 8px; border-radius: 50%; }
+.security-metric { font-size: 1.2rem; font-weight: 700; color: #00BFFF; }
+
+/* Violations list */
+.violations-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 400px; overflow-y: auto; }
+.violation-card {
+  padding: 0.6rem 0.8rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 6px;
+}
+.violation-header { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; margin-bottom: 0.3rem; }
+.violation-rule { font-weight: 700; color: #00BFFF; font-family: monospace; }
+.violation-severity { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; }
+.violation-time { margin-left: auto; color: var(--color-text-secondary, #999); font-size: 0.75rem; }
+.violation-agent { display: flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--color-text-secondary, #999); margin-bottom: 0.2rem; }
+.violation-desc { font-size: 0.82rem; line-height: 1.4; }
+.violation-meta { display: flex; gap: 0.5rem; margin-top: 0.3rem; }
+.violation-category, .violation-action {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  color: var(--color-text-secondary, #999);
+}
+
+/* Risk table */
+.risk-table { font-size: 0.82rem; }
+.risk-header-row, .risk-row { display: grid; grid-template-columns: 2fr 1.5fr 1fr 0.7fr 0.7fr; gap: 0.5rem; align-items: center; padding: 0.4rem 0.5rem; }
+.risk-header-row { font-weight: 600; color: var(--color-text-secondary, #999); font-size: 0.75rem; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.risk-row { border-bottom: 1px solid rgba(255,255,255,0.04); }
+.risk-row.risk-high { background: rgba(230, 126, 34, 0.08); }
+.risk-row.risk-critical { background: rgba(231, 76, 60, 0.1); }
+.risk-bar-bg { display: inline-block; width: 60px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; vertical-align: middle; margin-right: 0.3rem; }
+.risk-bar-fill { display: block; height: 100%; border-radius: 3px; }
+.status-active { color: #2ecc71; }
+.status-probation { color: #f39c12; }
+.status-eliminated { color: #e74c3c; }
+.status-frozen { color: #95a5a6; }
+.status-banned { color: #e74c3c; font-weight: 700; }
+
+/* Rules grid */
+.rules-intro { font-size: 0.82rem; color: var(--color-text-secondary, #999); margin-bottom: 0.5rem; }
+.rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.5rem; }
+.rule-card {
+  padding: 0.6rem 0.8rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 6px;
+}
+.rule-id { font-family: monospace; font-size: 0.75rem; color: #00BFFF; font-weight: 700; }
+.rule-name { font-size: 0.82rem; font-weight: 600; margin: 0.2rem 0; }
+.rule-meta { display: flex; gap: 0.5rem; font-size: 0.7rem; }
+.rule-category { padding: 1px 6px; background: rgba(255,255,255,0.06); border-radius: 8px; color: var(--color-text-secondary, #999); }
+.rule-severity { font-weight: 600; text-transform: uppercase; }
+
+.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>

@@ -1,0 +1,116 @@
+<div x-data class="cli-traffic-section">
+  <h3 class="cli-section-title">Traffic Monitor</h3>
+  <p class="cli-section-desc">Real-time traffic statistics, event log, and anomaly alerts.</p>
+
+  <!-- Stats Cards -->
+  <div class="traffic-stats-grid">
+    <div class="traffic-stat-card">
+      <div class="stat-value" x-text="$store.cliStore.traffic?.stats?.messages_per_min || 0"></div>
+      <div class="stat-label">Messages/min</div>
+    </div>
+    <div class="traffic-stat-card" :class="($store.cliStore.traffic?.stats?.errors_per_min || 0) > 5 ? 'stat-warning' : ''">
+      <div class="stat-value" x-text="$store.cliStore.traffic?.stats?.errors_per_min || 0"></div>
+      <div class="stat-label">Errors/min</div>
+    </div>
+    <div class="traffic-stat-card">
+      <div class="stat-value" x-text="$store.cliStore.traffic?.stats?.tools_per_min || 0"></div>
+      <div class="stat-label">Tools/min</div>
+    </div>
+    <div class="traffic-stat-card">
+      <div class="stat-value" x-text="$store.cliStore.traffic?.stats?.total_events || 0"></div>
+      <div class="stat-label">Total Events</div>
+    </div>
+    <div class="traffic-stat-card">
+      <div class="stat-value" x-text="$store.cliStore.traffic?.stats?.inbound_per_min || 0"></div>
+      <div class="stat-label">Inbound/min</div>
+    </div>
+    <div class="traffic-stat-card">
+      <div class="stat-value" x-text="$store.cliStore.traffic?.stats?.outbound_per_min || 0"></div>
+      <div class="stat-label">Outbound/min</div>
+    </div>
+  </div>
+
+  <!-- Anomaly Alerts -->
+  <div x-show="$store.cliStore.traffic?.anomalies?.length > 0" class="traffic-anomalies">
+    <h4>Anomaly Alerts</h4>
+    <template x-for="anomaly in ($store.cliStore.traffic?.anomalies || [])" :key="anomaly.type + anomaly.timestamp">
+      <div class="anomaly-card" :class="'anomaly-' + anomaly.severity">
+        <span class="material-symbols-outlined" style="font-size:1rem">warning</span>
+        <span class="anomaly-type" x-text="anomaly.type.replace(/_/g, ' ')"></span>
+        <span class="anomaly-message" x-text="anomaly.message"></span>
+      </div>
+    </template>
+  </div>
+
+  <!-- Recent Events Table -->
+  <div class="traffic-events">
+    <h4>Recent Events (last 50)</h4>
+    <div class="events-table-wrap">
+      <table class="cli-table events-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Dir</th>
+            <th>Type</th>
+            <th>Tool</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="event in ($store.cliStore.traffic?.recent || [])" :key="event.timestamp + event.tool_name">
+            <tr>
+              <td class="event-time" x-text="new Date(event.timestamp * 1000).toLocaleTimeString()"></td>
+              <td>
+                <span class="dir-badge" :class="'dir-' + event.direction" x-text="event.direction"></span>
+              </td>
+              <td x-text="event.event_type"></td>
+              <td><code x-text="event.tool_name || '—'"></code></td>
+              <td class="event-data" x-text="event.data?.substring(0, 80) + (event.data?.length > 80 ? '...' : '')"></td>
+            </tr>
+          </template>
+          <tr x-show="!$store.cliStore.traffic?.recent?.length">
+            <td colspan="5" class="cli-empty" style="text-align:center">No events recorded yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Auto-refresh -->
+  <div class="traffic-footer">
+    <button class="btn btn-sm cli-refresh-btn" @click="$store.cliStore.fetchTraffic()">
+      <span class="material-symbols-outlined" style="font-size:14px">refresh</span> Refresh Traffic
+    </button>
+  </div>
+</div>
+
+<style>
+.cli-traffic-section { display: flex; flex-direction: column; gap: 1rem; }
+.cli-traffic-section h4 { margin: 0.5rem 0 0.25rem; font-size: 0.9rem; color: var(--color-text-secondary, #999); }
+
+.traffic-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; }
+.traffic-stat-card { padding: 0.75rem; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; text-align: center; background: rgba(255,255,255,0.02); }
+.traffic-stat-card.stat-warning { border-color: rgba(231,76,60,0.3); background: rgba(231,76,60,0.05); }
+.stat-value { font-size: 1.5rem; font-weight: 700; color: #00BFFF; }
+.stat-warning .stat-value { color: #e74c3c; }
+.stat-label { font-size: 0.75rem; color: var(--color-text-secondary, #999); margin-top: 0.25rem; }
+
+.traffic-anomalies { display: flex; flex-direction: column; gap: 0.5rem; }
+.anomaly-card { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; }
+.anomaly-high { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3); color: #e74c3c; }
+.anomaly-medium { background: rgba(241,196,15,0.1); border: 1px solid rgba(241,196,15,0.3); color: #f1c40f; }
+.anomaly-low { background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.3); color: #2ecc71; }
+.anomaly-type { font-weight: 600; text-transform: capitalize; }
+.anomaly-message { color: var(--color-text-secondary, #ccc); }
+
+.events-table-wrap { max-height: 300px; overflow-y: auto; }
+.events-table { font-size: 0.8rem; }
+.event-time { font-family: monospace; font-size: 0.75rem; white-space: nowrap; }
+.event-data { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--color-text-secondary, #999); }
+
+.dir-badge { padding: 1px 6px; border-radius: 3px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+.dir-in { background: rgba(0,191,255,0.2); color: #00BFFF; }
+.dir-out { background: rgba(149,165,166,0.2); color: #95a5a6; }
+
+.traffic-footer { display: flex; justify-content: flex-end; }
+</style>

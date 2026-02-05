@@ -10,15 +10,18 @@ def json_parse_dirty(json_str:str) -> dict[str,Any] | None:
     if not json_str or not isinstance(json_str, str):
         return None
 
-    # print(f"DEBUG: Processing raw string in json_parse_dirty (len={len(json_str)})")
-    
+    # Strip markdown code fences if present (common with Moonshot/Kimi models)
+    cleaned = json_str
+    if "```" in cleaned:
+        # Remove ```json ... ``` or ``` ... ``` wrappers
+        cleaned = re.sub(r'```(?:json|JSON)?\s*\n?', '', cleaned)
+        cleaned = cleaned.replace('```', '')
+
     # 1. Try to find all balanced { ... } blocks using recursive regex
-    # This pattern matches balanced curly braces
     pattern = r'\{(?:[^{}]|(?R))*\}'
-    matches = regex.findall(pattern, json_str, regex.DOTALL)
-    
+    matches = regex.findall(pattern, cleaned, regex.DOTALL)
+
     if not matches:
-        # print("DEBUG: No balanced JSON objects found using regex")
         return None
 
     parsed_objects = []
@@ -28,15 +31,22 @@ def json_parse_dirty(json_str:str) -> dict[str,Any] | None:
             if isinstance(data, dict):
                 # If it has tool_name, prioritize it and return immediately
                 if "tool_name" in data:
-                    # print(f"DEBUG: Found valid tool call JSON: {data['tool_name']}")
                     return data
                 parsed_objects.append(data)
         except Exception:
             continue
 
-    # 2. Fallback: if we found any dicts but none had tool_name, return the first one (original behavior-ish)
+    # 2. Fallback: if we found dicts but none had tool_name,
+    #    check if any have keys that look like tool_args (common Moonshot variant)
+    for obj in parsed_objects:
+        # Some models output {"thoughts": ..., "tool": "response", "args": {"text": ...}}
+        alt_name = obj.get("tool") or obj.get("name") or obj.get("function") or obj.get("action")
+        if alt_name:
+            alt_args = obj.get("tool_args") or obj.get("args") or obj.get("arguments") or obj.get("parameters") or {}
+            return {"tool_name": str(alt_name), "tool_args": alt_args}
+
+    # 3. Return first parsed object as-is (original fallback)
     if parsed_objects:
-        # print(f"DEBUG: Found {len(parsed_objects)} JSON objects, but none with 'tool_name'")
         return parsed_objects[0]
 
     return None

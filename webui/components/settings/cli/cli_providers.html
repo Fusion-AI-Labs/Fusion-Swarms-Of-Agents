@@ -1,0 +1,313 @@
+<div x-data="{ testingProvider: null, filterText: '' }" class="cli-providers">
+  <h3 class="cli-section-title">CLI Providers & Models</h3>
+  <p class="cli-section-desc">
+    Select models per provider for delegation and agent creation. Claude is the default.
+    Checked models are available for the fallback chain and swarm dispatch.
+  </p>
+
+  <!-- Global model filter -->
+  <div class="cli-model-filter">
+    <span class="material-symbols-outlined" style="font-size:1rem;opacity:0.5">search</span>
+    <input type="text" placeholder="Filter models across all providers..."
+           x-model="filterText"
+           @input="$store.cliStore.modelFilter = filterText"
+           class="cli-filter-input" />
+  </div>
+
+  <!-- Provider Cards -->
+  <div class="cli-provider-cards">
+    <template x-for="(provider, index) in $store.cliStore.providers" :key="provider.provider">
+      <div class="cli-provider-card" :class="{'card-unavailable': !provider.available}">
+
+        <!-- Provider Header (clickable to expand) -->
+        <div class="cli-provider-header" @click="$store.cliStore.toggleProviderExpand(provider.provider)">
+          <div class="cli-provider-left">
+            <span class="material-symbols-outlined expand-icon"
+                  :class="{'expanded': $store.cliStore.isProviderExpanded(provider.provider)}">
+              chevron_right
+            </span>
+            <span class="provider-rank" x-text="'#' + (index + 1)"></span>
+            <span class="provider-name" x-text="provider.provider"></span>
+            <span class="tier-badge" :class="'tier-' + provider.tier" x-text="'T' + provider.tier"></span>
+            <span class="score-badge" x-text="provider.score + '/100'"></span>
+            <span class="key-badge" :class="provider.available ? 'key-valid' : 'key-missing'"
+                  x-text="provider.available ? 'Key Valid' : 'Key Missing'"></span>
+          </div>
+          <div class="cli-provider-right">
+            <span class="model-count-badge"
+                  x-text="$store.cliStore.getSelectedCount(provider.provider) + '/' + $store.cliStore.getModelCount(provider.provider) + ' selected'">
+            </span>
+            <!-- Ollama refresh button -->
+            <button x-show="provider.provider === 'ollama'"
+                    class="btn btn-sm btn-ollama-refresh"
+                    @click.stop="$store.cliStore.refreshOllama()"
+                    :disabled="$store.cliStore.ollamaRefreshing"
+                    title="Refresh Ollama models">
+              <span class="material-symbols-outlined" :class="$store.cliStore.ollamaRefreshing ? 'spinning' : ''"
+                    style="font-size:14px">sync</span>
+            </button>
+            <!-- Test button -->
+            <button class="btn btn-sm btn-test"
+                    @click.stop="testingProvider = provider.provider; $store.cliStore.testProvider(provider.provider).then(() => testingProvider = null)"
+                    :disabled="testingProvider === provider.provider">
+              <span x-show="testingProvider === provider.provider" class="material-symbols-outlined spinning" style="font-size:14px">progress_activity</span>
+              <span x-show="testingProvider !== provider.provider">Test</span>
+            </button>
+            <span x-show="provider.test_result" class="test-result"
+                  :class="provider.test_result?.success ? 'test-pass' : 'test-fail'"
+                  x-text="provider.test_result?.success ? 'Pass' : 'Fail'"></span>
+          </div>
+        </div>
+
+        <!-- Best Models Summary (always visible) -->
+        <div class="cli-best-models" x-show="provider.best_models">
+          <template x-for="(model, task) in (provider.best_models || {})" :key="task">
+            <span class="best-model-tag" x-show="model">
+              <span class="best-task" x-text="task"></span>
+              <span class="best-name" x-text="model"></span>
+            </span>
+          </template>
+        </div>
+
+        <!-- Expanded: Model List with Checkboxes -->
+        <div class="cli-model-dropdown" x-show="$store.cliStore.isProviderExpanded(provider.provider)"
+             x-transition:enter="dropdown-enter" x-transition:leave="dropdown-leave">
+
+          <!-- Select All / Deselect All -->
+          <div class="cli-model-actions">
+            <button class="btn btn-xs btn-action"
+                    @click="$store.cliStore.selectAllModels(provider.provider)">Select All</button>
+            <button class="btn btn-xs btn-action"
+                    @click="$store.cliStore.deselectAllModels(provider.provider)">Deselect All</button>
+            <span class="model-total" x-text="$store.cliStore.getFilteredModels(provider.provider).length + ' models'"></span>
+          </div>
+
+          <!-- Model Checkboxes -->
+          <div class="cli-model-list">
+            <template x-for="model in $store.cliStore.getFilteredModels(provider.provider)" :key="model.id">
+              <label class="cli-model-item" :class="{'model-selected': $store.cliStore.isModelSelected(provider.provider, model.id)}">
+                <input type="checkbox"
+                       :checked="$store.cliStore.isModelSelected(provider.provider, model.id)"
+                       @change="$store.cliStore.toggleModel(provider.provider, model.id)" />
+                <div class="model-info">
+                  <span class="model-id" x-text="model.id"></span>
+                  <span class="model-name" x-show="model.name !== model.id" x-text="model.name"></span>
+                </div>
+                <div class="model-caps">
+                  <span class="cap-badge cap-vision" x-show="model.vision" title="Vision">V</span>
+                  <span class="cap-badge cap-reasoning" x-show="model.reasoning" title="Reasoning">R</span>
+                  <span class="cap-badge cap-coding" x-show="model.coding" title="Coding">C</span>
+                  <span class="cap-badge cap-tool" x-show="model.tool_use" title="Tool Use">T</span>
+                </div>
+                <div class="model-meta">
+                  <span class="model-ctx" x-show="model.context_window"
+                        x-text="(model.context_window / 1000) + 'k ctx'"></span>
+                  <span class="model-cost" x-show="model.cost_input"
+                        x-text="'$' + model.cost_input + '/M in'"></span>
+                  <span class="model-size" x-show="model.size" x-text="model.size"></span>
+                  <span class="model-type-badge" :class="'type-' + model.type" x-text="model.type"></span>
+                </div>
+              </label>
+            </template>
+            <!-- Empty state -->
+            <div class="cli-model-empty"
+                 x-show="$store.cliStore.getFilteredModels(provider.provider).length === 0">
+              <span x-show="$store.cliStore.getModelCount(provider.provider) === 0">No models available</span>
+              <span x-show="$store.cliStore.getModelCount(provider.provider) > 0">No models match filter</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Fallback Chain -->
+  <div class="cli-fallback-chain" x-show="$store.cliStore.providers.length > 0">
+    <h4>Fallback Chain (available providers in priority order)</h4>
+    <div class="fallback-flow">
+      <template x-for="(provider, index) in $store.cliStore.providers.filter(p => p.available)" :key="provider.provider">
+        <span class="fallback-item">
+          <span class="fallback-name" x-text="provider.provider"></span>
+          <span class="fallback-count" x-text="$store.cliStore.getSelectedCount(provider.provider) + ' models'"></span>
+          <span x-show="index < $store.cliStore.providers.filter(p => p.available).length - 1" class="fallback-arrow">&#8594;</span>
+        </span>
+      </template>
+    </div>
+  </div>
+</div>
+
+<style>
+.cli-providers { display: flex; flex-direction: column; gap: 1rem; }
+.cli-section-title { margin: 0; font-size: 1.1rem; color: var(--color-text-primary, #fff); }
+.cli-section-desc { margin: 0; font-size: 0.85rem; color: var(--color-text-secondary, #999); }
+
+/* Filter */
+.cli-model-filter {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.75rem; border-radius: 8px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+}
+.cli-filter-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--color-text-primary, #fff); font-size: 0.85rem;
+}
+.cli-filter-input::placeholder { color: rgba(255,255,255,0.3); }
+
+/* Provider Cards */
+.cli-provider-cards { display: flex; flex-direction: column; gap: 0.5rem; }
+.cli-provider-card {
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+  background: rgba(255,255,255,0.02); overflow: hidden;
+  transition: border-color 0.2s;
+}
+.cli-provider-card:hover { border-color: rgba(0,191,255,0.25); }
+.cli-provider-card.card-unavailable { opacity: 0.55; }
+
+/* Provider Header */
+.cli-provider-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.65rem 0.85rem; cursor: pointer;
+  transition: background 0.15s;
+}
+.cli-provider-header:hover { background: rgba(255,255,255,0.03); }
+.cli-provider-left { display: flex; align-items: center; gap: 0.5rem; }
+.cli-provider-right { display: flex; align-items: center; gap: 0.5rem; }
+
+.expand-icon {
+  font-size: 1.2rem; transition: transform 0.2s;
+  color: var(--color-text-secondary, #999);
+}
+.expand-icon.expanded { transform: rotate(90deg); }
+
+.provider-rank { font-size: 0.75rem; color: var(--color-text-secondary, #999); font-weight: 700; min-width: 1.5rem; }
+.provider-name { font-weight: 700; text-transform: capitalize; font-size: 0.9rem; color: var(--color-text-primary, #fff); }
+
+.tier-badge { padding: 1px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+.tier-1 { background: rgba(46,204,113,0.2); color: #2ecc71; }
+.tier-2 { background: rgba(241,196,15,0.2); color: #f1c40f; }
+.tier-3 { background: rgba(230,126,34,0.2); color: #e67e22; }
+.tier-4 { background: rgba(149,165,166,0.2); color: #95a5a6; }
+
+.score-badge { font-size: 0.7rem; color: var(--color-text-secondary, #999); }
+
+.key-badge { padding: 1px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+.key-valid { background: rgba(46,204,113,0.15); color: #2ecc71; }
+.key-missing { background: rgba(231,76,60,0.12); color: #e74c3c; }
+
+.model-count-badge { font-size: 0.75rem; color: #00BFFF; font-weight: 600; }
+
+/* Best models tags */
+.cli-best-models {
+  display: flex; flex-wrap: wrap; gap: 0.35rem;
+  padding: 0 0.85rem 0.5rem 2.7rem;
+}
+.best-model-tag {
+  display: flex; align-items: center; gap: 0.25rem;
+  padding: 1px 6px; border-radius: 4px; font-size: 0.65rem;
+  background: rgba(0,191,255,0.08); border: 1px solid rgba(0,191,255,0.15);
+}
+.best-task { color: #00BFFF; font-weight: 600; text-transform: uppercase; }
+.best-name { color: var(--color-text-secondary, #999); }
+
+/* Buttons */
+.btn-test { padding: 2px 10px; font-size: 0.75rem; border: 1px solid rgba(0,191,255,0.3); background: transparent; color: #00BFFF; border-radius: 4px; cursor: pointer; }
+.btn-test:hover { background: rgba(0,191,255,0.1); }
+.btn-test:disabled { opacity: 0.5; cursor: wait; }
+
+.btn-ollama-refresh { padding: 2px 6px; border: 1px solid rgba(46,204,113,0.3); background: transparent; color: #2ecc71; border-radius: 4px; cursor: pointer; }
+.btn-ollama-refresh:hover { background: rgba(46,204,113,0.1); }
+.btn-ollama-refresh:disabled { opacity: 0.5; cursor: wait; }
+
+.test-result { font-size: 0.7rem; font-weight: 600; }
+.test-pass { color: #2ecc71; }
+.test-fail { color: #e74c3c; }
+
+/* Model Dropdown */
+.cli-model-dropdown {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 0.5rem 0.85rem;
+  background: rgba(0,0,0,0.15);
+}
+
+.cli-model-actions {
+  display: flex; align-items: center; gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.btn-xs { padding: 2px 8px; font-size: 0.7rem; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: var(--color-text-secondary, #999); border-radius: 3px; cursor: pointer; }
+.btn-xs:hover { background: rgba(255,255,255,0.05); color: var(--color-text-primary, #fff); }
+.btn-action { }
+.model-total { font-size: 0.7rem; color: var(--color-text-secondary, #999); margin-left: auto; }
+
+/* Model List */
+.cli-model-list {
+  display: flex; flex-direction: column; gap: 2px;
+  max-height: 320px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+
+.cli-model-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.5rem; border-radius: 6px; cursor: pointer;
+  transition: background 0.15s; font-size: 0.8rem;
+}
+.cli-model-item:hover { background: rgba(255,255,255,0.04); }
+.cli-model-item.model-selected { background: rgba(0,191,255,0.06); }
+
+.cli-model-item input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.25);
+  border-radius: 3px; background: transparent; cursor: pointer;
+  position: relative; flex-shrink: 0;
+}
+.cli-model-item input[type="checkbox"]:checked {
+  background: #00BFFF; border-color: #00BFFF;
+}
+.cli-model-item input[type="checkbox"]:checked::after {
+  content: '\2713'; position: absolute; top: -1px; left: 2px;
+  font-size: 11px; color: #000; font-weight: 700;
+}
+
+.model-info { display: flex; flex-direction: column; gap: 0; flex: 1; min-width: 0; }
+.model-id { font-weight: 600; color: var(--color-text-primary, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.model-name { font-size: 0.7rem; color: var(--color-text-secondary, #999); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Capability badges */
+.model-caps { display: flex; gap: 2px; flex-shrink: 0; }
+.cap-badge {
+  width: 18px; height: 18px; border-radius: 3px; font-size: 0.6rem;
+  display: flex; align-items: center; justify-content: center; font-weight: 700;
+}
+.cap-vision { background: rgba(155,89,182,0.2); color: #9b59b6; }
+.cap-reasoning { background: rgba(241,196,15,0.2); color: #f1c40f; }
+.cap-coding { background: rgba(46,204,113,0.2); color: #2ecc71; }
+.cap-tool { background: rgba(0,191,255,0.2); color: #00BFFF; }
+
+/* Model meta */
+.model-meta { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+.model-ctx, .model-cost, .model-size { font-size: 0.65rem; color: var(--color-text-secondary, #999); }
+.model-type-badge { font-size: 0.6rem; padding: 0px 5px; border-radius: 3px; font-weight: 600; }
+.type-cloud { background: rgba(0,191,255,0.12); color: #00BFFF; }
+.type-local { background: rgba(46,204,113,0.12); color: #2ecc71; }
+
+/* Empty state */
+.cli-model-empty { padding: 1rem; text-align: center; color: var(--color-text-secondary, #999); font-size: 0.8rem; }
+
+/* Fallback Chain */
+.cli-fallback-chain { margin-top: 0.5rem; }
+.cli-fallback-chain h4 { margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--color-text-secondary, #999); font-weight: 600; }
+.fallback-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; }
+.fallback-item { display: flex; align-items: center; gap: 0.25rem; }
+.fallback-name {
+  padding: 3px 8px; background: rgba(0,191,255,0.1); border: 1px solid rgba(0,191,255,0.2);
+  border-radius: 6px; font-size: 0.75rem; color: #00BFFF; font-weight: 600; text-transform: capitalize;
+}
+.fallback-count { font-size: 0.65rem; color: var(--color-text-secondary, #999); }
+.fallback-arrow { color: rgba(255,255,255,0.3); font-size: 1rem; }
+
+/* Animation */
+.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.dropdown-enter { transition: max-height 0.3s ease-out, opacity 0.3s; }
+.dropdown-leave { transition: max-height 0.2s ease-in, opacity 0.2s; }
+</style>

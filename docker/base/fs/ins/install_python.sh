@@ -61,7 +61,7 @@ pip install --no-cache-dir --upgrade pip
 pip install --no-cache-dir \
     torch==2.4.0 \
     torchvision==0.19.0 \
-    --index-url https://download.pytorch.org/whl/cpu
+    --index-url https://download.pytorch.org/whl/cu121
 
 echo "====================PYTHON UV ===================="
 

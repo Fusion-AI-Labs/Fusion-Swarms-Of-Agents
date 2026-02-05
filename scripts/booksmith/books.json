@@ -1,0 +1,142 @@
+{
+  "output_root": "GOD_AGENTS_INCENTIVES/Books",
+  "defaults": {
+    "archive_dir_name": "Archive",
+    "allowed_extensions": [".md", ".txt"],
+    "exclude_globs": [
+      "**/__pycache__/**",
+      "**/.git/**",
+      "**/.venv/**",
+      "**/node_modules/**",
+      "**/Archive/**",
+      "**/Books/**"
+    ]
+  },
+  "books": [
+    {
+      "book_number": 6,
+      "dir_name": "Fusion_Swarms_Automation_Compendium_Book",
+      "title": "Fusion Swarms Automation Compendium",
+      "subtitle": "Runbooks, integrations, changelogs, and troubleshooting",
+      "purpose": "A chronologically ordered, self-contained compilation of Fusion Swarms automation documentation (verbatim source text, organized into chapters).",
+      "source_groups": [
+        {
+          "chapter_title": "Overview, Changelog, and Status",
+          "include_globs": [
+            "docs/Fusion_Swarms_Automation/*.md",
+            "docs/Fusion_Swarms_Automation/*.txt",
+            "Fusion_Swarms_Automation/*.md",
+            "Fusion_Swarms_Automation/*.txt"
+          ],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "General Docs",
+          "include_globs": ["docs/Fusion_Swarms_Automation/General_Docs/**/*"],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "Swarm Orchestration",
+          "include_globs": ["docs/Fusion_Swarms_Automation/Swarm_Orchestration/**/*"],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "Integration (2026-02-02)",
+          "include_globs": ["docs/Fusion_Swarms_Automation/02_02_2026_Integration/**/*"],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "Handoffs",
+          "include_globs": ["docs/Fusion_Swarms_Automation/Handoffs/**/*"],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "Troubleshooting",
+          "include_globs": ["docs/Fusion_Swarms_Automation/Troubleshooting/**/*"],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "GPU Configuration",
+          "include_globs": ["docs/Fusion_Swarms_Automation/GPU_Config/**/*"],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "Designs and Stitch Templates",
+          "include_globs": [
+            "docs/Fusion_Swarms_Automation/Designs/**/*",
+            "docs/Fusion_Swarms_Automation/Stitch_Templates/**/*"
+          ],
+          "exclude_globs": ["**/Archive/**"]
+        },
+        {
+          "chapter_title": "Market Analysis",
+          "include_globs": ["docs/Fusion_Swarms_Automation/Market_Analysis/**/*"],
+          "exclude_globs": ["**/Archive/**"]
+        }
+      ]
+    },
+    {
+      "book_number": 7,
+      "dir_name": "Prompts_And_Agent_Directives_Book",
+      "title": "Prompts and Agent Directives Library",
+      "subtitle": "System prompts, tool directives, and behavior contracts",
+      "purpose": "A compiled, indexed reference of the prompt and directive corpus used by Fusion Swarms (verbatim source text, organized by file ordering).",
+      "defaults": { "allowed_extensions": [".md"] },
+      "source_groups": [
+        {
+          "chapter_title": "Prompt Corpus",
+          "include_globs": ["prompts/*.md"],
+          "exclude_globs": []
+        }
+      ]
+    },
+    {
+      "book_number": 8,
+      "dir_name": "Operations_And_Supervision_Book",
+      "title": "Operations and Supervision",
+      "subtitle": "Session workflow, supervisor directives, and operational reports",
+      "purpose": "A practical, chronological compilation of supervisory directives and operational reports for running Fusion Swarms day-to-day.",
+      "source_groups": [
+        {
+          "chapter_title": "Supervisor Directives and Training",
+          "include_paths": [
+            "AGENT_INSTRUCTIONS.txt",
+            "MANDATORY_AGENT_BEHAVIOR.txt",
+            "HANDOFF_DIRECTIVE.md",
+            "TRAINING_AGENT_TO_DELEGATE.md"
+          ]
+        },
+        {
+          "chapter_title": "Active Session Files and Reports",
+          "include_paths": [
+            "ACTIVE_SUPERVISION_SESSION.md",
+            "SUPERVISION_ACTIVE.md",
+            "SUPERVISOR_REPORT.md",
+            "STATUS_REPORT_FOR_USER.md",
+            "FINAL_REPORT_FOR_USER.md",
+            "USER_RETURN_SUMMARY.md",
+            "task_1_import_audit_report.md"
+          ]
+        }
+      ]
+    },
+    {
+      "book_number": 9,
+      "dir_name": "Design_And_UX_Specifications_Book",
+      "title": "Design and UX Specifications",
+      "subtitle": "Design system references and desktop/UI specifications",
+      "purpose": "A compiled reference of UI/UX specifications and design system documents (verbatim source text).",
+      "source_groups": [
+        {
+          "chapter_title": "Design System and UI Specs",
+          "include_paths": [
+            "KDE_Plasma_Wayland_UI_Design_Specification.md",
+            "docs/DESIGN_SYSTEM_QUICK_REFERENCE.md",
+            "docs/DESKTOP_DASHBOARD_DESIGN_SPECIFICATION.md"
+          ]
+        }
+      ]
+    }
+  ]
+}
+

@@ -27,6 +27,14 @@ class MoonshotProvider(OpenAIProvider):
     """
 
     MODEL_CAPS = {
+        "kimi-k2.5": {
+            "vision": True, "tools": True, "json": True, "structured": True,
+            "ctx": 262144,
+        },
+        "kimi-k2-turbo-preview": {
+            "vision": False, "tools": True, "json": True, "structured": True,
+            "ctx": 131072,
+        },
         "kimi-latest": {
             "vision": True, "tools": True, "json": True, "structured": True,
             "ctx": 131072,
@@ -50,8 +58,8 @@ class MoonshotProvider(OpenAIProvider):
     }
 
     ALIASES = {
-        "kimi": "kimi-latest",
-        "moonshot": "moonshot-v1-128k",
+        "kimi": "kimi-k2.5",
+        "moonshot": "kimi-k2.5",
     }
 
     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
