@@ -859,10 +859,8 @@ class Agent:
         # Fallback: If no JSON found at all but msg has substantial text,
         # auto-wrap it as a response tool call so the agent doesn't loop forever
         if tool_request is None and len(msg.strip()) > 20:
-            # Check if this looks like a plain-text answer (not code, not error)
             stripped = msg.strip()
-            # If it doesn't start with { and has been failing, auto-wrap as response
-            if not stripped.startswith("{") and self.loop_data.misformat_retries >= 2:
+            if self.loop_data.misformat_retries >= 1:
                 PrintStyle(font_color="yellow", padding=True).print(
                     f"[Auto-Recovery] Wrapping plain text as response after {self.loop_data.misformat_retries} misformat retries"
                 )
@@ -870,7 +868,26 @@ class Agent:
                     "tool_name": "response",
                     "tool_args": {"text": stripped[:3000]},
                 }
-                self.loop_data.misformat_retries = 0  # reset counter
+                self.loop_data.misformat_retries = 0
+
+        # Fallback: JSON parsed but missing tool_name — try to extract text content
+        if tool_request is not None and not tool_request.get("tool_name"):
+            extracted_text = (
+                tool_request.get("text")
+                or tool_request.get("content")
+                or tool_request.get("message")
+                or tool_request.get("response")
+                or tool_request.get("answer")
+            )
+            if extracted_text and self.loop_data.misformat_retries >= 1:
+                PrintStyle(font_color="yellow", padding=True).print(
+                    f"[Auto-Recovery] JSON has no tool_name but found text content, wrapping as response"
+                )
+                tool_request = {
+                    "tool_name": "response",
+                    "tool_args": {"text": str(extracted_text)[:3000]},
+                }
+                self.loop_data.misformat_retries = 0
 
         if tool_request is not None:
             raw_tool_name = tool_request.get("tool_name", "")  # Get the raw tool name

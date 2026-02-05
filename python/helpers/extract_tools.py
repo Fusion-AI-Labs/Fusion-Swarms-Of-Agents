@@ -37,13 +37,24 @@ def json_parse_dirty(json_str:str) -> dict[str,Any] | None:
             continue
 
     # 2. Fallback: if we found dicts but none had tool_name,
-    #    check if any have keys that look like tool_args (common Moonshot variant)
+    #    check if any have keys that look like tool calls (common model variants)
     for obj in parsed_objects:
-        # Some models output {"thoughts": ..., "tool": "response", "args": {"text": ...}}
-        alt_name = obj.get("tool") or obj.get("name") or obj.get("function") or obj.get("action")
-        if alt_name:
-            alt_args = obj.get("tool_args") or obj.get("args") or obj.get("arguments") or obj.get("parameters") or {}
-            return {"tool_name": str(alt_name), "tool_args": alt_args}
+        # Many models use alternative key names
+        alt_name = (
+            obj.get("tool") or obj.get("name") or obj.get("function")
+            or obj.get("action") or obj.get("command") or obj.get("type")
+        )
+        if alt_name and isinstance(alt_name, str):
+            alt_args = obj.get("tool_args") or obj.get("args") or obj.get("arguments") or obj.get("parameters") or obj.get("input") or {}
+            return {"tool_name": str(alt_name), "tool_args": alt_args if isinstance(alt_args, dict) else {"text": str(alt_args)}}
+
+    # 2b. If a dict has "thoughts" + text-like field but no tool name,
+    #     wrap it as a response so the agent doesn't loop
+    for obj in parsed_objects:
+        if "thoughts" in obj or "thinking" in obj or "reasoning" in obj:
+            text_val = obj.get("text") or obj.get("content") or obj.get("message") or obj.get("response") or obj.get("answer") or obj.get("output")
+            if text_val:
+                return {"tool_name": "response", "tool_args": {"text": str(text_val)}}
 
     # 3. Return first parsed object as-is (original fallback)
     if parsed_objects:

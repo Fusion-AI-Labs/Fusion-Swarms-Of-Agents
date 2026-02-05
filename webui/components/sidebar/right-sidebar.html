@@ -39,6 +39,7 @@
           ollamaCount: 0,
           agentsList: [],
           agentsTotal: 0,
+          gpu: null,
 
           isActive(role) {
             if (role === 'chat') return this.agentBusy;
@@ -126,13 +127,22 @@
             if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
             if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
             return Math.floor(seconds / 86400) + 'd ago';
+          },
+
+          async loadGpu() {
+            const fn = globalThis.fetchApi || globalThis.fetch;
+            try {
+              const r = await fn('/api/gpu/status', { method: 'GET', credentials: 'same-origin' });
+              if (r.ok) { this.gpu = await r.json(); }
+            } catch(e) { this.gpu = null; }
           }
         }" x-init="
-          loadSettings(); loadStatus(); checkOllama(); loadAgents();
+          loadSettings(); loadStatus(); checkOllama(); loadAgents(); loadGpu();
           setInterval(() => loadSettings(), 10000);
           setInterval(() => loadStatus(), 5000);
           setInterval(() => checkOllama(), 15000);
           setInterval(() => loadAgents(), 5000);
+          setInterval(() => loadGpu(), 3000);
 
           document.addEventListener('model-selector-changed', () => loadSettings());
           document.addEventListener('settings-updated', () => loadSettings());
@@ -299,9 +309,51 @@
                 <span class="status-dot" :class="ollamaOk ? 'dot-on' : 'dot-err'"></span>
                 <span class="status-label" x-text="ollamaOk ? 'Ollama ' + ollamaCount + ' models' : 'Ollama Offline'"></span>
               </div>
-              <div class="status-row">
-                <span class="status-dot" :class="ollamaOk ? 'dot-on' : 'dot-dim'"></span>
-                <span class="status-label">RTX 4090 GPU</span>
+              <!-- GPU Stats -->
+              <div class="gpu-widget" x-show="gpu && gpu.ok">
+                <div class="status-row">
+                  <span class="status-dot" :class="gpu && gpu.gpu_util_pct > 50 ? 'dot-pulse' : (gpu && gpu.ok ? 'dot-on' : 'dot-dim')"></span>
+                  <span class="status-label gpu-title">RTX 4090</span>
+                  <span class="gpu-temp" :class="gpu && gpu.temp_c > 80 ? 'temp-hot' : (gpu && gpu.temp_c > 65 ? 'temp-warm' : 'temp-cool')"
+                    x-text="(gpu ? gpu.temp_c : 0) + '°C'"></span>
+                </div>
+                <div class="gpu-bars">
+                  <div class="gpu-bar-row">
+                    <span class="gpu-bar-label">VRAM</span>
+                    <div class="gpu-bar-track">
+                      <div class="gpu-bar-fill gpu-bar-vram"
+                        :style="'width:' + (gpu ? gpu.vram_pct : 0) + '%'"
+                        :class="gpu && gpu.vram_pct > 80 ? 'bar-hot' : ''"></div>
+                    </div>
+                    <span class="gpu-bar-value" x-text="(gpu ? Math.round(gpu.vram_used_mb / 1024 * 10) / 10 : 0) + '/' + (gpu ? Math.round(gpu.vram_total_mb / 1024) : 0) + 'G'"></span>
+                  </div>
+                  <div class="gpu-bar-row">
+                    <span class="gpu-bar-label">GPU</span>
+                    <div class="gpu-bar-track">
+                      <div class="gpu-bar-fill gpu-bar-util"
+                        :style="'width:' + (gpu ? gpu.gpu_util_pct : 0) + '%'"
+                        :class="gpu && gpu.gpu_util_pct > 80 ? 'bar-hot' : ''"></div>
+                    </div>
+                    <span class="gpu-bar-value" x-text="(gpu ? gpu.gpu_util_pct : 0) + '%'"></span>
+                  </div>
+                  <div class="gpu-bar-row">
+                    <span class="gpu-bar-label">PWR</span>
+                    <div class="gpu-bar-track">
+                      <div class="gpu-bar-fill gpu-bar-power"
+                        :style="'width:' + Math.min((gpu ? gpu.power_w / 150 * 100 : 0), 100) + '%'"></div>
+                    </div>
+                    <span class="gpu-bar-value" x-text="(gpu ? Math.round(gpu.power_w) : 0) + 'W'"></span>
+                  </div>
+                </div>
+                <div class="gpu-clocks" x-show="gpu && gpu.clock_gpu_mhz">
+                  <span class="gpu-clock-val" x-text="(gpu ? gpu.clock_gpu_mhz : 0) + ' MHz'"></span>
+                  <span class="gpu-clock-sep">|</span>
+                  <span class="gpu-clock-val" x-text="'Mem ' + (gpu ? gpu.clock_mem_mhz : 0) + ' MHz'"></span>
+                </div>
+              </div>
+              <div class="status-row" x-show="!gpu || !gpu.ok">
+                <span class="status-dot dot-dim"></span>
+                <span class="status-label">GPU unavailable</span>
               </div>
               <div class="status-row">
                 <span class="status-dot" :class="agentsTotal > 0 ? 'dot-pulse' : 'dot-dim'"></span>
@@ -555,6 +607,60 @@
       border-color: #0f0;
     }
     @keyframes pulse-green { from { opacity:.7; } to { opacity:1; } }
+
+    /* GPU WIDGET */
+    .gpu-widget {
+      padding: 4px 0;
+    }
+    .gpu-title {
+      flex: 1; font-weight: 600;
+    }
+    .gpu-temp {
+      font-size: .75rem; font-weight: 700;
+      font-family: var(--font-family-code);
+      padding: 1px 5px; border-radius: 3px;
+    }
+    .gpu-temp.temp-cool { color: #00c340; background: rgba(0,195,64,.1); }
+    .gpu-temp.temp-warm { color: #f5a623; background: rgba(245,166,35,.1); }
+    .gpu-temp.temp-hot  { color: #e40138; background: rgba(228,1,56,.15); }
+
+    .gpu-bars {
+      display: flex; flex-direction: column; gap: 4px;
+      margin: 6px 0 4px 0;
+    }
+    .gpu-bar-row {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .gpu-bar-label {
+      font-size: .55rem; font-weight: 700; letter-spacing: .04em;
+      color: var(--color-text-muted); text-transform: uppercase;
+      min-width: 28px;
+    }
+    .gpu-bar-track {
+      flex: 1; height: 6px; border-radius: 3px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .gpu-bar-fill {
+      height: 100%; border-radius: 3px;
+      transition: width .5s ease;
+    }
+    .gpu-bar-vram { background: linear-gradient(90deg, #00c340, #0f0); }
+    .gpu-bar-util { background: linear-gradient(90deg, #00bfff, #0af); }
+    .gpu-bar-power { background: linear-gradient(90deg, #f5a623, #fa0); }
+    .gpu-bar-fill.bar-hot { background: linear-gradient(90deg, #e40138, #ff4466) !important; }
+    .gpu-bar-value {
+      font-size: .6rem; font-family: var(--font-family-code);
+      color: var(--color-text); min-width: 40px; text-align: right;
+    }
+
+    .gpu-clocks {
+      display: flex; align-items: center; gap: 4px;
+      font-size: .6rem; color: var(--color-text-muted);
+      font-family: var(--font-family-code);
+      margin-top: 2px;
+    }
+    .gpu-clock-sep { color: #444; }
 
     /* AGENTS PANEL */
     .agents-list { display: flex; flex-direction: column; gap: 6px; }
