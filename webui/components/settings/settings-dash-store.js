@@ -32,6 +32,12 @@ const model = {
     indexStatus: "idle",
     collections: [],
   },
+  speechConfig: {
+    ttsProvider: "xai",  // xAI ONLY
+    sttProvider: "xai",
+    xaiApiKey: "",
+    xaiVoice: "Ara",
+  },
 
   activeTab: "rules",
   selectedRule: null,
@@ -97,6 +103,19 @@ const model = {
       }
       if (results[6].status === "fulfilled") {
         Object.assign(this.vectorConfig, results[6].value || {});
+      }
+
+      // Sync speech config from customSpeech store (source of truth)
+      const cs = window.Alpine?.store("customSpeech");
+      if (cs) {
+        this.speechConfig.ttsProvider = cs.tts_provider || "xai";
+        this.speechConfig.sttProvider = cs.stt_provider || "xai";
+        this.speechConfig.xaiApiKey = cs.xai_api_key || "";
+        this.speechConfig.elevenlabsApiKey = cs.elevenlabs_api_key || "";
+        this.speechConfig.openaiApiKey = cs.openai_api_key || "";
+        this.speechConfig.xaiVoice = cs.xai_voice || "Ara";
+        this.speechConfig.openaiVoice = cs.openai_voice || "alloy";
+        this.speechConfig.elevenlabsVoiceId = cs.elevenlabs_voice_id || "21m00Tcm4TlvDq8ikWAM";
       }
     } catch (e) {
       this.error = e.message;
@@ -271,6 +290,43 @@ const model = {
       const res = await _fetch("/api/settings/cache/clear", { method: "POST" });
       if (!res || !res.ok) throw new Error("Failed to clear cache");
       await this.refresh();
+    } catch (e) {
+      this.error = e.message;
+    }
+  },
+
+  // --- Speech ---
+  async saveSpeechSettings() {
+    try {
+      const cfg = this.speechConfig;
+      const body = {
+        tts_provider: cfg.ttsProvider,
+        stt_provider: cfg.sttProvider,
+        xai_api_key: cfg.xaiApiKey,
+        elevenlabs_api_key: cfg.elevenlabsApiKey,
+        openai_api_key: cfg.openaiApiKey,
+        xai_voice: cfg.xaiVoice,
+        openai_voice: cfg.openaiVoice,
+        elevenlabs_voice_id: cfg.elevenlabsVoiceId,
+      };
+      const res = await _fetch("/settings_save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res || !res.ok) throw new Error("Failed to save speech settings");
+      // Sync to customSpeech store if available
+      const cs = window.Alpine?.store("customSpeech");
+      if (cs) {
+        cs.tts_provider = cfg.ttsProvider;
+        cs.stt_provider = cfg.sttProvider;
+        cs.xai_api_key = cfg.xaiApiKey;
+        cs.elevenlabs_api_key = cfg.elevenlabsApiKey;
+        cs.openai_api_key = cfg.openaiApiKey;
+        cs.xai_voice = cfg.xaiVoice;
+        cs.openai_voice = cfg.openaiVoice;
+        cs.elevenlabs_voice_id = cfg.elevenlabsVoiceId;
+      }
     } catch (e) {
       this.error = e.message;
     }

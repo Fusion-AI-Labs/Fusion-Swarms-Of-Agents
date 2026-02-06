@@ -27,64 +27,23 @@
     <div class="speech-status" x-text="$store.customSpeech?.is_recording ? 'Recording...' : ($store.customSpeech?.is_listening ? 'Listening...' : 'Click mic to speak')">
     </div>
     
-    <!-- TTS Provider Selector -->
-    <div class="tts-provider-select">
-      <label>TTS Engine:</label>
-      <select x-model="$store.customSpeech.tts_provider" class="tts-select">
-        <option value="kokoro">🎙️ Kokoro (Local)</option>
-        <option value="xai">🚀 xAI Grok (Realtime)</option>
-        <option value="elevenlabs">🎤 ElevenLabs (API)</option>
-        <option value="openai">🔮 OpenAI (API)</option>
+    <!-- xAI Voice Selector (xAI ONLY) -->
+    <div class="provider-config">
+      <label>Voice:</label>
+      <select x-model="$store.customSpeech.xai_voice" class="voice-select">
+        <option value="Ara">Ara (Female)</option>
+        <option value="Rex">Rex (Male)</option>
+        <option value="Sal">Sal (Neutral)</option>
+        <option value="Eve">Eve (Female)</option>
+        <option value="Leo">Leo (Male)</option>
       </select>
     </div>
     
-    <!-- Provider-specific settings (shown based on selection) -->
-    <div class="provider-settings">
-      <!-- xAI Settings -->
-      <template x-if="$store.customSpeech.tts_provider === 'xai'">
-        <div class="provider-config">
-          <label>Voice:</label>
-          <select x-model="$store.customSpeech.xai_voice" class="voice-select">
-            <option value="Ara">Ara (Female)</option>
-            <option value="Rex">Rex (Male)</option>
-            <option value="Sal">Sal (Neutral)</option>
-            <option value="Eve">Eve (Female)</option>
-            <option value="Leo">Leo (Male)</option>
-          </select>
-        </div>
-      </template>
-      
-      <!-- ElevenLabs Settings -->
-      <template x-if="$store.customSpeech.tts_provider === 'elevenlabs'">
-        <div class="provider-config">
-          <label>Voice ID:</label>
-          <input type="text" x-model="$store.customSpeech.elevenlabs_voice_id" placeholder="Voice ID" class="api-input">
-        </div>
-      </template>
-      
-      <!-- OpenAI Settings -->
-      <template x-if="$store.customSpeech.tts_provider === 'openai'">
-        <div class="provider-config">
-          <label>Voice:</label>
-          <select x-model="$store.customSpeech.openai_voice" class="voice-select">
-            <option value="alloy">Alloy (Neutral)</option>
-            <option value="echo">Echo (Male)</option>
-            <option value="fable">Fable (Male)</option>
-            <option value="onyx">Onyx (Male)</option>
-            <option value="nova">Nova (Female)</option>
-            <option value="shimmer">Shimmer (Female)</option>
-          </select>
-        </div>
-      </template>
-    </div>
-    
-    <!-- TTS Toggle - Wired to left sidebar speech toggle -->
+    <!-- TTS Toggle -->
     <div class="speech-tts-toggle">
       <label class="toggle-label">
-        <input type="checkbox" 
-               :checked="$store.preferences?.speech" 
-               @change="$store.preferences.speech = $event.target.checked">
-        <span>Auto-play responses (linked to sidebar)</span>
+        <input type="checkbox" x-model="$store.customSpeech.tts_auto_play">
+        <span>Auto-play responses</span>
       </label>
     </div>
     
@@ -99,29 +58,28 @@
   </div>
   
   <!-- Hidden socket listener for auto-TTS -->
-  <div x-data="{ init() { this.initSocketListener() } }" x-init="init()" style="display:none;">
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        // Listen for socket messages
-        if (window.socket) {
-          window.socket.on('log_update', (data) => {
-            const store = Alpine.store('customSpeech');
-            if (!store) return;
-            
-            const log = data.log || {};
-            const isFinished = log.type === 'response' && log.kvps?.finished === true;
-            
-            // Only auto-play if mic was used
-            if (isFinished && store.shouldAutoPlay()) {
-              console.log('[CustomSpeech] Auto-playing response');
-              store.speak(log.content);
-              store.clearMicUsed();
-            }
-          });
+  <div x-data x-init="
+    const tryBind = () => {
+      const sock = window.socket || window.io?.();
+      if (!sock) { setTimeout(tryBind, 2000); return; }
+      sock.on('log_update', (data) => {
+        const cs = Alpine.store('customSpeech');
+        const sm = Alpine.store('speechModel');
+        if (!cs) return;
+        const log = data.log || {};
+        const isFinished = log.type === 'response' && (log.kvps?.finished === true);
+        const shouldPlay = cs.shouldAutoPlay() || (sm && sm.shouldAutoPlay());
+        if (isFinished && shouldPlay) {
+          console.log('[CustomSpeech] Auto-playing response via', cs.tts_provider);
+          cs.speak(log.content);
+          cs.clearMicUsed();
+          if (sm) sm.clearMicUsed();
         }
       });
-    </script>
-  </div>
+      console.log('[CustomSpeech] Socket listener bound for auto-TTS');
+    };
+    tryBind();
+  " style="display:none;"></div>
 </div>
 
 <style>

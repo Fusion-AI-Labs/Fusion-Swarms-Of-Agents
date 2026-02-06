@@ -1,0 +1,257 @@
+<!-- SPEECH PROVIDERS DASHBOARD - Master view for all 29 providers -->
+<!-- Loads from /api/speech/providers and renders cards for each -->
+
+<div x-data="{
+  tab: 'tts',
+  filter: 'all',
+  testText: 'Hello, this is a test of the speech system.',
+  expandedProvider: null,
+  searchQuery: '',
+
+  get filteredTTS() {
+    const providers = Object.values($store.speechProviders?.providers?.tts || {});
+    return this.applyFilter(providers);
+  },
+
+  get filteredSTT() {
+    const providers = Object.values($store.speechProviders?.providers?.stt || {});
+    return this.applyFilter(providers);
+  },
+
+  applyFilter(list) {
+    let result = list;
+    if (this.filter === 'cloud') result = result.filter(p => p.type === 'cloud');
+    if (this.filter === 'local') result = result.filter(p => p.type !== 'cloud');
+    if (this.searchQuery) {
+      const q = this.searchQuery.toLowerCase();
+      result = result.filter(p => p.name?.toLowerCase().includes(q) || p.id?.toLowerCase().includes(q));
+    }
+    return result;
+  },
+
+  async healthAll() {
+    const providers = this.tab === 'tts' ? this.filteredTTS : this.filteredSTT;
+    console.log('%c[Dashboard] Checking health for all providers...', 'color: #0af; font-weight: bold');
+    for (const p of providers) {
+      await $store.speechProviders.checkHealth(p.id);
+    }
+    console.log('%c[Dashboard] Health check complete', 'color: #0f0');
+  },
+
+  async testProvider(id, voice) {
+    console.log(`%c[Dashboard] Testing TTS: ${id}, voice=${voice}`, 'color: #f80; font-weight: bold');
+    try {
+      await $store.speechProviders.testTTS(id, this.testText, voice || 'default');
+    } catch (e) {
+      console.error(`[Dashboard] Test failed for ${id}:`, e.message);
+    }
+  },
+
+  toggleExpand(id) {
+    this.expandedProvider = this.expandedProvider === id ? null : id;
+    console.log(`[Dashboard] ${this.expandedProvider === id ? 'Expanded' : 'Collapsed'}: ${id}`);
+  },
+
+  healthBadge(id) {
+    const h = $store.speechProviders?.health?.[id];
+    if (!h) return 'unchecked';
+    return h.ok ? 'healthy' : 'error';
+  }
+}" class="providers-dashboard">
+
+  <!-- Header -->
+  <div class="pd-header">
+    <div class="pd-title">
+      <span class="material-symbols-outlined">speaker_group</span>
+      Speech Providers (29)
+    </div>
+    <div class="pd-controls">
+      <input type="text" class="dp-input pd-search" x-model="searchQuery" placeholder="Search providers...">
+      <button class="dp-btn dp-btn-ghost" @click="healthAll()">
+        <span class="material-symbols-outlined">monitor_heart</span> Check All
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="$store.speechProviders.fetchProviders()">
+        <span class="material-symbols-outlined">refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="pd-tabs">
+    <button class="pd-tab" :class="{ active: tab === 'tts' }" @click="tab = 'tts'">
+      <span class="material-symbols-outlined">volume_up</span>
+      TTS <span class="dp-badge dp-badge-info" x-text="Object.keys($store.speechProviders?.providers?.tts || {}).length"></span>
+    </button>
+    <button class="pd-tab" :class="{ active: tab === 'stt' }" @click="tab = 'stt'">
+      <span class="material-symbols-outlined">mic</span>
+      STT <span class="dp-badge dp-badge-info" x-text="Object.keys($store.speechProviders?.providers?.stt || {}).length"></span>
+    </button>
+    <div class="pd-filter-group">
+      <button class="pd-filter" :class="{ active: filter === 'all' }" @click="filter = 'all'">All</button>
+      <button class="pd-filter" :class="{ active: filter === 'cloud' }" @click="filter = 'cloud'">Cloud</button>
+      <button class="pd-filter" :class="{ active: filter === 'local' }" @click="filter = 'local'">Local</button>
+    </div>
+  </div>
+
+  <!-- Test Text (TTS only) -->
+  <div class="pd-test-bar" x-show="tab === 'tts'">
+    <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">text_fields</span>
+    <input type="text" class="dp-input" x-model="testText" placeholder="Test text..." style="flex:1;">
+  </div>
+
+  <!-- TTS Provider Cards -->
+  <div class="pd-grid" x-show="tab === 'tts'">
+    <template x-for="p in filteredTTS" :key="p.id">
+      <div class="pd-card" :class="{ expanded: expandedProvider === p.id }">
+        <div class="pd-card-top" @click="toggleExpand(p.id)">
+          <div class="pd-card-info">
+            <span class="pd-health-dot" :class="healthBadge(p.id)"></span>
+            <span class="pd-card-name" x-text="p.name"></span>
+            <span class="dp-badge" :class="p.type === 'cloud' ? 'dp-badge-info' : 'dp-badge-warning'" x-text="p.type" style="font-size:10px;"></span>
+            <span class="dp-badge dp-badge-success" x-show="p.streaming" style="font-size:10px;">STREAM</span>
+          </div>
+          <div class="pd-card-actions" @click.stop>
+            <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.speechProviders.checkHealth(p.id)"
+                    :disabled="$store.speechProviders.loading?.[p.id]">
+              <span class="material-symbols-outlined" :class="$store.speechProviders.loading?.[p.id] ? 'dp-spin' : ''">monitor_heart</span>
+            </button>
+            <button class="dp-btn dp-btn-primary dp-btn-sm" @click="testProvider(p.id)"
+                    :disabled="$store.speechProviders.testPlaying === p.id">
+              <span class="material-symbols-outlined" :class="$store.speechProviders.testPlaying === p.id ? 'dp-spin' : ''">play_arrow</span>
+              Test
+            </button>
+          </div>
+        </div>
+        <div class="pd-card-detail" x-show="expandedProvider === p.id" x-transition>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Provider ID:</span>
+            <code x-text="p.id"></code>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Streaming:</span>
+            <span x-text="p.streaming ? 'Yes' : 'No'"></span>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">SSML:</span>
+            <span x-text="p.ssml ? 'Yes' : 'No'"></span>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Health:</span>
+            <span x-text="$store.speechProviders.healthMsg(p.id)"></span>
+            <span x-show="$store.speechProviders.healthLatency(p.id)" class="pd-latency"
+                  x-text="$store.speechProviders.healthLatency(p.id) + 'ms'"></span>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Config:</span>
+            <a href="#" class="pd-config-link" @click.prevent="console.log(`[Dashboard] Open config for ${p.id}`)"
+               x-text="'providers/' + p.id + '-tts.html'"></a>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- STT Provider Cards -->
+  <div class="pd-grid" x-show="tab === 'stt'">
+    <template x-for="p in filteredSTT" :key="p.id">
+      <div class="pd-card" :class="{ expanded: expandedProvider === p.id }">
+        <div class="pd-card-top" @click="toggleExpand(p.id)">
+          <div class="pd-card-info">
+            <span class="pd-health-dot" :class="healthBadge(p.id)"></span>
+            <span class="pd-card-name" x-text="p.name"></span>
+            <span class="dp-badge" :class="p.type === 'cloud' ? 'dp-badge-info' : 'dp-badge-warning'" x-text="p.type" style="font-size:10px;"></span>
+            <span class="dp-badge dp-badge-success" x-show="p.streaming" style="font-size:10px;">STREAM</span>
+          </div>
+          <div class="pd-card-actions" @click.stop>
+            <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.speechProviders.checkHealth(p.id)"
+                    :disabled="$store.speechProviders.loading?.[p.id]">
+              <span class="material-symbols-outlined" :class="$store.speechProviders.loading?.[p.id] ? 'dp-spin' : ''">monitor_heart</span>
+            </button>
+          </div>
+        </div>
+        <div class="pd-card-detail" x-show="expandedProvider === p.id" x-transition>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Provider ID:</span>
+            <code x-text="p.id"></code>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Streaming:</span>
+            <span x-text="p.streaming ? 'Yes' : 'No'"></span>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Batch:</span>
+            <span x-text="p.batch ? 'Yes' : 'No'"></span>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Health:</span>
+            <span x-text="$store.speechProviders.healthMsg(p.id)"></span>
+          </div>
+          <div class="pd-detail-row">
+            <span class="pd-detail-label">Config:</span>
+            <a href="#" class="pd-config-link" @click.prevent="console.log(`[Dashboard] Open config for ${p.id}`)"
+               x-text="'providers/' + p.id + '-stt.html'"></a>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Footer -->
+  <div class="pd-footer">
+    <span>29 providers (17 TTS + 14 STT) | 2 dual-mode (xAI, NVIDIA Riva)</span>
+    <span x-text="'Health checked: ' + Object.keys($store.speechProviders?.health || {}).length"></span>
+  </div>
+</div>
+
+<style>
+.providers-dashboard { padding: 8px; }
+.pd-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.pd-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--dp-text-primary); }
+.pd-title .material-symbols-outlined { color: var(--dp-text-accent); font-size: 24px; }
+.pd-controls { display: flex; gap: 8px; align-items: center; }
+.pd-search { width: 200px; font-size: 12px; }
+
+.pd-tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--dp-border); }
+.pd-tab { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: transparent; border: 1px solid var(--dp-border); border-radius: 6px; color: var(--dp-text-muted); cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+.pd-tab:hover { color: var(--dp-text-primary); border-color: var(--dp-text-accent); }
+.pd-tab.active { color: var(--dp-text-accent); border-color: var(--dp-text-accent); background: rgba(88,166,255,0.1); }
+.pd-tab .material-symbols-outlined { font-size: 18px; }
+
+.pd-filter-group { display: flex; gap: 4px; margin-left: auto; }
+.pd-filter { padding: 4px 12px; background: transparent; border: 1px solid var(--dp-border); border-radius: 4px; color: var(--dp-text-muted); cursor: pointer; font-size: 11px; transition: all 0.2s; }
+.pd-filter:hover { color: var(--dp-text-primary); }
+.pd-filter.active { color: var(--dp-text-accent); border-color: var(--dp-text-accent); background: rgba(88,166,255,0.1); }
+
+.pd-test-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 12px; background: rgba(15,52,96,0.2); border: 1px solid var(--dp-border); border-radius: 6px; }
+
+.pd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+
+.pd-card { background: rgba(15,52,96,0.2); border: 1px solid var(--dp-border); border-radius: 8px; transition: all 0.2s; overflow: hidden; }
+.pd-card:hover { border-color: rgba(88,166,255,0.4); }
+.pd-card.expanded { border-color: var(--dp-text-accent); }
+
+.pd-card-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; cursor: pointer; }
+.pd-card-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pd-card-name { font-size: 13px; font-weight: 600; color: var(--dp-text-primary); }
+.pd-card-actions { display: flex; gap: 4px; }
+
+.pd-health-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pd-health-dot.unchecked { background: var(--dp-text-muted); opacity: 0.4; }
+.pd-health-dot.healthy { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.5); }
+.pd-health-dot.error { background: #ef4444; }
+
+.pd-card-detail { padding: 0 14px 12px; border-top: 1px solid var(--dp-border); }
+.pd-detail-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; color: var(--dp-text-muted); }
+.pd-detail-label { font-weight: 500; min-width: 80px; }
+.pd-detail-row code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 3px; font-size: 11px; }
+.pd-latency { color: var(--dp-text-accent); font-size: 11px; }
+.pd-config-link { color: var(--dp-text-accent); text-decoration: none; font-size: 11px; }
+.pd-config-link:hover { text-decoration: underline; }
+
+.dp-btn-sm { padding: 4px 10px; font-size: 12px; }
+.dp-btn-sm .material-symbols-outlined { font-size: 16px; }
+.dp-spin { animation: dp-spin 1s linear infinite; }
+@keyframes dp-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.pd-footer { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dp-border); font-size: 11px; color: var(--dp-text-muted); }
+</style>

@@ -1,0 +1,83 @@
+<!-- Piper TTS Provider Card (Local) -->
+<div x-data="{
+  providerId: 'piper',
+  name: 'Piper TTS',
+  testText: 'Hello from Piper local text to speech.',
+  modelPath: '',
+  speakerId: 0,
+  lengthScale: 1.0,
+  noiseScale: 0.667,
+  status: '',
+
+  doTest() {
+    console.log('%c[Piper] Test model=%s speaker=%d length=%s noise=%s', 'color:#22c55e;font-weight:bold', this.modelPath, this.speakerId, this.lengthScale, this.noiseScale);
+    this.status = 'Testing...';
+    $store.speechProviders.testTTS(this.providerId, this.testText, String(this.speakerId))
+      .then(() => { this.status = 'Playback OK'; console.log('%c[Piper] Succeeded', 'color:#0f0'); })
+      .catch(e => { this.status = 'Error: ' + e.message; console.error('[Piper] Failed:', e); });
+  },
+  doHealth() {
+    console.log('%c[Piper] Health check', 'color:#ff0;font-weight:bold');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => { this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message; });
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#22c55e;">memory</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-success">local</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">ONNX Runtime</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- Model Path -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Model Path (.onnx)</label>
+      <input type="text" class="dp-input" x-model="modelPath" placeholder="/path/to/en_US-lessac-medium.onnx" style="width:100%;"
+        @input="console.log('%c[Piper] Model path updated','color:#22c55e')">
+    </div>
+    <!-- Speaker ID -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Speaker ID</label>
+      <input type="number" class="dp-input" x-model.number="speakerId" min="0" max="99" style="width:100%;"
+        @change="console.log('%c[Piper] Speaker: '+speakerId,'color:#22c55e')">
+    </div>
+    <!-- Length Scale / Noise Scale -->
+    <div style="display:flex;gap:12px;">
+      <div style="flex:1;">
+        <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Length Scale: <span x-text="lengthScale"></span></label>
+        <input type="range" min="0.5" max="2.0" step="0.05" x-model.number="lengthScale" style="width:100%;">
+      </div>
+      <div style="flex:1;">
+        <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Noise Scale: <span x-text="noiseScale"></span></label>
+        <input type="range" min="0.0" max="1.0" step="0.01" x-model.number="noiseScale" style="width:100%;">
+      </div>
+    </div>
+    <!-- Test text -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Test Text</label>
+      <input type="text" class="dp-input" x-model="testText" style="width:100%;">
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="doTest()"
+        :disabled="$store.speechProviders.testPlaying === providerId">
+        <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span> Test
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;">
+    <span x-text="status || 'Not checked'"></span>
+    <span x-text="'Speaker: ' + speakerId + ' | Length: ' + lengthScale"></span>
+  </div>
+</div>

@@ -231,6 +231,31 @@ async def logout_handler():
     session.pop('authentication', None)
     return redirect(url_for('login_handler'))
 
+# Global error handler to log unhandled 500 errors with full traceback
+@webapp.errorhandler(500)
+def handle_500_error(e):
+    import traceback
+    tb = traceback.format_exc()
+    PrintStyle.error(f"Unhandled 500 error: {e}\n{tb}")
+    logging.getLogger("flask.500").error("Unhandled 500: %s\n%s", e, tb)
+    return Response(
+        response=f"Internal Server Error: {e}",
+        status=500,
+        mimetype="text/plain",
+    )
+
+@webapp.errorhandler(Exception)
+def handle_exception(e):
+    import traceback
+    tb = traceback.format_exc()
+    PrintStyle.error(f"Unhandled exception: {e}\n{tb}")
+    logging.getLogger("flask.error").error("Unhandled exception: %s\n%s", e, tb)
+    return Response(
+        response=f"Internal Server Error: {e}",
+        status=500,
+        mimetype="text/plain",
+    )
+
 # handle default address, load index
 @webapp.route("/", methods=["GET"])
 @requires_auth
@@ -369,6 +394,30 @@ def run():
     socketio.run(webapp, host=host, port=port, use_reloader=False, allow_unsafe_werkzeug=True)
 
 
+def _ensure_cli_monitor():
+    """Start CLI Monitor daemon if not already running."""
+    try:
+        from python.helpers import settings as settings_module
+        cfg = settings_module.get_settings()
+        if not cfg.get("cli_monitor_enabled", True):
+            return
+
+        from python.cli_monitor.daemon import CLIMonitorDaemon
+        if CLIMonitorDaemon.get_instance() and CLIMonitorDaemon.get_instance().running:
+            return  # Already running
+
+        from agent import AgentContext
+        ctx = AgentContext.first()
+        if ctx and ctx.root_agent:
+            daemon = CLIMonitorDaemon.start_instance(ctx.root_agent)
+            ctx.root_agent.set_data("_cli_monitor_daemon", daemon)
+            PrintStyle(font_color="#00BFFF", bold=True, padding=False).print(
+                "[CLI Monitor] Daemon started via init_a0 insurance"
+            )
+    except Exception as e:
+        PrintStyle().error(f"[CLI Monitor] Insurance start failed: {e}")
+
+
 def init_a0():
     # initialize contexts and MCP
     init_chats = initialize.initialize_chats()
@@ -382,6 +431,9 @@ def init_a0():
     initialize.initialize_job_loop()
     # preload
     initialize.initialize_preload()
+
+    # Ensure CLI Monitor daemon is running (insurance for when extension didn't fire)
+    _ensure_cli_monitor()
 
 
 

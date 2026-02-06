@@ -1,6 +1,6 @@
 import { createStore } from "/js/AlpineStore.js";
 import * as css from "/js/css.js";
-import { store as speechStore } from "/components/chat/speech/speech-store.js";
+import { store as speechStore } from "/components/chat/speech/speech-store.js?v=6";
 
 // Preferences store centralizes user preference toggles and side-effects
 const model = {
@@ -62,13 +62,9 @@ const model = {
         this._darkMode = true; // Default to dark mode if localStorage is unavailable
       }
 
-      try {
-        const storedSpeech = localStorage.getItem("speech");
-        // Default to ON if not set
-        this._speech = storedSpeech !== "false";
-      } catch {
-        this._speech = true; // Default to speech ON
-      }
+      // Speech is ALWAYS ON at startup — user can toggle off manually
+      this._speech = true;
+      localStorage.setItem("speech", "true");
 
       // Load collapse process groups preference
       try {

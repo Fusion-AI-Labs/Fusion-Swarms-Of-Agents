@@ -1,0 +1,95 @@
+<!-- OpenAI TTS Provider Card -->
+<div x-data="{
+  providerId: 'openai',
+  name: 'OpenAI TTS',
+  voice: 'alloy',
+  voices: [
+    { id: 'alloy', label: 'Alloy', gender: 'Neutral' },
+    { id: 'echo', label: 'Echo', gender: 'Male' },
+    { id: 'fable', label: 'Fable', gender: 'Male' },
+    { id: 'onyx', label: 'Onyx', gender: 'Male' },
+    { id: 'nova', label: 'Nova', gender: 'Female' },
+    { id: 'shimmer', label: 'Shimmer', gender: 'Female' }
+  ],
+  testText: 'Hello from OpenAI text to speech.',
+  apiKey: '',
+  model: 'tts-1',
+  status: '',
+
+  doTest() {
+    console.log('%c[OpenAI TTS] Test voice=%s model=%s', 'color:#10a37f;font-weight:bold', this.voice, this.model);
+    this.status = 'Testing...';
+    $store.speechProviders.testTTS(this.providerId, this.testText, this.voice)
+      .then(() => { this.status = 'Playback OK'; console.log('%c[OpenAI TTS] Test succeeded', 'color:#0f0'); })
+      .catch(e => { this.status = 'Error: ' + e.message; console.error('[OpenAI TTS] Test failed:', e); });
+  },
+  doHealth() {
+    console.log('%c[OpenAI TTS] Health check', 'color:#ff0;font-weight:bold');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => { this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message; });
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#10a37f;">volume_up</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-info">cloud</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">REST API</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- API Key -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">OPENAI_API_KEY</label>
+      <input type="password" class="dp-input" x-model="apiKey" placeholder="sk-..." style="width:100%;">
+    </div>
+    <!-- Model -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Model</label>
+      <select class="dp-input" x-model="model" style="width:100%;"
+        @change="console.log('%c[OpenAI TTS] Model changed: '+model,'color:#10a37f')">
+        <option value="tts-1">tts-1 (Fast)</option>
+        <option value="tts-1-hd">tts-1-hd (High Quality)</option>
+      </select>
+    </div>
+    <!-- Voice selector -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Voice</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <template x-for="v in voices" :key="v.id">
+          <label class="dp-btn" :class="voice === v.id ? 'dp-btn-primary' : 'dp-btn-ghost'"
+            style="font-size:12px;cursor:pointer;padding:4px 10px;">
+            <input type="radio" :value="v.id" x-model="voice" style="display:none;"
+              @change="console.log('%c[OpenAI TTS] Voice: '+v.id,'color:#10a37f')">
+            <span x-text="v.label + ' (' + v.gender[0] + ')'"></span>
+          </label>
+        </template>
+      </div>
+    </div>
+    <!-- Test text -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Test Text</label>
+      <input type="text" class="dp-input" x-model="testText" style="width:100%;">
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="doTest()"
+        :disabled="$store.speechProviders.testPlaying === providerId">
+        <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span> Test
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;">
+    <span x-text="status || 'Not checked'"></span>
+    <span x-text="'Model: ' + model + ' | Voice: ' + voice"></span>
+  </div>
+</div>

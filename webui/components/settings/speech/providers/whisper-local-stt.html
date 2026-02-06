@@ -1,0 +1,114 @@
+<!-- OpenAI Whisper Local STT Provider Card -->
+<div x-data="{
+  providerId: 'whisper-local-stt',
+  recording: false,
+  status: 'Ready',
+  transcript: '',
+  config: {
+    model_size: 'base',
+    device: 'cuda',
+    language: 'en',
+    task: 'transcribe'
+  },
+
+  async record() {
+    console.log('%c[WhisperLocal-STT] Record button clicked', 'color: #9c27b0; font-weight: bold');
+    this.recording = true;
+    this.status = 'Recording 3s...';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      const chunks = [];
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.start();
+      await new Promise(r => setTimeout(r, 3000));
+      recorder.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await new Promise(r => { recorder.onstop = r; });
+      const blob = new Blob(chunks, { type: 'audio/webm' });
+      const buf = await blob.arrayBuffer();
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      console.log('%c[WhisperLocal-STT] Audio captured, bytes=' + buf.byteLength, 'color: #9c27b0');
+      this.status = 'Transcribing...';
+      const result = await $store.speechProviders.testSTT(this.providerId, b64, 'webm');
+      this.transcript = result?.text || result?.transcript || JSON.stringify(result);
+      this.status = 'Done';
+      console.log('%c[WhisperLocal-STT] Transcript received', 'color: #0f0; font-weight: bold');
+    } catch (e) {
+      this.status = 'Error: ' + e.message;
+      console.log('%c[WhisperLocal-STT] Error: ' + e.message, 'color: #f44; font-weight: bold');
+    } finally {
+      this.recording = false;
+    }
+  },
+
+  async healthCheck() {
+    console.log('%c[WhisperLocal-STT] Health check started', 'color: #ff0; font-weight: bold');
+    this.status = 'Checking...';
+    const r = await $store.speechProviders.checkHealth(this.providerId);
+    this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message;
+    console.log('%c[WhisperLocal-STT] Health: ' + this.status, 'color: ' + (r.ok ? '#0f0' : '#f44'));
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:#9c27b0;">spatial_audio</span>
+      <span style="font-weight:600;">Whisper Local</span>
+      <span class="dp-badge dp-badge-success">local</span>
+    </div>
+    <span class="material-symbols-outlined" :style="'color:' + ($store.speechProviders.isHealthy(providerId) ? '#0f0' : '#888')" x-text="$store.speechProviders.isHealthy(providerId) ? 'check_circle' : 'radio_button_unchecked'"></span>
+  </div>
+
+  <div class="dp-card-body" style="padding:12px; display:flex; flex-direction:column; gap:10px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Model Size</label>
+        <select class="dp-input" x-model="config.model_size" style="width:100%;">
+          <option value="tiny">tiny</option>
+          <option value="base">base</option>
+          <option value="small">small</option>
+          <option value="medium">medium</option>
+          <option value="large">large</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Device</label>
+        <select class="dp-input" x-model="config.device" style="width:100%;">
+          <option value="cuda">cuda</option>
+          <option value="cpu">cpu</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Language</label>
+        <input type="text" class="dp-input" x-model="config.language" placeholder="en" style="width:100%;">
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Task</label>
+        <select class="dp-input" x-model="config.task" style="width:100%;">
+          <option value="transcribe">transcribe</option>
+          <option value="translate">translate</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="record()" :disabled="recording">
+        <span class="material-symbols-outlined" x-text="recording ? 'hearing' : 'mic'"></span>
+        <span x-text="recording ? 'Recording...' : 'Record 3s'"></span>
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="healthCheck()">
+        <span class="material-symbols-outlined">monitor_heart</span> Health
+      </button>
+    </div>
+
+    <div x-show="transcript" style="background:rgba(156,39,176,0.08); border:1px solid var(--dp-border); border-radius:6px; padding:8px; font-size:12px; color:var(--dp-text-primary); min-height:32px; word-break:break-word;" x-text="transcript"></div>
+
+    <div style="font-size:11px; color:var(--dp-text-muted); display:flex; align-items:center; gap:6px;">
+      <span class="material-symbols-outlined" style="font-size:14px;">info</span>
+      <span x-text="status"></span>
+    </div>
+  </div>
+</div>

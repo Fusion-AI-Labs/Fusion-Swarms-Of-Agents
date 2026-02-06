@@ -54,6 +54,10 @@
                  :class="{'active': $store.settingsStore.activeTab === 'cli'}"
                  @click="$store.settingsStore.switchTab('cli')"
                  title="CLI Monitor">CLI</div>
+            <div class="settings-tab"
+                 :class="{'active': $store.settingsStore.activeTab === 'speech'}"
+                 @click="$store.settingsStore.switchTab('speech')"
+                 title="Speech & TTS">Speech</div>
           </div>
         </div>
 
@@ -76,6 +80,9 @@
           </div>
           <div x-show="$store.settingsStore.activeTab === 'cli'">
             <x-component path="settings/cli/cli-settings.html"></x-component>
+          </div>
+          <div x-show="$store.settingsStore.activeTab === 'speech'">
+            <x-component path="settings/agent/speech.html"></x-component>
           </div>
         </div>
       </div>

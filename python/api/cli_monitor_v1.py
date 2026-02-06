@@ -9,7 +9,12 @@ from agent import AgentContext
 
 
 def _get_daemon():
-    """Get the CLI Monitor daemon from agent 0."""
+    """Get the CLI Monitor daemon singleton."""
+    from python.cli_monitor.daemon import CLIMonitorDaemon
+    daemon = CLIMonitorDaemon.get_instance()
+    if daemon:
+        return daemon
+    # Fallback: check agent 0 data (legacy path)
     ctx = AgentContext.first()
     if not ctx:
         return None

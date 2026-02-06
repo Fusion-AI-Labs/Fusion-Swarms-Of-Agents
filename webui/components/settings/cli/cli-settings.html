@@ -5,9 +5,9 @@
   import { store as cliStore } from "/components/settings/cli/cli-store.js";
 </script>
 
-<div x-data x-init="$store.cliStore.fetchAll()">
+<div x-data>
   <template x-if="$store.cliStore">
-    <div class="cli-settings-container">
+    <div class="cli-settings-container" x-init="$store.cliStore.fetchAll()">
 
       <!-- Status Banner -->
       <div class="cli-status-banner" :class="$store.cliStore.status?.running ? 'status-active' : 'status-inactive'">

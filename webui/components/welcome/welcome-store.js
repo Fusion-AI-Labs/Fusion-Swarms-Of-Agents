@@ -35,6 +35,14 @@ const model = {
     if (this.isVisible && !wasVisible) {
       this.refreshBanners();
     }
+    // Stop splash animation when welcome screen hides (saves ~12 req/s)
+    if (!this.isVisible && wasVisible) {
+      const logoEl = document.querySelector('[x-init*="animateLogo"]');
+      if (logoEl && logoEl._animInterval) {
+        clearInterval(logoEl._animInterval);
+        logoEl._animInterval = null;
+      }
+    }
   },
 
   // Hide welcome screen
@@ -201,13 +209,17 @@ const model = {
   animateLogo(el) {
     const totalFrames = 145;
     let currentFrame = 0;
-    const frameInterval = 41;
+    const frameInterval = 83; // ~12fps instead of 24fps — halves server load
 
     if (el._animInterval) clearInterval(el._animInterval);
 
     el._animInterval = setInterval(() => {
-        // Stop loading images when welcome screen is hidden
-        if (!this.isVisible) return;
+        // Stop animation entirely when welcome screen is hidden
+        if (!this.isVisible) {
+          clearInterval(el._animInterval);
+          el._animInterval = null;
+          return;
+        }
         el.src = '/splash_images/seq_0_' + currentFrame + '.png';
         currentFrame = (currentFrame + 1) % totalFrames;
     }, frameInterval);

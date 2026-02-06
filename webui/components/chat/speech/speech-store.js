@@ -281,63 +281,88 @@ const model = {
     return await this.speakStream(id, text, true);
   },
 
-  // speak wrapper — tries preferred backend first, falls back to the other.
-  // Caches backend failures so we don't spam the same broken backend every chunk.
+  // Provider failure caches
+  _xaiFailed: false,
+  _rivaFailed: false,
+
+  // speak wrapper — tries NVIDIA Riva → xAI Grok → Kokoro → Browser TTS (with caching)
   async _speak(text, waitForPrevious, terminator) {
-    console.log(`[TTS] _speak called, tts_kokoro=${this.tts_kokoro}, _kokoroFailed=${this._kokoroFailed}, _browserFailed=${this._browserFailed}`);
-    
-    // Helper: try a backend, cache failure
+    console.log(`%c[TTS] _speak: "${text.substring(0, 40)}..." kokoro=${this.tts_kokoro} kokoroFail=${this._kokoroFailed} xaiFail=${this._xaiFailed} rivaFail=${this._rivaFailed} browserFail=${this._browserFailed}`, 'color: #0af');
+
     const tryKokoro = async () => {
-      if (this._kokoroFailed) throw new Error("Kokoro previously failed (cached)");
+      if (this._kokoroFailed) throw new Error("Kokoro cached fail");
       try {
+        console.log("%c[TTS] Trying Kokoro...", "color: #0f0");
         await this.speakWithKokoro(text, waitForPrevious, terminator);
+        console.log("%c[TTS] Kokoro SUCCESS", "color: #0f0; font-weight: bold");
       } catch (error) {
         this._kokoroFailed = true;
         setTimeout(() => { this._kokoroFailed = false; }, 30000);
+        console.warn("[TTS] Kokoro FAILED:", error.message);
         throw error;
       }
     };
-    const tryBrowser = async () => {
-      if (this._browserFailed) throw new Error("Browser TTS previously failed (cached)");
+
+    const tryXai = async () => {
+      if (this._xaiFailed) {
+        console.log("%c[TTS] xAI cache expired, retrying...", "color: #f80");
+        this._xaiFailed = false; // Always retry Grok — it's our primary
+      }
       try {
+        console.log("%c[TTS] >>> GROK TTS SPEAKING <<<", "color: #f80; font-size: 14px; font-weight: bold");
+        await this.speakWithProvider("xai", text, "Ara", waitForPrevious, terminator);
+        console.log("%c[TTS] >>> GROK SUCCESS <<<", "color: #0f0; font-size: 14px; font-weight: bold");
+      } catch (error) {
+        this._xaiFailed = true;
+        setTimeout(() => { this._xaiFailed = false; }, 10000); // retry after 10s
+        console.error("%c[TTS] GROK FAILED:", "color: red; font-weight: bold", error.message);
+        throw error;
+      }
+    };
+
+    const tryRiva = async () => {
+      if (this._rivaFailed) throw new Error("Riva cached fail");
+      try {
+        console.log("%c[TTS] Trying NVIDIA Riva...", "color: #76b900; font-weight: bold");
+        await this.speakWithProvider("nvidia_riva", text, "English-US-Female-1", waitForPrevious, terminator);
+        console.log("%c[TTS] NVIDIA Riva SUCCESS", "color: #76b900; font-weight: bold");
+      } catch (error) {
+        this._rivaFailed = true;
+        setTimeout(() => { this._rivaFailed = false; }, 60000);
+        console.warn("[TTS] NVIDIA Riva FAILED:", error.message);
+        throw error;
+      }
+    };
+
+    const tryBrowser = async () => {
+      if (this._browserFailed) throw new Error("Browser cached fail");
+      try {
+        console.log("%c[TTS] Trying Browser TTS...", "color: #ff0");
         await this.speakWithBrowser(text, waitForPrevious, terminator);
+        console.log("%c[TTS] Browser SUCCESS", "color: #ff0; font-weight: bold");
       } catch (error) {
         this._browserFailed = true;
         setTimeout(() => { this._browserFailed = false; }, 60000);
+        console.warn("[TTS] Browser FAILED:", error.message);
         throw error;
       }
     };
 
-    if (!this.tts_kokoro) {
-      // Prefer browser TTS, fall back to Kokoro
-      try {
-        await tryBrowser();
-      } catch (error) {
-        if (!this._browserFailed) console.warn("Browser TTS failed, falling back to Kokoro:", error.message || error);
-        try {
-          await tryKokoro();
-        } catch (kokoroError) {
-          if (this._kokoroFailed && this._browserFailed) {
-            console.error("All TTS backends failed. Speech is disabled for this session.");
-          }
-        }
-      }
-      return;
-    }
+    // Chain: xAI Grok FIRST → Kokoro → Browser as last resort.
+    // NVIDIA Riva removed (requires nvidia-riva-client + Docker GPU runtime, not available)
+    const chain = [tryXai];
+    if (this.tts_kokoro) chain.push(tryKokoro);
+    chain.push(tryBrowser);
 
-    // Prefer Kokoro TTS, fall back to browser
-    try {
-      await tryKokoro();
-    } catch (error) {
-      if (!this._kokoroFailed) console.warn("Kokoro TTS failed, falling back to browser:", error.message || error);
+    for (const backend of chain) {
       try {
-        await tryBrowser();
-      } catch (browserError) {
-        if (this._kokoroFailed && this._browserFailed) {
-          console.error("All TTS backends failed. Speech is disabled for this session.");
-        }
+        await backend();
+        return; // success — stop trying
+      } catch (_) {
+        // try next
       }
     }
+    console.error("%c[TTS] ALL BACKENDS FAILED — no audio", "color: red; font-weight: bold; font-size: 14px");
   },
 
   chunkText(text, { maxChunkLength = 135, lineSeparator = "..." } = {}) {
@@ -516,6 +541,36 @@ const model = {
     });
   },
 
+  // Generic Speech Provider TTS (xAI, OpenAI, ElevenLabs, etc.)
+  async speakWithProvider(providerId, text, voice = "default", waitForPrevious = false, terminator = null) {
+    try {
+      console.log(`%c[TTS] Provider "${providerId}" synthesizing: "${text.substring(0, 40)}..."`, "color: #f80");
+      const ttsStart = Date.now();
+      const fetchFn = globalThis.fetchApi || fetch;
+      const response = await fetchFn(`/api/speech/providers/${providerId}/synthesize/json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, voice, format: "wav" }),
+      });
+      const data = await response.json();
+      console.log(`[TTS] Provider "${providerId}" response in ${Date.now() - ttsStart}ms, success=${data.success}`);
+
+      if (!data.success || !data.audio) {
+        throw new Error(data.error || `Provider ${providerId} returned no audio`);
+      }
+
+      while (waitForPrevious && this.isSpeaking) await sleep(25);
+      if (terminator && terminator()) return;
+      this.stopAudio();
+
+      console.log(`%c[TTS] Playing ${providerId} audio (${data.size_bytes || '?'} bytes, ${data.latency_ms || '?'}ms)`, "color: #f80");
+      await this.playAudio(data.audio);
+    } catch (error) {
+      console.error(`[TTS] Provider "${providerId}" error:`, error);
+      throw new Error(`Provider ${providerId}: ${error.message || error}`);
+    }
+  },
+
   // Kokoro TTS
   async speakWithKokoro(text, waitForPrevious = false, terminator = null) {
     try {
@@ -557,42 +612,64 @@ const model = {
     }
   },
 
-  // Play base64 audio
+  // Play base64 audio using Blob URL — creates new Audio each time to avoid AbortError
   async playAudio(base64Audio) {
-    return new Promise((resolve, reject) => {
-      const audio = this.audioEl ? this.audioEl : (this.audioEl = new Audio());
+    const audioSize = base64Audio ? base64Audio.length : 0;
+    console.log(`%c[TTS] playAudio: ${audioSize} base64 chars (~${Math.round(audioSize * 0.75 / 1024)}KB)`, "color: #0f0; font-weight: bold");
 
-      // Reset any previous playback state
-      audio.pause();
-      audio.currentTime = 0;
+    return new Promise((resolve, reject) => {
+      let blobUrl;
+      try {
+        const binaryString = atob(base64Audio);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: 'audio/wav' });
+        blobUrl = URL.createObjectURL(blob);
+      } catch (e) {
+        console.error("[TTS] Failed to decode base64 audio:", e);
+        return reject(e);
+      }
+
+      // Create a NEW Audio element each time (reusing causes AbortError)
+      const audio = new Audio(blobUrl);
+      this.audioEl = audio;
+      this.currentAudio = audio;
 
       audio.onplay = () => {
         this.isSpeaking = true;
+        console.log("%c[TTS] >>> AUDIO PLAYING >>>", "color: #0f0; font-size: 14px; font-weight: bold");
       };
       audio.onended = () => {
         this.isSpeaking = false;
         this.currentAudio = null;
+        URL.revokeObjectURL(blobUrl);
+        console.log("[TTS] Audio ended normally");
         resolve();
       };
       audio.onerror = (error) => {
         this.isSpeaking = false;
         this.currentAudio = null;
+        URL.revokeObjectURL(blobUrl);
+        console.error("[TTS] Audio element error:", error);
         reject(error);
       };
 
-      audio.src = `data:audio/wav;base64,${base64Audio}`;
-      this.currentAudio = audio;
-
-      audio.play().catch((error) => {
+      audio.play().then(() => {
+        console.log("[TTS] audio.play() resolved OK");
+      }).catch((error) => {
         this.isSpeaking = false;
         this.currentAudio = null;
+        URL.revokeObjectURL(blobUrl);
+        console.error(`[TTS] audio.play() REJECTED: ${error.name}: ${error.message}`);
 
         if (error.name === "NotAllowedError") {
+          console.warn("[TTS] Autoplay blocked — user needs to click page first");
           this.showAudioPermissionPrompt();
           this.userHasInteracted = false;
         }
 
-        // Ignore AbortError as it is a normal result of stopping or switching audio
         if (error.name === "AbortError") {
           return resolve();
         }

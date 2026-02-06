@@ -15,6 +15,9 @@ class CLIMonitorInject(Extension):
 
         daemon = self.agent.get_data("_cli_monitor_daemon")
         if not daemon:
+            from python.cli_monitor.daemon import CLIMonitorDaemon
+            daemon = CLIMonitorDaemon.get_instance()
+        if not daemon:
             return
 
         advice = self.agent.get_data("_cli_monitor_advice")

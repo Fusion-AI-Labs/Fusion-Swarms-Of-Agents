@@ -1,20 +1,27 @@
 # HANDOFF DIRECTIVE FOR NEXT CLAUDE AGENT
 
-## LATEST HANDOFF: v10 (2026-02-05)
+## LATEST HANDOFF: v12 (2026-02-05)
 
-**READ THIS FIRST:** `docs/Fusion_Swarms_Automation/Handoffs/Handoff_v10.md`
-**CRITICAL: 3 bugs to fix — right sidebar data, speech/TTS, microphone/STT**
+**READ THIS FIRST:** `docs/Fusion_Swarms_Automation/Handoffs/Handoff_v12.md`
+**Grok TTS Pipeline Fix: xAI Grok now primary TTS, routed through backend API, browser plays audio**
 
 **Full handoff chain** at `docs/Fusion_Swarms_Automation/Handoffs/`
 **Full TODO list**: `docs/Fusion_Swarms_Automation/V7_TODO_CHECKLIST_2026_02_05.md` (481 items, 92.5% complete)
-**Archive**: `Archived_Of_Creations_GOD_Agents/Orchestration_Of_The_Creation_Agents/The_Begining_Creation_Of_Agents.md` (Volume 1)
+**Archive**: `Archived_Of_Creations_GOD_Agents/` — Volume 1 (Foundation) + Volume 2 (Speech Providers)
 
-### What v10 Needs (2026-02-05) — INCOMPLETE
-- Right sidebar: data sources are REAL but user reports still seeing fake data (cache? UI labels?)
-- Speech (TTS): was broken by previous agent, reverted to git + minimal fix applied. Needs testing.
-- Microphone (STT): not working. espeak-ng installed, speech-dispatcher NOT installed.
-- GPU monitor running (PID active), Kokoro TTS backend confirmed working.
-- **NO COMMITS without explicit permission. NO fake/simulated data EVER.**
+### What v11 Built (2026-02-05)
+- **29 Speech Provider backends** in `python/voice/providers/` — each with own file, real API integration
+- **12 REST API endpoints** at `/api/speech/providers/*` — synthesize, transcribe, stream, health, voices
+- **Full Speech settings tab** — `webui/components/settings/agent/speech.html` (1144 lines, all 29 providers)
+- **Base classes + registry** — `BaseSTTProvider`, `BaseTTSProvider`, auto-discovery via `@register_stt`/`@register_tts`
+- **Auto-registered** via `_10_register_late_routes.py` on server restart
+
+### What Still Needs Doing
+- Wire frontend speech stores to new `/api/speech/providers/` endpoints
+- Server restart to pick up new routes
+- Browser testing end-to-end
+- Install missing pip packages for local providers (faster-whisper, vosk, piper-tts, etc.)
+- v10 carryover: right sidebar verification, speech-dispatcher install
 
 ### What v9 Added (2026-02-05)
 - CLI Backend Monitor: 8-provider daemon, error detection, traffic monitoring, Book documentation

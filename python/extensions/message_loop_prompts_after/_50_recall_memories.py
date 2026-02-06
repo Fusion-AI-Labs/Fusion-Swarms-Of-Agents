@@ -63,7 +63,7 @@ class RecallMemories(Extension):
         try:
             return await asyncio.wait_for(
                 self._do_search(log_item, loop_data, set, extras),
-                timeout=15.0,  # 15s max for entire memory recall pipeline
+                timeout=8.0,  # 8s max for entire memory recall pipeline
             )
         except asyncio.TimeoutError:
             log_item.update(heading="Memory search timed out (15s limit)")
@@ -148,7 +148,7 @@ class RecallMemories(Extension):
                     threshold=set["memory_recall_similarity_threshold"],
                     filter=f"area == '{Memory.Area.MAIN.value}' or area == '{Memory.Area.FRAGMENTS.value}'",
                 ),
-                timeout=10.0,  # 10s max for FAISS search
+                timeout=5.0,  # 5s max for FAISS search
             )
         except asyncio.TimeoutError:
             memories = []
@@ -162,7 +162,7 @@ class RecallMemories(Extension):
                     threshold=set["memory_recall_similarity_threshold"],
                     filter=f"area == '{Memory.Area.SOLUTIONS.value}'",
                 ),
-                timeout=10.0,  # 10s max for FAISS search
+                timeout=5.0,  # 5s max for FAISS search
             )
         except asyncio.TimeoutError:
             solutions = []

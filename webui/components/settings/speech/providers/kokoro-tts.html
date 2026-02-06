@@ -1,0 +1,94 @@
+<!-- Kokoro TTS Provider Card (Local) -->
+<div x-data="{
+  providerId: 'kokoro',
+  name: 'Kokoro TTS',
+  voice: 'af_heart',
+  voices: [
+    { id: 'af_heart', label: 'Heart', accent: 'American F' },
+    { id: 'af_bella', label: 'Bella', accent: 'American F' },
+    { id: 'af_sarah', label: 'Sarah', accent: 'American F' },
+    { id: 'bf_emma', label: 'Emma', accent: 'British F' },
+    { id: 'bf_isabella', label: 'Isabella', accent: 'British F' }
+  ],
+  testText: 'Hello from Kokoro local text to speech.',
+  languageCode: 'a',
+  speed: 1.0,
+  status: '',
+
+  doTest() {
+    console.log('%c[Kokoro] Test voice=%s lang=%s speed=%s', 'color:#ec4899;font-weight:bold', this.voice, this.languageCode, this.speed);
+    this.status = 'Testing...';
+    $store.speechProviders.testTTS(this.providerId, this.testText, this.voice)
+      .then(() => { this.status = 'Playback OK'; console.log('%c[Kokoro] Succeeded', 'color:#0f0'); })
+      .catch(e => { this.status = 'Error: ' + e.message; console.error('[Kokoro] Failed:', e); });
+  },
+  doHealth() {
+    console.log('%c[Kokoro] Health check', 'color:#ff0;font-weight:bold');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => { this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message; });
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#ec4899;">music_note</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-success">local</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">Recommended</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- Language -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Language Code</label>
+      <select class="dp-input" x-model="languageCode" style="width:100%;"
+        @change="console.log('%c[Kokoro] Language: '+languageCode,'color:#ec4899')">
+        <option value="a">a - American English</option>
+        <option value="b">b - British English</option>
+      </select>
+    </div>
+    <!-- Voice selector -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Voice Profile</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <template x-for="v in voices" :key="v.id">
+          <label class="dp-btn" :class="voice === v.id ? 'dp-btn-primary' : 'dp-btn-ghost'"
+            style="font-size:12px;cursor:pointer;padding:4px 10px;">
+            <input type="radio" :value="v.id" x-model="voice" style="display:none;"
+              @change="console.log('%c[Kokoro] Voice: '+v.id,'color:#ec4899')">
+            <span x-text="v.label + ' (' + v.accent + ')'"></span>
+          </label>
+        </template>
+      </div>
+    </div>
+    <!-- Speed -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Speed: <span x-text="speed"></span></label>
+      <input type="range" min="0.5" max="2.0" step="0.05" x-model.number="speed" style="width:100%;">
+    </div>
+    <!-- Test text -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Test Text</label>
+      <input type="text" class="dp-input" x-model="testText" style="width:100%;">
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="doTest()"
+        :disabled="$store.speechProviders.testPlaying === providerId">
+        <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span> Test
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;">
+    <span x-text="status || 'Not checked'"></span>
+    <span x-text="'Voice: ' + voice + ' | Speed: ' + speed"></span>
+  </div>
+</div>

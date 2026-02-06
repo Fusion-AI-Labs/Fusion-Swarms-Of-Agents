@@ -22,7 +22,8 @@ class Message(ApiHandler):
 
     async def communicate(self, input: dict, request: Request):
         # Handle both JSON and multipart/form-data
-        if request.content_type.startswith("multipart/form-data"):
+        content_type = request.content_type or ""
+        if content_type.startswith("multipart/form-data"):
             text = request.form.get("text", "")
             ctxid = request.form.get("context", "")
             message_id = request.form.get("message_id", None)

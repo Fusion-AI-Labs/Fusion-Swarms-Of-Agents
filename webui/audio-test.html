@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head><title>Audio Test - Direct</title></head>
+<body style="background:#111;color:#eee;font-family:monospace;padding:40px;">
+<h2>Direct Audio Test (bypasses all stores)</h2>
+<div id="log" style="white-space:pre-wrap;background:#222;padding:16px;border-radius:8px;max-height:400px;overflow-y:auto;margin-bottom:20px;"></div>
+
+<button id="btn-grok" style="padding:16px 32px;font-size:18px;background:#f80;color:#000;border:none;border-radius:8px;cursor:pointer;margin:8px;">
+  TEST GROK TTS
+</button>
+
+<button id="btn-tone" style="padding:16px 32px;font-size:18px;background:#08f;color:#fff;border:none;border-radius:8px;cursor:pointer;margin:8px;">
+  TEST TONE (no server)
+</button>
+
+<script>
+const logEl = document.getElementById('log');
+function log(msg, color) {
+  const line = document.createElement('div');
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  if (color) line.style.color = color;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+  console.log(msg);
+}
+
+// Test 1: Generate a tone locally (proves browser audio works)
+document.getElementById('btn-tone').addEventListener('click', () => {
+  log('--- Testing local tone generation ---', '#08f');
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 440;
+    gain.gain.value = 0.3;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    log('Tone playing (440Hz for 1 second)...', '#0f0');
+    setTimeout(() => {
+      osc.stop();
+      ctx.close();
+      log('Tone stopped.', '#0f0');
+    }, 1000);
+  } catch (e) {
+    log('TONE ERROR: ' + e.message, 'red');
+  }
+});
+
+// Test 2: Fetch from Grok backend and play
+document.getElementById('btn-grok').addEventListener('click', async () => {
+  log('--- Testing Grok TTS via backend API ---', '#f80');
+
+  try {
+    log('Step 1: Fetching audio from /api/speech/providers/xai/synthesize/json ...', '#ff0');
+    const t0 = Date.now();
+    const resp = await fetch('/api/speech/providers/xai/synthesize/json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Hello! I am Grok, your AI voice assistant.', voice: 'Ara', format: 'wav' })
+    });
+
+    log(`Step 2: HTTP ${resp.status} in ${Date.now() - t0}ms`, resp.ok ? '#0f0' : 'red');
+
+    if (!resp.ok) {
+      const text = await resp.text();
+      log('ERROR: ' + text, 'red');
+      return;
+    }
+
+    const data = await resp.json();
+    log(`Step 3: success=${data.success}, size=${data.size_bytes} bytes, latency=${data.latency_ms}ms, audio_len=${(data.audio||'').length} chars`, '#ff0');
+
+    if (!data.success || !data.audio) {
+      log('ERROR: No audio in response: ' + (data.error || 'unknown'), 'red');
+      return;
+    }
+
+    // Decode base64 to Blob
+    log('Step 4: Decoding base64 to Blob...', '#ff0');
+    const binaryString = atob(data.audio);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    // Verify WAV header
+    const header = String.fromCharCode(...bytes.slice(0, 4));
+    log(`Step 5: WAV header check: "${header}" (expect "RIFF")`, header === 'RIFF' ? '#0f0' : 'red');
+
+    const blob = new Blob([bytes], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+    log(`Step 6: Blob URL created: ${url} (${blob.size} bytes)`, '#ff0');
+
+    // Play audio
+    const audio = new Audio(url);
+    audio.onplay = () => log('>>> AUDIO IS PLAYING <<<', '#0f0');
+    audio.onended = () => { log('Audio ended normally.', '#0f0'); URL.revokeObjectURL(url); };
+    audio.onerror = (e) => { log('AUDIO ELEMENT ERROR: ' + JSON.stringify(e), 'red'); URL.revokeObjectURL(url); };
+
+    log('Step 7: Calling audio.play()...', '#ff0');
+    await audio.play();
+    log('Step 8: audio.play() resolved OK', '#0f0');
+
+  } catch (e) {
+    log('EXCEPTION: ' + e.name + ': ' + e.message, 'red');
+    log('Stack: ' + e.stack, '#888');
+  }
+});
+</script>
+</body>
+</html>

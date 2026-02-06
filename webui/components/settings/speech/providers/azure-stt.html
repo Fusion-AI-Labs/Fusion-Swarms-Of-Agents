@@ -1,0 +1,111 @@
+<!-- Azure STT Provider Card -->
+<div x-data="{
+  providerId: 'azure-stt',
+  recording: false,
+  status: 'Ready',
+  transcript: '',
+  config: {
+    AZURE_SPEECH_KEY: '',
+    AZURE_SPEECH_REGION: 'eastus',
+    language: 'en-US',
+    output_format: 'simple',
+    profanity_filter: false
+  },
+
+  async record() {
+    console.log('%c[Azure-STT] Record button clicked', 'color: #0078d4; font-weight: bold');
+    this.recording = true;
+    this.status = 'Recording 3s...';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      const chunks = [];
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.start();
+      await new Promise(r => setTimeout(r, 3000));
+      recorder.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await new Promise(r => { recorder.onstop = r; });
+      const blob = new Blob(chunks, { type: 'audio/webm' });
+      const buf = await blob.arrayBuffer();
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      console.log('%c[Azure-STT] Audio captured, bytes=' + buf.byteLength, 'color: #0078d4');
+      this.status = 'Transcribing...';
+      const result = await $store.speechProviders.testSTT(this.providerId, b64, 'webm');
+      this.transcript = result?.text || result?.transcript || JSON.stringify(result);
+      this.status = 'Done';
+      console.log('%c[Azure-STT] Transcript received', 'color: #0f0; font-weight: bold');
+    } catch (e) {
+      this.status = 'Error: ' + e.message;
+      console.log('%c[Azure-STT] Error: ' + e.message, 'color: #f44; font-weight: bold');
+    } finally {
+      this.recording = false;
+    }
+  },
+
+  async healthCheck() {
+    console.log('%c[Azure-STT] Health check started', 'color: #ff0; font-weight: bold');
+    this.status = 'Checking...';
+    const r = await $store.speechProviders.checkHealth(this.providerId);
+    this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message;
+    console.log('%c[Azure-STT] Health: ' + this.status, 'color: ' + (r.ok ? '#0f0' : '#f44'));
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:#0078d4;">cloud</span>
+      <span style="font-weight:600;">Azure Speech</span>
+      <span class="dp-badge dp-badge-info">cloud</span>
+    </div>
+    <span class="material-symbols-outlined" :style="'color:' + ($store.speechProviders.isHealthy(providerId) ? '#0f0' : '#888')" x-text="$store.speechProviders.isHealthy(providerId) ? 'check_circle' : 'radio_button_unchecked'"></span>
+  </div>
+
+  <div class="dp-card-body" style="padding:12px; display:flex; flex-direction:column; gap:10px;">
+    <div>
+      <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">AZURE_SPEECH_KEY</label>
+      <input type="password" class="dp-input" x-model="config.AZURE_SPEECH_KEY" placeholder="key..." style="width:100%;">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Region</label>
+        <input type="text" class="dp-input" x-model="config.AZURE_SPEECH_REGION" placeholder="eastus" style="width:100%;">
+      </div>
+      <div>
+        <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Language</label>
+        <input type="text" class="dp-input" x-model="config.language" placeholder="en-US" style="width:100%;">
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Output Format</label>
+        <select class="dp-input" x-model="config.output_format" style="width:100%;">
+          <option value="simple">simple</option>
+          <option value="detailed">detailed</option>
+        </select>
+      </div>
+      <div style="display:flex; align-items:flex-end; padding-bottom:4px;">
+        <label style="font-size:11px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+          <input type="checkbox" x-model="config.profanity_filter"> Profanity Filter
+        </label>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="record()" :disabled="recording">
+        <span class="material-symbols-outlined" x-text="recording ? 'hearing' : 'mic'"></span>
+        <span x-text="recording ? 'Recording...' : 'Record 3s'"></span>
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="healthCheck()">
+        <span class="material-symbols-outlined">monitor_heart</span> Health
+      </button>
+    </div>
+
+    <div x-show="transcript" style="background:rgba(0,120,212,0.08); border:1px solid var(--dp-border); border-radius:6px; padding:8px; font-size:12px; color:var(--dp-text-primary); min-height:32px; word-break:break-word;" x-text="transcript"></div>
+
+    <div style="font-size:11px; color:var(--dp-text-muted); display:flex; align-items:center; gap:6px;">
+      <span class="material-symbols-outlined" style="font-size:14px;">info</span>
+      <span x-text="status"></span>
+    </div>
+  </div>
+</div>

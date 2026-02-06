@@ -1,12 +1,8 @@
 import base64
 import warnings
-try:
-    import whisper # type: ignore
-except ImportError:
-    whisper = None
-
 import tempfile
 import asyncio
+import os
 from python.helpers import runtime, rfc, settings, files
 from python.helpers.print_style import PrintStyle
 from python.helpers.notification import NotificationManager, NotificationType, NotificationPriority
@@ -14,23 +10,33 @@ from python.helpers.notification import NotificationManager, NotificationType, N
 # Suppress FutureWarning from torch.load
 warnings.filterwarnings("ignore", category=FutureWarning)
 
+# Try faster-whisper first (CTranslate2, ~4x faster), fall back to standard whisper
+_use_faster_whisper = False
+try:
+    from faster_whisper import WhisperModel as FasterWhisperModel
+    _use_faster_whisper = True
+    PrintStyle.standard("faster-whisper available — using CTranslate2 engine (4x faster)")
+except ImportError:
+    FasterWhisperModel = None
+    try:
+        import whisper  # type: ignore
+    except ImportError:
+        whisper = None
+
 _model = None
 _model_name = ""
-is_updating_model = False  # Tracks whether the model is currently updating
+is_updating_model = False
 
-async def preload(model_name:str):
+
+async def preload(model_name: str):
     try:
-        # return await runtime.call_development_function(_preload, model_name)
         return await _preload(model_name)
     except Exception as e:
-        # if not runtime.is_development():
         raise e
-        
-async def _preload(model_name:str):
-    global _model, _model_name, is_updating_model
 
-    if whisper is None:
-        raise RuntimeError("Whisper library is not available (ImportError on torch/whisper). Please fix your installation.")
+
+async def _preload(model_name: str):
+    global _model, _model_name, is_updating_model
 
     while is_updating_model:
         await asyncio.sleep(0.1)
@@ -44,8 +50,39 @@ async def _preload(model_name:str):
                 "Loading Whisper model...",
                 display_time=99,
                 group="whisper-preload")
-            PrintStyle.standard(f"Loading Whisper model: {model_name}")
-            _model = whisper.load_model(name=model_name, download_root=files.get_abs_path("/tmp/models/whisper")) # type: ignore
+
+            if _use_faster_whisper:
+                # faster-whisper: CTranslate2 engine, CUDA + float16
+                device = "cuda"
+                compute = "float16"
+                try:
+                    import torch
+                    if not torch.cuda.is_available():
+                        device = "cpu"
+                        compute = "int8"
+                except ImportError:
+                    device = "cpu"
+                    compute = "int8"
+
+                PrintStyle.standard(f"Loading faster-whisper: {model_name} on {device} ({compute})")
+                _model = FasterWhisperModel(
+                    model_name,
+                    device=device,
+                    compute_type=compute,
+                    download_root=files.get_abs_path("/tmp/models/whisper"),
+                )
+            else:
+                if whisper is None:
+                    raise RuntimeError("No whisper library available. Install faster-whisper or openai-whisper.")
+                import torch
+                device = "cuda" if torch.cuda.is_available() else "cpu"
+                PrintStyle.standard(f"Loading standard whisper: {model_name} on {device}")
+                _model = whisper.load_model(
+                    name=model_name,
+                    device=device,
+                    download_root=files.get_abs_path("/tmp/models/whisper"),
+                )
+
             _model_name = model_name
             NotificationManager.send_notification(
                 NotificationType.INFO,
@@ -56,49 +93,62 @@ async def _preload(model_name:str):
     finally:
         is_updating_model = False
 
+
 async def is_downloading():
-    # return await runtime.call_development_function(_is_downloading)
     return _is_downloading()
+
 
 def _is_downloading():
     return is_updating_model
 
+
 async def is_downloaded():
     try:
-        # return await runtime.call_development_function(_is_downloaded)
         return _is_downloaded()
     except Exception as e:
-        # if not runtime.is_development():
         raise e
-        # Fallback to direct execution if RFC fails in development
-        # return _is_downloaded()
+
 
 def _is_downloaded():
     return _model is not None
 
-async def transcribe(model_name:str, audio_bytes_b64: str, audio_format: str = "webm"):
-    # return await runtime.call_development_function(_transcribe, model_name, audio_bytes_b64)
+
+async def transcribe(model_name: str, audio_bytes_b64: str, audio_format: str = "webm"):
     return await _transcribe(model_name, audio_bytes_b64, audio_format)
 
 
-async def _transcribe(model_name:str, audio_bytes_b64: str, audio_format: str = "webm"):
+async def _transcribe(model_name: str, audio_bytes_b64: str, audio_format: str = "webm"):
     await _preload(model_name)
-    
-    # Decode audio bytes if encoded as a base64 string
+
     audio_bytes = base64.b64decode(audio_bytes_b64)
 
-    # Create temp audio file with correct extension for ffmpeg
-    import os
     suffix = f".{audio_format}" if audio_format else ".webm"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as audio_file:
         audio_file.write(audio_bytes)
         temp_path = audio_file.name
     try:
-        # Transcribe the audio file (whisper uses ffmpeg internally)
-        result = _model.transcribe(temp_path, fp16=False) # type: ignore
-        return result
+        if _use_faster_whisper:
+            # faster-whisper: ~4x faster, returns generator
+            segments, info = _model.transcribe(
+                temp_path,
+                language="en",
+                beam_size=5,
+                vad_filter=True,  # skip silence segments
+            )
+            text_parts = [seg.text for seg in segments]
+            return {
+                "text": " ".join(text_parts).strip(),
+                "language": info.language,
+                "language_probability": info.language_probability,
+            }
+        else:
+            # Standard whisper fallback
+            import torch
+            use_fp16 = torch.cuda.is_available() and next(_model.parameters()).is_cuda
+            result = _model.transcribe(temp_path, fp16=use_fp16, language="en")
+            return result
     finally:
         try:
             os.remove(temp_path)
         except Exception:
-            pass # ignore errors during cleanup
+            pass

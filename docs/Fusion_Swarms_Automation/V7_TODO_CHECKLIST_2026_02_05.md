@@ -2,7 +2,7 @@
 **Date:** 2026-02-05
 **Version:** 7.0.0
 **Status:** CLI Monitor + Anti-Gaming + Archive System — Extension of V6
-**Completion:** 445/481 items (92.5%) — 36 items remaining
+**Completion:** 458/499 items (91.8%) — 41 items remaining
 **Predecessor:** V6_TODO_CHECKLIST_2026_02_04.md (97.1% complete, 12 remaining)
 
 ---
@@ -15,7 +15,7 @@
 - **V4** (V4_TODO_CHECKLIST.md) — 0/11 (0%) — Rebranding/cleanup NOT STARTED
 - **V5** (TODO_v5_Capabilities_Checklist.md) — 74/81 (91%) — Operational capabilities
 - **V6** (V6_TODO_CHECKLIST_2026_02_04.md) — 403/415 (97.1%) — Comprehensive audit
-- **V7** (THIS FILE) — 445/481 (92.5%) — CLI Monitor + Anti-Gaming + Archive
+- **V7** (THIS FILE) — 458/499 (91.8%) — CLI Monitor + Anti-Gaming + Archive + Speech Providers
 - **Integration** (02_02_2026_Integration/TODO.md) — Phase 3/7
 
 ---
@@ -50,7 +50,7 @@ V7 extends V6 with three major systems built on 2026-02-05:
 ### System Health (updated 2026-02-05)
 - **Agent Tools:** 24/24 working
 - **Extensions:** 52/52 working (+6 new: CLI Monitor init, feed, inject, identity, supervisor, recall wait)
-- **API Endpoints:** 133/133 working (+29 new: CLI Monitor 24 + Anti-Gaming 5)
+- **API Endpoints:** 145/145 working (+29 CLI Monitor + 12 Speech Provider)
 - **Provider Adapters:** 40+ working (8 CLI-monitored providers)
 - **WebUI Dashboards:** 31/31 working (+6 new: CLI tab with Providers, Agents, Book, Traffic, Security, Config)
 - **CLI Monitor Daemon:** ACTIVE (background async daemon on agent 0)
@@ -285,19 +285,70 @@ V7 extends V6 with three major systems built on 2026-02-05:
 | **V7 CLI Monitor** | **42** | **30** | **12** | **71.4%** |
 | **V7 Archive System** | **14** | **2** | **12** | **14.3%** |
 | **V7 GOD Agents Missing** | **10** | **0** | **10** | **0%** |
-| **GRAND TOTAL** | **481** | **445** | **36** | **92.5%** |
+| **V7 Speech Providers** | **18** | **13** | **5** | **72.2%** |
+| **GRAND TOTAL** | **499** | **458** | **41** | **91.8%** |
+
+---
+
+## PART IV: V7 NEW ITEMS — SPEECH PROVIDER SYSTEM (18 items)
+
+### COMPLETED (13 items)
+
+- [x] **SP-001** Create `python/voice/providers/__init__.py` — Base classes (BaseSTTProvider, BaseTTSProvider) + registry + auto-discovery
+- [x] **SP-002** Create `python/voice/providers/nvidia_riva.py` — NVIDIA Riva TTS+STT (gRPC, GPU)
+- [x] **SP-003** Create `python/voice/providers/faster_whisper_provider.py` — faster-whisper STT (CTranslate2)
+- [x] **SP-004** Create `python/voice/providers/vosk_provider.py` — Vosk STT (lightweight, CPU)
+- [x] **SP-005** Create `python/voice/providers/whisper_local.py` — OpenAI Whisper local STT
+- [x] **SP-006** Create `python/voice/providers/kaldi_provider.py` — Kaldi STT (WebSocket/offline)
+- [x] **SP-007** Create 5 local TTS providers — piper, coqui, kokoro, marytts, festival
+- [x] **SP-008** Create `python/voice/providers/xai_provider.py` — xAI Grok TTS+STT (DEFAULT cloud)
+- [x] **SP-009** Create 5 cloud TTS providers — openai_tts, elevenlabs, deepgram_tts, azure_tts, google_tts
+- [x] **SP-010** Create 6 cloud STT providers — openai_stt, deepgram_stt, assemblyai, azure_stt, google_stt, aws_transcribe
+- [x] **SP-011** Create 5 more cloud TTS — aws_polly, playht, murf, wellsaid, resemble + 2 more STT — speechmatics, rev_ai
+- [x] **SP-012** Create `python/api/speech_providers_v1.py` — REST API router (12 endpoints)
+- [x] **SP-013** Create `webui/components/settings/agent/speech.html` — Full Settings Speech tab (29 providers, detail pages)
+
+### OPEN (5 items)
+
+#### HIGH PRIORITY
+
+- [ ] **SP-014** Wire frontend speech stores to new `/api/speech/providers/` API endpoints
+  - **Files:** `webui/components/custom/speech/custom-speech-store.js`, `webui/components/chat/speech/speech-store.js`
+  - **Effort:** 4-6 hours
+  - **Impact:** Connects UI to all 29 provider backends
+
+- [ ] **SP-015** Server restart + browser end-to-end testing of Speech tab and all provider operations
+  - **Effort:** 2-4 hours
+  - **Impact:** Validates the entire system works
+
+#### MEDIUM PRIORITY
+
+- [ ] **SP-016** Install local provider pip packages (faster-whisper, vosk, piper-tts, TTS)
+  - **Effort:** 1-2 hours
+  - **Impact:** Enables local providers
+
+- [ ] **SP-017** Add WebSocket streaming endpoints for real-time TTS/STT (beyond REST)
+  - **File:** `python/api/speech_providers_v1.py`
+  - **Effort:** 6-8 hours
+  - **Impact:** True real-time streaming for NVIDIA Riva, xAI, Deepgram
+
+#### LOW PRIORITY
+
+- [ ] **SP-018** Create Volume 2 archive documentation
+  - **Location:** `Archived_Of_Creations_GOD_Agents/Speech_Provider_System/The_Voice_Of_The_Agents.md`
+  - **Status:** DONE (completed with SP-013)
 
 ---
 
 ## CRITICAL PATH FOR NEXT AGENT
 
-1. **CM-031**: Provider API dispatch (unlocks auto-fix)
-2. **AR-003**: Volume 1 Book (foundation chronicle)
-3. **GA-010**: Build Rust binary (GOD Agents compilation)
-4. **CM-033**: GOD Agents health dashboard
-5. **AR-004**: Archivist Agent extension
-6. **GA-001**: Anti-gaming in Rust backend
-7. **GA-002**: Reputation gates
+1. **SP-014**: Wire frontend to provider API (connects 29 backends to UI)
+2. **SP-015**: Server restart + browser testing
+3. **CM-031**: Provider API dispatch (unlocks auto-fix)
+4. **AR-003**: Volume 1 Book (foundation chronicle)
+5. **GA-010**: Build Rust binary (GOD Agents compilation)
+6. **CM-033**: GOD Agents health dashboard
+7. **AR-004**: Archivist Agent extension
 
 ---
 

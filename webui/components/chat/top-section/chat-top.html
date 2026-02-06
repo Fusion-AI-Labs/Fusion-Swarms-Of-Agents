@@ -32,32 +32,7 @@
                 <!-- Notification Toggle positioned next to time-date -->
                 <x-component path="notifications/notification-icons.html"></x-component>
 
-                <!-- Power Status Indicator (two-tier: models @ 1min, standby @ 5min) -->
-                <div class="standby-indicator" x-data
-                     x-show="$store.standby && $store.standby.idleSeconds > 30"
-                     x-transition:enter="transition ease-out duration-200"
-                     x-transition:enter-start="opacity-0 scale-95"
-                     x-transition:enter-end="opacity-100 scale-100"
-                     x-cloak>
-                    <!-- Model power-down indicator (shows when models about to sleep or already off) -->
-                    <button class="standby-btn"
-                            @click="$store.standby.forceStandby()"
-                            :title="$store.standby.modelsPoweredDown
-                              ? 'Models powered down — click to enter full standby'
-                              : 'Idle ' + $store.standby.idleDisplay + ' — Models sleep in ' + $store.standby.modelCountdownSeconds + 's'">
-                        <span class="material-symbols-outlined standby-icon"
-                              :class="{
-                                'standby-models-off': $store.standby.modelsPoweredDown,
-                                'standby-warning': !$store.standby.modelsPoweredDown && $store.standby.modelCountdownSeconds <= 15
-                              }"
-                              x-text="$store.standby.modelsPoweredDown ? 'power_settings_new' : 'bedtime'">
-                        </span>
-                        <span class="standby-countdown"
-                              x-text="$store.standby.modelsPoweredDown
-                                ? Math.floor($store.standby.countdownSeconds / 60) + ':' + String($store.standby.countdownSeconds % 60).padStart(2, '0')
-                                : $store.standby.modelCountdownSeconds + 's'"></span>
-                    </button>
-                </div>
+
 
                 <!-- Live Preview Toggle -->
                 <button class="right-sidebar-toggle"

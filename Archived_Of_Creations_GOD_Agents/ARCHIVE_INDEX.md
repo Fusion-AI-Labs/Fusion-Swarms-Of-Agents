@@ -13,7 +13,8 @@ Archived_Of_Creations_GOD_Agents/
 ├── ARCHIVE_INDEX.md                          ← THIS FILE
 ├── Orchestration_Of_The_Creation_Agents/
 │   └── The_Begining_Creation_Of_Agents.md    ← Volume 1 (Foundation Chronicle)
-└── (Future volumes and book folders)
+└── Speech_Provider_System/
+    └── The_Voice_Of_The_Agents.md            ← Volume 2 (Speech Provider System)
 ```
 
 ---
@@ -22,8 +23,9 @@ Archived_Of_Creations_GOD_Agents/
 
 | Volume | Title | Location | Date | Status |
 |--------|-------|----------|------|--------|
-| **1** | The Begining Creation Of Agents | `Orchestration_Of_The_Creation_Agents/The_Begining_Creation_Of_Agents.md` | 2026-02-05 | CURRENT |
-| 2 | *(Next significant system evolution)* | TBD | TBD | PENDING |
+| **1** | The Begining Creation Of Agents | `Orchestration_Of_The_Creation_Agents/The_Begining_Creation_Of_Agents.md` | 2026-02-05 | COMPLETE |
+| **2** | The Voice Of The Agents | `Speech_Provider_System/The_Voice_Of_The_Agents.md` | 2026-02-05 | CURRENT |
+| 3 | *(Next significant system evolution)* | TBD | TBD | PENDING |
 
 ---
 
@@ -45,7 +47,7 @@ These 9 books remain authoritative in their original locations:
 | 9 | Design And UX Specifications | `GOD_AGENTS_INCENTIVES/Books/Design_And_UX_Specifications_Book/` |
 
 ### Handoff Chain (in docs/Fusion_Swarms_Automation/Handoffs/)
-v1 → v2 → v3 → v4 → v5 → v6 → v7 → v8 → **v9** (current)
+v1 → v2 → v3 → v4 → v5 → v6 → v7 → v8 → v9 → v10 → **v11** (current)
 
 ### TODO Chain (in docs/Fusion_Swarms_Automation/)
 V1 → V2 → V3 → V4 → V5 → V6 → **V7** (current, 481 items, 92.5% complete)

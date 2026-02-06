@@ -1,6 +1,6 @@
 # Books Index
 
-**Updated:** 2026-02-04
+**Updated:** 2026-02-05
 
 This folder contains compiled books generated from the Fusion Swarms documentation corpus.
 
@@ -29,5 +29,6 @@ By decree of the Creator, the sole repository for all new books and records is:
 | Volume | Title | Location |
 |--------|-------|----------|
 | 1 | The Begining Creation Of Agents | `Archived_Of_Creations_GOD_Agents/Orchestration_Of_The_Creation_Agents/The_Begining_Creation_Of_Agents.md` |
+| 2 | The Voice Of The Agents | `Archived_Of_Creations_GOD_Agents/Speech_Provider_System/The_Voice_Of_The_Agents.md` |
 
 See: `Archived_Of_Creations_GOD_Agents/ARCHIVE_INDEX.md` for the master archive index.

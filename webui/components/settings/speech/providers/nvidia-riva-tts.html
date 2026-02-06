@@ -1,0 +1,114 @@
+<!-- NVIDIA Riva TTS Provider Card (Local/Cloud) -->
+<div x-data="{
+  providerId: 'nvidia-riva',
+  name: 'NVIDIA Riva',
+  voice: 'English-US.Female-1',
+  voices: [
+    { id: 'English-US.Female-1', label: 'US Female 1', gender: 'F' },
+    { id: 'English-US.Male-1', label: 'US Male 1', gender: 'M' },
+    { id: 'English-US.Female-Calm', label: 'US Female Calm', gender: 'F' },
+    { id: 'English-US.Male-Calm', label: 'US Male Calm', gender: 'M' }
+  ],
+  testText: 'Hello from NVIDIA Riva speech AI.',
+  rivaServer: 'localhost:50051',
+  languageCode: 'en-US',
+  sampleRate: 22050,
+  modelName: 'fastpitch_hifigan',
+  status: '',
+
+  doTest() {
+    console.log('%c[NVIDIA Riva] Test voice=%s server=%s model=%s', 'color:#76b900;font-weight:bold', this.voice, this.rivaServer, this.modelName);
+    this.status = 'Testing...';
+    $store.speechProviders.testTTS(this.providerId, this.testText, this.voice)
+      .then(() => { this.status = 'Playback OK'; console.log('%c[NVIDIA Riva] Succeeded', 'color:#0f0'); })
+      .catch(e => { this.status = 'Error: ' + e.message; console.error('[NVIDIA Riva] Failed:', e); });
+  },
+  doHealth() {
+    console.log('%c[NVIDIA Riva] Health check', 'color:#ff0;font-weight:bold');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => { this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message; });
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#76b900;">developer_board</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-success">local</span>
+      <span class="dp-badge dp-badge-info">cloud</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">TTS + STT</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- Riva Server -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">RIVA_SERVER (gRPC)</label>
+      <input type="text" class="dp-input" x-model="rivaServer" placeholder="localhost:50051" style="width:100%;"
+        @input="console.log('%c[NVIDIA Riva] Server updated','color:#76b900')">
+    </div>
+    <!-- Model -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Model</label>
+      <select class="dp-input" x-model="modelName" style="width:100%;"
+        @change="console.log('%c[NVIDIA Riva] Model: '+modelName,'color:#76b900')">
+        <option value="fastpitch_hifigan">FastPitch + HiFi-GAN</option>
+        <option value="radtts_hifigan">RadTTS + HiFi-GAN</option>
+      </select>
+    </div>
+    <!-- Voice -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Voice</label>
+      <select class="dp-input" x-model="voice" style="width:100%;"
+        @change="console.log('%c[NVIDIA Riva] Voice: '+voice,'color:#76b900')">
+        <template x-for="v in voices" :key="v.id">
+          <option :value="v.id" x-text="v.label + ' (' + v.gender + ')'"></option>
+        </template>
+      </select>
+    </div>
+    <!-- Language / Sample Rate -->
+    <div style="display:flex;gap:12px;">
+      <div style="flex:1;">
+        <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Language</label>
+        <select class="dp-input" x-model="languageCode" style="width:100%;"
+          @change="console.log('%c[NVIDIA Riva] Lang: '+languageCode,'color:#76b900')">
+          <option value="en-US">en-US</option>
+          <option value="es-US">es-US</option>
+          <option value="de-DE">de-DE</option>
+          <option value="zh-CN">zh-CN</option>
+        </select>
+      </div>
+      <div style="flex:1;">
+        <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Sample Rate</label>
+        <select class="dp-input" x-model.number="sampleRate" style="width:100%;">
+          <option value="22050">22050 Hz</option>
+          <option value="44100">44100 Hz</option>
+          <option value="16000">16000 Hz</option>
+        </select>
+      </div>
+    </div>
+    <!-- Test text -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Test Text</label>
+      <input type="text" class="dp-input" x-model="testText" style="width:100%;">
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="doTest()"
+        :disabled="$store.speechProviders.testPlaying === providerId">
+        <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span> Test
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;">
+    <span x-text="status || 'Not checked'"></span>
+    <span x-text="'Server: ' + rivaServer + ' | ' + modelName"></span>
+  </div>
+</div>

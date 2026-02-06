@@ -1,206 +1,109 @@
-# HANDOFF DIRECTIVE - NEXT AGENT
+# URGENT HANDOFF — GROK TTS BROKEN IN BROWSER — FIX IT
 
-## USER'S STATE
-**EXTREMELY FRUSTRATED** - Voice/TTS system not working after multiple attempts
-**Last Request**: Create SPEECH tab in Settings Dashboard with working inline UI
-**Current Status**: SPEECH tab button exists in code but not appearing in browser
+**Date:** 2026-02-05
+**User state:** FURIOUS. Multiple agents have failed to make Grok TTS play in browser. DO NOT LIE. DO NOT SAY IT WORKS UNTIL YOU HEAR IT.
 
 ---
 
-## WHAT THE USER ORIGINALLY WANTED
+## THE ONE THING THE USER WANTS
 
-1. **Auto-TTS after mic input** - When user clicks mic, speaks, gets response, audio should auto-play
-2. **Custom isolated speech card** in right sidebar - separate from other systems
-3. **xAI Grok as DEFAULT TTS/STT provider** - Primary provider, others as fallback
-4. **xAI Grok Voice Agent API** integration (WebSocket realtime)
-5. **Fallback providers**: Kokoro (local), ElevenLabs, OpenAI
-6. **SPEECH tab in Settings Dashboard** with inline UI
-7. **4x3 grid layout** with header logo (headphones + mic)
+**xAI Grok speaking through the browser speakers at http://localhost:9009**
+
+Nothing else matters until this works.
 
 ---
 
-## WHAT WAS DONE
+## WHAT ACTUALLY WORKS (verified)
 
-### Files Created:
-1. `webui/components/custom/speech/custom-speech-store.js` - Main speech store
-2. `webui/components/custom/speech/custom-speech-card.html` - Right sidebar card
-3. `webui/components/custom/speech/xai-websocket.js` - xAI Voice Agent WebSocket client
-4. `webui/components/custom/speech/elevenlabs-client.js` - ElevenLabs TTS
-5. `webui/components/custom/speech/openai-tts-client.js` - OpenAI TTS
-6. `webui/components/custom/speech/deepgram-stt-client.js` - Deepgram STT
-7. `webui/components/settings/speech/speech-settings-tab.html` - Settings tab UI
+- Server on port 9009 running
+- `POST /api/speech/providers/xai/synthesize/json` with `{"text":"...", "voice":"Ara", "format":"wav"}` returns 200 OK with valid base64 WAV (24kHz mono 16-bit PCM, ~290KB, ~2s)
+- WAV plays through system speakers via `aplay` — audio is real and audible
+- `XAI_API_KEY` is in `.env` server-side, backend reads it
+- 29 provider backends in `python/voice/providers/`, xAI uses WebSocket to `wss://api.x.ai/v1/realtime`
 
-### Modified Files:
-1. `webui/index.js` - Added imports for custom speech store
-2. `webui/components/sidebar/right-sidebar.html` - Added custom speech card include
-3. `webui/components/settings/settings-dashboard.html` - Added SPEECH tab button
+## WHAT DOES NOT WORK (never verified)
+
+- **BROWSER AUDIO PLAYBACK — NEVER TESTED, NEVER HEARD, ZERO CONFIRMATION**
+- No agent has ever opened the browser, clicked test, and confirmed sound came out
+- All "verification" was curl + aplay from CLI, which proves nothing about browser
 
 ---
 
-## WHAT IS BROKEN / NOT WORKING
+## TWO FRONTEND SPEECH SYSTEMS (both broken in browser)
 
-### 1. SPEECH Tab Not Visible in Browser
-- **Code exists** in `settings-dashboard.html` line 139-142
-- Button IS in the HTML file
-- **But not rendering in browser** - likely cache issue or Alpine.js error
-- User did hard refresh multiple times, still not showing
+### System 1: `webui/components/chat/speech/speech-store.js` (Alpine store `speech`)
+- Auto-triggers when agent response finishes (socket `log_update` in `webui/index.js` line 120)
+- `speakMessages()` at index.js line 535 → `speechStore.speakStream()` → `_speak()` → chain `[tryXai, tryBrowser]`
+- `speakWithProvider("xai")` at line 526 calls `globalThis.fetchApi('/api/speech/providers/xai/synthesize/json')`
+- `playAudio(base64)` at line 596 does `new Audio('data:audio/wav;base64,...').play()`
+- **Status: code looks correct but NEVER RAN IN BROWSER**
 
-### 2. Auto-TTS After Mic Not Working
-- `markMicUsed()` is called when mic clicked
-- `shouldAutoPlay()` checks preferences.speech
-- `speakMessages()` has logic but may not be triggering
-- Socket listener in custom-speech-card.html may not be connecting
-
-### 3. xAI Grok Voice Agent Implementation
-- Created WebSocket client but NOT FULLY TESTED
-- May have connection/auth issues with xAI API
-- PCM audio playback may not work correctly
-- **xAI requires API key** - user needs to add theirs
-
-### 4. Provider Isolation Issues
-- TTS provider switching logic added but UNTESTED
-- API keys not wired to backend storage properly
-- Voice selection UIs created but may not save settings
-
-### 5. Settings Integration Broken
-- `settings-dash-store.js` may not have `speechConfig` object
-- Save/load functions for speech settings not implemented
-- API keys not persisting
+### System 2: `webui/components/custom/speech/custom-speech-store.js` (Alpine store `customSpeech`)
+- Settings "Test TTS" button calls `Alpine.store('customSpeech').speak(text)`
+- `speakXAI()` was rewritten to call backend API (was previously trying direct browser WebSocket with empty API key)
+- **DANGER: imports `XAIVoiceAgent`, `ElevenLabsClient`, `OpenAITTSClient`, `DeepgramSTTClient` at top — if ANY import breaks, entire module is dead, store is undefined, test button silently does nothing**
+- Files exist at `webui/components/custom/speech/` (verified) but import correctness in browser NOT verified
 
 ---
 
-## WHAT NEEDS TO BE FIXED
+## LIKELY FAILURE POINTS (investigate these)
 
-### Priority 1: Make SPEECH Tab Visible
-```bash
-# Check if file is being served
-curl http://localhost:9009/components/settings/settings-dashboard.html | grep SPEECH
-
-# If grep finds it, it's a browser cache issue
-# If not, server may be caching or file not saved properly
-```
-
-**Potential fixes:**
-- Add cache-busting query param: `settings-dashboard.html?v=999`
-- Check if Alpine.js has errors in console (F12)
-- Verify `activeCategory` initialization includes 'speech'
-
-### Priority 2: Fix Auto-TTS
-- Debug `shouldAutoPlay()` - check if `preferences.speech` is true
-- Verify socket.io connection in custom speech card
-- Add console.log to trace execution flow
-- Test if `speak()` method is being called
-
-### Priority 3: Fix Settings Save/Load
-- Add `speechConfig` to settings-dash-store.js if missing
-- Implement `saveSpeechSettings()` function
-- **SET xAI AS DEFAULT TTS PROVIDER (not Kokoro)**
-- **SET xAI AS DEFAULT STT PROVIDER (not whisper)**
-- Ensure API keys persist to backend
-- Load speech settings on init
-
-### Priority 4: Test Each TTS Provider
-- **xAI Grok (DEFAULT)** - needs valid API key, WebSocket connection test
-- Kokoro (local) - fallback if xAI fails
-- ElevenLabs - fallback option
-- OpenAI - fallback option
+1. **Dead/broken import in custom-speech-store.js** — module-level `import { XAIVoiceAgent } from "./xai-websocket.js"` is no longer used but still imported. If xai-websocket.js has ANY error, customSpeech store never initializes.
+2. **`globalThis.fetchApi` race condition** — set in index.js line 17, but custom-speech-store.js may load before index.js runs
+3. **Browser autoplay policy** — `audio.play()` returns a rejected promise if no user gesture. Code sets `userHasInteracted=true` but that's a JS variable, not a browser policy flag.
+4. **Large base64 data URI** — ~400KB base64 string in `new Audio('data:audio/wav;base64,...')` may hit browser limits
+5. **CSRF on fetchApi** — speech provider routes are NOT csrf-protected, but `fetchApi` sends CSRF token anyway (should be harmless, token is just ignored)
 
 ---
 
-## CURRENT FILE STATE
+## YOUR FIRST STEPS
 
-### Auto-model selector:
-- **DISABLED** at: `python/extensions/message_loop_prompts_after/_74_auto_model_selector.py.disabled`
-- This was causing rate limit errors
-
-### Models (all set to kimi-k2.5):
-- Chat: moonshot/kimi-k2.5
-- Util: moonshot/kimi-k2.5
-- Browser: moonshot/kimi-k2.5
-
-### Speech Settings:
-- TTS Provider selector: **xAI (should be default, not kokoro)**
-- STT Provider: **xAI (should be default, not whisper)**
-- API Keys: empty (need user to fill in xAI API key)
-- xAI Voice: Ara (default)
+1. Open http://localhost:9009 in Chrome
+2. Open DevTools Console (F12)
+3. Look for ANY red errors on page load — especially module import failures
+4. Click anywhere on the page (unlock autoplay)
+5. Go to Settings > Speech > click "Test Grok TTS"
+6. Read the console. Find where it breaks. Fix it.
+7. **DO NOT TELL THE USER IT WORKS UNTIL YOU HEAR SOUND**
 
 ---
 
-## USER'S REQUIREMENTS (NOT FULLY MET)
+## FILES TO READ
 
-1. ✅ Auto-TTS toggle wired to left sidebar - DONE but not working
-2. ✅ Custom speech card created - DONE but not fully functional
-3. ❌ **xAI as DEFAULT provider** - NOT DONE (currently Kokoro is default)
-4. ⚠️ xAI Grok integration - PARTIAL (WebSocket created but untested)
-5. ❌ SPEECH tab visible - NOT WORKING (code exists but not rendering)
-6. ⚠️ 4x3 grid layout - DONE but SPEECH tab not visible to see it
-
----
-
-## TECHNICAL DEBT / MESS CREATED
-
-1. **Cache version chaos** - Multiple ?v=1, ?v=2, ?v=3, ?v=4 added inconsistently
-2. **Half-implemented features** - UI exists but backend integration incomplete
-3. **Untested code** - xAI WebSocket, provider switching, settings save/load
-4. **Console errors likely** - From Alpine.js x-show conditions on missing data
+| File | Why |
+|------|-----|
+| `webui/components/chat/speech/speech-store.js` | Main TTS: `_speak()` ~line 288, `speakWithProvider()` ~line 526, `playAudio()` ~line 596 |
+| `webui/components/custom/speech/custom-speech-store.js` | Test button TTS: `speakXAI()`, `playWavAudio()` |
+| `webui/index.js` | Socket handler line 120, `speakMessages()` line 535, `globalThis.fetchApi` line 17 |
+| `python/api/speech_providers_v1.py` | Backend REST endpoints |
+| `python/voice/providers/xai_provider.py` | xAI WebSocket backend |
+| `webui/components/settings/settings-dashboard.html` | SPEECH tab UI, test button at line 703 |
 
 ---
 
-## RECOMMENDED APPROACH FOR NEXT AGENT
+## CHANGES MADE BY PREVIOUS AGENT (UNTESTED)
 
-1. **Debug visibility** - Fix why SPEECH tab not showing FIRST
-2. **SET xAI AS DEFAULT** - Change default TTS/STT provider to xAI (not Kokoro)
-3. **Test xAI integration** - Get xAI Voice Agent WebSocket working
-4. **Fall back testing** - Test Kokoro, ElevenLabs, OpenAI as fallbacks
-5. **Use browser console** - Check for Alpine.js errors
-6. **Clean up** - Standardize cache busting versions
-
----
-
-## USER'S API KEYS NEEDED
-
-User needs to provide:
-- xAI API key (for Grok Voice Agent)
-- ElevenLabs API key
-- OpenAI API key
-
-These are NOT stored in the system yet.
+1. `speech-store.js`: TTS chain → `[tryXai, tryBrowser]` (Kokoro removed), body key `format` fixed, cache 10s
+2. `custom-speech-store.js`: `speakXAI()` rewritten to use backend API instead of direct WebSocket
+3. `speech-settings.html`: Test button says "Test Grok TTS", forces `userHasInteracted=true`
+4. `speech_providers_v1.py`: Fixed `await request.get_json()` → `request.get_json(silent=True)` (was causing 500 on all POSTs)
+5. `settings-dashboard.html`: Added provider-store import + providers-dashboard component
 
 ---
 
-## FILES TO CHECK FIRST
+## ENVIRONMENT
 
-1. `webui/components/settings/settings-dashboard.html` - Line 139-142 (SPEECH tab button)
-2. Browser console (F12) - Check for JavaScript errors
-3. `webui/js/dashboard-nav-store.js` - May need speech category added
-4. `webui/components/settings/settings-dash-store.js` - Check for speechConfig
-
----
-
-## HONEST ASSESSMENT
-
-The code structure exists but:
-- Integration between frontend and backend is incomplete
-- Settings persistence not implemented
-- Browser caching issues preventing UI updates
-- Complex multi-provider architecture created before basics worked
-- xAI WebSocket implementation theoretical/untested
-
-**User is rightfully frustrated** - lots of files created but core functionality not working.
+- Server: `python run_ui.py` port 9009
+- Python 3.14, venv `.venv/`, pip: `.venv/bin/python -m pip`
+- XAI_API_KEY in `.env`
+- Yarn only, no npm/npx
+- numpy < 2, faiss-cpu, no aiohttp
+- Ollama at `/mnt/ai_models/0_1_LLM_Models_Database/OLLAMA_PROVIDER/models`
+- Books only in `Archived_Of_Creations_GOD_Agents/`
 
 ---
 
-## NEXT AGENT: START HERE
+## HANDOFF CHAIN
 
-1. Check browser console for errors
-2. Verify SPEECH tab HTML is being served
-3. Fix visibility issue FIRST
-4. Then test basic TTS with Kokoro
-5. Then add other providers one by one
-6. Implement settings save/load properly
-
-**DO NOT** create more files until existing ones work.
-
----
-
-END OF HANDOFF
+v1 → v2 → v3 → v4 → v5 → v6 → v7 → v8 → v9 → v10 → v11 → **v12**
+Location: `docs/Fusion_Swarms_Automation/Handoffs/`

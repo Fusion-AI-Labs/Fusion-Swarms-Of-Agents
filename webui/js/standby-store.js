@@ -3,11 +3,11 @@
  *
  * Two-tier power management:
  *
- *   Tier 1 — MODEL POWER-DOWN (60 s idle):
+ *   Tier 1 — MODEL POWER-DOWN (900 s / 15 min idle):
  *     Unloads all running Ollama models to free GPU VRAM and RAM.
  *     The UI stays fully active.
  *
- *   Tier 2 — FULL STANDBY (300 s / 5 min idle):
+ *   Tier 2 — FULL STANDBY (1800 s / 30 min idle):
  *     1. Pauses ALL store refresh timers (commandCenter, providers, etc.)
  *     2. Disconnects the SocketIO WebSocket
  *     3. Stops the main poll loop (sets a global flag)
@@ -19,8 +19,8 @@
 
 import { createStore } from "/js/AlpineStore.js";
 
-const MODEL_POWERDOWN_TIMEOUT = 60_000;   // 1 minute — unload models
-const IDLE_TIMEOUT             = 300_000;  // 5 minutes — full standby
+const MODEL_POWERDOWN_TIMEOUT = 900_000;   // 15 minutes — unload models
+const IDLE_TIMEOUT             = 1_800_000;  // 30 minutes — full standby
 
 // ---------------------------------------------------------------------------
 // Track which stores we paused so we can resume only those
@@ -185,12 +185,12 @@ const model = {
       const elapsed = Date.now() - this._lastActivity;
       this.idleSeconds = Math.floor(elapsed / 1000);
 
-      // Tier 1: Power down models at 60s
+      // Tier 1: Power down models at 900s (15 min)
       if (!this.modelsPoweredDown && elapsed >= MODEL_POWERDOWN_TIMEOUT) {
         this._powerDownModels();
       }
 
-      // Tier 2: Full standby at 300s (5 min)
+      // Tier 2: Full standby at 1800s (30 min)
       if (!this.isStandby && elapsed >= IDLE_TIMEOUT) {
         this._enterStandby();
       }
@@ -393,16 +393,16 @@ const model = {
     return Math.floor(s / 60) + "m " + (s % 60) + "s";
   },
 
-  /** Countdown to full standby (5 min) */
+  /** Countdown to full standby (30 min) */
   get countdownSeconds() {
-    const remaining = Math.max(0, 300 - this.idleSeconds);
+    const remaining = Math.max(0, 1800 - this.idleSeconds);
     return remaining;
   },
 
-  /** Countdown to model power-down (1 min) */
+  /** Countdown to model power-down (15 min) */
   get modelCountdownSeconds() {
     if (this.modelsPoweredDown) return 0;
-    const remaining = Math.max(0, 60 - this.idleSeconds);
+    const remaining = Math.max(0, 900 - this.idleSeconds);
     return remaining;
   },
 

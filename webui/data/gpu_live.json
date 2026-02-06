@@ -1,1 +1,1 @@
-{"ok": true, "name": "NVIDIA GeForce RTX 4090 Laptop GPU", "temp_c": 54.0, "power_w": 11.24, "vram_used_mb": 642.0, "vram_total_mb": 16376.0, "vram_pct": 3.9, "gpu_util_pct": 0.0, "clock_gpu_mhz": 210, "clock_mem_mhz": 405, "ts": 1770337229.4898963}
+{"ok": true, "name": "NVIDIA GeForce RTX 4090 Laptop GPU", "temp_c": 56.0, "power_w": 23.76, "vram_used_mb": 952.0, "vram_total_mb": 16376.0, "vram_pct": 5.8, "gpu_util_pct": 36.0, "clock_gpu_mhz": 990, "clock_mem_mhz": 810, "ts": 1770366380.577566}

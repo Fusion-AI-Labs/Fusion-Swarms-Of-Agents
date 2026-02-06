@@ -1,0 +1,107 @@
+<!-- MaryTTS Provider Card (Local) -->
+<div x-data="{
+  providerId: 'marytts',
+  name: 'MaryTTS',
+  voice: 'cmu-slt-hsmm',
+  voices: [
+    { id: 'cmu-slt-hsmm', label: 'CMU SLT (F)' },
+    { id: 'cmu-bdl-hsmm', label: 'CMU BDL (M)' },
+    { id: 'cmu-rms-hsmm', label: 'CMU RMS (M)' },
+    { id: 'dfki-prudence-hsmm', label: 'DFKI Prudence (F)' },
+    { id: 'dfki-obadiah-hsmm', label: 'DFKI Obadiah (M)' },
+    { id: 'dfki-poppy-hsmm', label: 'DFKI Poppy (F)' }
+  ],
+  testText: 'Hello from MaryTTS local voice synthesis.',
+  serverUrl: 'http://localhost:59125',
+  locale: 'en_US',
+  audioFormat: 'WAVE',
+  status: '',
+
+  doTest() {
+    console.log('%c[MaryTTS] Test voice=%s server=%s locale=%s', 'color:#14b8a6;font-weight:bold', this.voice, this.serverUrl, this.locale);
+    this.status = 'Testing...';
+    $store.speechProviders.testTTS(this.providerId, this.testText, this.voice)
+      .then(() => { this.status = 'Playback OK'; console.log('%c[MaryTTS] Succeeded', 'color:#0f0'); })
+      .catch(e => { this.status = 'Error: ' + e.message; console.error('[MaryTTS] Failed:', e); });
+  },
+  doHealth() {
+    console.log('%c[MaryTTS] Health check', 'color:#ff0;font-weight:bold');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => { this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message; });
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#14b8a6;">dns</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-success">local</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">Java Server</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- Server URL -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Server URL</label>
+      <input type="text" class="dp-input" x-model="serverUrl" placeholder="http://localhost:59125" style="width:100%;"
+        @input="console.log('%c[MaryTTS] Server URL updated','color:#14b8a6')">
+    </div>
+    <!-- Voice -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Voice</label>
+      <select class="dp-input" x-model="voice" style="width:100%;"
+        @change="console.log('%c[MaryTTS] Voice: '+voice,'color:#14b8a6')">
+        <template x-for="v in voices" :key="v.id">
+          <option :value="v.id" x-text="v.label + ' - ' + v.id"></option>
+        </template>
+      </select>
+    </div>
+    <!-- Locale -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Locale</label>
+      <select class="dp-input" x-model="locale" style="width:100%;"
+        @change="console.log('%c[MaryTTS] Locale: '+locale,'color:#14b8a6')">
+        <option value="en_US">en_US</option>
+        <option value="en_GB">en_GB</option>
+        <option value="de">de</option>
+        <option value="fr">fr</option>
+        <option value="it">it</option>
+        <option value="tr">tr</option>
+      </select>
+    </div>
+    <!-- Audio Format -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Audio Format</label>
+      <select class="dp-input" x-model="audioFormat" style="width:100%;"
+        @change="console.log('%c[MaryTTS] Format: '+audioFormat,'color:#14b8a6')">
+        <option value="WAVE">WAVE</option>
+        <option value="AU">AU</option>
+        <option value="AIFF">AIFF</option>
+      </select>
+    </div>
+    <!-- Test text -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Test Text</label>
+      <input type="text" class="dp-input" x-model="testText" style="width:100%;">
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="doTest()"
+        :disabled="$store.speechProviders.testPlaying === providerId">
+        <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span> Test
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;">
+    <span x-text="status || 'Not checked'"></span>
+    <span x-text="'Server: ' + serverUrl.replace('http://', '') + ' | ' + voice"></span>
+  </div>
+</div>

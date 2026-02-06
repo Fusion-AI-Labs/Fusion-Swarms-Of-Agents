@@ -96,21 +96,19 @@
   100% { opacity: 1; }
 }
 
-/* Show action buttons on hover - simplified, no device detection needed */
+/* Always show action buttons on response messages */
+.msg-content .action-buttons,
+.message-text .action-buttons,
+.kvps-val .action-buttons,
+.message-body > .action-buttons {
+  display: flex;
+  opacity: 0.5;
+}
+
+/* Full opacity on hover */
 .msg-content:hover .action-buttons,
-/* .kvps-row:hover .action-buttons, */
 .message-text:hover .action-buttons,
 .kvps-val:hover .action-buttons,
 .message-body:hover > .action-buttons {
-  display: flex;
-  animation: fadeInAfterDelay 0.3s ease-in-out;
-  animation-delay: 0.3s;
-  animation-fill-mode: forwards;
-  opacity: 0;
-}
-
-/* Animation to fade in action buttons after delay */
-@keyframes fadeInAfterDelay {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+  opacity: 1;
 }

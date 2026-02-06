@@ -3,11 +3,11 @@ import * as api from "/js/api.js";
 import * as css from "/js/css.js";
 import { sleep } from "/js/sleep.js";
 import { store as attachmentsStore } from "/components/chat/attachments/attachmentsStore.js";
-import { store as speechStore } from "/components/chat/speech/speech-store.js?v=2";
-import { store as speechModelStore } from "/components/settings/speech/speech-model-store.js?v=2";
-import { store as customSpeech } from "/components/custom/speech/custom-speech-store.js?v=4";
+import { store as speechStore } from "/components/chat/speech/speech-store.js?v=6";
+import { store as speechModelStore } from "/components/settings/speech/speech-model-store.js";
+import { store as customSpeech } from "/components/custom/speech/custom-speech-store.js?v=6";
 import { store as notificationStore } from "/components/notifications/notification-store.js";
-import { store as preferencesStore } from "/components/sidebar/bottom/preferences/preferences-store.js";
+import { store as preferencesStore } from "/components/sidebar/bottom/preferences/preferences-store.js?v=7";
 import { store as inputStore } from "/components/chat/input/input-store.js";
 import { store as chatsStore } from "/components/sidebar/chats/chats-store.js";
 import { store as tasksStore } from "/components/sidebar/tasks/tasks-store.js";
@@ -15,6 +15,49 @@ import { store as chatTopStore } from "/components/chat/top-section/chat-top-sto
 import { store as _tooltipsStore } from "/components/tooltips/tooltip-store.js";
 
 globalThis.fetchApi = api.fetchApi; // TODO - backward compatibility for non-modular scripts, remove once refactored to alpine
+
+// ── GLOBAL GROK TTS — proven working, bypasses all stores ──
+// This is the ONLY TTS path that works. Used by speakMessages() and test buttons.
+globalThis.playGrokTTS = async function(text) {
+  if (!text || !text.trim()) return;
+  // Clean markdown/code blocks for speech
+  text = text.replace(/```[\s\S]*?```/g, 'See code attached.')
+             .replace(/`([^`]*)`/g, '$1')
+             .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
+             .replace(/[*_#]+/g, '')
+             .replace(/https?:\/\/[^\s]+/g, '')
+             .trim();
+  if (!text) return;
+  // Limit to first 500 chars for TTS
+  if (text.length > 500) text = text.substring(0, 500) + '...';
+  console.log('%c[GrokTTS] Speaking: "' + text.substring(0, 60) + '..."', 'color: #f80; font-weight: bold');
+  try {
+    const resp = await fetch('/api/speech/providers/xai/synthesize/json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice: 'Ara', format: 'wav' })
+    });
+    const data = await resp.json();
+    if (!data.success || !data.audio) {
+      console.error('[GrokTTS] No audio:', data.error);
+      return;
+    }
+    console.log('[GrokTTS] Got ' + data.size_bytes + 'B in ' + data.latency_ms + 'ms');
+    const bin = atob(data.audio);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    audio.onended = () => { URL.revokeObjectURL(url); console.log('[GrokTTS] Done'); };
+    audio.onerror = () => { URL.revokeObjectURL(url); console.error('[GrokTTS] Audio error'); };
+    await audio.play();
+    console.log('%c[GrokTTS] >>> PLAYING <<<', 'color: #0f0; font-weight: bold; font-size: 14px');
+  } catch (e) {
+    console.error('[GrokTTS] Error:', e);
+  }
+};
+// ── END GLOBAL GROK TTS ──
 
 // Declare variables for DOM elements, they will be assigned on DOMContentLoaded
 let leftPanel,
@@ -34,6 +77,10 @@ let context = null;
 globalThis.resetCounter = 0; // Used by stores and getChatBasedId
 let skipOneSpeech = false;
 let socket = null;
+
+// Track last response for auto-TTS when agent finishes
+let _lastResponseContent = "";
+let _wasProgressActive = false;
 
 // Sidebar toggle logic is now handled by sidebar-store.js
 
@@ -115,14 +162,27 @@ function initSocket() {
           } catch (_e) { /* store not loaded yet */ }
         }
 
-        // Only speak from socket when message is finished to avoid
-        // speaking incomplete chunks (speech latency issue)
-        const isFinished = log.type === "response" && log.kvps?.finished === true;
-        const isToolResult = log.type === "agent" && log.kvps?.headline && log.kvps?.tool_args;
-        if ((isFinished || isToolResult) && speechModelStore.tts_enabled) {
-          console.log('[TTS] Socket received finished message, calling speakMessages');
-          speakMessages([log]);
+        // Track response content as it streams in
+        if (log.type === "response" && log.content) {
+          _lastResponseContent = log.content;
         }
+        // Clear tracked response on new user message
+        if (log.type === "user") {
+          _lastResponseContent = "";
+        }
+
+        // Detect agent finishing: progress_active goes from true → false
+        const nowActive = !!data.progress_active;
+        if (_wasProgressActive && !nowActive && _lastResponseContent && globalThis.playGrokTTS) {
+          const speechOn = window.Alpine?.store("preferences")?.speech !== false;
+          console.log(`%c[TTS] Agent finished — speechToggle=${speechOn}, content=${_lastResponseContent.substring(0,60)}...`, 'color: #f80; font-weight: bold');
+          if (speechOn) {
+            const textToSpeak = _lastResponseContent;
+            _lastResponseContent = ""; // clear so we don't repeat
+            globalThis.playGrokTTS(textToSpeak);
+          }
+        }
+        _wasProgressActive = nowActive;
 
         updateProgress(data.progress, data.progress_active);
       }
@@ -154,26 +214,19 @@ export async function sendMessage() {
       let response;
       const messageId = generateGUID();
 
+      // Save message text before clearing (for restore on failure)
+      const savedMessage = message;
+
       // Clear input and attachments
       chatInputEl.value = "";
       attachmentsStore.clearAttachments();
       adjustTextareaHeight();
 
+      // Always render user message optimistically before API call
+      setMessage(messageId, "user", hasAttachments ? "Uploading attachments..." : "User message", message, false, {});
+
       // Include attachments in the user message
       if (hasAttachments) {
-        const heading =
-          attachmentsWithUrls.length > 0
-            ? "Uploading attachments..."
-            : "User message";
-
-        // Render user message with attachments
-        setMessage(messageId, "user", heading, message, false, {
-          // attachments: attachmentsWithUrls, // skip here, let the backend properly log them
-        });
-
-        // sleep one frame to render the message before upload starts - better UX
-        sleep(0);
-
         const formData = new FormData();
         formData.append("text", message);
         formData.append("context", context);
@@ -204,6 +257,13 @@ export async function sendMessage() {
       }
 
       // Handle response
+      if (!response.ok) {
+        // Restore message text so user can retry
+        chatInputEl.value = savedMessage;
+        adjustTextareaHeight();
+        const errText = await response.text().catch(() => `HTTP ${response.status}`);
+        throw new Error(`Server returned ${response.status}: ${errText.substring(0, 120)}`);
+      }
       const jsonResponse = await response.json();
       console.debug('[SEND] response:', jsonResponse);
       if (!jsonResponse) {
@@ -538,11 +598,12 @@ function speakMessages(logs) {
     return;
   }
   
-  // Only auto-play if mic was used (voice interaction) or manual TTS is enabled
-  const shouldAutoPlay = speechModelStore.shouldAutoPlay?.() || 
+  // Auto-play when speech preference is ON, or when mic was used
+  const speechPrefOn = window.Alpine?.store("preferences")?.speech === true;
+  const shouldAutoPlay = speechPrefOn || speechModelStore.shouldAutoPlay?.() ||
                          (speechModelStore.tts_enabled && speechModelStore.mic_was_used);
-  
-  console.log(`[TTS] speakMessages called, shouldAutoPlay: ${shouldAutoPlay}, micWasUsed: ${speechModelStore.mic_was_used}, tts_enabled: ${speechModelStore.tts_enabled}`);
+
+  console.log(`[TTS] speakMessages called, shouldAutoPlay: ${shouldAutoPlay}, speechPref: ${speechPrefOn}, micWasUsed: ${speechModelStore.mic_was_used}, tts_enabled: ${speechModelStore.tts_enabled}`);
   
   // log.no, log.type, log.heading, log.content
   for (let i = logs.length - 1; i >= 0; i--) {
@@ -557,17 +618,10 @@ function speakMessages(logs) {
         return;
       }
       
-      console.log("[TTS] Auto-playing response...");
-      
-      // Always set userHasInteracted to allow audio playback
-      speechStore.userHasInteracted = true;
-      
-      // Play TTS
-      speechStore.speakStream(
-        getChatBasedId(log.no),
-        log.content,
-        true
-      );
+      console.log("[TTS] Auto-playing response via global GrokTTS...");
+
+      // Use GLOBAL playGrokTTS — proven working, bypasses all stores
+      globalThis.playGrokTTS(log.content);
       
       // Clear mic flag after playing
       if (speechModelStore.mic_was_used) {
@@ -585,7 +639,7 @@ function speakMessages(logs) {
       log.kvps.tool_name != "response"
     ) {
       // lastSpokenNo = log.no;
-      speechStore.speakStream(getChatBasedId(log.no), log.kvps.headline, true);
+      globalThis.playGrokTTS(log.kvps.headline);
       return;
     }
   }

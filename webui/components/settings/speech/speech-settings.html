@@ -2,6 +2,7 @@
 <head>
   <script type="module">
     import { store } from "/components/settings/speech/speech-model-store.js";
+    import { store as providerStore } from "/components/settings/speech/providers/provider-store.js";
   </script>
 </head>
 <body>
@@ -99,12 +100,44 @@
 
             <!-- Test Section -->
             <div class="settings-section">
-              <h3>Test</h3>
-              <button class="test-btn" @click="Alpine.store('speech').speak('This is a test of the text to speech system')">
+              <h3>Test Grok Voice</h3>
+              <button class="test-btn" id="grok-test-btn">
                 <span class="material-symbols-outlined">volume_up</span>
-                Test TTS
+                Test Grok TTS
               </button>
+              <small class="setting-help" id="grok-test-status" style="margin-top:8px;">Click to hear xAI Grok speak through your browser</small>
             </div>
+            <script>
+              // Direct audio test — bypasses all Alpine stores, proven working
+              document.addEventListener('click', function _grokTest(e) {
+                const btn = e.target.closest('#grok-test-btn');
+                if (!btn) return;
+                e.preventDefault();
+                const status = document.getElementById('grok-test-status');
+                status.textContent = 'Fetching audio from Grok...';
+                btn.disabled = true;
+                fetch('/api/speech/providers/xai/synthesize/json', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ text: 'Hello! I am Grok, your AI voice assistant. The speech system is working.', voice: 'Ara', format: 'wav' })
+                })
+                .then(r => r.json())
+                .then(data => {
+                  if (!data.success || !data.audio) throw new Error(data.error || 'No audio');
+                  status.textContent = `Got ${data.size_bytes} bytes in ${data.latency_ms}ms — playing...`;
+                  const bin = atob(data.audio);
+                  const bytes = new Uint8Array(bin.length);
+                  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                  const blob = new Blob([bytes], { type: 'audio/wav' });
+                  const url = URL.createObjectURL(blob);
+                  const audio = new Audio(url);
+                  audio.onended = () => { URL.revokeObjectURL(url); status.textContent = 'Done! Grok TTS is working.'; btn.disabled = false; };
+                  audio.onerror = () => { URL.revokeObjectURL(url); status.textContent = 'Audio element error'; btn.disabled = false; };
+                  audio.play().catch(err => { status.textContent = 'Play blocked: ' + err.message; btn.disabled = false; });
+                })
+                .catch(err => { status.textContent = 'Error: ' + err.message; btn.disabled = false; });
+              });
+            </script>
 
           </div>
         </template>

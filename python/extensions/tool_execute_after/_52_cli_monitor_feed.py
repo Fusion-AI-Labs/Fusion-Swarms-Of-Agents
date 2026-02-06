@@ -11,6 +11,10 @@ class CLIMonitorFeed(Extension):
     async def execute(self, **kwargs):
         daemon = self.agent.get_data("_cli_monitor_daemon")
         if not daemon or not daemon.running:
+            # Fallback to singleton
+            from python.cli_monitor.daemon import CLIMonitorDaemon
+            daemon = CLIMonitorDaemon.get_instance()
+        if not daemon or not daemon.running:
             return
 
         tool_name = kwargs.get("tool_name", "")

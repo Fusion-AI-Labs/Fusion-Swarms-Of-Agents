@@ -20,10 +20,36 @@ from python.cli_monitor.anti_gaming import AntiGamingDetector
 if TYPE_CHECKING:
     from agent import Agent
 
+# Module-level singleton — survives agent replacement during deserialization
+_instance: "CLIMonitorDaemon | None" = None
+
 
 class CLIMonitorDaemon:
+
+    @classmethod
+    def get_instance(cls) -> "CLIMonitorDaemon | None":
+        return _instance
+
+    @classmethod
+    def start_instance(cls, agent: "Agent") -> "CLIMonitorDaemon":
+        """Create (or reuse) the singleton daemon and start it in a persistent loop."""
+        global _instance
+        if _instance and _instance.running:
+            _instance.agent = agent  # update agent reference
+            return _instance
+
+        from python.helpers.defer import DeferredTask
+
+        daemon = cls(agent)
+        _instance = daemon
+        # Start in a dedicated persistent EventLoopThread
+        task = DeferredTask(thread_name="CLIMonitor").start_task(daemon.start)
+        daemon._deferred_task = task
+        return daemon
+
     def __init__(self, agent: "Agent"):
         self.agent = agent
+        self._deferred_task = None
         self.ranker = ProviderRanker()
         self.traffic = TrafficMonitor()
         self.errors = ErrorDetector()

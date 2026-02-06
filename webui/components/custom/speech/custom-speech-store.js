@@ -5,10 +5,7 @@
 // Multiple TTS providers - each isolated
 
 import { createStore } from "/js/AlpineStore.js";
-import { XAIVoiceAgent } from "./xai-websocket.js";
-import { ElevenLabsClient } from "./elevenlabs-client.js";
-import { OpenAITTSClient } from "./openai-tts-client.js";
-import { DeepgramSTTClient } from "./deepgram-stt-client.js";
+// Client imports removed — TTS now goes through backend API at /api/speech/providers/
 
 // Isolated speech configuration
 const customSpeechStore = {
@@ -19,8 +16,8 @@ const customSpeechStore = {
   // TTS Provider Selection
   tts_enabled: true,
   tts_auto_play: true,  // This is synced with $store.preferences.speech
-  tts_provider: "kokoro", // "kokoro", "xai", "elevenlabs", "openai"
-  tts_kokoro: true,
+  tts_provider: "xai", // "xai", "kokoro", "elevenlabs", "openai"
+  tts_kokoro: false,
   
   // API Keys for each provider (isolated)
   xai_api_key: "",
@@ -55,8 +52,15 @@ const customSpeechStore = {
   // xAI WebSocket client
   xaiVoiceAgent: null,
   
+  // Initialization guard
+  _initialized: false,
+
   // Initialize
   init() {
+    if (this._initialized) {
+      return;
+    }
+    this._initialized = true;
     console.log("[CustomSpeech] Initializing isolated speech store...");
     this.loadSettings();
     this.preloadTTS();
@@ -297,8 +301,6 @@ const customSpeechStore = {
       }
     } catch (e) {
       console.error("[CustomSpeech] TTS error:", e);
-      // Fallback to Kokoro on error
-      await this.speakKokoro(text);
     }
   },
   
@@ -322,94 +324,57 @@ const customSpeechStore = {
     }
   },
   
-  // Speak using xAI Grok Voice Agent API
+  // Speak using xAI Grok via backend API
   async speakXAI(text) {
-    const apiKey = this.xai_api_key || "";
-    if (!apiKey) {
-      console.warn("[CustomSpeech] No xAI API key, falling back to Kokoro");
-      await this.speakKokoro(text);
-      return;
-    }
-    
     try {
-      console.log("[CustomSpeech] Connecting to xAI Voice Agent...");
-      
-      // Stop any current audio
+      console.log("[CustomSpeech] >>> GROK TTS via backend API <<<");
       this.stopAudio();
-      
-      // Create xAI voice agent if not exists
-      if (!this.xaiVoiceAgent) {
-        this.xaiVoiceAgent = new XAIVoiceAgent(
-          apiKey,
-          // onAudioDelta - play audio chunks
-          (audioDelta, responseId) => {
-            this.playXAIAudio(audioDelta);
-          },
-          // onTranscript - log transcript
-          (transcript, isDone) => {
-            if (transcript) console.log("[xAI] TTS:", transcript);
-          },
-          // onError
-          (error) => {
-            console.error("[xAI] Voice Agent error:", error);
-            this.is_playing = false;
-          }
-        );
+
+      const fn = globalThis.fetchApi || globalThis.fetch || fetch;
+      const resp = await fn('/api/speech/providers/xai/synthesize/json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice: this.xai_voice || "Ara", format: "wav" })
+      });
+
+      const data = await resp.json();
+      console.log(`[CustomSpeech] Grok response: ${data.success} ${data.size_bytes || '?'} bytes ${data.latency_ms || '?'} ms`);
+
+      if (data.success && data.audio) {
+        this.is_playing = true;
+        await this.playWavAudio(data.audio);
+        console.log("[CustomSpeech] >>> AUDIO PLAYING <<<");
+      } else {
+        throw new Error(data.error || "No audio returned");
       }
-      
-      // Connect if not connected
-      if (!this.xaiVoiceAgent.connected) {
-        await this.xaiVoiceAgent.connect("Ara"); // Voice: Ara, Rex, Sal, Eve, Leo
-      }
-      
-      // Send text for TTS
-      console.log("[CustomSpeech] Sending text to xAI:", text.substring(0, 50));
-      this.is_playing = true;
-      this.xaiVoiceAgent.sendText(text);
-      
     } catch (e) {
-      console.error("[CustomSpeech] xAI error:", e);
+      console.error("[CustomSpeech] Grok TTS error:", e);
       this.is_playing = false;
-      // Fallback to Kokoro
       await this.speakKokoro(text);
     }
   },
-  
-  // Play xAI audio (base64 PCM)
-  playXAIAudio(base64Audio) {
-    try {
-      // Convert base64 PCM to AudioBuffer and play
-      const audioData = atob(base64Audio);
-      const arrayBuffer = new ArrayBuffer(audioData.length);
-      const view = new Uint8Array(arrayBuffer);
-      for (let i = 0; i < audioData.length; i++) {
-        view[i] = audioData.charCodeAt(i);
+
+  // Play WAV audio from base64 using Blob URL (reliable for large audio)
+  playWavAudio(base64Audio) {
+    return new Promise((resolve, reject) => {
+      try {
+        const binaryString = atob(base64Audio);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+
+        this.audio = new Audio(url);
+        this.audio.onended = () => { this.is_playing = false; URL.revokeObjectURL(url); resolve(); };
+        this.audio.onerror = (e) => { this.is_playing = false; URL.revokeObjectURL(url); reject(e); };
+        this.audio.play().catch(reject);
+      } catch (e) {
+        this.is_playing = false;
+        reject(e);
       }
-      
-      // Convert to int16 PCM
-      const pcmData = new Int16Array(arrayBuffer);
-      
-      // Create audio context
-      const audioContext = new (window.AudioContext || window.webkitAudioContext)({
-        sampleRate: 24000
-      });
-      
-      const audioBuffer = audioContext.createBuffer(1, pcmData.length, 24000);
-      const channelData = audioBuffer.getChannelData(0);
-      
-      // Convert int16 to float32
-      for (let i = 0; i < pcmData.length; i++) {
-        channelData[i] = pcmData[i] / 32768.0;
-      }
-      
-      const source = audioContext.createBufferSource();
-      source.buffer = audioBuffer;
-      source.connect(audioContext.destination);
-      source.start();
-      
-    } catch (e) {
-      console.error("[CustomSpeech] xAI audio play error:", e);
-    }
+    });
   },
   
   // Speak using ElevenLabs TTS - ISOLATED

@@ -17,7 +17,7 @@ class RecallWait(Extension):
             # On iteration 0, wait up to 5s so the first response has knowledge
             if loop_data.iteration == 0:
                 try:
-                    await asyncio.wait_for(asyncio.shield(task), timeout=5.0)
+                    await asyncio.wait_for(asyncio.shield(task), timeout=2.0)
                 except asyncio.TimeoutError:
                     pass  # Still not ready — fall through to delay message
 

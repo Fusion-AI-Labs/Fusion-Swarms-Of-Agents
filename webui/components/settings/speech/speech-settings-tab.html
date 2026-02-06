@@ -28,13 +28,28 @@
   async testTTS() {
     this.testPlaying = true;
     try {
-      const provider = $store.settingsDashStore?.speechConfig?.ttsProvider || 'kokoro';
-      const customSpeech = Alpine.store('customSpeech');
-      if (customSpeech) {
-        await customSpeech.speak(this.testText);
+      const resp = await fetch('/api/speech/providers/xai/synthesize/json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: this.testText, voice: 'Ara', format: 'wav' })
+      });
+      const data = await resp.json();
+      if (data.success && data.audio) {
+        const bin = atob(data.audio);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.onended = () => { URL.revokeObjectURL(url); this.testPlaying = false; };
+        await audio.play();
+      } else {
+        console.error('[TTS Test] No audio:', data.error);
+        this.testPlaying = false;
       }
-    } finally {
-      setTimeout(() => this.testPlaying = false, 2000);
+    } catch (e) {
+      console.error('[TTS Test] Error:', e);
+      this.testPlaying = false;
     }
   }
 }" class="speech-settings-container">

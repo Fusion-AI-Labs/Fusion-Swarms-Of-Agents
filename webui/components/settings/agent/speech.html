@@ -1,98 +1,1143 @@
 <html>
-  <head>
-    <title>Speech</title>
-  </head>
+<head><title>Speech</title></head>
+<body>
+<div x-data="{
+  view: 'main',
+  ttsOpen: false,
+  sttOpen: false,
 
-  <body>
-    <div x-data>
-      <template x-if="$store.settingsStore.settings">
-        <div>
-          <div class="section-title">Speech</div>
-          <div class="section-description">
-            Voice transcription and speech synthesis settings.
+  /* ── Provider Registry ── */
+  allProviders: [
+    /* === LOCAL PROVIDERS === */
+    {id:'nvidia_riva', name:'NVIDIA Riva', tts:true, stt:true, type:'local', icon:'developer_board', def:false,
+     desc:'Fastest true realtime GPU stack (ASR+TTS)', gpu:true, cpu:false,
+     longDesc:'NVIDIA Riva is a GPU-accelerated SDK for building real-time speech AI apps. It delivers the lowest latency streaming ASR and TTS via container-based microservices on your GPU.',
+     features:['Streaming ASR with partial results','GPU-accelerated TTS','Built-in VAD','Bidirectional streaming gRPC','NLP pipeline integration','Container-based deployment','16kHz/24kHz PCM support'],
+     ttsModels:[{id:'fastpitch-hifigan',n:'FastPitch + HiFi-GAN',d:'Natural quality, fast synthesis'},{id:'radtts',n:'RadTTS',d:'Expressive, style transfer'}],
+     sttModels:[{id:'conformer-ctc-large',n:'Conformer-CTC Large',d:'Best accuracy, streaming'},{id:'citrinet-1024',n:'Citrinet-1024',d:'Fast, good accuracy'},{id:'jasper-10x5',n:'Jasper 10x5',d:'Legacy, lighter weight'}],
+     voices:[{id:'English-US-Female-1',n:'US Female 1',g:'F'},{id:'English-US-Male-1',n:'US Male 1',g:'M'}],
+     ttsModelKey:'sp_riva_tts_model', sttModelKey:'sp_riva_stt_model', voiceKey:'sp_riva_voice',
+     fields:[
+       {key:'sp_riva_server',label:'Riva Server URL',desc:'gRPC endpoint for Riva services',type:'text',placeholder:'localhost:50051',def:'localhost:50051'},
+       {key:'sp_riva_ssl',label:'Use SSL',desc:'Enable SSL/TLS for gRPC connection',type:'toggle',def:false},
+       {key:'sp_riva_lang',label:'Language Code',desc:'ASR/TTS language',type:'text',placeholder:'en-US',def:'en-US'}
+     ]},
+
+    {id:'faster_whisper', name:'faster-whisper', tts:false, stt:true, type:'local', icon:'speed', def:false,
+     desc:'4x faster Whisper, CTranslate2 optimized', gpu:true, cpu:true,
+     longDesc:'faster-whisper is a reimplementation of OpenAI Whisper using CTranslate2, providing up to 4x faster transcription with lower memory usage. Supports INT8/FP16 quantization on GPU.',
+     features:['4x faster than original Whisper','CTranslate2 engine','INT8/FP16 quantization','VAD filter (Silero)','Word-level timestamps','Batch processing','Streaming support','Low VRAM usage'],
+     ttsModels:[], sttModels:[
+       {id:'tiny',n:'Tiny (39M)',d:'Fastest, least accurate'},{id:'tiny.en',n:'Tiny.en',d:'English-only tiny'},
+       {id:'base',n:'Base (74M)',d:'Fast, basic accuracy'},{id:'base.en',n:'Base.en',d:'English-only base'},
+       {id:'small',n:'Small (244M)',d:'Good balance'},{id:'small.en',n:'Small.en',d:'English-only small'},
+       {id:'medium',n:'Medium (769M)',d:'High accuracy'},{id:'medium.en',n:'Medium.en',d:'English-only medium'},
+       {id:'large-v2',n:'Large-v2 (1.5B)',d:'Very high accuracy'},{id:'large-v3',n:'Large-v3 (1.5B)',d:'Best accuracy'},
+       {id:'distil-large-v2',n:'Distil Large-v2',d:'Distilled, faster'},{id:'distil-large-v3',n:'Distil Large-v3',d:'Distilled v3, fast+accurate'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_fw_model', voiceKey:'',
+     fields:[
+       {key:'sp_fw_compute',label:'Compute Type',desc:'Quantization precision (FP16 fastest on GPU)',type:'select',def:'float16',
+        options:[{v:'float16',l:'float16 (GPU fast)'},{v:'int8_float16',l:'int8_float16 (GPU balanced)'},{v:'int8',l:'int8 (CPU fast)'},{v:'float32',l:'float32 (CPU precise)'}]},
+       {key:'sp_fw_device',label:'Device',desc:'Inference device',type:'select',def:'cuda',
+        options:[{v:'cuda',l:'CUDA (GPU)'},{v:'cpu',l:'CPU'},{v:'auto',l:'Auto-detect'}]},
+       {key:'sp_fw_beam',label:'Beam Size',desc:'Beam search width (1=greedy, 5=accurate)',type:'number',def:5,min:1,max:10,step:1},
+       {key:'sp_fw_vad',label:'VAD Filter',desc:'Silero VAD to filter non-speech',type:'toggle',def:true},
+       {key:'sp_fw_word_ts',label:'Word Timestamps',desc:'Enable word-level timestamps',type:'toggle',def:false},
+       {key:'sp_fw_lang',label:'Language',desc:'Language code (blank=auto-detect)',type:'text',placeholder:'en',def:''}
+     ]},
+
+    {id:'vosk', name:'Vosk', tts:false, stt:true, type:'local', icon:'offline_bolt', def:false,
+     desc:'Lightweight offline STT, minimal resources', gpu:false, cpu:true,
+     longDesc:'Vosk is a lightweight offline speech recognition toolkit supporting 20+ languages. Runs on CPU with very small footprint, ideal for embedded and resource-constrained environments.',
+     features:['Fully offline','20+ languages','Lightweight (50MB models)','Speaker identification','Keyword spotting','Streaming recognition','Android/iOS/RPi support','WebSocket server mode'],
+     ttsModels:[], sttModels:[
+       {id:'vosk-model-small-en-us-0.15',n:'Small EN-US (40MB)',d:'Fast, basic accuracy'},
+       {id:'vosk-model-en-us-0.22',n:'EN-US 0.22 (1.8GB)',d:'High accuracy'},
+       {id:'vosk-model-en-us-0.42-gigaspeech',n:'GigaSpeech (2.3GB)',d:'Best accuracy'},
+       {id:'vosk-model-en-in-0.5',n:'EN-IN 0.5',d:'Indian English'},
+       {id:'vosk-model-small-cn-0.22',n:'Small CN (200MB)',d:'Chinese'},
+       {id:'vosk-model-de-0.21',n:'DE 0.21',d:'German'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_vosk_model', voiceKey:'',
+     fields:[
+       {key:'sp_vosk_path',label:'Model Path',desc:'Path to downloaded Vosk model directory',type:'text',placeholder:'/path/to/vosk-model',def:''},
+       {key:'sp_vosk_rate',label:'Sample Rate',desc:'Audio sample rate',type:'select',def:'16000',
+        options:[{v:'8000',l:'8000 Hz (telephone)'},{v:'16000',l:'16000 Hz (standard)'},{v:'44100',l:'44100 Hz (high quality)'}]},
+       {key:'sp_vosk_spk',label:'Speaker ID',desc:'Enable speaker identification',type:'toggle',def:false}
+     ]},
+
+    {id:'whisper', name:'OpenAI Whisper (Local)', tts:false, stt:true, type:'local', icon:'settings_voice', def:false,
+     desc:'Original Whisper, multilingual, GPU/CPU', gpu:true, cpu:true,
+     longDesc:'OpenAI Whisper is a general-purpose speech recognition model trained on 680k hours of multilingual data. Supports transcription in 99 languages and translation to English.',
+     features:['99 languages','Translation to English','Word-level timestamps','GPU/CPU inference','Multiple model sizes','Robust to noise','No fine-tuning needed','Open source (MIT)'],
+     ttsModels:[], sttModels:[
+       {id:'tiny',n:'Tiny (39M / ~1GB VRAM)',d:'~32x realtime on GPU'},{id:'base',n:'Base (74M / ~1GB)',d:'~16x realtime'},
+       {id:'small',n:'Small (244M / ~2GB)',d:'~6x realtime'},{id:'medium',n:'Medium (769M / ~5GB)',d:'~2x realtime'},
+       {id:'large',n:'Large (1.5B / ~10GB)',d:'Best quality, ~1x realtime'},
+       {id:'large-v2',n:'Large-v2',d:'Improved large'},{id:'large-v3',n:'Large-v3',d:'Latest, best accuracy'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'stt_model_size', voiceKey:'',
+     fields:[
+       {key:'stt_language',label:'Language',desc:'Language code (blank=auto-detect)',type:'text',placeholder:'en',def:''},
+       {key:'sp_whisper_task',label:'Task',desc:'Transcribe or translate to English',type:'select',def:'transcribe',
+        options:[{v:'transcribe',l:'Transcribe'},{v:'translate',l:'Translate to English'}]},
+       {key:'sp_whisper_fp16',label:'FP16 Inference',desc:'Use half-precision (faster on GPU)',type:'toggle',def:true},
+       {key:'sp_whisper_device',label:'Device',desc:'Inference device',type:'select',def:'cuda',
+        options:[{v:'cuda',l:'CUDA (GPU)'},{v:'cpu',l:'CPU'}]}
+     ]},
+
+    {id:'kaldi', name:'Kaldi', tts:false, stt:true, type:'local', icon:'school', def:false,
+     desc:'Academic-grade ASR, highly customizable', gpu:true, cpu:true,
+     longDesc:'Kaldi is a powerful open-source speech recognition toolkit used extensively in research. Offers maximum flexibility for custom ASR pipelines, language models, and speaker adaptation.',
+     features:['Chain TDNN models','nnet3 DNN framework','GMM-HMM support','Custom language models','Speaker adaptation (i-vectors)','Lattice generation','WFST-based decoding','Extensive recipes'],
+     ttsModels:[], sttModels:[
+       {id:'chain-tdnn',n:'Chain TDNN',d:'Best accuracy, modern architecture'},
+       {id:'nnet3',n:'nnet3 DNN',d:'Neural network, flexible'},
+       {id:'gmm-hmm',n:'GMM-HMM',d:'Classic, lightweight'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_kaldi_model', voiceKey:'',
+     fields:[
+       {key:'sp_kaldi_dir',label:'Model Directory',desc:'Path to Kaldi model/recipe',type:'text',placeholder:'/path/to/kaldi/model',def:''},
+       {key:'sp_kaldi_beam',label:'Beam Width',desc:'Decoding beam size',type:'number',def:13,min:1,max:30,step:1},
+       {key:'sp_kaldi_lattice_beam',label:'Lattice Beam',desc:'Lattice generation beam',type:'number',def:6,min:1,max:20,step:1}
+     ]},
+
+    {id:'piper', name:'Piper TTS', tts:true, stt:false, type:'local', icon:'record_voice_over', def:false,
+     desc:'Fast local TTS, 100+ ONNX voices', gpu:false, cpu:true,
+     longDesc:'Piper is a fast local neural TTS system using ONNX models. Supports 100+ voices across 30+ languages with very fast CPU inference. Perfect for offline and embedded use.',
+     features:['100+ pre-trained voices','30+ languages','ONNX runtime (fast CPU)','Adjustable speed/pitch','SSML partial support','Low latency','Sentence silence control','Single-file voice models'],
+     ttsModels:[{id:'medium',n:'Medium Quality',d:'Good balance speed/quality'},{id:'high',n:'High Quality',d:'Best quality, slower'},{id:'low',n:'Low Quality',d:'Fastest, lower quality'}],
+     sttModels:[],
+     voices:[
+       {id:'en_US-amy-medium',n:'Amy (US)',g:'F'},{id:'en_US-lessac-medium',n:'Lessac (US)',g:'M'},
+       {id:'en_US-lessac-high',n:'Lessac HQ (US)',g:'M'},{id:'en_US-libritts-high',n:'LibriTTS (US)',g:'M'},
+       {id:'en_US-ryan-medium',n:'Ryan (US)',g:'M'},{id:'en_US-kusal-medium',n:'Kusal (US)',g:'M'},
+       {id:'en_GB-alan-medium',n:'Alan (GB)',g:'M'},{id:'en_GB-alba-medium',n:'Alba (GB)',g:'F'},
+       {id:'en_GB-aru-medium',n:'Aru (GB)',g:'M'},{id:'en_GB-jenny_dioco-medium',n:'Jenny (GB)',g:'F'},
+       {id:'de_DE-thorsten-medium',n:'Thorsten (DE)',g:'M'},{id:'fr_FR-upmc-medium',n:'UPMC (FR)',g:'M'},
+       {id:'es_ES-sharvard-medium',n:'Sharvard (ES)',g:'M'},{id:'it_IT-riccardo-medium',n:'Riccardo (IT)',g:'M'},
+       {id:'pt_BR-faber-medium',n:'Faber (PT-BR)',g:'M'},{id:'nl_NL-mls-medium',n:'MLS (NL)',g:'M'}
+     ],
+     ttsModelKey:'sp_piper_quality', sttModelKey:'', voiceKey:'sp_piper_voice',
+     fields:[
+       {key:'sp_piper_speed',label:'Speed',desc:'Speech rate multiplier',type:'range',def:1.0,min:0.5,max:2.0,step:0.1},
+       {key:'sp_piper_silence',label:'Sentence Silence (s)',desc:'Pause between sentences',type:'range',def:0.2,min:0.0,max:2.0,step:0.1},
+       {key:'sp_piper_path',label:'Piper Binary Path',desc:'Path to piper executable',type:'text',placeholder:'/usr/bin/piper',def:''}
+     ]},
+
+    {id:'coqui', name:'Coqui TTS', tts:true, stt:false, type:'local', icon:'hub', def:false,
+     desc:'Neural TTS with voice cloning, multilingual', gpu:true, cpu:true,
+     longDesc:'Coqui TTS is an advanced open-source neural TTS library supporting voice cloning, multilingual synthesis, and multiple architectures including XTTS-v2 for zero-shot cloning.',
+     features:['XTTS-v2 zero-shot voice cloning','Multilingual (16+ languages)','Multiple architectures','Emotion/style control','Fine-tuning support','GPU/CPU inference','Real-time streaming','Speaker embedding'],
+     ttsModels:[
+       {id:'tts_models/multilingual/multi-dataset/xtts_v2',n:'XTTS-v2',d:'Best quality, cloning, multilingual'},
+       {id:'tts_models/multilingual/multi-dataset/your_tts',n:'YourTTS',d:'Voice cloning, multilingual'},
+       {id:'tts_models/en/ljspeech/vits',n:'VITS (LJSpeech)',d:'Fast, English single speaker'},
+       {id:'tts_models/en/ljspeech/tacotron2-DDC',n:'Tacotron2-DDC',d:'Classic quality'},
+       {id:'tts_models/en/ljspeech/glow-tts',n:'Glow-TTS',d:'Fast parallel synthesis'},
+       {id:'tts_models/en/ljspeech/fast_speech',n:'FastSpeech2',d:'Non-autoregressive, fast'},
+       {id:'tts_models/multilingual/multi-dataset/bark',n:'Bark',d:'Expressive, music/effects'}
+     ],
+     sttModels:[], voices:[],
+     ttsModelKey:'sp_coqui_model', sttModelKey:'', voiceKey:'',
+     fields:[
+       {key:'sp_coqui_speaker_wav',label:'Speaker WAV (Cloning)',desc:'Path to reference audio for voice cloning',type:'text',placeholder:'/path/to/speaker.wav',def:''},
+       {key:'sp_coqui_lang',label:'Language',desc:'Synthesis language for multilingual models',type:'select',def:'en',
+        options:[{v:'en',l:'English'},{v:'es',l:'Spanish'},{v:'fr',l:'French'},{v:'de',l:'German'},{v:'it',l:'Italian'},{v:'pt',l:'Portuguese'},{v:'pl',l:'Polish'},{v:'tr',l:'Turkish'},{v:'ru',l:'Russian'},{v:'nl',l:'Dutch'},{v:'cs',l:'Czech'},{v:'ar',l:'Arabic'},{v:'zh-cn',l:'Chinese'},{v:'ja',l:'Japanese'},{v:'ko',l:'Korean'},{v:'hu',l:'Hungarian'}]},
+       {key:'sp_coqui_gpu',label:'Use GPU',desc:'Enable CUDA acceleration',type:'toggle',def:true},
+       {key:'sp_coqui_emotion',label:'Emotion Style',desc:'Emotion/style for supported models',type:'select',def:'neutral',
+        options:[{v:'neutral',l:'Neutral'},{v:'happy',l:'Happy'},{v:'sad',l:'Sad'},{v:'angry',l:'Angry'},{v:'surprise',l:'Surprise'}]}
+     ]},
+
+    {id:'kokoro', name:'Kokoro TTS', tts:true, stt:false, type:'local', icon:'music_note', def:false,
+     desc:'Server-side AI TTS, fast and free', gpu:false, cpu:true,
+     longDesc:'Kokoro is the built-in server-side AI text-to-speech engine. Fast, free, requires no API keys. Runs locally as part of the agent framework.',
+     features:['Built-in to agent framework','No API keys needed','Fast synthesis','Server-side processing','Zero cost','Simple toggle activation'],
+     ttsModels:[], sttModels:[], voices:[],
+     ttsModelKey:'', sttModelKey:'', voiceKey:'',
+     fields:[
+       {key:'tts_kokoro',label:'Enable Kokoro',desc:'Activate server-side AI TTS instead of browser synthesis',type:'toggle',def:false}
+     ]},
+
+    {id:'marytts', name:'MaryTTS', tts:true, stt:false, type:'local', icon:'lyrics', def:false,
+     desc:'Java-based TTS, SSML/MaryXML support', gpu:false, cpu:true,
+     longDesc:'MaryTTS is a mature open-source Java-based TTS platform. Supports full SSML and MaryXML markup for fine-grained control over prosody, emotion, and pronunciation.',
+     features:['Full SSML support','MaryXML markup','Prosody control','Emotion synthesis','Multiple languages','Unit selection voices','HMM-based voices','REST API server'],
+     ttsModels:[{id:'hmm',n:'HMM-based',d:'Parametric, flexible'},{id:'unit-selection',n:'Unit Selection',d:'Concatenative, natural'}],
+     sttModels:[],
+     voices:[
+       {id:'cmu-slt-hsmm',n:'CMU SLT (US)',g:'F'},{id:'cmu-rms-hsmm',n:'CMU RMS (US)',g:'M'},
+       {id:'cmu-bdl-hsmm',n:'CMU BDL (US)',g:'M'},{id:'bits3-hsmm',n:'BITS3 (IN)',g:'F'},
+       {id:'dfki-prudence-hsmm',n:'Prudence (GB)',g:'F'},{id:'dfki-obadiah-hsmm',n:'Obadiah (GB)',g:'M'},
+       {id:'dfki-poppy-hsmm',n:'Poppy (GB)',g:'F'},{id:'dfki-spike-hsmm',n:'Spike (GB)',g:'M'}
+     ],
+     ttsModelKey:'sp_mary_type', sttModelKey:'', voiceKey:'sp_mary_voice',
+     fields:[
+       {key:'sp_mary_server',label:'MaryTTS Server URL',desc:'REST API endpoint',type:'text',placeholder:'http://localhost:59125',def:'http://localhost:59125'},
+       {key:'sp_mary_locale',label:'Locale',desc:'Language locale',type:'text',placeholder:'en_US',def:'en_US'},
+       {key:'sp_mary_format',label:'Audio Format',desc:'Output audio format',type:'select',def:'WAVE',
+        options:[{v:'WAVE',l:'WAV (16-bit PCM)'},{v:'AU',l:'AU'},{v:'AIFF',l:'AIFF'}]}
+     ]},
+
+    {id:'festival', name:'Festival / Flite', tts:true, stt:false, type:'local', icon:'terminal', def:false,
+     desc:'Ultra-lightweight CPU TTS, embedded use', gpu:false, cpu:true,
+     longDesc:'Festival is a classic open-source TTS system from the University of Edinburgh. Flite is its lightweight C runtime for embedded devices. Minimal resources, runs anywhere.',
+     features:['Ultra-lightweight','Embedded/IoT ready','Diphone synthesis','Unit selection (Festival)','Flite C library','No dependencies','Runs on Raspberry Pi','SSML basic support'],
+     ttsModels:[{id:'diphone',n:'Diphone',d:'Classic, robotic but fast'},{id:'clunits',n:'Cluster Units',d:'More natural, larger'}],
+     sttModels:[],
+     voices:[
+       {id:'kal_diphone',n:'Kal (US)',g:'M'},{id:'rab_diphone',n:'RAB (GB)',g:'M'},
+       {id:'don_diphone',n:'Don (US)',g:'M'},{id:'ked_diphone',n:'KED (US)',g:'M'},
+       {id:'slt',n:'SLT Flite (US)',g:'F'},{id:'awb',n:'AWB Flite (Scottish)',g:'M'},
+       {id:'rms',n:'RMS Flite (US)',g:'M'},{id:'clb',n:'CLB Flite (US)',g:'F'}
+     ],
+     ttsModelKey:'sp_fest_type', sttModelKey:'', voiceKey:'sp_fest_voice',
+     fields:[
+       {key:'sp_fest_engine',label:'Engine',desc:'Festival (full) or Flite (lightweight)',type:'select',def:'flite',
+        options:[{v:'festival',l:'Festival (full features)'},{v:'flite',l:'Flite (lightweight C)'}]},
+       {key:'sp_fest_path',label:'Binary Path',desc:'Path to festival/flite binary',type:'text',placeholder:'/usr/bin/flite',def:''}
+     ]},
+
+    /* === CLOUD PROVIDERS === */
+    {id:'xai', name:'xAI Grok', tts:true, stt:true, type:'cloud', icon:'rocket_launch', def:true,
+     desc:'Realtime voice-to-voice WebSocket (default)', gpu:false, cpu:false,
+     longDesc:'xAI Grok Realtime API provides bidirectional voice-to-voice streaming over WebSocket (wss://api.x.ai/v1/realtime). Built for phone agents, real-time assistants, and tool-calling voice experiences.',
+     features:['Realtime bidirectional WebSocket','Voice-to-voice streaming','Tool/function calling','Turn detection (VAD)','Low-latency cloud inference','Bidirectional audio','Instruction following','Session persistence'],
+     ttsModels:[{id:'grok-4-voice',n:'Grok 4 Voice',d:'Latest realtime model'}],
+     sttModels:[{id:'grok-4-voice',n:'Grok 4 Voice',d:'Realtime transcription'}],
+     voices:[
+       {id:'Ara',n:'Ara',g:'F'},{id:'Rex',n:'Rex',g:'M'},{id:'Sal',n:'Sal',g:'N'},
+       {id:'Eve',n:'Eve',g:'F'},{id:'Leo',n:'Leo',g:'M'}
+     ],
+     ttsModelKey:'', sttModelKey:'', voiceKey:'xai_voice',
+     fields:[
+       {key:'sp_xai_turn_detect',label:'Turn Detection',desc:'Voice activity detection mode',type:'select',def:'server_vad',
+        options:[{v:'server_vad',l:'Server VAD (auto)'},{v:'none',l:'None (manual push-to-talk)'}]},
+       {key:'sp_xai_temperature',label:'Temperature',desc:'Response randomness (0=deterministic)',type:'range',def:0.8,min:0,max:2,step:0.1},
+       {key:'sp_xai_instructions',label:'System Instructions',desc:'Instructions for voice agent behavior',type:'text',placeholder:'You are a helpful assistant...',def:''}
+     ]},
+
+    {id:'openai_tts', name:'OpenAI TTS', tts:true, stt:false, type:'cloud', icon:'smart_toy', def:false,
+     desc:'High-quality neural TTS, 13 voices', gpu:false, cpu:false,
+     longDesc:'OpenAI Text-to-Speech API provides high-quality neural voices with fast streaming. Choose between tts-1 (fast) and tts-1-hd (higher quality). 13 distinct voice personas available.',
+     features:['13 distinct voices','HD quality option','Fast streaming','Speed control (0.25x-4x)','Multiple output formats','SSML partial support','Low latency (tts-1)','Natural prosody'],
+     ttsModels:[{id:'tts-1',n:'TTS-1',d:'Fast, optimized for realtime'},{id:'tts-1-hd',n:'TTS-1-HD',d:'Higher quality, slightly slower'}],
+     sttModels:[],
+     voices:[
+       {id:'alloy',n:'Alloy',g:'N'},{id:'ash',n:'Ash',g:'M'},{id:'ballad',n:'Ballad',g:'M'},
+       {id:'coral',n:'Coral',g:'F'},{id:'echo',n:'Echo',g:'M'},{id:'fable',n:'Fable',g:'M'},
+       {id:'onyx',n:'Onyx',g:'M'},{id:'nova',n:'Nova',g:'F'},{id:'sage',n:'Sage',g:'F'},
+       {id:'shimmer',n:'Shimmer',g:'F'},{id:'verse',n:'Verse',g:'M'},
+       {id:'marin',n:'Marin',g:'F'},{id:'cedar',n:'Cedar',g:'M'}
+     ],
+     ttsModelKey:'sp_oai_tts_model', sttModelKey:'', voiceKey:'openai_voice',
+     fields:[
+       {key:'sp_oai_tts_speed',label:'Speed',desc:'Playback speed multiplier',type:'range',def:1.0,min:0.25,max:4.0,step:0.25},
+       {key:'sp_oai_tts_format',label:'Output Format',desc:'Audio encoding format',type:'select',def:'mp3',
+        options:[{v:'mp3',l:'MP3'},{v:'opus',l:'Opus (smallest)'},{v:'aac',l:'AAC'},{v:'flac',l:'FLAC (lossless)'},{v:'wav',l:'WAV'},{v:'pcm',l:'PCM (raw)'}]}
+     ]},
+
+    {id:'openai_stt', name:'OpenAI STT', tts:false, stt:true, type:'cloud', icon:'smart_toy', def:false,
+     desc:'Cloud Whisper + GPT-4o transcription', gpu:false, cpu:false,
+     longDesc:'OpenAI Speech-to-Text API offers cloud-hosted Whisper and GPT-4o based transcription models. Includes diarization, translation, and advanced formatting capabilities.',
+     features:['Cloud-hosted Whisper','GPT-4o transcription','Speaker diarization','Translation to English','Word-level timestamps','Custom prompting','Multiple response formats','Noise-robust'],
+     ttsModels:[],
+     sttModels:[
+       {id:'whisper-1',n:'Whisper-1',d:'Cloud Whisper, fast and reliable'},
+       {id:'gpt-4o-mini-transcribe',n:'GPT-4o Mini Transcribe',d:'Fast, cost-effective'},
+       {id:'gpt-4o-transcribe',n:'GPT-4o Transcribe',d:'Best accuracy'},
+       {id:'gpt-4o-transcribe-diarize',n:'GPT-4o Diarize',d:'With speaker identification'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_oai_stt_model', voiceKey:'',
+     fields:[
+       {key:'sp_oai_stt_lang',label:'Language',desc:'Language code (blank=auto-detect)',type:'text',placeholder:'en',def:''},
+       {key:'sp_oai_stt_prompt',label:'Prompt',desc:'Optional context to guide transcription',type:'text',placeholder:'Technical discussion about...',def:''},
+       {key:'sp_oai_stt_temp',label:'Temperature',desc:'Sampling temperature (0=deterministic)',type:'range',def:0,min:0,max:1,step:0.1},
+       {key:'sp_oai_stt_format',label:'Response Format',desc:'Output format',type:'select',def:'json',
+        options:[{v:'json',l:'JSON'},{v:'text',l:'Plain text'},{v:'srt',l:'SRT subtitles'},{v:'verbose_json',l:'Verbose JSON'},{v:'vtt',l:'VTT subtitles'}]}
+     ]},
+
+    {id:'elevenlabs', name:'ElevenLabs', tts:true, stt:false, type:'cloud', icon:'graphic_eq', def:false,
+     desc:'Best-in-class voice quality, cloning', gpu:false, cpu:false,
+     longDesc:'ElevenLabs provides the highest quality AI voice synthesis with voice cloning, emotion control, and multilingual support. Industry-leading naturalness and expressiveness.',
+     features:['Industry-best voice quality','Voice cloning (instant + professional)','29 languages','Emotion/style control','Streaming support','SSML support','Voice library marketplace','Projects & dubbing'],
+     ttsModels:[
+       {id:'eleven_multilingual_v2',n:'Multilingual v2',d:'Best quality, 29 languages'},
+       {id:'eleven_turbo_v2_5',n:'Turbo v2.5',d:'Low latency, high quality'},
+       {id:'eleven_turbo_v2',n:'Turbo v2',d:'Fastest, good quality'},
+       {id:'eleven_english_v2',n:'English v2',d:'English-optimized'},
+       {id:'eleven_monolingual_v1',n:'Monolingual v1',d:'Legacy English'}
+     ],
+     sttModels:[], voices:[],
+     ttsModelKey:'sp_el_model', sttModelKey:'', voiceKey:'',
+     fields:[
+       {key:'elevenlabs_voice_id',label:'Voice ID',desc:'Voice ID from your ElevenLabs account',type:'text',placeholder:'21m00Tcm4TlvDq8ikWAM',def:''},
+       {key:'sp_el_stability',label:'Stability',desc:'Voice consistency (higher=more stable)',type:'range',def:0.5,min:0,max:1,step:0.05},
+       {key:'sp_el_similarity',label:'Similarity Boost',desc:'Speaker similarity (higher=closer match)',type:'range',def:0.75,min:0,max:1,step:0.05},
+       {key:'sp_el_style',label:'Style Exaggeration',desc:'Style expressiveness (0=neutral)',type:'range',def:0,min:0,max:1,step:0.05},
+       {key:'sp_el_boost',label:'Speaker Boost',desc:'Enhance speaker clarity',type:'toggle',def:true},
+       {key:'sp_el_key',label:'API Key',desc:'ElevenLabs API key',type:'password',placeholder:'xi_...',def:''}
+     ]},
+
+    {id:'deepgram_stt', name:'Deepgram STT', tts:false, stt:true, type:'cloud', icon:'hearing', def:false,
+     desc:'Nova-2 streaming STT, smart formatting', gpu:false, cpu:false,
+     longDesc:'Deepgram provides fast, accurate speech-to-text with the Nova-2 model family. Offers real-time streaming, smart formatting, diarization, and domain-specific models.',
+     features:['Nova-2 model family','Real-time streaming','Smart formatting','Speaker diarization','Entity detection','Topic detection','Summarization','Sentiment analysis','Keyword boosting'],
+     ttsModels:[],
+     sttModels:[
+       {id:'nova-2',n:'Nova-2 (Latest)',d:'Best general-purpose'},
+       {id:'nova-2-general',n:'Nova-2 General',d:'Default, broad coverage'},
+       {id:'nova-2-meeting',n:'Nova-2 Meeting',d:'Optimized for meetings'},
+       {id:'nova-2-phonecall',n:'Nova-2 Phonecall',d:'Phone audio optimized'},
+       {id:'nova-2-finance',n:'Nova-2 Finance',d:'Financial terminology'},
+       {id:'nova-2-conversationalai',n:'Nova-2 ConversationalAI',d:'AI assistant audio'},
+       {id:'nova-2-voicemail',n:'Nova-2 Voicemail',d:'Voicemail optimized'},
+       {id:'enhanced',n:'Enhanced',d:'Legacy, higher accuracy'},{id:'base',n:'Base',d:'Legacy, fastest'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_dg_stt_model', voiceKey:'',
+     fields:[
+       {key:'sp_dg_stt_lang',label:'Language',desc:'Language code',type:'text',placeholder:'en',def:'en'},
+       {key:'sp_dg_punctuate',label:'Punctuation',desc:'Auto-add punctuation',type:'toggle',def:true},
+       {key:'sp_dg_diarize',label:'Diarization',desc:'Identify speakers',type:'toggle',def:false},
+       {key:'sp_dg_smart',label:'Smart Format',desc:'Format numbers, dates, etc.',type:'toggle',def:true},
+       {key:'sp_dg_keywords',label:'Keywords',desc:'Boost specific words (comma-separated)',type:'text',placeholder:'agent,fusion,swarm',def:''},
+       {key:'sp_dg_key',label:'API Key',desc:'Deepgram API key',type:'password',placeholder:'dg_...',def:''}
+     ]},
+
+    {id:'deepgram_tts', name:'Deepgram TTS', tts:true, stt:false, type:'cloud', icon:'hearing', def:false,
+     desc:'Aura voices, fast cloud TTS', gpu:false, cpu:false,
+     longDesc:'Deepgram Aura TTS provides fast text-to-speech with multiple voice personas. Low-latency streaming suitable for real-time applications.',
+     features:['Aura voice family','12 voice personas','Low latency streaming','Multiple encodings','Simple API','Cost-effective'],
+     ttsModels:[{id:'aura',n:'Aura',d:'Latest TTS model'}], sttModels:[],
+     voices:[
+       {id:'aura-asteria-en',n:'Asteria',g:'F'},{id:'aura-luna-en',n:'Luna',g:'F'},
+       {id:'aura-stella-en',n:'Stella',g:'F'},{id:'aura-athena-en',n:'Athena',g:'F'},
+       {id:'aura-hera-en',n:'Hera',g:'F'},{id:'aura-orion-en',n:'Orion',g:'M'},
+       {id:'aura-arcas-en',n:'Arcas',g:'M'},{id:'aura-perseus-en',n:'Perseus',g:'M'},
+       {id:'aura-angus-en',n:'Angus',g:'M'},{id:'aura-orpheus-en',n:'Orpheus',g:'M'},
+       {id:'aura-helios-en',n:'Helios',g:'M'},{id:'aura-zeus-en',n:'Zeus',g:'M'}
+     ],
+     ttsModelKey:'', sttModelKey:'', voiceKey:'sp_dg_tts_voice',
+     fields:[
+       {key:'sp_dg_tts_enc',label:'Encoding',desc:'Audio output encoding',type:'select',def:'linear16',
+        options:[{v:'linear16',l:'Linear16 PCM'},{v:'mulaw',l:'Mulaw'},{v:'alaw',l:'A-law'},{v:'mp3',l:'MP3'},{v:'opus',l:'Opus'},{v:'flac',l:'FLAC'}]},
+       {key:'sp_dg_tts_rate',label:'Sample Rate',desc:'Audio sample rate',type:'select',def:'24000',
+        options:[{v:'8000',l:'8 kHz'},{v:'16000',l:'16 kHz'},{v:'24000',l:'24 kHz'},{v:'48000',l:'48 kHz'}]},
+       {key:'sp_dg_key2',label:'API Key',desc:'Deepgram API key',type:'password',placeholder:'dg_...',def:''}
+     ]},
+
+    {id:'assemblyai', name:'AssemblyAI', tts:false, stt:true, type:'cloud', icon:'auto_awesome', def:false,
+     desc:'Universal STT + AI intelligence features', gpu:false, cpu:false,
+     longDesc:'AssemblyAI provides highly accurate transcription with built-in AI features: speaker labels, content moderation, topic detection, sentiment analysis, auto chapters, and PII redaction.',
+     features:['Universal model','Speaker labels','Content moderation','Topic detection','Entity detection','Sentiment analysis','Auto chapters','Action items','PII redaction','Custom vocabulary'],
+     ttsModels:[],
+     sttModels:[
+       {id:'best',n:'Best',d:'Highest accuracy, all features'},
+       {id:'nano',n:'Nano',d:'Fastest, lower cost'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_aai_model', voiceKey:'',
+     fields:[
+       {key:'sp_aai_lang',label:'Language',desc:'Language code',type:'select',def:'en',
+        options:[{v:'en',l:'English'},{v:'es',l:'Spanish'},{v:'fr',l:'French'},{v:'de',l:'German'},{v:'it',l:'Italian'},{v:'pt',l:'Portuguese'},{v:'ja',l:'Japanese'},{v:'ko',l:'Korean'},{v:'zh',l:'Chinese'},{v:'hi',l:'Hindi'}]},
+       {key:'sp_aai_speakers',label:'Speaker Labels',desc:'Identify different speakers',type:'toggle',def:false},
+       {key:'sp_aai_chapters',label:'Auto Chapters',desc:'Auto-generate chapter summaries',type:'toggle',def:false},
+       {key:'sp_aai_entities',label:'Entity Detection',desc:'Detect names, places, organizations',type:'toggle',def:false},
+       {key:'sp_aai_sentiment',label:'Sentiment Analysis',desc:'Analyze sentiment per sentence',type:'toggle',def:false},
+       {key:'sp_aai_pii',label:'PII Redaction',desc:'Redact personally identifiable info',type:'toggle',def:false},
+       {key:'sp_aai_key',label:'API Key',desc:'AssemblyAI API key',type:'password',placeholder:'',def:''}
+     ]},
+
+    {id:'azure_tts', name:'Microsoft Azure TTS', tts:true, stt:false, type:'cloud', icon:'cloud', def:false,
+     desc:'400+ neural voices, 140+ languages', gpu:false, cpu:false,
+     longDesc:'Azure Cognitive Services Speech provides 400+ neural voices across 140+ languages. Supports full SSML, custom neural voice training, visemes, and word boundary events.',
+     features:['400+ neural voices','140+ languages','Full SSML support','Custom Neural Voice','Viseme/lip sync','Word boundary events','Audio profiling','Batch synthesis','SSML prosody/emphasis'],
+     ttsModels:[{id:'neural',n:'Neural TTS',d:'High quality neural synthesis'},{id:'custom',n:'Custom Neural Voice',d:'Your trained voice model'}],
+     sttModels:[],
+     voices:[
+       {id:'en-US-JennyNeural',n:'Jenny (US)',g:'F'},{id:'en-US-GuyNeural',n:'Guy (US)',g:'M'},
+       {id:'en-US-AriaNeural',n:'Aria (US)',g:'F'},{id:'en-US-DavisNeural',n:'Davis (US)',g:'M'},
+       {id:'en-US-AmberNeural',n:'Amber (US)',g:'F'},{id:'en-US-AnaNeural',n:'Ana (US, child)',g:'F'},
+       {id:'en-US-AndrewNeural',n:'Andrew (US)',g:'M'},{id:'en-US-EmmaNeural',n:'Emma (US)',g:'F'},
+       {id:'en-GB-SoniaNeural',n:'Sonia (GB)',g:'F'},{id:'en-GB-RyanNeural',n:'Ryan (GB)',g:'M'},
+       {id:'en-AU-NatashaNeural',n:'Natasha (AU)',g:'F'},{id:'en-AU-WilliamNeural',n:'William (AU)',g:'M'}
+     ],
+     ttsModelKey:'', sttModelKey:'', voiceKey:'sp_az_tts_voice',
+     fields:[
+       {key:'sp_az_tts_key',label:'Subscription Key',desc:'Azure Speech subscription key',type:'password',placeholder:'',def:''},
+       {key:'sp_az_tts_region',label:'Region',desc:'Azure region',type:'select',def:'eastus',
+        options:[{v:'eastus',l:'East US'},{v:'westus',l:'West US'},{v:'westus2',l:'West US 2'},{v:'westeurope',l:'West Europe'},{v:'northeurope',l:'North Europe'},{v:'southeastasia',l:'Southeast Asia'},{v:'eastasia',l:'East Asia'},{v:'australiaeast',l:'Australia East'}]},
+       {key:'sp_az_tts_rate',label:'Speaking Rate',desc:'Speed adjustment (-50% to +100%)',type:'text',placeholder:'+0%',def:'+0%'},
+       {key:'sp_az_tts_pitch',label:'Pitch',desc:'Pitch adjustment (-50% to +50%)',type:'text',placeholder:'+0%',def:'+0%'},
+       {key:'sp_az_tts_format',label:'Output Format',desc:'Audio output format',type:'select',def:'audio-16khz-128kbitrate-mono-mp3',
+        options:[{v:'audio-16khz-128kbitrate-mono-mp3',l:'MP3 16kHz 128k'},{v:'audio-24khz-160kbitrate-mono-mp3',l:'MP3 24kHz 160k'},{v:'riff-24khz-16bit-mono-pcm',l:'WAV 24kHz 16-bit'},{v:'ogg-24khz-16bit-mono-opus',l:'Opus 24kHz'}]}
+     ]},
+
+    {id:'azure_stt', name:'Microsoft Azure STT', tts:false, stt:true, type:'cloud', icon:'cloud', def:false,
+     desc:'Real-time streaming, custom models', gpu:false, cpu:false,
+     longDesc:'Azure Speech-to-Text offers real-time and batch transcription with custom model training, pronunciation assessment, keyword spotting, and multi-language identification.',
+     features:['Real-time streaming','Batch transcription','Custom speech models','Pronunciation assessment','Keyword spotting','Language identification','Conversation transcription','Multi-channel audio'],
+     ttsModels:[],
+     sttModels:[
+       {id:'conversation',n:'Conversation',d:'Optimized for conversations'},
+       {id:'dictation',n:'Dictation',d:'Optimized for dictation'},
+       {id:'interactive',n:'Interactive',d:'Short commands/queries'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_az_stt_mode', voiceKey:'',
+     fields:[
+       {key:'sp_az_stt_key',label:'Subscription Key',desc:'Azure Speech subscription key',type:'password',placeholder:'',def:''},
+       {key:'sp_az_stt_region',label:'Region',desc:'Azure region',type:'select',def:'eastus',
+        options:[{v:'eastus',l:'East US'},{v:'westus',l:'West US'},{v:'westeurope',l:'West Europe'},{v:'northeurope',l:'North Europe'},{v:'southeastasia',l:'Southeast Asia'}]},
+       {key:'sp_az_stt_lang',label:'Language',desc:'Recognition language',type:'text',placeholder:'en-US',def:'en-US'},
+       {key:'sp_az_stt_profanity',label:'Profanity Filter',desc:'How to handle profanity',type:'select',def:'masked',
+        options:[{v:'masked',l:'Masked (***)'},{v:'removed',l:'Removed'},{v:'raw',l:'Raw (no filter)'}]}
+     ]},
+
+    {id:'google_tts', name:'Google Cloud TTS', tts:true, stt:false, type:'cloud', icon:'cloud', def:false,
+     desc:'WaveNet/Neural2/Studio voices, 220+ voices', gpu:false, cpu:false,
+     longDesc:'Google Cloud Text-to-Speech provides 220+ voices across 40+ languages. WaveNet and Neural2 voices deliver near-human naturalness. Studio voices for premium quality.',
+     features:['220+ voices','40+ languages','WaveNet quality','Neural2 voices','Studio voices','Polyglot voices','Full SSML','Audio profiles','Custom voice (AutoML)'],
+     ttsModels:[
+       {id:'standard',n:'Standard',d:'Basic quality, fast'},{id:'wavenet',n:'WaveNet',d:'Near-human quality'},
+       {id:'neural2',n:'Neural2',d:'Latest neural, high quality'},{id:'studio',n:'Studio',d:'Premium broadcast quality'},
+       {id:'polyglot',n:'Polyglot',d:'Multi-language single voice'}
+     ],
+     sttModels:[],
+     voices:[
+       {id:'en-US-Standard-A',n:'Standard A (US)',g:'M'},{id:'en-US-Standard-C',n:'Standard C (US)',g:'F'},
+       {id:'en-US-Standard-D',n:'Standard D (US)',g:'M'},{id:'en-US-Standard-E',n:'Standard E (US)',g:'F'},
+       {id:'en-US-WaveNet-A',n:'WaveNet A (US)',g:'M'},{id:'en-US-WaveNet-C',n:'WaveNet C (US)',g:'F'},
+       {id:'en-US-WaveNet-D',n:'WaveNet D (US)',g:'M'},{id:'en-US-WaveNet-F',n:'WaveNet F (US)',g:'F'},
+       {id:'en-US-Neural2-A',n:'Neural2 A (US)',g:'M'},{id:'en-US-Neural2-C',n:'Neural2 C (US)',g:'F'},
+       {id:'en-US-Studio-M',n:'Studio M (US)',g:'M'},{id:'en-US-Studio-O',n:'Studio O (US)',g:'F'},
+       {id:'en-GB-WaveNet-A',n:'WaveNet A (GB)',g:'F'},{id:'en-GB-WaveNet-B',n:'WaveNet B (GB)',g:'M'}
+     ],
+     ttsModelKey:'sp_gc_tts_type', sttModelKey:'', voiceKey:'sp_gc_tts_voice',
+     fields:[
+       {key:'sp_gc_tts_rate',label:'Speaking Rate',desc:'Speed (0.25 to 4.0)',type:'range',def:1.0,min:0.25,max:4.0,step:0.25},
+       {key:'sp_gc_tts_pitch',label:'Pitch',desc:'Semitones (-20 to +20)',type:'range',def:0,min:-20,max:20,step:1},
+       {key:'sp_gc_tts_enc',label:'Encoding',desc:'Audio encoding',type:'select',def:'MP3',
+        options:[{v:'MP3',l:'MP3'},{v:'LINEAR16',l:'WAV (Linear16)'},{v:'OGG_OPUS',l:'OGG Opus'},{v:'MULAW',l:'Mulaw'},{v:'ALAW',l:'A-law'}]},
+       {key:'sp_gc_creds',label:'Credentials JSON Path',desc:'Path to Google Cloud service account JSON',type:'text',placeholder:'/path/to/credentials.json',def:''}
+     ]},
+
+    {id:'google_stt', name:'Google Cloud STT', tts:false, stt:true, type:'cloud', icon:'cloud', def:false,
+     desc:'Streaming, multi-model, auto-punctuation', gpu:false, cpu:false,
+     longDesc:'Google Cloud Speech-to-Text offers real-time streaming with multiple recognition models, automatic punctuation, speaker diarization, and enhanced models for specific domains.',
+     features:['Real-time streaming','Automatic punctuation','Speaker diarization','Word confidence scores','Multi-channel audio','Enhanced models','Phrase hints','Speech adaptation'],
+     ttsModels:[],
+     sttModels:[
+       {id:'latest_long',n:'Latest Long',d:'Long-form audio, best accuracy'},
+       {id:'latest_short',n:'Latest Short',d:'Short utterances (<60s)'},
+       {id:'telephony',n:'Telephony',d:'Phone audio optimized'},
+       {id:'command_and_search',n:'Command & Search',d:'Short commands, queries'},
+       {id:'default',n:'Default',d:'General purpose'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_gc_stt_model', voiceKey:'',
+     fields:[
+       {key:'sp_gc_stt_lang',label:'Language',desc:'Language code',type:'text',placeholder:'en-US',def:'en-US'},
+       {key:'sp_gc_stt_punct',label:'Auto Punctuation',desc:'Automatically add punctuation',type:'toggle',def:true},
+       {key:'sp_gc_stt_diarize',label:'Diarization',desc:'Identify speakers',type:'toggle',def:false},
+       {key:'sp_gc_creds2',label:'Credentials JSON Path',desc:'Path to Google Cloud service account JSON',type:'text',placeholder:'/path/to/credentials.json',def:''}
+     ]},
+
+    {id:'aws_polly', name:'AWS Polly', tts:true, stt:false, type:'cloud', icon:'cloud', def:false,
+     desc:'Neural/generative voices, SSML, speech marks', gpu:false, cpu:false,
+     longDesc:'Amazon Polly provides lifelike speech synthesis with neural, standard, long-form, and generative engines. Supports SSML, speech marks, lexicons, and newscaster speaking style.',
+     features:['Neural engine','Generative engine','Long-form engine','Standard engine','Full SSML','Speech marks','Custom lexicons','Newscaster style','Conversational style','60+ voices'],
+     ttsModels:[
+       {id:'neural',n:'Neural',d:'High quality, natural'},{id:'generative',n:'Generative',d:'Most expressive'},
+       {id:'long-form',n:'Long-form',d:'Audiobooks/articles'},{id:'standard',n:'Standard',d:'Classic, cheapest'}
+     ],
+     sttModels:[],
+     voices:[
+       {id:'Joanna',n:'Joanna (US)',g:'F'},{id:'Matthew',n:'Matthew (US)',g:'M'},
+       {id:'Amy',n:'Amy (GB)',g:'F'},{id:'Brian',n:'Brian (GB)',g:'M'},
+       {id:'Ivy',n:'Ivy (US, child)',g:'F'},{id:'Kevin',n:'Kevin (US, child)',g:'M'},
+       {id:'Kendra',n:'Kendra (US)',g:'F'},{id:'Kimberly',n:'Kimberly (US)',g:'F'},
+       {id:'Salli',n:'Salli (US)',g:'F'},{id:'Joey',n:'Joey (US)',g:'M'},
+       {id:'Ruth',n:'Ruth (US)',g:'F'},{id:'Stephen',n:'Stephen (US)',g:'M'},
+       {id:'Danielle',n:'Danielle (US)',g:'F'},{id:'Gregory',n:'Gregory (US)',g:'M'}
+     ],
+     ttsModelKey:'sp_polly_engine', sttModelKey:'', voiceKey:'sp_polly_voice',
+     fields:[
+       {key:'sp_polly_access',label:'AWS Access Key',desc:'AWS access key ID',type:'password',placeholder:'AKIA...',def:''},
+       {key:'sp_polly_secret',label:'AWS Secret Key',desc:'AWS secret access key',type:'password',placeholder:'',def:''},
+       {key:'sp_polly_region',label:'AWS Region',desc:'AWS region',type:'select',def:'us-east-1',
+        options:[{v:'us-east-1',l:'US East (Virginia)'},{v:'us-west-2',l:'US West (Oregon)'},{v:'eu-west-1',l:'EU (Ireland)'},{v:'eu-central-1',l:'EU (Frankfurt)'},{v:'ap-southeast-1',l:'Asia Pacific (Singapore)'},{v:'ap-northeast-1',l:'Asia Pacific (Tokyo)'}]},
+       {key:'sp_polly_format',label:'Output Format',desc:'Audio output format',type:'select',def:'mp3',
+        options:[{v:'mp3',l:'MP3'},{v:'ogg_vorbis',l:'OGG Vorbis'},{v:'pcm',l:'PCM (raw)'}]}
+     ]},
+
+    {id:'aws_transcribe', name:'AWS Transcribe', tts:false, stt:true, type:'cloud', icon:'cloud', def:false,
+     desc:'Streaming, medical, call analytics', gpu:false, cpu:false,
+     longDesc:'Amazon Transcribe provides real-time and batch speech-to-text with domain-specific models for medical and call analytics. Supports custom vocabulary, content redaction, and toxicity detection.',
+     features:['Real-time streaming','Batch transcription','Custom vocabulary','Auto language identification','Content redaction','Toxicity detection','Medical transcription','Call analytics','Custom models'],
+     ttsModels:[],
+     sttModels:[
+       {id:'general',n:'General',d:'Standard transcription'},
+       {id:'medical',n:'Medical',d:'Medical terminology optimized'},
+       {id:'call-analytics',n:'Call Analytics',d:'Call center audio'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_at_model', voiceKey:'',
+     fields:[
+       {key:'sp_at_access',label:'AWS Access Key',desc:'AWS access key ID',type:'password',placeholder:'AKIA...',def:''},
+       {key:'sp_at_secret',label:'AWS Secret Key',desc:'AWS secret access key',type:'password',placeholder:'',def:''},
+       {key:'sp_at_region',label:'AWS Region',desc:'AWS region',type:'select',def:'us-east-1',
+        options:[{v:'us-east-1',l:'US East'},{v:'us-west-2',l:'US West'},{v:'eu-west-1',l:'EU Ireland'},{v:'eu-central-1',l:'EU Frankfurt'}]},
+       {key:'sp_at_lang',label:'Language',desc:'Transcription language',type:'text',placeholder:'en-US',def:'en-US'},
+       {key:'sp_at_vocab',label:'Custom Vocabulary',desc:'Name of custom vocabulary',type:'text',placeholder:'',def:''},
+       {key:'sp_at_redact',label:'Content Redaction',desc:'Redact PII from transcripts',type:'toggle',def:false}
+     ]},
+
+    {id:'playht', name:'Play.ht', tts:true, stt:false, type:'cloud', icon:'play_circle', def:false,
+     desc:'Ultra-realistic AI voices, cloning, emotions', gpu:false, cpu:false,
+     longDesc:'Play.ht provides ultra-realistic AI voice generation with PlayHT2.0 and PlayDialog models. Supports voice cloning, emotional speech, and streaming for conversational AI.',
+     features:['Ultra-realistic voices','PlayDialog conversational model','Voice cloning (instant)','Emotion control','Streaming synthesis','Multi-turn dialogue','Speed/pitch control','Voice marketplace'],
+     ttsModels:[
+       {id:'PlayHT2.0',n:'PlayHT 2.0',d:'High quality, fast'},{id:'PlayHT2.0-turbo',n:'PlayHT 2.0 Turbo',d:'Lowest latency'},
+       {id:'PlayDialog',n:'PlayDialog',d:'Conversational, turn-based'}
+     ],
+     sttModels:[],
+     voices:[],
+     ttsModelKey:'sp_playht_model', sttModelKey:'', voiceKey:'sp_playht_voice',
+     fields:[
+       {key:'sp_playht_voice',label:'Voice ID',desc:'Voice ID from Play.ht account',type:'text',placeholder:'s3://voice-cloning-...',def:''},
+       {key:'sp_playht_speed',label:'Speed',desc:'Playback speed',type:'range',def:1.0,min:0.5,max:2.0,step:0.1},
+       {key:'sp_playht_quality',label:'Quality',desc:'Output quality',type:'select',def:'medium',
+        options:[{v:'draft',l:'Draft (fastest)'},{v:'low',l:'Low'},{v:'medium',l:'Medium'},{v:'high',l:'High'},{v:'premium',l:'Premium (slowest)'}]},
+       {key:'sp_playht_key',label:'API Key',desc:'Play.ht API key',type:'password',placeholder:'',def:''},
+       {key:'sp_playht_user',label:'User ID',desc:'Play.ht user ID',type:'text',placeholder:'',def:''}
+     ]},
+
+    {id:'murf', name:'Murf AI', tts:true, stt:false, type:'cloud', icon:'campaign', def:false,
+     desc:'AI voiceover, emphasis & pitch control', gpu:false, cpu:false,
+     longDesc:'Murf AI provides studio-quality AI voiceovers with fine-grained control over emphasis, pitch, speed, and pause. 120+ voices across 20+ languages.',
+     features:['120+ voices','20+ languages','Emphasis control','Pitch adjustment','Speed control','Pause insertion','Voice changer','Video editor integration','Enterprise support'],
+     ttsModels:[{id:'default',n:'Murf Default',d:'Standard synthesis'}],
+     sttModels:[], voices:[],
+     ttsModelKey:'', sttModelKey:'', voiceKey:'sp_murf_voice',
+     fields:[
+       {key:'sp_murf_voice',label:'Voice Name',desc:'Voice from Murf library',type:'text',placeholder:'Marcus',def:''},
+       {key:'sp_murf_style',label:'Speaking Style',desc:'Voice style/emotion',type:'select',def:'conversational',
+        options:[{v:'conversational',l:'Conversational'},{v:'narration',l:'Narration'},{v:'newscast',l:'Newscast'},{v:'promo',l:'Promo'},{v:'angry',l:'Angry'},{v:'cheerful',l:'Cheerful'},{v:'sad',l:'Sad'}]},
+       {key:'sp_murf_key',label:'API Key',desc:'Murf AI API key',type:'password',placeholder:'',def:''}
+     ]},
+
+    {id:'wellsaid', name:'WellSaid Labs', tts:true, stt:false, type:'cloud', icon:'mic_external_on', def:false,
+     desc:'Enterprise TTS, brand voice creation', gpu:false, cpu:false,
+     longDesc:'WellSaid Labs provides enterprise-grade AI voice synthesis. Create custom brand voices, maintain voice consistency across content, and integrate via API.',
+     features:['Enterprise-grade quality','Custom brand voices','Voice avatars','SSML support','Pronunciation control','Team collaboration','Studio editor','API access','SOC 2 compliant'],
+     ttsModels:[{id:'default',n:'WellSaid Standard',d:'Standard synthesis'}],
+     sttModels:[], voices:[],
+     ttsModelKey:'', sttModelKey:'', voiceKey:'sp_ws_voice',
+     fields:[
+       {key:'sp_ws_voice',label:'Voice Avatar ID',desc:'Voice avatar from WellSaid account',type:'text',placeholder:'',def:''},
+       {key:'sp_ws_key',label:'API Key',desc:'WellSaid Labs API key',type:'password',placeholder:'',def:''}
+     ]},
+
+    {id:'resemble', name:'Resemble AI', tts:true, stt:false, type:'cloud', icon:'face', def:false,
+     desc:'Voice cloning, emotion control, multilingual', gpu:false, cpu:false,
+     longDesc:'Resemble AI specializes in voice cloning and custom voice creation. Record as few as 25 samples to clone a voice, with emotion control and real-time synthesis.',
+     features:['Voice cloning (25 samples)','Emotion control (9 emotions)','Real-time synthesis','Multilingual','Neural speech editing','Localize content','Per-word emotion','Custom pronunciation','API + on-prem'],
+     ttsModels:[{id:'resemble-v2',n:'Resemble v2',d:'Latest synthesis engine'}],
+     sttModels:[], voices:[],
+     ttsModelKey:'', sttModelKey:'', voiceKey:'sp_res_voice',
+     fields:[
+       {key:'sp_res_voice',label:'Voice UUID',desc:'Cloned voice UUID from Resemble account',type:'text',placeholder:'',def:''},
+       {key:'sp_res_project',label:'Project UUID',desc:'Resemble project UUID',type:'text',placeholder:'',def:''},
+       {key:'sp_res_emotion',label:'Emotion',desc:'Emotional tone for synthesis',type:'select',def:'neutral',
+        options:[{v:'neutral',l:'Neutral'},{v:'happy',l:'Happy'},{v:'sad',l:'Sad'},{v:'angry',l:'Angry'},{v:'surprised',l:'Surprised'},{v:'disgusted',l:'Disgusted'},{v:'fearful',l:'Fearful'},{v:'contempt',l:'Contempt'},{v:'amused',l:'Amused'}]},
+       {key:'sp_res_key',label:'API Key',desc:'Resemble AI API key',type:'password',placeholder:'',def:''}
+     ]},
+
+    {id:'speechmatics', name:'Speechmatics', tts:false, stt:true, type:'cloud', icon:'translate', def:false,
+     desc:'Enhanced/Standard models, 50+ languages', gpu:false, cpu:false,
+     longDesc:'Speechmatics provides highly accurate speech recognition with Enhanced and Standard models supporting 50+ languages. Offers real-time streaming, batch processing, and custom dictionaries.',
+     features:['50+ languages','Real-time streaming','Batch processing','Custom dictionary','Speaker diarization','Auto punctuation','Entity formatting','Language packs','On-prem option'],
+     ttsModels:[],
+     sttModels:[
+       {id:'enhanced',n:'Enhanced',d:'Highest accuracy'},{id:'standard',n:'Standard',d:'Good accuracy, lower cost'}
+     ],
+     voices:[], ttsModelKey:'', sttModelKey:'sp_sm_model', voiceKey:'',
+     fields:[
+       {key:'sp_sm_lang',label:'Language',desc:'Recognition language',type:'text',placeholder:'en',def:'en'},
+       {key:'sp_sm_diarize',label:'Diarization',desc:'Enable speaker identification',type:'toggle',def:false},
+       {key:'sp_sm_entities',label:'Entity Formatting',desc:'Format entities (dates, numbers, etc.)',type:'toggle',def:true},
+       {key:'sp_sm_key',label:'API Key',desc:'Speechmatics API key',type:'password',placeholder:'',def:''}
+     ]},
+
+    {id:'rev_ai', name:'Rev AI', tts:false, stt:true, type:'cloud', icon:'subtitles', def:false,
+     desc:'Human-grade accuracy, streaming + async', gpu:false, cpu:false,
+     longDesc:'Rev AI delivers highly accurate speech-to-text powered by Rev\'s human transcription expertise. Supports real-time streaming and async batch processing with custom vocabularies.',
+     features:['Streaming transcription','Async batch processing','Custom vocabularies','Speaker diarization','Language identification','Topic extraction','Sentiment analysis','Multi-channel audio','Profanity filter'],
+     ttsModels:[],
+     sttModels:[{id:'default',n:'Rev AI Default',d:'Best available model'}],
+     voices:[], ttsModelKey:'', sttModelKey:'', voiceKey:'',
+     fields:[
+       {key:'sp_rev_lang',label:'Language',desc:'Recognition language',type:'text',placeholder:'en',def:'en'},
+       {key:'sp_rev_diarize',label:'Diarization',desc:'Identify speakers',type:'toggle',def:false},
+       {key:'sp_rev_vocab',label:'Custom Vocabulary',desc:'Comma-separated boost words',type:'text',placeholder:'agent,fusion,swarm',def:''},
+       {key:'sp_rev_key',label:'API Key',desc:'Rev AI access token',type:'password',placeholder:'',def:''}
+     ]}
+  ],
+
+  /* ── Computed Lists ── */
+  get ttsList() { return this.allProviders.filter(p => p.tts); },
+  get sttList() { return this.allProviders.filter(p => p.stt); },
+
+  /* ── Current Detail Provider ── */
+  currentProv() { return this.allProviders.find(p => p.id === this.view) || null; },
+
+  /* ── Settings Helpers ── */
+  _ensure(key, fallback) {
+    const s = this.$store.settingsStore?.settings;
+    if (!s) return;
+    if (!Array.isArray(s[key])) s[key] = fallback;
+  },
+  isTTS(id) { this._ensure('tts_providers',['xai']); return (this.$store.settingsStore?.settings?.tts_providers||[]).includes(id); },
+  isSTT(id) { this._ensure('stt_providers',['xai']); return (this.$store.settingsStore?.settings?.stt_providers||[]).includes(id); },
+  toggleTTS(id) { this._ensure('tts_providers',['xai']); const a=this.$store.settingsStore.settings.tts_providers; const i=a.indexOf(id); if(i>=0){if(a.length>1)a.splice(i,1);}else a.push(id); },
+  toggleSTT(id) { this._ensure('stt_providers',['xai']); const a=this.$store.settingsStore.settings.stt_providers; const i=a.indexOf(id); if(i>=0){if(a.length>1)a.splice(i,1);}else a.push(id); },
+  allTTS() { this._ensure('tts_providers',['xai']); this.$store.settingsStore.settings.tts_providers = this.ttsList.map(p=>p.id); },
+  allSTT() { this._ensure('stt_providers',['xai']); this.$store.settingsStore.settings.stt_providers = this.sttList.map(p=>p.id); },
+  ttsLabel() { this._ensure('tts_providers',['xai']); const a=this.$store.settingsStore?.settings?.tts_providers||['xai']; if(a.length===this.ttsList.length) return 'All TTS ('+a.length+')'; if(a.length===1) return this.ttsList.find(p=>p.id===a[0])?.name||a[0]; return a.length+' TTS Providers'; },
+  sttLabel() { this._ensure('stt_providers',['xai']); const a=this.$store.settingsStore?.settings?.stt_providers||['xai']; if(a.length===this.sttList.length) return 'All STT ('+a.length+')'; if(a.length===1) return this.sttList.find(p=>p.id===a[0])?.name||a[0]; return a.length+' STT Providers'; },
+  ttsCount() { this._ensure('tts_providers',['xai']); return (this.$store.settingsStore?.settings?.tts_providers||[]).length; },
+  sttCount() { this._ensure('stt_providers',['xai']); return (this.$store.settingsStore?.settings?.stt_providers||[]).length; },
+
+  /* ── Init provider settings with defaults ── */
+  initProvDefaults() {
+    const p = this.currentProv();
+    if (!p) return;
+    const s = this.$store.settingsStore?.settings;
+    if (!s) return;
+    if (p.ttsModelKey && !(p.ttsModelKey in s) && p.ttsModels.length) s[p.ttsModelKey] = p.ttsModels[0].id;
+    if (p.sttModelKey && !(p.sttModelKey in s) && p.sttModels.length) s[p.sttModelKey] = p.sttModels[0].id;
+    if (p.voiceKey && !(p.voiceKey in s) && p.voices.length) s[p.voiceKey] = p.voices[0].id;
+    for (const f of (p.fields||[])) { if (!(f.key in s) && f.def !== undefined) s[f.key] = f.def; }
+  }
+}" x-effect="if(view !== 'main') initProvDefaults()">
+
+  <template x-if="$store.settingsStore.settings">
+    <div>
+
+      <!-- ==================== MAIN VIEW ==================== -->
+      <div x-show="view === 'main'">
+
+        <div class="section-title">Speech & Voice</div>
+        <div class="section-description">Configure TTS and STT providers. Select one or more providers per category. xAI Grok is the default.</div>
+
+        <!-- ── TTS Dropdown ── -->
+        <div class="field field-full">
+          <div class="field-label">
+            <div class="field-title">Primary TTS Providers</div>
+            <div class="field-description">Providers for text-to-speech output. Select multiple for fallback chain.</div>
           </div>
-
-          <div class="field field-full">
-            <div class="field-label">
-              <div class="field-title">Microphone device</div>
-              <div class="field-description">Select the microphone device to use for speech-to-text.</div>
-            </div>
-            <div class="field-control">
-              <x-component path="/settings/speech/microphone.html"></x-component>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-label">
-              <div class="field-title">Speech-to-text model size</div>
-              <div class="field-description">Select the speech-to-text model size</div>
-            </div>
-            <div class="field-control">
-              <select x-model="$store.settingsStore.settings.stt_model_size">
-                <template x-for="option in $store.settingsStore.additional?.stt_models" :key="option.value">
-                  <option :value="option.value" :selected="option.value === $store.settingsStore.settings.stt_model_size" x-text="option.label"></option>
-                </template>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-label">
-              <div class="field-title">Speech-to-text language code</div>
-              <div class="field-description">Language code (e.g. en, fr, it)</div>
-            </div>
-            <div class="field-control">
-              <input type="text" x-model="$store.settingsStore.settings.stt_language" />
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-label">
-              <div class="field-title">Microphone silence threshold</div>
-              <div class="field-description">Silence detection threshold. Lower values are more sensitive to noise.</div>
-            </div>
-            <div class="field-control">
-              <input type="range" min="0" max="1" step="0.01" x-model.number="$store.settingsStore.settings.stt_silence_threshold" />
-              <span class="range-value" x-text="$store.settingsStore.settings.stt_silence_threshold"></span>
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-label">
-              <div class="field-title">Microphone silence duration (ms)</div>
-              <div class="field-description">Duration of silence before the system considers speaking to have ended.</div>
-            </div>
-            <div class="field-control">
-              <input type="number" x-model.number="$store.settingsStore.settings.stt_silence_duration" />
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-label">
-              <div class="field-title">Microphone waiting timeout (ms)</div>
-              <div class="field-description">Duration of silence before the system closes the microphone.</div>
-            </div>
-            <div class="field-control">
-              <input type="number" x-model.number="$store.settingsStore.settings.stt_waiting_timeout" />
-            </div>
-          </div>
-
-          <div class="field">
-            <div class="field-label">
-              <div class="field-title">Enable Kokoro TTS</div>
-              <div class="field-description">
-                Enable higher quality server-side AI (Kokoro) instead of browser-based text-to-speech.
+          <div class="field-control">
+            <div class="sp-wrap" @click.outside="ttsOpen = false">
+              <button class="sp-btn" @click="ttsOpen = !ttsOpen">
+                <span class="material-symbols-outlined sp-btn-ico">volume_up</span>
+                <span x-text="ttsLabel()"></span>
+                <span class="sp-cnt" x-text="ttsCount()"></span>
+                <span class="material-symbols-outlined sp-arrow" x-text="ttsOpen ? 'expand_less' : 'expand_more'"></span>
+              </button>
+              <div class="sp-panel" x-show="ttsOpen" x-transition.opacity>
+                <div class="sp-head">
+                  <span>Select TTS Providers <span class="sp-total" x-text="'(' + ttsList.length + ' available)'"></span></span>
+                  <button class="sp-all" @click="allTTS()">Select All</button>
+                </div>
+                <div class="sp-scroll">
+                  <template x-for="p in ttsList" :key="p.id">
+                    <label class="sp-row" :class="{'sp-on': isTTS(p.id)}">
+                      <input type="checkbox" :checked="isTTS(p.id)" @change="toggleTTS(p.id)">
+                      <span class="material-symbols-outlined sp-ico" x-text="p.icon"></span>
+                      <div class="sp-info">
+                        <div class="sp-name">
+                          <span x-text="p.name"></span>
+                          <span class="sp-type" :class="'sp-' + p.type" x-text="p.type.toUpperCase()"></span>
+                          <span x-show="p.gpu" class="sp-hw-tag gpu">GPU</span>
+                          <span x-show="p.cpu" class="sp-hw-tag cpu">CPU</span>
+                          <span x-show="p.def" class="sp-def">DEFAULT</span>
+                        </div>
+                        <div class="sp-desc" x-text="p.desc"></div>
+                      </div>
+                      <button class="sp-cfg" @click.prevent.stop="view = p.id; ttsOpen = false" title="Configure provider">
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </label>
+                  </template>
+                </div>
               </div>
-            </div>
-            <div class="field-control">
-              <label class="toggle">
-                <input type="checkbox" x-model="$store.settingsStore.settings.tts_kokoro" />
-                <span class="toggler"></span>
-              </label>
             </div>
           </div>
         </div>
-      </template>
+
+        <!-- ── STT Dropdown ── -->
+        <div class="field field-full">
+          <div class="field-label">
+            <div class="field-title">Primary STT Providers</div>
+            <div class="field-description">Providers for speech-to-text input. Select multiple for fallback chain.</div>
+          </div>
+          <div class="field-control">
+            <div class="sp-wrap" @click.outside="sttOpen = false">
+              <button class="sp-btn" @click="sttOpen = !sttOpen">
+                <span class="material-symbols-outlined sp-btn-ico">mic</span>
+                <span x-text="sttLabel()"></span>
+                <span class="sp-cnt" x-text="sttCount()"></span>
+                <span class="material-symbols-outlined sp-arrow" x-text="sttOpen ? 'expand_less' : 'expand_more'"></span>
+              </button>
+              <div class="sp-panel" x-show="sttOpen" x-transition.opacity>
+                <div class="sp-head">
+                  <span>Select STT Providers <span class="sp-total" x-text="'(' + sttList.length + ' available)'"></span></span>
+                  <button class="sp-all" @click="allSTT()">Select All</button>
+                </div>
+                <div class="sp-scroll">
+                  <template x-for="p in sttList" :key="p.id">
+                    <label class="sp-row" :class="{'sp-on': isSTT(p.id)}">
+                      <input type="checkbox" :checked="isSTT(p.id)" @change="toggleSTT(p.id)">
+                      <span class="material-symbols-outlined sp-ico" x-text="p.icon"></span>
+                      <div class="sp-info">
+                        <div class="sp-name">
+                          <span x-text="p.name"></span>
+                          <span class="sp-type" :class="'sp-' + p.type" x-text="p.type.toUpperCase()"></span>
+                          <span x-show="p.gpu" class="sp-hw-tag gpu">GPU</span>
+                          <span x-show="p.cpu" class="sp-hw-tag cpu">CPU</span>
+                          <span x-show="p.def" class="sp-def">DEFAULT</span>
+                        </div>
+                        <div class="sp-desc" x-text="p.desc"></div>
+                      </div>
+                      <button class="sp-cfg" @click.prevent.stop="view = p.id; sttOpen = false" title="Configure provider">
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </label>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Common Settings ── -->
+        <div class="section-title" style="margin-top:1.2rem">Common Settings</div>
+
+        <div class="field field-full">
+          <div class="field-label">
+            <div class="field-title">Microphone device</div>
+            <div class="field-description">Select the microphone for speech-to-text input.</div>
+          </div>
+          <div class="field-control">
+            <x-component path="/settings/speech/microphone.html"></x-component>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <div class="field-title">Speech-to-text language</div>
+            <div class="field-description">Language code (e.g. en, fr, it). Blank = auto-detect.</div>
+          </div>
+          <div class="field-control">
+            <input type="text" x-model="$store.settingsStore.settings.stt_language" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <div class="field-title">Microphone silence threshold</div>
+            <div class="field-description">Lower values are more sensitive to noise.</div>
+          </div>
+          <div class="field-control">
+            <input type="range" min="0" max="1" step="0.01" x-model.number="$store.settingsStore.settings.stt_silence_threshold" />
+            <span class="range-value" x-text="$store.settingsStore.settings.stt_silence_threshold"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <div class="field-title">Silence duration (ms)</div>
+            <div class="field-description">Silence before speech is considered ended.</div>
+          </div>
+          <div class="field-control">
+            <input type="number" x-model.number="$store.settingsStore.settings.stt_silence_duration" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <div class="field-title">Waiting timeout (ms)</div>
+            <div class="field-description">Duration before the microphone auto-closes.</div>
+          </div>
+          <div class="field-control">
+            <input type="number" x-model.number="$store.settingsStore.settings.stt_waiting_timeout" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <div class="field-title">Auto-play TTS responses</div>
+            <div class="field-description">Automatically speak agent responses after voice input.</div>
+          </div>
+          <div class="field-control">
+            <label class="toggle">
+              <input type="checkbox" x-model="$store.settingsStore.settings.tts_auto_play" />
+              <span class="toggler"></span>
+            </label>
+          </div>
+        </div>
+
+      </div><!-- /main view -->
+
+      <!-- ==================== PROVIDER DETAIL VIEW ==================== -->
+      <div x-show="view !== 'main'" x-transition>
+
+        <!-- Back button -->
+        <button class="sp-back" @click="view = 'main'">
+          <span class="material-symbols-outlined">arrow_back</span>
+          <span>Back to Speech Settings</span>
+        </button>
+
+        <!-- Provider Header -->
+        <div class="sp-detail-header">
+          <span class="material-symbols-outlined sp-detail-icon" x-text="currentProv()?.icon || 'settings'"></span>
+          <div class="sp-detail-title-area">
+            <h3 class="sp-detail-name" x-text="currentProv()?.name || ''"></h3>
+            <div class="sp-detail-badges">
+              <span class="sp-type" :class="'sp-' + (currentProv()?.type||'cloud')" x-text="(currentProv()?.type||'').toUpperCase()"></span>
+              <span x-show="currentProv()?.tts" class="sp-cap tts">TTS</span>
+              <span x-show="currentProv()?.stt" class="sp-cap stt">STT</span>
+              <span x-show="currentProv()?.gpu" class="sp-hw-tag gpu">GPU</span>
+              <span x-show="currentProv()?.cpu" class="sp-hw-tag cpu">CPU</span>
+            </div>
+          </div>
+          <!-- Enable/Disable toggles -->
+          <div class="sp-detail-toggles">
+            <label x-show="currentProv()?.tts" class="sp-enable-toggle" :class="{'active': isTTS(view)}">
+              <input type="checkbox" :checked="isTTS(view)" @change="toggleTTS(view)"> TTS
+            </label>
+            <label x-show="currentProv()?.stt" class="sp-enable-toggle" :class="{'active': isSTT(view)}">
+              <input type="checkbox" :checked="isSTT(view)" @change="toggleSTT(view)"> STT
+            </label>
+          </div>
+        </div>
+
+        <p class="sp-detail-desc" x-text="currentProv()?.longDesc || ''"></p>
+
+        <!-- Features -->
+        <div class="sp-section">
+          <div class="sp-section-title">Features</div>
+          <div class="sp-features">
+            <template x-for="f in (currentProv()?.features || [])" :key="f">
+              <span class="sp-feature" x-text="f"></span>
+            </template>
+          </div>
+        </div>
+
+        <!-- STT Models -->
+        <div class="sp-section" x-show="(currentProv()?.sttModels || []).length > 0 && currentProv()?.sttModelKey">
+          <div class="sp-section-title">STT Models</div>
+          <div class="sp-model-grid">
+            <template x-for="m in (currentProv()?.sttModels || [])" :key="m.id">
+              <label class="sp-model-card" :class="{'selected': $store.settingsStore.settings[currentProv()?.sttModelKey] === m.id}">
+                <input type="radio" :name="'stt-model-' + view" :value="m.id" x-model="$store.settingsStore.settings[currentProv()?.sttModelKey]">
+                <div class="sp-model-name" x-text="m.n"></div>
+                <div class="sp-model-desc" x-text="m.d"></div>
+              </label>
+            </template>
+          </div>
+        </div>
+
+        <!-- TTS Models -->
+        <div class="sp-section" x-show="(currentProv()?.ttsModels || []).length > 0 && currentProv()?.ttsModelKey">
+          <div class="sp-section-title">TTS Models</div>
+          <div class="sp-model-grid">
+            <template x-for="m in (currentProv()?.ttsModels || [])" :key="m.id">
+              <label class="sp-model-card" :class="{'selected': $store.settingsStore.settings[currentProv()?.ttsModelKey] === m.id}">
+                <input type="radio" :name="'tts-model-' + view" :value="m.id" x-model="$store.settingsStore.settings[currentProv()?.ttsModelKey]">
+                <div class="sp-model-name" x-text="m.n"></div>
+                <div class="sp-model-desc" x-text="m.d"></div>
+              </label>
+            </template>
+          </div>
+        </div>
+
+        <!-- Voices -->
+        <div class="sp-section" x-show="(currentProv()?.voices || []).length > 0 && currentProv()?.voiceKey">
+          <div class="sp-section-title">Voices</div>
+          <div class="sp-voice-grid">
+            <template x-for="v in (currentProv()?.voices || [])" :key="v.id">
+              <label class="sp-voice-card" :class="{'selected': $store.settingsStore.settings[currentProv()?.voiceKey] === v.id}">
+                <input type="radio" :name="'voice-' + view" :value="v.id" x-model="$store.settingsStore.settings[currentProv()?.voiceKey]">
+                <span class="material-symbols-outlined sp-voice-ico" x-text="v.g==='F' ? 'woman' : (v.g==='M' ? 'man' : 'person')"></span>
+                <div class="sp-voice-name" x-text="v.n"></div>
+                <div class="sp-voice-gender" x-text="v.g==='F' ? 'Female' : (v.g==='M' ? 'Male' : 'Neutral')"></div>
+              </label>
+            </template>
+          </div>
+        </div>
+
+        <!-- Provider-Specific Settings (dynamic fields) -->
+        <div class="sp-section" x-show="(currentProv()?.fields || []).length > 0">
+          <div class="sp-section-title">Configuration</div>
+          <template x-for="f in (currentProv()?.fields || [])" :key="f.key">
+            <div class="field">
+              <div class="field-label">
+                <div class="field-title" x-text="f.label"></div>
+                <div class="field-description" x-text="f.desc"></div>
+              </div>
+              <div class="field-control">
+                <!-- Select -->
+                <template x-if="f.type === 'select'">
+                  <select x-model="$store.settingsStore.settings[f.key]">
+                    <template x-for="o in (f.options || [])" :key="o.v">
+                      <option :value="o.v" x-text="o.l"></option>
+                    </template>
+                  </select>
+                </template>
+                <!-- Text -->
+                <template x-if="f.type === 'text'">
+                  <input type="text" x-model="$store.settingsStore.settings[f.key]" :placeholder="f.placeholder || ''">
+                </template>
+                <!-- Password -->
+                <template x-if="f.type === 'password'">
+                  <input type="password" x-model="$store.settingsStore.settings[f.key]" :placeholder="f.placeholder || ''" autocomplete="off">
+                </template>
+                <!-- Number -->
+                <template x-if="f.type === 'number'">
+                  <input type="number" x-model.number="$store.settingsStore.settings[f.key]" :min="f.min" :max="f.max" :step="f.step">
+                </template>
+                <!-- Toggle -->
+                <template x-if="f.type === 'toggle'">
+                  <label class="toggle">
+                    <input type="checkbox" x-model="$store.settingsStore.settings[f.key]">
+                    <span class="toggler"></span>
+                  </label>
+                </template>
+                <!-- Range -->
+                <template x-if="f.type === 'range'">
+                  <div style="display:flex;align-items:center;gap:8px;width:100%">
+                    <input type="range" :min="f.min" :max="f.max" :step="f.step" x-model.number="$store.settingsStore.settings[f.key]" style="flex:1">
+                    <span class="range-value" x-text="$store.settingsStore.settings[f.key]"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+
+      </div><!-- /detail view -->
+
     </div>
-  </body>
+  </template>
+</div>
+</body>
 </html>
+
+<style>
+/* ═══════════════════════════════════════════
+   SPEECH SETTINGS — DROPDOWN + DETAIL PAGES
+   ═══════════════════════════════════════════ */
+
+/* ── Dropdown Button Container ── */
+.sp-wrap { position: relative; width: 100%; }
+
+.sp-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 10px 14px;
+  background: var(--color-background, #1e1e2e);
+  border: 1px solid var(--color-border, #444);
+  border-radius: 8px;
+  color: var(--color-primary, #e0e0e0);
+  cursor: pointer; font-size: 0.9rem; font-weight: 500;
+  transition: border-color 0.2s;
+}
+.sp-btn:hover { border-color: var(--color-accent, #58a6ff); }
+
+.sp-btn-ico { font-size: 20px; color: var(--color-accent, #58a6ff); }
+.sp-arrow { font-size: 18px; margin-left: auto; opacity: 0.6; }
+
+.sp-cnt {
+  background: var(--color-accent, #58a6ff); color: #fff;
+  border-radius: 10px; padding: 0 7px; font-size: 0.7rem; font-weight: 700;
+  min-width: 18px; text-align: center; line-height: 1.7;
+}
+
+/* ── Panel ── */
+.sp-panel {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--color-background-secondary, #1a1a2e);
+  border: 1px solid var(--color-border, #444);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  z-index: 200; overflow: hidden;
+}
+
+.sp-scroll { max-height: 380px; overflow-y: auto; }
+.sp-scroll::-webkit-scrollbar { width: 6px; }
+.sp-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+.sp-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--color-border, #333);
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--color-text, #ccc);
+}
+.sp-total { font-weight: 400; opacity: 0.6; font-size: 0.72rem; }
+
+.sp-all {
+  background: transparent; border: 1px solid var(--color-border, #444);
+  color: var(--color-accent, #58a6ff); border-radius: 4px;
+  padding: 2px 10px; font-size: 0.7rem; cursor: pointer; font-weight: 600;
+}
+.sp-all:hover { background: rgba(88,166,255,0.12); }
+
+/* ── Provider Row ── */
+.sp-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; cursor: pointer;
+  transition: background 0.12s;
+  color: var(--color-text, #bbb);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.sp-row:last-child { border-bottom: none; }
+.sp-row:hover { background: rgba(88,166,255,0.07); }
+.sp-row.sp-on { background: rgba(88,166,255,0.1); }
+
+.sp-row input[type="checkbox"] {
+  accent-color: var(--color-accent, #58a6ff);
+  width: 16px; height: 16px; flex-shrink: 0;
+}
+
+.sp-ico { font-size: 20px; color: var(--color-accent, #58a6ff); flex-shrink: 0; }
+.sp-info { flex: 1; min-width: 0; }
+
+.sp-name {
+  font-size: 0.82rem; font-weight: 600;
+  color: var(--color-primary, #e0e0e0);
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.sp-desc { font-size: 0.70rem; opacity: 0.50; margin-top: 1px; }
+
+.sp-def {
+  font-size: 0.55rem; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+  background: rgba(88,166,255,0.2); color: var(--color-accent, #58a6ff); letter-spacing: 0.4px;
+}
+
+/* Type badges */
+.sp-type {
+  font-size: 0.55rem; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.sp-local { background: rgba(0,200,100,0.15); color: #4caf50; }
+.sp-cloud { background: rgba(100,150,255,0.15); color: #7c9eff; }
+
+/* HW tags */
+.sp-hw-tag {
+  font-size: 0.52rem; font-weight: 700; padding: 1px 4px; border-radius: 3px;
+  letter-spacing: 0.3px;
+}
+.sp-hw-tag.gpu { background: rgba(255,180,0,0.15); color: #ffa726; }
+.sp-hw-tag.cpu { background: rgba(150,150,150,0.15); color: #999; }
+
+/* Config chevron */
+.sp-cfg {
+  background: transparent; border: none; color: var(--color-text-secondary, #666);
+  cursor: pointer; padding: 4px; border-radius: 4px; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.sp-cfg:hover { color: var(--color-accent, #58a6ff); background: rgba(88,166,255,0.1); }
+.sp-cfg .material-symbols-outlined { font-size: 20px; }
+
+
+/* ═══════════════════════════════════
+   DETAIL VIEW
+   ═══════════════════════════════════ */
+
+.sp-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; border: 1px solid var(--color-border, #444);
+  color: var(--color-accent, #58a6ff); border-radius: 6px;
+  padding: 6px 14px; font-size: 0.8rem; cursor: pointer;
+  margin-bottom: 1rem; transition: all 0.15s;
+}
+.sp-back:hover { background: rgba(88,166,255,0.1); }
+.sp-back .material-symbols-outlined { font-size: 18px; }
+
+.sp-detail-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid var(--color-border, #333);
+  margin-bottom: 0.8rem;
+}
+.sp-detail-icon { font-size: 36px; color: var(--color-accent, #58a6ff); }
+.sp-detail-title-area { flex: 1; }
+.sp-detail-name { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--color-primary, #fff); }
+.sp-detail-badges { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+
+.sp-cap {
+  font-size: 0.55rem; font-weight: 700; padding: 1px 6px; border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+.sp-cap.tts { background: rgba(233,69,96,0.15); color: #e94560; }
+.sp-cap.stt { background: rgba(0,217,255,0.15); color: #00d9ff; }
+
+.sp-detail-toggles { display: flex; gap: 8px; }
+.sp-enable-toggle {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.72rem; font-weight: 600; color: #888;
+  padding: 4px 10px; border-radius: 6px;
+  border: 1px solid var(--color-border, #444);
+  cursor: pointer; transition: all 0.15s;
+}
+.sp-enable-toggle.active { color: #4caf50; border-color: rgba(76,175,80,0.4); background: rgba(76,175,80,0.08); }
+.sp-enable-toggle input { accent-color: #4caf50; width: 14px; height: 14px; }
+
+.sp-detail-desc {
+  font-size: 0.82rem; color: var(--color-text-secondary, #999);
+  line-height: 1.5; margin: 0 0 1rem 0;
+}
+
+/* ── Sections ── */
+.sp-section { margin-bottom: 1.2rem; }
+.sp-section-title {
+  font-size: 0.85rem; font-weight: 700; color: var(--color-primary, #ddd);
+  margin-bottom: 0.5rem; padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ── Features ── */
+.sp-features { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-feature {
+  font-size: 0.7rem; padding: 3px 10px; border-radius: 12px;
+  background: rgba(88,166,255,0.08); color: var(--color-accent, #58a6ff);
+  border: 1px solid rgba(88,166,255,0.15);
+}
+
+/* ── Model Cards ── */
+.sp-model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.sp-model-card {
+  display: flex; flex-direction: column; padding: 10px;
+  background: var(--color-background, #1e1e2e);
+  border: 1px solid var(--color-border, #444);
+  border-radius: 8px; cursor: pointer; transition: all 0.15s;
+}
+.sp-model-card:hover { border-color: var(--color-accent, #58a6ff); }
+.sp-model-card.selected { border-color: var(--color-accent, #58a6ff); background: rgba(88,166,255,0.08); }
+.sp-model-card input[type="radio"] { display: none; }
+.sp-model-name { font-size: 0.78rem; font-weight: 600; color: var(--color-primary, #e0e0e0); }
+.sp-model-desc { font-size: 0.65rem; color: var(--color-text-secondary, #888); margin-top: 2px; }
+
+/* ── Voice Cards ── */
+.sp-voice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.sp-voice-card {
+  display: flex; flex-direction: column; align-items: center; padding: 10px 6px;
+  background: var(--color-background, #1e1e2e);
+  border: 1px solid var(--color-border, #444);
+  border-radius: 8px; cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.sp-voice-card:hover { border-color: var(--color-accent, #58a6ff); }
+.sp-voice-card.selected { border-color: var(--color-accent, #58a6ff); background: rgba(88,166,255,0.08); }
+.sp-voice-card input[type="radio"] { display: none; }
+.sp-voice-ico { font-size: 24px; color: var(--color-accent, #58a6ff); margin-bottom: 4px; }
+.sp-voice-name { font-size: 0.72rem; font-weight: 600; color: var(--color-primary, #e0e0e0); }
+.sp-voice-gender { font-size: 0.6rem; color: var(--color-text-secondary, #888); }
+</style>

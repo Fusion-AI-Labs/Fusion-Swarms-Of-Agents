@@ -69,12 +69,17 @@ const model = {
   // Mark that mic was used (triggers auto-TTS)
   markMicUsed() {
     this.mic_was_used = true;
+    // Bridge to customSpeech store so auto-TTS socket listener works
+    const cs = window.Alpine?.store("customSpeech");
+    if (cs) cs.mic_was_used = true;
     console.log("[Speech Model] Mic marked as used - will auto-play TTS");
   },
-  
+
   // Clear mic used flag
   clearMicUsed() {
     this.mic_was_used = false;
+    const cs = window.Alpine?.store("customSpeech");
+    if (cs) cs.mic_was_used = false;
   },
   
   // Check if auto-TTS should play

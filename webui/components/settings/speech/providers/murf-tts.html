@@ -1,0 +1,106 @@
+<!-- Murf.ai TTS Provider Card -->
+<div x-data="{
+  providerId: 'murf',
+  name: 'Murf.ai',
+  voice: 'en-US-natalie',
+  voices: [
+    { id: 'en-US-natalie', label: 'Natalie', gender: 'F' },
+    { id: 'en-US-marcus', label: 'Marcus', gender: 'M' },
+    { id: 'en-US-julia', label: 'Julia', gender: 'F' },
+    { id: 'en-US-ken', label: 'Ken', gender: 'M' },
+    { id: 'en-US-alicia', label: 'Alicia', gender: 'F' }
+  ],
+  testText: 'Hello from Murf AI voice synthesis.',
+  apiKey: '',
+  style: 'default',
+  speed: 1.0,
+  pitch: 0,
+  status: '',
+
+  doTest() {
+    console.log('%c[Murf] Test voice=%s style=%s speed=%s pitch=%s', 'color:#7c3aed;font-weight:bold', this.voice, this.style, this.speed, this.pitch);
+    this.status = 'Testing...';
+    $store.speechProviders.testTTS(this.providerId, this.testText, this.voice)
+      .then(() => { this.status = 'Playback OK'; console.log('%c[Murf] Succeeded', 'color:#0f0'); })
+      .catch(e => { this.status = 'Error: ' + e.message; console.error('[Murf] Failed:', e); });
+  },
+  doHealth() {
+    console.log('%c[Murf] Health check', 'color:#ff0;font-weight:bold');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => { this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message; });
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#7c3aed;">campaign</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-info">cloud</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">Studio Voices</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- API Key -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">MURF_API_KEY</label>
+      <input type="password" class="dp-input" x-model="apiKey" placeholder="API key..." style="width:100%;">
+    </div>
+    <!-- Voice -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Voice</label>
+      <select class="dp-input" x-model="voice" style="width:100%;"
+        @change="console.log('%c[Murf] Voice: '+voice,'color:#7c3aed')">
+        <template x-for="v in voices" :key="v.id">
+          <option :value="v.id" x-text="v.label + ' (' + v.gender + ')'"></option>
+        </template>
+      </select>
+    </div>
+    <!-- Style -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Style</label>
+      <select class="dp-input" x-model="style" style="width:100%;"
+        @change="console.log('%c[Murf] Style: '+style,'color:#7c3aed')">
+        <option value="default">Default</option>
+        <option value="conversational">Conversational</option>
+        <option value="narration">Narration</option>
+        <option value="newscast">Newscast</option>
+        <option value="promo">Promo</option>
+      </select>
+    </div>
+    <!-- Speed / Pitch -->
+    <div style="display:flex;gap:12px;">
+      <div style="flex:1;">
+        <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Speed: <span x-text="speed"></span></label>
+        <input type="range" min="0.5" max="2.0" step="0.1" x-model.number="speed" style="width:100%;">
+      </div>
+      <div style="flex:1;">
+        <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Pitch: <span x-text="pitch"></span></label>
+        <input type="range" min="-10" max="10" step="1" x-model.number="pitch" style="width:100%;">
+      </div>
+    </div>
+    <!-- Test text -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Test Text</label>
+      <input type="text" class="dp-input" x-model="testText" style="width:100%;">
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="doTest()"
+        :disabled="$store.speechProviders.testPlaying === providerId">
+        <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span> Test
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;">
+    <span x-text="status || 'Not checked'"></span>
+    <span x-text="'Style: ' + style + ' | Voice: ' + voice.split('-').pop()"></span>
+  </div>
+</div>

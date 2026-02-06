@@ -10,7 +10,7 @@ import { store as _messageResizeStore } from "/components/messages/resize/messag
 import { store as attachmentsStore } from "/components/chat/attachments/attachmentsStore.js";
 import { addActionButtonsToElement } from "/components/messages/action-buttons/simple-action-buttons.js";
 import { store as processGroupStore } from "/components/messages/process-group/process-group-store.js";
-import { store as preferencesStore } from "/components/sidebar/bottom/preferences/preferences-store.js";
+import { store as preferencesStore } from "/components/sidebar/bottom/preferences/preferences-store.js?v=7";
 import { formatDuration } from "./time-utils.js";
 
 const chatHistory = document.getElementById("chat-history");

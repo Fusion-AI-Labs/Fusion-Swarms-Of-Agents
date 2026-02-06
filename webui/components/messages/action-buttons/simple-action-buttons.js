@@ -1,5 +1,5 @@
 // Simplified Message Action Buttons - Keeping the Great Look & Feel
-import { store as speechStore } from "/components/chat/speech/speech-store.js";
+import { store as speechStore } from "/components/chat/speech/speech-store.js?v=6";
 
 // Extract text content from different message types
 function getTextContent(element,html=false) {
@@ -111,8 +111,12 @@ export function addActionButtonsToElement(element) {
         speakBtn.classList.remove("success");
       }, 2000);
 
-      // Use speech store
-      await speechStore.speak(text);
+      // Use global playGrokTTS (proven working) with fallback to speech store
+      if (globalThis.playGrokTTS) {
+        await globalThis.playGrokTTS(text);
+      } else {
+        await speechStore.speak(text);
+      }
     } catch (err) {
       console.error("Speech failed:", err);
       icon.textContent = "error";

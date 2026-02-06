@@ -1,0 +1,93 @@
+<!-- xAI Grok STT Provider Card -->
+<div x-data="{
+  providerId: 'xai-stt',
+  recording: false,
+  status: 'Ready',
+  transcript: '',
+  config: {
+    XAI_API_KEY: '',
+    sample_rate: 16000
+  },
+
+  async record() {
+    console.log('%c[xAI-STT] Record button clicked', 'color: #00d9ff; font-weight: bold');
+    this.recording = true;
+    this.status = 'Recording 3s...';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      const chunks = [];
+      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.start();
+      await new Promise(r => setTimeout(r, 3000));
+      recorder.stop();
+      stream.getTracks().forEach(t => t.stop());
+      await new Promise(r => { recorder.onstop = r; });
+      const blob = new Blob(chunks, { type: 'audio/webm' });
+      const buf = await blob.arrayBuffer();
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      console.log('%c[xAI-STT] Audio captured, size=' + chunks.length + ' chunks', 'color: #0af');
+      this.status = 'Transcribing...';
+      const result = await $store.speechProviders.testSTT(this.providerId, b64, 'webm');
+      this.transcript = result?.text || result?.transcript || JSON.stringify(result);
+      this.status = 'Done';
+      console.log('%c[xAI-STT] Transcript received', 'color: #0f0; font-weight: bold');
+    } catch (e) {
+      this.status = 'Error: ' + e.message;
+      console.log('%c[xAI-STT] Error: ' + e.message, 'color: #f44; font-weight: bold');
+    } finally {
+      this.recording = false;
+    }
+  },
+
+  async healthCheck() {
+    console.log('%c[xAI-STT] Health check started', 'color: #ff0; font-weight: bold');
+    this.status = 'Checking...';
+    const r = await $store.speechProviders.checkHealth(this.providerId);
+    this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message;
+    console.log('%c[xAI-STT] Health: ' + this.status, 'color: ' + (r.ok ? '#0f0' : '#f44'));
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:#00d9ff;">graphic_eq</span>
+      <span style="font-weight:600;">xAI Grok STT</span>
+      <span class="dp-badge dp-badge-info">cloud</span>
+      <span class="dp-badge dp-badge-warning">WebSocket</span>
+    </div>
+    <span class="material-symbols-outlined" :style="'color:' + ($store.speechProviders.isHealthy(providerId) ? '#0f0' : '#888')" x-text="$store.speechProviders.isHealthy(providerId) ? 'check_circle' : 'radio_button_unchecked'"></span>
+  </div>
+
+  <div class="dp-card-body" style="padding:12px; display:flex; flex-direction:column; gap:10px;">
+    <!-- Config -->
+    <div>
+      <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">XAI_API_KEY</label>
+      <input type="password" class="dp-input" x-model="config.XAI_API_KEY" placeholder="xai-..." style="width:100%;">
+    </div>
+    <div>
+      <label style="font-size:11px; color:var(--dp-text-muted); display:block; margin-bottom:4px;">Sample Rate</label>
+      <input type="number" class="dp-input" x-model.number="config.sample_rate" style="width:100%;">
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex; gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="record()" :disabled="recording">
+        <span class="material-symbols-outlined" x-text="recording ? 'hearing' : 'mic'"></span>
+        <span x-text="recording ? 'Recording...' : 'Record 3s'"></span>
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="healthCheck()">
+        <span class="material-symbols-outlined">monitor_heart</span> Health
+      </button>
+    </div>
+
+    <!-- Transcript -->
+    <div x-show="transcript" style="background:rgba(0,217,255,0.08); border:1px solid var(--dp-border); border-radius:6px; padding:8px; font-size:12px; color:var(--dp-text-primary); min-height:32px; word-break:break-word;" x-text="transcript"></div>
+
+    <!-- Status Footer -->
+    <div style="font-size:11px; color:var(--dp-text-muted); display:flex; align-items:center; gap:6px;">
+      <span class="material-symbols-outlined" style="font-size:14px;">info</span>
+      <span x-text="status"></span>
+    </div>
+  </div>
+</div>

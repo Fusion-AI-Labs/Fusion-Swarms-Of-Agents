@@ -1,0 +1,103 @@
+<!-- Coqui TTS Provider Card (Local) -->
+<div x-data="{
+  providerId: 'coqui',
+  name: 'Coqui TTS',
+  testText: 'Hello from Coqui local text to speech.',
+  modelName: 'tts_models/en/ljspeech/tacotron2-DDC',
+  models: [
+    'tts_models/en/ljspeech/tacotron2-DDC',
+    'tts_models/en/ljspeech/vits',
+    'tts_models/en/vctk/vits',
+    'tts_models/multilingual/multi-dataset/xtts_v2',
+    'tts_models/en/ljspeech/glow-tts'
+  ],
+  speaker: '',
+  language: 'en',
+  useGpu: true,
+  status: '',
+
+  doTest() {
+    console.log('%c[Coqui] Test model=%s speaker=%s lang=%s gpu=%s', 'color:#f59e0b;font-weight:bold', this.modelName, this.speaker, this.language, this.useGpu);
+    this.status = 'Testing...';
+    $store.speechProviders.testTTS(this.providerId, this.testText, this.speaker || 'default')
+      .then(() => { this.status = 'Playback OK'; console.log('%c[Coqui] Succeeded', 'color:#0f0'); })
+      .catch(e => { this.status = 'Error: ' + e.message; console.error('[Coqui] Failed:', e); });
+  },
+  doHealth() {
+    console.log('%c[Coqui] Health check', 'color:#ff0;font-weight:bold');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => { this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message; });
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#f59e0b;">smart_toy</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-success">local</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">PyTorch</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- Model -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Model</label>
+      <select class="dp-input" x-model="modelName" style="width:100%;"
+        @change="console.log('%c[Coqui] Model: '+modelName,'color:#f59e0b')">
+        <template x-for="m in models" :key="m">
+          <option :value="m" x-text="m.split('/').pop()"></option>
+        </template>
+      </select>
+      <small style="font-size:10px;color:var(--dp-text-muted);" x-text="modelName"></small>
+    </div>
+    <!-- Speaker -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Speaker (multi-speaker models)</label>
+      <input type="text" class="dp-input" x-model="speaker" placeholder="Leave empty for default" style="width:100%;"
+        @input="console.log('%c[Coqui] Speaker: '+speaker,'color:#f59e0b')">
+    </div>
+    <!-- Language -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Language</label>
+      <select class="dp-input" x-model="language" style="width:100%;"
+        @change="console.log('%c[Coqui] Language: '+language,'color:#f59e0b')">
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="pt">Portuguese</option>
+        <option value="zh">Chinese</option>
+      </select>
+    </div>
+    <!-- GPU toggle -->
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dp-text-muted);cursor:pointer;">
+      <input type="checkbox" x-model="useGpu"
+        @change="console.log('%c[Coqui] GPU: '+useGpu,'color:#f59e0b')">
+      Use GPU (CUDA)
+    </label>
+    <!-- Test text -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Test Text</label>
+      <input type="text" class="dp-input" x-model="testText" style="width:100%;">
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-primary" @click="doTest()"
+        :disabled="$store.speechProviders.testPlaying === providerId">
+        <span class="material-symbols-outlined" style="font-size:16px;">play_arrow</span> Test
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;">
+    <span x-text="status || 'Not checked'"></span>
+    <span x-text="'GPU: ' + (useGpu ? 'ON' : 'OFF') + ' | ' + modelName.split('/').pop()"></span>
+  </div>
+</div>
