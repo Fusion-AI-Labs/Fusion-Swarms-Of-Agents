@@ -1,0 +1,668 @@
+<!-- SPEECH SETTINGS TAB - Inline UI Component -->
+<!-- Separate but attached inline to settings dashboard -->
+
+<div x-data="{
+  saving: false,
+  testPlaying: false,
+  testText: 'Hello, this is a test of the text to speech system.',
+  
+  async saveSettings() {
+    this.saving = true;
+    try {
+      await $store.settingsDashStore?.saveSpeechSettings?.();
+      // Also update custom speech store
+      const cfg = $store.settingsDashStore?.speechConfig || {};
+      if (Alpine.store('customSpeech')) {
+        Alpine.store('customSpeech').xai_api_key = cfg.xaiApiKey || '';
+        Alpine.store('customSpeech').elevenlabs_api_key = cfg.elevenlabsApiKey || '';
+        Alpine.store('customSpeech').openai_api_key = cfg.openaiApiKey || '';
+        Alpine.store('customSpeech').xai_voice = cfg.xaiVoice || 'Ara';
+        Alpine.store('customSpeech').openai_voice = cfg.openaiVoice || 'alloy';
+        Alpine.store('customSpeech').tts_provider = cfg.ttsProvider || 'kokoro';
+      }
+    } finally {
+      this.saving = false;
+    }
+  },
+  
+  async testTTS() {
+    this.testPlaying = true;
+    try {
+      const provider = $store.settingsDashStore?.speechConfig?.ttsProvider || 'kokoro';
+      const customSpeech = Alpine.store('customSpeech');
+      if (customSpeech) {
+        await customSpeech.speak(this.testText);
+      }
+    } finally {
+      setTimeout(() => this.testPlaying = false, 2000);
+    }
+  }
+}" class="speech-settings-container">
+
+  <!-- Small Header with Logo -->
+  <div class="speech-mini-header">
+    <div class="speech-logo">
+      <span class="material-symbols-outlined">headphones</span>
+      <span class="material-symbols-outlined">mic</span>
+    </div>
+    <div class="speech-logo-text">Voice Settings</div>
+  </div>
+
+  <!-- 4 Rows x 3 Columns Grid -->
+  <div class="speech-grid-4x3">
+    
+    <!-- Row 1 -->
+    <div class="grid-row">
+      <div class="grid-col">
+        <div class="col-header">TTS Provider</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">API Keys</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">Voice Selection</div>
+        <div class="col-content"></div>
+      </div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="grid-row">
+      <div class="grid-col">
+        <div class="col-header">Audio Settings</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">STT Provider</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">Test Controls</div>
+        <div class="col-content"></div>
+      </div>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="grid-row">
+      <div class="grid-col">
+        <div class="col-header">xAI Settings</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">ElevenLabs Settings</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">OpenAI Settings</div>
+        <div class="col-content"></div>
+      </div>
+    </div>
+
+    <!-- Row 4 -->
+    <div class="grid-row">
+      <div class="grid-col">
+        <div class="col-header">Status</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">Actions</div>
+        <div class="col-content"></div>
+      </div>
+      <div class="grid-col">
+        <div class="col-header">Info</div>
+        <div class="col-content"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Header -->
+  <div class="speech-header">
+    <div>
+      <div class="speech-title">
+        <span class="material-symbols-outlined">record_voice_over</span>
+        Speech Configuration
+      </div>
+      <div class="speech-subtitle">Configure TTS and STT providers</div>
+    </div>
+    <div class="speech-actions">
+      <button class="dp-btn dp-btn-ghost" @click="testTTS()" :disabled="testPlaying">
+        <span class="material-symbols-outlined" :class="testPlaying ? 'dp-spin' : ''">play_arrow</span>
+        Test TTS
+      </button>
+      <button class="dp-btn dp-btn-primary" @click="saveSettings()" :disabled="saving">
+        <span class="material-symbols-outlined" :class="saving ? 'dp-spin' : ''">save</span>
+        Save Settings
+      </button>
+    </div>
+  </div>
+
+  <!-- Test Text Input -->
+  <div class="dp-card" style="margin-bottom: 16px;">
+    <div class="dp-card-header">
+      <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">text_fields</span>
+      <span style="font-size: 14px; font-weight: 600;">Test Phrase</span>
+    </div>
+    <div class="dp-card-body" style="padding: 16px;">
+      <textarea class="dp-input" x-model="testText" rows="2" placeholder="Enter text to test TTS..." style="width: 100%; resize: vertical;"></textarea>
+    </div>
+  </div>
+
+  <!-- Settings Grid -->
+  <div class="speech-grid">
+    
+    <!-- TTS Provider Selection -->
+    <div class="dp-card speech-card">
+      <div class="dp-card-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">volume_up</span>
+          <span style="font-size: 14px; font-weight: 600;">TTS Provider</span>
+        </div>
+        <span class="dp-badge dp-badge-info" x-text="($store.settingsDashStore?.speechConfig?.ttsProvider || 'kokoro').toUpperCase()"></span>
+      </div>
+      <div class="dp-card-body" style="padding: 16px;">
+        <div class="provider-options">
+          <label class="provider-option" :class="{ active: $store.settingsDashStore.speechConfig.ttsProvider === 'kokoro' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.ttsProvider" value="kokoro">
+            <div class="provider-info">
+              <div class="provider-name">🎙️ Kokoro</div>
+              <div class="provider-desc">Local, fast, free</div>
+            </div>
+          </label>
+          
+          <label class="provider-option" :class="{ active: $store.settingsDashStore.speechConfig.ttsProvider === 'xai' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.ttsProvider" value="xai">
+            <div class="provider-info">
+              <div class="provider-name">🚀 xAI Grok</div>
+              <div class="provider-desc">Realtime WebSocket</div>
+            </div>
+          </label>
+          
+          <label class="provider-option" :class="{ active: $store.settingsDashStore.speechConfig.ttsProvider === 'elevenlabs' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.ttsProvider" value="elevenlabs">
+            <div class="provider-info">
+              <div class="provider-name">🎤 ElevenLabs</div>
+              <div class="provider-desc">Best quality</div>
+            </div>
+          </label>
+          
+          <label class="provider-option" :class="{ active: $store.settingsDashStore.speechConfig.ttsProvider === 'openai' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.ttsProvider" value="openai">
+            <div class="provider-info">
+              <div class="provider-name">🔮 OpenAI</div>
+              <div class="provider-desc">Fast, balanced</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Keys -->
+    <div class="dp-card speech-card">
+      <div class="dp-card-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">key</span>
+          <span style="font-size: 14px; font-weight: 600;">API Keys</span>
+        </div>
+      </div>
+      <div class="dp-card-body" style="padding: 16px;">
+        <div class="api-key-group">
+          <label>xAI API Key</label>
+          <div class="api-input-wrapper">
+            <input type="password" class="dp-input" x-model="$store.settingsDashStore.speechConfig.xaiApiKey" placeholder="xai-...">
+            <button class="toggle-vis" @click="$el.previousElementSibling.type = $el.previousElementSibling.type === 'password' ? 'text' : 'password'">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </div>
+        
+        <div class="api-key-group">
+          <label>ElevenLabs API Key</label>
+          <div class="api-input-wrapper">
+            <input type="password" class="dp-input" x-model="$store.settingsDashStore.speechConfig.elevenlabsApiKey" placeholder="sk_...">
+            <button class="toggle-vis" @click="$el.previousElementSibling.type = $el.previousElementSibling.type === 'password' ? 'text' : 'password'">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </div>
+        
+        <div class="api-key-group">
+          <label>OpenAI API Key</label>
+          <div class="api-input-wrapper">
+            <input type="password" class="dp-input" x-model="$store.settingsDashStore.speechConfig.openaiApiKey" placeholder="sk-...">
+            <button class="toggle-vis" @click="$el.previousElementSibling.type = $el.previousElementSibling.type === 'password' ? 'text' : 'password'">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- xAI Voice Settings -->
+    <div class="dp-card speech-card" x-show="$store.settingsDashStore.speechConfig.ttsProvider === 'xai'" x-transition>
+      <div class="dp-card-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="material-symbols-outlined" style="color: #00d9ff;">graphic_eq</span>
+          <span style="font-size: 14px; font-weight: 600;">xAI Voice</span>
+        </div>
+      </div>
+      <div class="dp-card-body" style="padding: 16px;">
+        <div class="voice-grid">
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Ara' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Ara">
+            <div class="voice-icon">👩</div>
+            <div class="voice-name">Ara</div>
+            <div class="voice-type">Female</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Rex' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Rex">
+            <div class="voice-icon">👨</div>
+            <div class="voice-name">Rex</div>
+            <div class="voice-type">Male</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Sal' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Sal">
+            <div class="voice-icon">🧑</div>
+            <div class="voice-name">Sal</div>
+            <div class="voice-type">Neutral</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Eve' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Eve">
+            <div class="voice-icon">👩‍🦰</div>
+            <div class="voice-name">Eve</div>
+            <div class="voice-type">Female</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Leo' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Leo">
+            <div class="voice-icon">👨‍🦰</div>
+            <div class="voice-name">Leo</div>
+            <div class="voice-type">Male</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- OpenAI Voice Settings -->
+    <div class="dp-card speech-card" x-show="$store.settingsDashStore.speechConfig.ttsProvider === 'openai'" x-transition>
+      <div class="dp-card-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="material-symbols-outlined" style="color: #10a37f;">graphic_eq</span>
+          <span style="font-size: 14px; font-weight: 600;">OpenAI Voice</span>
+        </div>
+      </div>
+      <div class="dp-card-body" style="padding: 16px;">
+        <div class="voice-grid">
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'alloy' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="alloy">
+            <div class="voice-icon">🎙️</div>
+            <div class="voice-name">Alloy</div>
+            <div class="voice-type">Neutral</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'echo' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="echo">
+            <div class="voice-icon">👨</div>
+            <div class="voice-name">Echo</div>
+            <div class="voice-type">Male</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'fable' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="fable">
+            <div class="voice-icon">🧔</div>
+            <div class="voice-name">Fable</div>
+            <div class="voice-type">Male</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'onyx' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="onyx">
+            <div class="voice-icon">👨‍💼</div>
+            <div class="voice-name">Onyx</div>
+            <div class="voice-type">Male</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'nova' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="nova">
+            <div class="voice-icon">👩</div>
+            <div class="voice-name">Nova</div>
+            <div class="voice-type">Female</div>
+          </label>
+          
+          <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'shimmer' }">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="shimmer">
+            <div class="voice-icon">👱‍♀️</div>
+            <div class="voice-name">Shimmer</div>
+            <div class="voice-type">Female</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ElevenLabs Voice Settings -->
+    <div class="dp-card speech-card" x-show="$store.settingsDashStore.speechConfig.ttsProvider === 'elevenlabs'" x-transition>
+      <div class="dp-card-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="material-symbols-outlined" style="color: #a78bfa;">graphic_eq</span>
+          <span style="font-size: 14px; font-weight: 600;">ElevenLabs Voice</span>
+        </div>
+      </div>
+      <div class="dp-card-body" style="padding: 16px;">
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Voice ID</label>
+          <input type="text" class="dp-input" x-model="$store.settingsDashStore.speechConfig.elevenlabsVoiceId" placeholder="21m00Tcm4TlvDq8ikWAM (Rachel)" style="width: 100%;">
+        </div>
+        <div style="font-size: 11px; color: var(--dp-text-muted);">
+          Default: 21m00Tcm4TlvDq8ikWAM (Rachel)
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Status Footer -->
+  <div class="speech-footer">
+    <div class="status-indicator">
+      <span class="status-dot" :class="$store.customSpeech?.is_playing ? 'playing' : 'idle'"></span>
+      <span x-text="$store.customSpeech?.is_playing ? 'Playing audio...' : 'Ready'"></span>
+    </div>
+    <div class="provider-status">
+      Current: <strong x-text="($store.settingsDashStore?.speechConfig?.ttsProvider || 'kokoro').toUpperCase()"></strong>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.speech-settings-container {
+  padding: 8px;
+}
+
+.speech-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--dp-border);
+}
+
+.speech-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--dp-text-primary);
+}
+
+.speech-title .material-symbols-outlined {
+  color: var(--dp-text-accent);
+  font-size: 24px;
+}
+
+.speech-subtitle {
+  font-size: 13px;
+  color: var(--dp-text-muted);
+  margin-top: 4px;
+}
+
+.speech-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.speech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.speech-card {
+  transition: all 0.2s ease;
+}
+
+.speech-card:hover {
+  border-color: var(--dp-text-accent);
+}
+
+/* Provider Selection */
+.provider-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.provider-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(15, 52, 96, 0.3);
+  border: 1px solid var(--dp-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.provider-option:hover {
+  background: rgba(15, 52, 96, 0.5);
+}
+
+.provider-option.active {
+  border-color: var(--dp-text-accent);
+  background: rgba(88, 166, 255, 0.15);
+}
+
+.provider-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--dp-text-accent);
+}
+
+.provider-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dp-text-primary);
+}
+
+.provider-desc {
+  font-size: 11px;
+  color: var(--dp-text-muted);
+}
+
+/* API Keys */
+.api-key-group {
+  margin-bottom: 16px;
+}
+
+.api-key-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--dp-text-muted);
+  margin-bottom: 6px;
+}
+
+.api-input-wrapper {
+  display: flex;
+  gap: 8px;
+}
+
+.api-input-wrapper .dp-input {
+  flex: 1;
+}
+
+.toggle-vis {
+  background: var(--dp-bg-secondary);
+  border: 1px solid var(--dp-border);
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--dp-text-muted);
+  transition: all 0.2s ease;
+}
+
+.toggle-vis:hover {
+  color: var(--dp-text-primary);
+  border-color: var(--dp-text-accent);
+}
+
+/* Voice Grid */
+.voice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.voice-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px;
+  background: rgba(15, 52, 96, 0.3);
+  border: 1px solid var(--dp-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.voice-option:hover {
+  background: rgba(15, 52, 96, 0.5);
+}
+
+.voice-option.active {
+  border-color: var(--dp-text-accent);
+  background: rgba(88, 166, 255, 0.15);
+}
+
+.voice-option input {
+  display: none;
+}
+
+.voice-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.voice-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dp-text-primary);
+}
+
+.voice-type {
+  font-size: 10px;
+  color: var(--dp-text-muted);
+}
+
+/* Footer */
+.speech-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--dp-border);
+  font-size: 12px;
+  color: var(--dp-text-muted);
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dp-text-muted);
+}
+
+.status-dot.playing {
+  background: var(--dp-text-success);
+  animation: pulse-dot 1s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.provider-status strong {
+  color: var(--dp-text-accent);
+}
+
+/* Mini Header with Logo */
+.speech-mini-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(88, 166, 255, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border: 1px solid var(--dp-border);
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.speech-logo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(15, 52, 96, 0.5);
+  border-radius: 8px;
+}
+
+.speech-logo .material-symbols-outlined {
+  font-size: 24px;
+  color: var(--dp-text-accent);
+}
+
+.speech-logo-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dp-text-primary);
+}
+
+/* 4x3 Grid Layout */
+.speech-grid-4x3 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.grid-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.grid-col {
+  background: rgba(15, 52, 96, 0.2);
+  border: 1px solid var(--dp-border);
+  border-radius: 8px;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+.col-header {
+  background: rgba(15, 52, 96, 0.5);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dp-text-primary);
+  border-bottom: 1px solid var(--dp-border);
+}
+
+.col-content {
+  padding: 12px;
+  min-height: 80px;
+}
+</style>

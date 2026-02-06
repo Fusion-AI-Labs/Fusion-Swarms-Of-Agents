@@ -3,7 +3,9 @@ import * as api from "/js/api.js";
 import * as css from "/js/css.js";
 import { sleep } from "/js/sleep.js";
 import { store as attachmentsStore } from "/components/chat/attachments/attachmentsStore.js";
-import { store as speechStore } from "/components/chat/speech/speech-store.js";
+import { store as speechStore } from "/components/chat/speech/speech-store.js?v=2";
+import { store as speechModelStore } from "/components/settings/speech/speech-model-store.js?v=2";
+import { store as customSpeech } from "/components/custom/speech/custom-speech-store.js?v=4";
 import { store as notificationStore } from "/components/notifications/notification-store.js";
 import { store as preferencesStore } from "/components/sidebar/bottom/preferences/preferences-store.js";
 import { store as inputStore } from "/components/chat/input/input-store.js";
@@ -115,12 +117,11 @@ function initSocket() {
 
         // Only speak from socket when message is finished to avoid
         // speaking incomplete chunks (speech latency issue)
-        if (localStorage.getItem("speech") == "true") {
-          const isFinished = log.type === "response" && log.kvps?.finished === true;
-          const isToolResult = log.type === "agent" && log.kvps?.headline && log.kvps?.tool_args;
-          if (isFinished || isToolResult) {
-            speakMessages([log]);
-          }
+        const isFinished = log.type === "response" && log.kvps?.finished === true;
+        const isToolResult = log.type === "agent" && log.kvps?.headline && log.kvps?.tool_args;
+        if ((isFinished || isToolResult) && speechModelStore.tts_enabled) {
+          console.log('[TTS] Socket received finished message, calling speakMessages');
+          speakMessages([log]);
         }
 
         updateProgress(data.progress, data.progress_active);
@@ -526,7 +527,7 @@ function afterMessagesUpdate(logs) {
   // to avoid double-speaking (socket event + poll)
   if (typeof io !== 'undefined' && socket) return;
 
-  if (localStorage.getItem("speech") == "true") {
+  if (speechModelStore.tts_enabled) {
     speakMessages(logs);
   }
 }
@@ -536,21 +537,43 @@ function speakMessages(logs) {
     skipOneSpeech = false;
     return;
   }
+  
+  // Only auto-play if mic was used (voice interaction) or manual TTS is enabled
+  const shouldAutoPlay = speechModelStore.shouldAutoPlay?.() || 
+                         (speechModelStore.tts_enabled && speechModelStore.mic_was_used);
+  
+  console.log(`[TTS] speakMessages called, shouldAutoPlay: ${shouldAutoPlay}, micWasUsed: ${speechModelStore.mic_was_used}, tts_enabled: ${speechModelStore.tts_enabled}`);
+  
   // log.no, log.type, log.heading, log.content
   for (let i = logs.length - 1; i >= 0; i--) {
     const log = logs[i];
 
-    // if already spoken, end
-    // if(log.no < lastSpokenNo) break;
-
     // finished response
-    if (log.type == "response") {
-      // lastSpokenNo = log.no;
+    if (log.type == "response" && log.kvps?.finished) {
+      
+      // Only auto-play TTS if mic was used for this interaction
+      if (!shouldAutoPlay) {
+        console.log("[TTS] Skipping auto-play (mic not used)");
+        return;
+      }
+      
+      console.log("[TTS] Auto-playing response...");
+      
+      // Always set userHasInteracted to allow audio playback
+      speechStore.userHasInteracted = true;
+      
+      // Play TTS
       speechStore.speakStream(
         getChatBasedId(log.no),
         log.content,
-        log.kvps?.finished
+        true
       );
+      
+      // Clear mic flag after playing
+      if (speechModelStore.mic_was_used) {
+        console.log("[TTS] Cleared mic used flag");
+        speechModelStore.clearMicUsed();
+      }
       return;
 
       // finished LLM headline, not response

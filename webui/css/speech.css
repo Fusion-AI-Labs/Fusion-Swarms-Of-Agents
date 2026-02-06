@@ -36,6 +36,11 @@
     }
   }
 
+@keyframes pulse-red {
+  0% { background-color: #ff4136; box-shadow: 0 0 5px #ff4136; }
+  100% { background-color: #ff0000; box-shadow: 0 0 20px #ff0000; }
+}
+
 .mic-pulse {
   animation: pulse 1.5s infinite;
 }
@@ -51,11 +56,12 @@
 }
 
 .mic-listening {
-  background-color: red;
+  background-color: #00c340; /* Green when listening/waiting */
 }
 
 .mic-recording {
-  background-color: green;
+  background-color: #ff4136; /* Red when recording */
+  animation: pulse-red 0.5s ease-in-out infinite alternate;
 }
 
 .mic-waiting {

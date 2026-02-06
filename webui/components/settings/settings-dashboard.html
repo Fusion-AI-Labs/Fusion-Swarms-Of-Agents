@@ -136,6 +136,10 @@
           <span class="material-symbols-outlined">hub</span>
           Vector DB
         </button>
+        <button class="dp-tab" :class="{ 'active': activeCategory === 'speech' }" @click="activeCategory = 'speech'">
+          <span class="material-symbols-outlined">record_voice_over</span>
+          SPEECH
+        </button>
       </div>
 
       <!-- ========== RULES TAB ========== -->
@@ -658,6 +662,11 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- ========== SPEECH TAB ========== -->
+      <div x-show="activeCategory === 'speech'" x-transition>
+        <div x-include="/components/settings/speech/speech-settings-tab.html?_v=1"></div>
       </div>
 
     </div><!-- end dp-content -->

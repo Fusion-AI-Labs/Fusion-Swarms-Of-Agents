@@ -1,6 +1,5 @@
 from python.helpers.extension import Extension
 from python.helpers import settings
-from python.helpers.log import Log
 from python.helpers.types import LoopData
 
 
@@ -64,9 +63,10 @@ class AutoModelSelector(Extension):
                     metrics = router._model_metrics.get(full_name)
                     if metrics and metrics.error_rate > self.ERROR_RATE_THRESHOLD:
                         needs_switch = True
-                        Log.info(
-                            f"[AutoModel] {task_type} error rate "
-                            f"{metrics.error_rate:.0%} on {current_provider}/{current_model}"
+                        self.agent.context.log.log(
+                            type="info",
+                            heading=f"[AutoModel] {task_type} error rate high",
+                            content=f"Error rate: {metrics.error_rate:.0%} on {current_provider}/{current_model}"
                         )
                 except Exception:
                     pass
@@ -86,11 +86,16 @@ class AutoModelSelector(Extension):
                 ):
                     changes[prov_key] = new_provider
                     changes[model_key] = new_model
-                    Log.info(
-                        f"[AutoModel] {task_type}: "
-                        f"{current_provider}/{current_model} -> {new_provider}/{new_model}"
+                    self.agent.context.log.log(
+                        type="info",
+                        heading=f"[AutoModel] {task_type} model changed",
+                        content=f"{current_provider}/{current_model} -> {new_provider}/{new_model}"
                     )
 
         if changes:
             settings.set_settings_delta(changes)
-            Log.info(f"[AutoModel] Applied {len(changes)//2} model change(s)")
+            self.agent.context.log.log(
+                type="info",
+                heading="[AutoModel] Applied model changes",
+                content=f"Applied {len(changes)//2} model change(s)"
+            )

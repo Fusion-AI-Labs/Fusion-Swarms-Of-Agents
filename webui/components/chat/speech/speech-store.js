@@ -2,6 +2,7 @@ import { createStore } from "/js/AlpineStore.js";
 import { updateChatInput, sendMessage, sendJsonData } from "/index.js";
 import { sleep } from "/js/sleep.js";
 import { store as microphoneSettingStore } from "/components/settings/speech/microphone-setting-store.js";
+import { store as speechModelStore } from "/components/settings/speech/speech-model-store.js";
 import * as shortcuts from "/js/shortcuts.js";
 
 const Status = {
@@ -21,12 +22,12 @@ const model = {
   // STT Settings
   stt_model_size: "tiny",
   stt_language: "en",
-  stt_silence_threshold: 0.05,
-  stt_silence_duration: 1000,
-  stt_waiting_timeout: 2000,
+  stt_silence_threshold: 0.03,  // RMS threshold for voice detection (0.0 to 1.0)
+  stt_silence_duration: 400,  // Detect silence after 400ms (faster)
+  stt_waiting_timeout: 200,  // Process immediately after silence (200ms)
 
   // TTS Settings
-  tts_kokoro: false,
+  tts_kokoro: true,  // Default to Kokoro since browser TTS requires speech-dispatcher
 
   // TTS State
   isSpeaking: false,
@@ -68,28 +69,51 @@ const model = {
   },
 
   async handleMicrophoneClick() {
-    if (this.isProcessingClick) return;
+    console.log("[Mic] Microphone button clicked, status:", this.micStatus);
+    if (this.isProcessingClick) {
+      console.log("[Mic] Already processing click, ignoring");
+      return;
+    }
     this.isProcessingClick = true;
+    
+    // Mark mic as used for auto-TTS IMMEDIATELY (before any async operations)
+    // This ensures voice interactions always trigger auto-TTS
+    speechModelStore.markMicUsed();
+    console.log("[Mic] Marked as used for auto-TTS");
+    
     try {
       // reset mic input if device has changed in settings
       const device = microphoneSettingStore.getSelectedDevice();
       if (device != this.selectedDevice) {
         this.selectedDevice = device;
         this.microphoneInput = null;
-        console.log("Device changed, microphoneInput reset");
+        console.log("[Mic] Device changed, microphoneInput reset");
       }
 
       if (!this.microphoneInput) {
-        await this.initMicrophone();
+        console.log("[Mic] Initializing microphone...");
+        const initialized = await this.initMicrophone();
+        console.log("[Mic] Initialization result:", initialized ? "success" : "failed");
+        if (!initialized) {
+          console.error("[Mic] Failed to initialize microphone");
+          return;
+        }
       }
 
       if (this.microphoneInput) {
+        console.log("[Mic] Toggling microphone...");
         await this.microphoneInput.toggle();
+        console.log("[Mic] Toggle complete, status:", this.micStatus);
+      } else {
+        console.error("[Mic] Microphone not available after init");
       }
+    } catch (e) {
+      console.error("[Mic] Error in handleMicrophoneClick:", e);
     } finally {
+      // Longer debounce to prevent double-clicking
       setTimeout(() => {
         this.isProcessingClick = false;
-      }, 300);
+      }, 500);
     }
   },
 
@@ -170,14 +194,24 @@ const model = {
 
   // main speak function, allows to speak a stream of text that is generated piece by piece
   async speakStream(id, text, finished = false) {
+    console.log(`[TTS] speakStream called: id=${id}, text="${text?.substring(0, 50)}...", finished=${finished}`);
+    
+    // Auto-enable user interaction flag if speech is enabled (for autoplay after first interaction)
+    if (Alpine.store('preferences')?.speech && !this.userHasInteracted) {
+      console.log("[TTS] Auto-setting userHasInteracted because speech is enabled");
+      this.userHasInteracted = true;
+    }
+    
     // if already running the same stream, do nothing
     if (
       this.ttsStream &&
       this.ttsStream.id === id &&
       this.ttsStream.text === text &&
       this.ttsStream.finished === finished
-    )
+    ) {
+      console.log("[TTS] Same stream already running, skipping");
       return;
+    }
 
     // if user has not interacted (after reload), do not play audio
     if (!this.userHasInteracted) return this.showAudioPermissionPrompt();
@@ -250,6 +284,8 @@ const model = {
   // speak wrapper — tries preferred backend first, falls back to the other.
   // Caches backend failures so we don't spam the same broken backend every chunk.
   async _speak(text, waitForPrevious, terminator) {
+    console.log(`[TTS] _speak called, tts_kokoro=${this.tts_kokoro}, _kokoroFailed=${this._kokoroFailed}, _browserFailed=${this._browserFailed}`);
+    
     // Helper: try a backend, cache failure
     const tryKokoro = async () => {
       if (this._kokoroFailed) throw new Error("Kokoro previously failed (cached)");
@@ -257,6 +293,7 @@ const model = {
         await this.speakWithKokoro(text, waitForPrevious, terminator);
       } catch (error) {
         this._kokoroFailed = true;
+        setTimeout(() => { this._kokoroFailed = false; }, 30000);
         throw error;
       }
     };
@@ -266,6 +303,7 @@ const model = {
         await this.speakWithBrowser(text, waitForPrevious, terminator);
       } catch (error) {
         this._browserFailed = true;
+        setTimeout(() => { this._browserFailed = false; }, 60000);
         throw error;
       }
     };
@@ -482,7 +520,11 @@ const model = {
   async speakWithKokoro(text, waitForPrevious = false, terminator = null) {
     try {
       // synthesize on the backend
+      console.log(`[TTS] ===== STARTING TTS =====`);
+      console.log(`[TTS] Text: "${text.substring(0, 50)}..."`);
+      const ttsStart = Date.now();
       const response = await sendJsonData("/synthesize", { text });
+      console.log(`[TTS] Server response: ${Date.now() - ttsStart}ms`);
 
       // wait for previous to finish if requested
       while (waitForPrevious && this.isSpeaking) await sleep(25);
@@ -492,6 +534,8 @@ const model = {
       this.stopAudio();
 
       if (response.success) {
+        console.log(`[TTS] Playing audio...`);
+        const playStart = Date.now();
         if (response.audio_parts) {
           // Multiple chunks - play sequentially
           for (const audioPart of response.audio_parts) {
@@ -506,6 +550,7 @@ const model = {
       } else {
         throw new Error(response.error || "Synthesis returned success=false");
       }
+      console.log(`[TTS] ===== COMPLETE: ${Date.now() - ttsStart}ms =====`);
     } catch (error) {
       console.error("Kokoro TTS internal error:", error);
       throw new Error(`Kokoro TTS error: ${error.message || error}`);
@@ -794,19 +839,27 @@ class MicrophoneInput {
         },
       });
 
-      this.mediaRecorder = new MediaRecorder(stream);
+      // Try to use audio/webm;codecs=opus (most compatible) or fall back to default
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') 
+        ? 'audio/webm;codecs=opus' 
+        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+      this.mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      console.log("[Mic] MediaRecorder created with mimeType:", this.mediaRecorder.mimeType || 'default');
       this.mediaRecorder.ondataavailable = (event) => {
+        console.log(`[Mic] Data available: ${event.data.size} bytes, status: ${this.status}`);
         if (
           event.data.size > 0 &&
-          (this.status === Status.RECORDING || this.status === Status.WAITING)
+          (this.status === Status.RECORDING || this.status === Status.WAITING || this.status === Status.PROCESSING)
         ) {
           if (this.lastChunk) {
             this.audioChunks.push(this.lastChunk);
             this.lastChunk = null;
           }
           this.audioChunks.push(event.data);
+          console.log(`[Mic] Added audio chunk, total chunks: ${this.audioChunks.length}`);
         } else if (this.status === Status.LISTENING) {
           this.lastChunk = event.data;
+          console.log(`[Mic] Saved last chunk while listening`);
         }
       };
 
@@ -850,6 +903,9 @@ class MicrophoneInput {
       clearTimeout(this.waitingTimer);
       this.waitingTimer = null;
     }
+    // Clear audio chunks when fully stopped
+    this.audioChunks = [];
+    this.lastChunk = null;
   }
 
   handleListeningState() {
@@ -875,8 +931,10 @@ class MicrophoneInput {
   }
 
   handleWaitingState() {
+    console.log("[Mic] In waiting state, will process soon...");
     this.waitingTimer = setTimeout(() => {
       if (this.status === Status.WAITING) {
+        console.log("[Mic] Wait timeout, going to processing...");
         this.status = Status.PROCESSING;
       }
     }, store.stt_waiting_timeout);
@@ -915,7 +973,8 @@ class MicrophoneInput {
       const now = Date.now();
 
       // Update status based on audio level (ignore if TTS is speaking)
-      if (rms > this.densify(store.stt_silence_threshold)) {
+      const threshold = store.stt_silence_threshold;  // Direct threshold, no transform
+      if (rms > threshold) {
         this.lastAudioTime = now;
         this.silenceStartTime = null;
 
@@ -924,15 +983,25 @@ class MicrophoneInput {
             this.status === Status.WAITING) &&
           !store.isSpeaking
         ) {
+          // Clear waiting timer if we're transitioning from waiting back to recording
+          if (this.status === Status.WAITING && this.waitingTimer) {
+            clearTimeout(this.waitingTimer);
+            this.waitingTimer = null;
+            console.log(`[Mic] Voice detected while waiting, cleared timer, resuming recording...`);
+          } else {
+            console.log(`[Mic] Voice detected (rms: ${rms.toFixed(4)} > threshold: ${threshold.toFixed(4)}), starting recording...`);
+          }
           this.status = Status.RECORDING;
         }
       } else if (this.status === Status.RECORDING) {
         if (!this.silenceStartTime) {
           this.silenceStartTime = now;
+          console.log(`[Mic] Silence detected (rms: ${rms.toFixed(4)} < threshold: ${threshold.toFixed(4)}), waiting...`);
         }
 
         const silenceDuration = now - this.silenceStartTime;
         if (silenceDuration >= store.stt_silence_duration) {
+          console.log(`[Mic] Silence for ${silenceDuration}ms, stopping recording...`);
           this.status = Status.WAITING;
         }
       }
@@ -962,28 +1031,43 @@ class MicrophoneInput {
   }
 
   async process() {
+    const processStart = Date.now();
+    console.log(`[STT] Processing ${this.audioChunks.length} audio chunks...`);
     if (this.audioChunks.length === 0) {
       this.status = Status.LISTENING;
       return;
     }
 
-    const audioBlob = new Blob(this.audioChunks, { type: "audio/wav" });
+    // Use the actual MIME type from MediaRecorder (usually audio/webm)
+    const mimeType = this.mediaRecorder?.mimeType || 'audio/webm';
+    const audioBlob = new Blob(this.audioChunks, { type: mimeType });
+    console.log(`[STT] Audio blob size: ${audioBlob.size} bytes, type: ${mimeType}`);
     const base64 = await this.convertBlobToBase64Wav(audioBlob);
+    console.log(`[STT] Base64 length: ${base64.length} chars`);
 
     try {
-      const result = await sendJsonData("/transcribe", { audio: base64 });
+      // Get the audio format from MediaRecorder
+      const audioFormat = this.mediaRecorder?.mimeType?.includes('webm') ? 'webm' : 'wav';
+      console.log(`[STT] Sending to /transcribe (format: ${audioFormat})...`);
+      const startTime = Date.now();
+      const result = await sendJsonData("/transcribe", { audio: base64, format: audioFormat });
+      console.log(`[STT] Response in ${Date.now() - startTime}ms:`, result);
       const text = this.filterResult(result.text || "");
 
       if (text) {
-        console.log("Transcription:", result.text);
-        await this.updateCallback(result.text, true);
+        console.log("[STT] Transcription result:", text);
+        await this.updateCallback(text, true);
+      } else {
+        console.log("[STT] No text returned from transcription");
       }
     } catch (error) {
       window.toastFetchError("Transcription error", error);
-      console.error("Transcription error:", error);
+      console.error("[STT] Transcription error:", error);
     } finally {
       this.audioChunks = [];
-      this.status = Status.LISTENING;
+      console.log(`[STT] Total processing time: ${Date.now() - processStart}ms`);
+      console.log("[Mic] Processing complete, stopping...");
+      this.status = Status.INACTIVE;
     }
   }
 
@@ -1018,10 +1102,12 @@ class MicrophoneInput {
     const hasPermission = await this.requestPermission();
     if (!hasPermission) return;
 
-    // Toggle between listening and inactive
+    // Simple toggle: if not active, start. If active, stop.
     if (this.status === Status.INACTIVE || this.status === Status.ACTIVATING) {
+      console.log("[Mic] Starting listening...");
       this.status = Status.LISTENING;
     } else {
+      console.log("[Mic] Stopping...");
       this.status = Status.INACTIVE;
     }
   }
@@ -1042,11 +1128,17 @@ class MicrophoneInput {
   }
 }
 
-export const store = createStore("speech", model);
+// Initialize speech store on Alpine init with small delay to ensure store is registered
+document.addEventListener("alpine:init", () => {
+  console.log("[Speech Store] Alpine init event fired");
+  setTimeout(() => {
+    console.log("[Speech Store] Calling init...");
+    model.init();
+    console.log("[Speech Store] Store registered:", !!Alpine.store('speech'));
+  }, 100);
+});
 
-// Initialize speech store
-// window.speechStore = speechStore;
+export const store = createStore("speech", model);
 
 // Event listeners
 document.addEventListener("settings-updated", () => store.loadSettings());
-// document.addEventListener("DOMContentLoaded", () => speechStore.init());

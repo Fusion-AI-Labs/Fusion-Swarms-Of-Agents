@@ -76,24 +76,25 @@ async def is_downloaded():
 def _is_downloaded():
     return _model is not None
 
-async def transcribe(model_name:str, audio_bytes_b64: str):
+async def transcribe(model_name:str, audio_bytes_b64: str, audio_format: str = "webm"):
     # return await runtime.call_development_function(_transcribe, model_name, audio_bytes_b64)
-    return await _transcribe(model_name, audio_bytes_b64)
+    return await _transcribe(model_name, audio_bytes_b64, audio_format)
 
 
-async def _transcribe(model_name:str, audio_bytes_b64: str):
+async def _transcribe(model_name:str, audio_bytes_b64: str, audio_format: str = "webm"):
     await _preload(model_name)
     
     # Decode audio bytes if encoded as a base64 string
     audio_bytes = base64.b64decode(audio_bytes_b64)
 
-    # Create temp audio file
+    # Create temp audio file with correct extension for ffmpeg
     import os
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as audio_file:
+    suffix = f".{audio_format}" if audio_format else ".webm"
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as audio_file:
         audio_file.write(audio_bytes)
         temp_path = audio_file.name
     try:
-        # Transcribe the audio file
+        # Transcribe the audio file (whisper uses ffmpeg internally)
         result = _model.transcribe(temp_path, fp16=False) # type: ignore
         return result
     finally:

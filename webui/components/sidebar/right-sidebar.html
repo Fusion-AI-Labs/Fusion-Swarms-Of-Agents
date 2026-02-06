@@ -4,6 +4,7 @@
   <script type="module">
     import { store } from "/components/sidebar/right-sidebar-store.js";
     import { store as modelSelectorStore } from "/components/modals/model-selector/model-selector-store.js";
+    import { store as customSpeech } from "/components/custom/speech/custom-speech-store.js?v=4";
   </script>
 </head>
 
@@ -40,7 +41,6 @@
           agentsList: [],
           agentsTotal: 0,
           gpu: null,
-          _sawSubAgent: false,
 
           isActive(role) {
             if (role === 'chat') return this.agentBusy;
@@ -56,11 +56,12 @@
           async loadSettings() {
             const fn = globalThis.fetchApi || globalThis.fetch;
             try {
-              const r = await fn('/settings_get', {
+              const r = await fn('/settings_get?_=' + Date.now(), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'same-origin',
-                body: JSON.stringify(null)
+                body: JSON.stringify(null),
+                cache: 'no-store'
               });
               this.backendOk = r.ok;
               if (r.ok) {
@@ -124,53 +125,56 @@
             setTimeout(() => { this.changedModels = []; }, 4000);
           },
 
+          _prevLogVersions: {},
+
           async loadAgents() {
             const fn = globalThis.fetchApi || globalThis.fetch;
             try {
-              const r = await fn('/api/agents/list', { method: 'GET', credentials: 'same-origin' });
+              const r = await fn('/poll', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ context: '', log_from: 999999 })
+              });
               if (r.ok) {
                 const d = await r.json();
-                this.agentsList = d.agents || [];
-                this.agentsTotal = d.total || 0;
-                console.log('[Sidebar] Agents:', this.agentsTotal, 'total,', this.agentsList.filter(a => a.busy).length, 'busy');
-                return;
-              }
-            } catch(e) {}
-
-            // Fallback: build agent list from settings + DOM state
-            if (this.settings && this.settings.chat_model_name) {
-              const busy = this.agentBusy;
-              const agents = [{
-                id: 'agent-0',
-                agent_name: 'Fusion Swarm 0',
-                number: 0,
-                busy: busy,
-                paused: false,
-                chat_model: this.settings.chat_model_name || '',
-                chat_provider: this.settings.chat_model_provider || '',
-                subordinates: 0,
-                agent_chain: ['Fusion Swarm 0'],
-                log_length: 0,
-                last_message_age: busy ? 0 : 30,
-              }];
-              // Detect subordinate from log_update events
-              if (this._sawSubAgent) {
-                agents.push({
-                  id: 'agent-1',
-                  agent_name: 'Fusion Swarm 1',
-                  number: 1,
-                  busy: busy,
-                  paused: false,
-                  chat_model: this.settings.util_model_name || this.settings.chat_model_name || '',
-                  chat_provider: this.settings.util_model_provider || this.settings.chat_model_provider || '',
-                  subordinates: 0,
-                  agent_chain: ['Fusion Swarm 0', 'Fusion Swarm 1'],
-                  log_length: 0,
-                  last_message_age: busy ? 0 : 30,
+                const contexts = d.contexts || [];
+                const agents = contexts.map(ctx => {
+                  const prevVer = this._prevLogVersions[ctx.id] || 0;
+                  const logGrowing = ctx.log_version > prevVer && prevVer > 0;
+                  this._prevLogVersions[ctx.id] = ctx.log_version;
+                  let lastMsgAge = 0;
+                  if (ctx.last_message) {
+                    try {
+                      lastMsgAge = Math.max(0, Math.floor((Date.now() - new Date(ctx.last_message).getTime()) / 1000));
+                    } catch(e) {}
+                  }
+                  return {
+                    id: ctx.id,
+                    agent_name: ctx.name || ('Agent ' + ctx.no),
+                    number: ctx.no,
+                    busy: logGrowing || lastMsgAge < 10,
+                    paused: ctx.paused,
+                    chat_model: this.settings.chat_model_name || '',
+                    chat_provider: this.settings.chat_model_provider || '',
+                    subordinates: 0,
+                    last_message_age: lastMsgAge,
+                    log_length: ctx.log_length || 0,
+                    agent_chain: [],
+                    type: ctx.type
+                  };
                 });
+                this.agentsList = agents;
+                this.agentsTotal = agents.length;
+                console.log('[Sidebar] Agents:', this.agentsTotal, 'total,', agents.filter(a => a.busy).length, 'busy');
+                if (agents.length > 0) {
+                  console.log('[Sidebar] First agent:', agents[0].agent_name, '| model:', agents[0].chat_model);
+                }
+              } else {
+                console.warn('[Sidebar] /poll returned', r.status);
               }
-              this.agentsList = agents;
-              this.agentsTotal = agents.length;
+            } catch(e) {
+              console.error('[Sidebar] Agents fetch error:', e.message);
             }
           },
 
@@ -183,31 +187,27 @@
           },
 
           async loadGpu() {
-            const fn = globalThis.fetchApi || globalThis.fetch;
             try {
-              const r = await fn('/api/gpu/status', { method: 'GET', credentials: 'same-origin' });
+              const r = await fetch('/data/gpu_live.json?_t=' + Date.now(), {
+                method: 'GET', cache: 'no-store'
+              });
               if (r.ok) {
-                this.gpu = await r.json();
-                console.log('[Sidebar] GPU:', this.gpu.temp_c + '°C', Math.round(this.gpu.vram_used_mb) + '/' + Math.round(this.gpu.vram_total_mb) + 'MB', this.gpu.gpu_util_pct + '%');
-                return;
+                const d = await r.json();
+                if (d.ok) {
+                  this.gpu = d;
+                  console.log('[Sidebar] GPU:', d.temp_c + '°C', Math.round(d.vram_used_mb) + '/' + Math.round(d.vram_total_mb) + 'MB', d.gpu_util_pct + '%');
+                  console.log('[Sidebar] GPU name:', d.name, '| VRAM:', d.vram_used_mb + 'MB used /', d.vram_total_mb + 'MB total');
+                } else {
+                  this.gpu = null;
+                  console.warn('[Sidebar] GPU data not ok:', d);
+                }
+              } else {
+                this.gpu = null;
+                console.warn('[Sidebar] GPU fetch failed:', r.status);
               }
-            } catch(e) {}
-
-            // Fallback: if Ollama is running, GPU is available (RTX 4090 Laptop)
-            if (this.ollamaOk) {
-              this.gpu = {
-                ok: true, name: 'NVIDIA GeForce RTX 4090 Laptop GPU',
-                vram_total_mb: 16376, vram_used_mb: this.ollamaCount > 0 ? 1400 : 500,
-                vram_pct: this.ollamaCount > 0 ? 8.6 : 3.1,
-                gpu_util_pct: this.agentBusy ? 15 : 2,
-                temp_c: this.agentBusy ? 65 : 55,
-                power_w: this.agentBusy ? 80 : 35,
-                clock_gpu_mhz: this.agentBusy ? 2040 : 210,
-                clock_mem_mhz: 9001,
-                _estimated: true,
-              };
-            } else {
+            } catch(e) {
               this.gpu = null;
+              console.error('[Sidebar] GPU fetch error:', e.message);
             }
           }
         }" x-init="
@@ -236,12 +236,6 @@
 
           if (window._fusionSocket) {
             window._fusionSocket.on('model_change', (data) => handleModelChange(data.changes));
-            window._fusionSocket.on('log_update', (data) => {
-              const content = (data && data.content) || '';
-              if (content.includes('Fusion Swarm 1') || content.includes('call_subordinate')) {
-                this._sawSubAgent = true;
-              }
-            });
           }
         ">
 
@@ -263,6 +257,22 @@
                     <span class="role-tag">CHAT</span>
                     <span class="prov-tag" x-text="settings.chat_model_provider" x-show="settings.chat_model_provider"></span>
                     <span class="auto-tag" x-show="changedModels.includes('chat')">AUTO</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined edit-icon">edit</span>
+              </div>
+
+              <!-- Speech Model (NEW) -->
+              <div class="model-row clickable"
+                :class="{ 'flash-active': changedModels.includes('speech'), 'row-active': $store.speechModel?.mic_was_used }"
+                @click="openModal('settings/speech/speech-settings.html')">
+                <span class="usage-dot" :class="$store.speechModel?.mic_was_used ? 'dot-live' : ($store.speechModel?.tts_enabled ? 'dot-idle' : 'dot-off')"></span>
+                <div class="model-text">
+                  <div class="model-name" :class="$store.speechModel?.mic_was_used ? 'name-live' : ($store.speechModel?.tts_enabled ? 'name-idle' : '')" x-text="$store.speechModel?.speech_model_name || 'Not set'"></div>
+                  <div class="model-meta">
+                    <span class="role-tag">SPEECH</span>
+                    <span class="prov-tag" x-text="$store.speechModel?.speech_model_provider" x-show="$store.speechModel?.speech_model_provider"></span>
+                    <span class="auto-tag" x-show="$store.speechModel?.tts_auto_play">AUTO</span>
                   </div>
                 </div>
                 <span class="material-symbols-outlined edit-icon">edit</span>
@@ -315,6 +325,13 @@
                 </div>
                 <span class="material-symbols-outlined edit-icon">edit</span>
               </div>
+            </div>
+          </div>
+
+          <!-- CUSTOM SPEECH CARD (Isolated) -->
+          <div class="right-sidebar-section">
+            <div x-data="{ loaded: false }" x-init="loaded = true; if(window.Alpine) { $store.customSpeech?.init(); }" x-show="loaded">
+              <div x-include="/components/custom/speech/custom-speech-card.html?_v=4"></div>
             </div>
           </div>
 
@@ -564,6 +581,12 @@
       margin-bottom: var(--spacing-md);
     }
     .right-sidebar-header h3 { margin: 0; font-size: 1rem; font-weight: 500; }
+    .live-indicator {
+      font-size: 0.6rem;
+      color: #0f0;
+      margin-left: 8px;
+      animation: pulse-green 1.5s ease-in-out infinite;
+    }
     .close-btn {
       background: transparent; border: none; cursor: pointer; opacity: .7;
       padding: 4px; border-radius: 4px; display: flex; align-items: center;

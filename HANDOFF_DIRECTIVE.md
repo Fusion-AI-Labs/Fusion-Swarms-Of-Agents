@@ -1,10 +1,20 @@
 # HANDOFF DIRECTIVE FOR NEXT CLAUDE AGENT
 
-## LATEST HANDOFF: v9 (2026-02-05)
+## LATEST HANDOFF: v10 (2026-02-05)
 
-**Read the full handoff chain** at `docs/Fusion_Swarms_Automation/Handoffs/Handoff_v9.md`
+**READ THIS FIRST:** `docs/Fusion_Swarms_Automation/Handoffs/Handoff_v10.md`
+**CRITICAL: 3 bugs to fix — right sidebar data, speech/TTS, microphone/STT**
+
+**Full handoff chain** at `docs/Fusion_Swarms_Automation/Handoffs/`
 **Full TODO list**: `docs/Fusion_Swarms_Automation/V7_TODO_CHECKLIST_2026_02_05.md` (481 items, 92.5% complete)
 **Archive**: `Archived_Of_Creations_GOD_Agents/Orchestration_Of_The_Creation_Agents/The_Begining_Creation_Of_Agents.md` (Volume 1)
+
+### What v10 Needs (2026-02-05) — INCOMPLETE
+- Right sidebar: data sources are REAL but user reports still seeing fake data (cache? UI labels?)
+- Speech (TTS): was broken by previous agent, reverted to git + minimal fix applied. Needs testing.
+- Microphone (STT): not working. espeak-ng installed, speech-dispatcher NOT installed.
+- GPU monitor running (PID active), Kokoro TTS backend confirmed working.
+- **NO COMMITS without explicit permission. NO fake/simulated data EVER.**
 
 ### What v9 Added (2026-02-05)
 - CLI Backend Monitor: 8-provider daemon, error detection, traffic monitoring, Book documentation

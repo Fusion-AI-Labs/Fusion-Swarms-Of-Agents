@@ -1,0 +1,250 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/components/settings/speech/speech-model-store.js";
+  </script>
+</head>
+<body>
+  <div class="modal-overlay" @click.self="closeModal()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>
+          <span class="material-symbols-outlined">record_voice_over</span>
+          Speech & Audio Settings
+        </h2>
+        <button class="close-btn" @click="closeModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="settings-body" x-data>
+        <template x-if="$store.speechModel">
+          <div>
+            <!-- TTS Section -->
+            <div class="settings-section">
+              <h3>Text-to-Speech (TTS)</h3>
+              
+              <div class="setting-row">
+                <label class="toggle-label">
+                  <input type="checkbox" x-model="$store.speechModel.tts_enabled" @change="$store.speechModel.saveSettings()">
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-text">Enable TTS</span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <label class="toggle-label">
+                  <input type="checkbox" x-model="$store.speechModel.tts_auto_play" @change="$store.speechModel.saveSettings()">
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-text">Auto-play after voice input</span>
+                </label>
+                <small class="setting-help">Automatically speaks responses when you use the microphone</small>
+              </div>
+
+              <div class="setting-row">
+                <label class="toggle-label">
+                  <input type="checkbox" x-model="$store.speechModel.tts_kokoro" @change="$store.speechModel.saveSettings()">
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-text">Use Kokoro TTS (Recommended)</span>
+                </label>
+                <small class="setting-help">High-quality local AI voice synthesis</small>
+              </div>
+            </div>
+
+            <!-- STT Section -->
+            <div class="settings-section">
+              <h3>Speech-to-Text (STT)</h3>
+              
+              <div class="setting-row">
+                <label class="toggle-label">
+                  <input type="checkbox" x-model="$store.speechModel.stt_enabled" @change="$store.speechModel.saveSettings()">
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-text">Enable voice transcription</span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <label>Whisper Model Size</label>
+                <select x-model="$store.speechModel.stt_model" @change="$store.speechModel.saveSettings()">
+                  <option value="tiny">Tiny (Fastest)</option>
+                  <option value="base">Base (Balanced)</option>
+                  <option value="small">Small (Accurate)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Speech Response Model -->
+            <div class="settings-section">
+              <h3>Speech Response Model</h3>
+              <small class="section-help">Model used for responses when using voice input</small>
+              
+              <div class="setting-row">
+                <label>Provider</label>
+                <select x-model="$store.speechModel.speech_model_provider" @change="$store.speechModel.saveSettings()">
+                  <option value="ollama">Ollama (Local - Fast)</option>
+                  <option value="moonshot">Moonshot (Cloud)</option>
+                </select>
+              </div>
+
+              <div class="setting-row" x-show="$store.speechModel.speech_model_provider === 'ollama'">
+                <label>Model</label>
+                <select x-model="$store.speechModel.speech_model_name" @change="$store.speechModel.saveSettings()">
+                  <option value="llama3.2:latest">llama3.2 (2GB - Very Fast)</option>
+                  <option value="phi3:mini">phi3 mini (2.2GB - Fast)</option>
+                  <option value="gemma3:4b">gemma3 4B (3.3GB - Good)</option>
+                  <option value="lfm2.5-thinking:1.2b">LFM 1.2B (731MB - Ultra Fast)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Test Section -->
+            <div class="settings-section">
+              <h3>Test</h3>
+              <button class="test-btn" @click="Alpine.store('speech').speak('This is a test of the text to speech system')">
+                <span class="material-symbols-outlined">volume_up</span>
+                Test TTS
+              </button>
+            </div>
+
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid #333;
+    }
+    .modal-header h2 {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.2rem;
+    }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .settings-body {
+      padding: 20px;
+    }
+    .settings-section {
+      margin-bottom: 24px;
+    }
+    .settings-section h3 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      color: #0f0;
+    }
+    .section-help {
+      display: block;
+      color: #888;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+    .setting-row {
+      margin-bottom: 16px;
+    }
+    .setting-row label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+    .setting-help {
+      display: block;
+      color: #666;
+      font-size: 0.75rem;
+      margin-top: 4px;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .toggle-label input {
+      display: none;
+    }
+    .toggle-slider {
+      width: 44px;
+      height: 24px;
+      background: #444;
+      border-radius: 12px;
+      position: relative;
+      transition: background 0.3s;
+    }
+    .toggle-slider::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s;
+    }
+    .toggle-label input:checked + .toggle-slider {
+      background: #0f0;
+    }
+    .toggle-label input:checked + .toggle-slider::after {
+      transform: translateX(20px);
+    }
+    .toggle-text {
+      font-size: 0.9rem;
+    }
+    select {
+      width: 100%;
+      padding: 8px 12px;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    .test-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #2a2a2a;
+      border: 1px solid #0f0;
+      border-radius: 4px;
+      color: #0f0;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .test-btn:hover {
+      background: #0f0;
+      color: #000;
+    }
+  </style>
+</body>
+</html>

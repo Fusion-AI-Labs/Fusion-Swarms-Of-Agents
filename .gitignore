@@ -36,6 +36,9 @@ Voice_Tests/
 # Old corrupted git backup
 .git_backup/
 
+# Embedding cache (binary blobs)
+memory/embeddings/
+
 # OS
 .DS_Store
 Thumbs.db

@@ -35,10 +35,12 @@ export async function importComponent(path, targetElement) {
 
     // get html from cache or fetch it
     let html;
-    if (componentCache[componentUrl]) {
-      html = componentCache[componentUrl];
+    // Force fresh load by adding cache-busting parameter
+    const cacheBustedUrl = componentUrl + (componentUrl.includes('?') ? '&' : '?') + '_cb=' + Date.now();
+    if (componentCache[cacheBustedUrl]) {
+      html = componentCache[cacheBustedUrl];
     } else {
-      const response = await fetch(componentUrl);
+      const response = await fetch(cacheBustedUrl);
       if (!response.ok) {
         throw new Error(
           `Error loading component ${path}: ${response.statusText}`
@@ -46,7 +48,7 @@ export async function importComponent(path, targetElement) {
       }
       html = await response.text();
       // store in cache
-      componentCache[componentUrl] = html;
+      componentCache[cacheBustedUrl] = html;
     }
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");

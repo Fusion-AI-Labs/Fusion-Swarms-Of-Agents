@@ -1,0 +1,324 @@
+<!-- CUSTOM ISOLATED SPEECH CARD -->
+<!-- Completely separate from other systems -->
+<!-- Wired ONLY to speech model -->
+
+<div x-data="{}" class="custom-speech-card">
+  <div class="speech-card-header">
+    <span class="material-symbols-outlined">record_voice_over</span>
+    <span>Voice Control</span>
+    <span class="speech-model-badge" x-text="$store.customSpeech?.speech_model || 'kimi-k2.5'"></span>
+  </div>
+  
+  <div class="speech-card-body">
+    <!-- Mic Button -->
+    <button 
+      class="speech-mic-btn"
+      :class="{ 
+        'listening': $store.customSpeech?.is_listening,
+        'recording': $store.customSpeech?.is_recording,
+        'playing': $store.customSpeech?.is_playing
+      }"
+      @click="$store.customSpeech?.toggleMic()"
+      :title="$store.customSpeech?.is_listening ? 'Click to stop' : 'Click to speak'">
+      <span class="material-symbols-outlined" x-text="$store.customSpeech?.is_listening ? 'mic' : 'mic_off'"></span>
+    </button>
+    
+    <!-- Status Text -->
+    <div class="speech-status" x-text="$store.customSpeech?.is_recording ? 'Recording...' : ($store.customSpeech?.is_listening ? 'Listening...' : 'Click mic to speak')">
+    </div>
+    
+    <!-- TTS Provider Selector -->
+    <div class="tts-provider-select">
+      <label>TTS Engine:</label>
+      <select x-model="$store.customSpeech.tts_provider" class="tts-select">
+        <option value="kokoro">🎙️ Kokoro (Local)</option>
+        <option value="xai">🚀 xAI Grok (Realtime)</option>
+        <option value="elevenlabs">🎤 ElevenLabs (API)</option>
+        <option value="openai">🔮 OpenAI (API)</option>
+      </select>
+    </div>
+    
+    <!-- Provider-specific settings (shown based on selection) -->
+    <div class="provider-settings">
+      <!-- xAI Settings -->
+      <template x-if="$store.customSpeech.tts_provider === 'xai'">
+        <div class="provider-config">
+          <label>Voice:</label>
+          <select x-model="$store.customSpeech.xai_voice" class="voice-select">
+            <option value="Ara">Ara (Female)</option>
+            <option value="Rex">Rex (Male)</option>
+            <option value="Sal">Sal (Neutral)</option>
+            <option value="Eve">Eve (Female)</option>
+            <option value="Leo">Leo (Male)</option>
+          </select>
+        </div>
+      </template>
+      
+      <!-- ElevenLabs Settings -->
+      <template x-if="$store.customSpeech.tts_provider === 'elevenlabs'">
+        <div class="provider-config">
+          <label>Voice ID:</label>
+          <input type="text" x-model="$store.customSpeech.elevenlabs_voice_id" placeholder="Voice ID" class="api-input">
+        </div>
+      </template>
+      
+      <!-- OpenAI Settings -->
+      <template x-if="$store.customSpeech.tts_provider === 'openai'">
+        <div class="provider-config">
+          <label>Voice:</label>
+          <select x-model="$store.customSpeech.openai_voice" class="voice-select">
+            <option value="alloy">Alloy (Neutral)</option>
+            <option value="echo">Echo (Male)</option>
+            <option value="fable">Fable (Male)</option>
+            <option value="onyx">Onyx (Male)</option>
+            <option value="nova">Nova (Female)</option>
+            <option value="shimmer">Shimmer (Female)</option>
+          </select>
+        </div>
+      </template>
+    </div>
+    
+    <!-- TTS Toggle - Wired to left sidebar speech toggle -->
+    <div class="speech-tts-toggle">
+      <label class="toggle-label">
+        <input type="checkbox" 
+               :checked="$store.preferences?.speech" 
+               @change="$store.preferences.speech = $event.target.checked">
+        <span>Auto-play responses (linked to sidebar)</span>
+      </label>
+    </div>
+    
+    <!-- Manual Speak Button -->
+    <button 
+      class="speech-speak-btn"
+      :disabled="!$store.customSpeech?.tts_enabled"
+      @click="const lastResponse = document.querySelector('.message.response:last-child .message-content'); if(lastResponse) $store.customSpeech?.speak(lastResponse.textContent)">
+      <span class="material-symbols-outlined">volume_up</span>
+      <span>Speak Last Response</span>
+    </button>
+  </div>
+  
+  <!-- Hidden socket listener for auto-TTS -->
+  <div x-data="{ init() { this.initSocketListener() } }" x-init="init()" style="display:none;">
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        // Listen for socket messages
+        if (window.socket) {
+          window.socket.on('log_update', (data) => {
+            const store = Alpine.store('customSpeech');
+            if (!store) return;
+            
+            const log = data.log || {};
+            const isFinished = log.type === 'response' && log.kvps?.finished === true;
+            
+            // Only auto-play if mic was used
+            if (isFinished && store.shouldAutoPlay()) {
+              console.log('[CustomSpeech] Auto-playing response');
+              store.speak(log.content);
+              store.clearMicUsed();
+            }
+          });
+        }
+      });
+    </script>
+  </div>
+</div>
+
+<style>
+.custom-speech-card {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 1px solid #0f3460;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 8px;
+  color: #fff;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.speech-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #0f3460;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.speech-card-header .material-symbols-outlined {
+  color: #e94560;
+}
+
+.speech-model-badge {
+  margin-left: auto;
+  background: #0f3460;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #eee;
+}
+
+.speech-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.speech-mic-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid #0f3460;
+  background: #1a1a2e;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.speech-mic-btn:hover {
+  border-color: #e94560;
+  transform: scale(1.05);
+}
+
+.speech-mic-btn.listening {
+  border-color: #00d9ff;
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+}
+
+.speech-mic-btn.recording {
+  border-color: #e94560;
+  background: #e94560;
+  animation: pulse-recording 1s infinite;
+}
+
+.speech-mic-btn.playing {
+  border-color: #00ff88;
+}
+
+@keyframes pulse-recording {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.speech-status {
+  font-size: 12px;
+  color: #aaa;
+  text-align: center;
+}
+
+.speech-tts-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #ccc;
+}
+
+.speech-tts-toggle input[type="checkbox"] {
+  accent-color: #e94560;
+}
+
+.tts-provider-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #ccc;
+  width: 100%;
+  justify-content: center;
+}
+
+.tts-provider-select label {
+  font-weight: 500;
+}
+
+.tts-select {
+  background: #0f3460;
+  color: #fff;
+  border: 1px solid #1a1a2e;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tts-select:focus {
+  outline: none;
+  border-color: #e94560;
+}
+
+.provider-settings {
+  width: 100%;
+}
+
+.provider-config {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #ccc;
+  margin-top: 8px;
+  padding: 8px;
+  background: rgba(15, 52, 96, 0.3);
+  border-radius: 4px;
+}
+
+.provider-config label {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.voice-select {
+  background: #0f3460;
+  color: #fff;
+  border: 1px solid #1a1a2e;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.api-input {
+  background: #0f3460;
+  color: #fff;
+  border: 1px solid #1a1a2e;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+  flex: 1;
+}
+
+.voice-select:focus, .api-input:focus {
+  outline: none;
+  border-color: #e94560;
+}
+
+.speech-speak-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #0f3460;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.speech-speak-btn:hover:not(:disabled) {
+  background: #e94560;
+}
+
+.speech-speak-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+</style>

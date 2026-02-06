@@ -30,7 +30,7 @@ const model = {
     this._speech = value;
     this._applySpeech(value);
   },
-  _speech: false,
+  _speech: true,  // Auto-enable speech by default
 
   get showUtils() {
     return this._showUtils;
@@ -64,9 +64,10 @@ const model = {
 
       try {
         const storedSpeech = localStorage.getItem("speech");
-        this._speech = storedSpeech === "true";
+        // Default to ON if not set
+        this._speech = storedSpeech !== "false";
       } catch {
-        this._speech = false; // Default to speech off if localStorage is unavailable
+        this._speech = true; // Default to speech ON
       }
 
       // Load collapse process groups preference
