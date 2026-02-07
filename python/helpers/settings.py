@@ -158,6 +158,16 @@ class Settings(TypedDict):
     # Provider panel: list of enabled provider IDs (from model_providers.yaml)
     enabled_providers: list[str]
 
+    # Memory Archivist settings
+    archivist_enabled: bool
+    archivist_primary_provider: str
+    archivist_primary_model: str
+    archivist_secondary_provider: str
+    archivist_secondary_model: str
+    archivist_tertiary_provider: str
+    archivist_tertiary_model: str
+    archivist_timeout: int
+
     # CLI Monitor settings
     cli_monitor_enabled: bool
     cli_monitor_interval: int
@@ -574,6 +584,14 @@ def get_default_settings() -> Settings:
         litellm_global_kwargs=get_default_value("litellm_global_kwargs", {}),
         update_check_enabled=get_default_value("update_check_enabled", False),
         enabled_providers=get_default_value("enabled_providers", _get_all_provider_ids()),
+        archivist_enabled=get_default_value("archivist_enabled", True),
+        archivist_primary_provider=get_default_value("archivist_primary_provider", "ollama"),
+        archivist_primary_model=get_default_value("archivist_primary_model", "gemma3:4b"),
+        archivist_secondary_provider=get_default_value("archivist_secondary_provider", "ollama"),
+        archivist_secondary_model=get_default_value("archivist_secondary_model", "gemini-3-flash-preview:cloud"),
+        archivist_tertiary_provider=get_default_value("archivist_tertiary_provider", "deepseek"),
+        archivist_tertiary_model=get_default_value("archivist_tertiary_model", "deepseek-chat"),
+        archivist_timeout=get_default_value("archivist_timeout", 3),
         cli_monitor_enabled=get_default_value("cli_monitor_enabled", True),
         cli_monitor_interval=get_default_value("cli_monitor_interval", 10),
         cli_monitor_auto_fix=get_default_value("cli_monitor_auto_fix", True),

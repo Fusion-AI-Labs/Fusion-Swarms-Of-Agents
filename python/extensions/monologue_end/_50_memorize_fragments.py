@@ -82,12 +82,13 @@ class MemorizeMemories(Extension):
         async def log_callback(content):
             log_item.stream(content=content)
 
-        # call util llm to find info in history
-        memories_json = await self.agent.call_utility_model(
+        # call archivist (tri-model fallback) to find info in history
+        from python.helpers.archivist import get_archivist
+        archivist = get_archivist()
+        memories_json = await archivist.extract_memories(
             system=system,
             message=msgs_text,
             callback=log_callback,
-            background=True,
         )
 
         # Add validation and error handling for memories_json
