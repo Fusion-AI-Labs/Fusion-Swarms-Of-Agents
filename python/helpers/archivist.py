@@ -4,10 +4,10 @@ Memory Archivist — tri-model fallback for reliable memory archival.
 Replaces the single-model call_utility_model() path that was timing out
 on kimi-k2-turbo-preview, causing zero memories to be saved.
 
-Fallback chain (speed-first, benchmarked):
-  1. ollama/granite4:latest  — local, 2.1GB, ~338ms warm
-  2. ollama/phi3:mini        — local, 2.2GB, ~471ms warm
-  3. deepseek/deepseek-chat  — API backup, ~2.3s
+Fallback chain (speed-first, benchmarked 3R):
+  1. ollama/phi3:mini        — local, 2.2GB, ~333ms warm, best JSON quality
+  2. ollama/granite4:latest  — local, 2.1GB, ~359ms warm
+  3. deepseek/deepseek-chat  — API backup, ~1.4s
 
 Each tier gets a short timeout (default 3s). Worst case: 9s total.
 """
@@ -64,8 +64,8 @@ class MemoryArchivist:
 
         # Hardcoded fallback if settings unavailable
         return [
-            {"provider": "ollama", "model": "granite4:latest"},
             {"provider": "ollama", "model": "phi3:mini"},
+            {"provider": "ollama", "model": "granite4:latest"},
             {"provider": "deepseek", "model": "deepseek-chat"},
         ]
 
