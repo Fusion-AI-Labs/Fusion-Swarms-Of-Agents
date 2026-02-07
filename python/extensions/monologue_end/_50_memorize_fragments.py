@@ -46,34 +46,6 @@ class MemorizeMemories(Extension):
 
         db = await Memory.get(self.agent)
 
-        # Also save to Rust unlimited memory if available
-        from python.extensions.message_loop_prompts_after._50_recall_memories import (
-            _check_rust_available, _save_to_rust_memory, _RUST_API_BASE
-        )
-
-        async def _save_structured_observation(session_id, text, obs_type="discovery", title="", concepts=None):
-            """Save a structured observation to Rust memory via POST /api/memory/observations."""
-            try:
-                import aiohttp
-                payload = {
-                    "session_id": session_id or "manual_fragments",
-                    "project": "fusion-swarms",
-                    "type": obs_type,
-                    "title": title[:120] if title else None,
-                    "text": text,
-                }
-                if concepts:
-                    payload["concepts"] = concepts
-                async with aiohttp.ClientSession(
-                    timeout=aiohttp.ClientTimeout(total=2)
-                ) as session:
-                    async with session.post(
-                        f"{_RUST_API_BASE}/api/memory/observations", json=payload
-                    ) as resp:
-                        return resp.status == 200
-            except Exception:
-                return False
-
         # get system message and chat history for util llm
         system = self.agent.read_prompt("memory.memories_sum.sys.md")
         msgs_text = self.agent.concat_messages(self.agent.history)
@@ -129,7 +101,31 @@ class MemorizeMemories(Extension):
             memories_txt = "\n\n".join([str(memory) for memory in memories]).strip()
             log_item.update(heading=f"{len(memories)} entries to memorize.", memories=memories_txt)
 
-        # Process memories with intelligent consolidation
+        # ── GUARANTEED RUST SAVE — always happens before consolidation/FAISS ──
+        # This is the PRIMARY persistence path. FAISS is disabled (SIGSEGV crashes),
+        # so without this, memories extracted by the archivist would be silently lost.
+        from python.helpers.archivist import MemoryArchivist
+        rust_ok = await MemoryArchivist.check_rust_available()
+        if rust_ok:
+            session_id = self.agent.get_data("_rust_session_id") or ""
+            rust_saved = 0
+            for memory in memories:
+                txt = f"{memory}"
+                saved = await MemoryArchivist.save_to_rust(
+                    text=txt,
+                    obs_type="discovery",
+                    title=txt[:80] if txt else "Memory fragment",
+                    session_id=session_id,
+                )
+                if saved:
+                    rust_saved += 1
+            log_item.update(
+                heading=f"{rust_saved}/{len(memories)} fragments saved to Rust memory"
+            )
+        else:
+            log_item.update(heading=f"{len(memories)} entries to memorize (Rust unavailable)")
+
+        # ── OPTIONAL: consolidation/FAISS (secondary persistence) ──
         total_processed = 0
         total_consolidated = 0
         rem = []
@@ -204,48 +200,49 @@ class MemorizeMemories(Extension):
 
             else:
 
-                # remove previous fragments too similiar to this one
-                if set["memory_memorize_replace_threshold"] > 0:
-                    try:
-                        rem += await asyncio.wait_for(
-                            db.delete_documents_by_query(
-                                query=txt,
-                                threshold=set["memory_memorize_replace_threshold"],
-                                filter=f"area=='{Memory.Area.FRAGMENTS.value}'",
-                            ),
-                            timeout=5.0,
-                        )
-                    except (asyncio.TimeoutError, Exception):
-                        pass  # don't let FAISS delete block memorization
-                    if rem:
-                        rem_txt = "\n\n".join(Memory.format_docs_plain(rem))
-                        log_item.update(replaced=rem_txt)
+                # ══════════════════════════════════════════════════════════════
+                # ██  FAISS PERMANENTLY DISABLED — DO NOT UNCOMMENT           ██
+                # ██  WITHOUT CREATOR PERMISSION                              ██
+                # ══════════════════════════════════════════════════════════════
+                # FAISS caused SIGSEGV crashes. Rust memory (port 37778) is
+                # the SOLE persistence backend. db.delete_documents_by_query()
+                # and db.insert_text() are no-ops when FAISS_DISABLED=1.
+                # Rust save is handled above (guaranteed path).
+                # Authorized by: Creator — 2026-02-07
+                # ══════════════════════════════════════════════════════════════
+                #
+                # # remove previous fragments too similiar to this one
+                # if set["memory_memorize_replace_threshold"] > 0:
+                #     try:
+                #         rem += await asyncio.wait_for(
+                #             db.delete_documents_by_query(
+                #                 query=txt,
+                #                 threshold=set["memory_memorize_replace_threshold"],
+                #                 filter=f"area=='{Memory.Area.FRAGMENTS.value}'",
+                #             ),
+                #             timeout=5.0,
+                #         )
+                #     except (asyncio.TimeoutError, Exception):
+                #         pass
+                #     if rem:
+                #         rem_txt = "\n\n".join(Memory.format_docs_plain(rem))
+                #         log_item.update(replaced=rem_txt)
+                #
+                # # insert new memory into FAISS
+                # try:
+                #     await asyncio.wait_for(
+                #         db.insert_text(text=txt, metadata={"area": Memory.Area.FRAGMENTS.value}),
+                #         timeout=5.0,
+                #     )
+                # except (asyncio.TimeoutError, Exception):
+                #     pass
 
-                # insert new memory into FAISS
-                try:
-                    await asyncio.wait_for(
-                        db.insert_text(text=txt, metadata={"area": Memory.Area.FRAGMENTS.value}),
-                        timeout=5.0,
-                    )
-                except (asyncio.TimeoutError, Exception):
-                    pass  # don't let FAISS insert block memorization
-
-                # Also save to Rust unlimited memory as structured observation (fire-and-forget)
-                if await _check_rust_available():
-                    session_id = self.agent.get_data("_rust_session_id") or ""
-                    asyncio.create_task(_save_structured_observation(
-                        session_id=session_id,
-                        text=txt,
-                        obs_type="discovery",
-                        title=txt[:80] if txt else "Memory fragment",
-                    ))
+                # Rust save already handled above (guaranteed path)
 
                 log_item.update(
                     result=f"{len(memories)} entries memorized.",
                     heading=f"{len(memories)} entries memorized.",
                 )
-                if rem:
-                    log_item.stream(result=f"\nReplaced {len(rem)} previous memories.")
             
 
 

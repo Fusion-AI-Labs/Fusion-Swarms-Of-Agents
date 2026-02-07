@@ -29,7 +29,7 @@ Archived_Of_Creations_GOD_Agents/
 | **1** | The Begining Creation Of Agents | `Orchestration_Of_The_Creation_Agents/The_Begining_Creation_Of_Agents.md` | 2026-02-05 | COMPLETE |
 | **2** | The Voice Of The Agents | `Speech_Provider_System/The_Voice_Of_The_Agents.md` | 2026-02-05 | COMPLETE |
 | **3** | The Eyes Of The Creator (Expanded) | `The_Eyes_Of_The_Creator/The_Eyes_Of_The_Creator.md` | 2026-02-07 | CURRENT |
-| | *13 chapters + 10 appendices: WebUI, sidebar, failsafe, archivist, GenUI, consolidated ops records* | | | |
+| | *16 chapters + 10 appendices: WebUI, sidebar, failsafe, archivist, GenUI, consolidated ops records, complete system census (280+ named components), knowledge base update (13 knowledge files), Archivist Rust Memory Bridge* | | | |
 | 4 | *(Next significant system evolution)* | TBD | TBD | PENDING |
 
 ---

@@ -1,23 +1,32 @@
 """
 Memory Archivist — tri-model fallback for reliable memory archival.
 
-Replaces the single-model call_utility_model() path that was timing out
-on kimi-k2-turbo-preview, causing zero memories to be saved.
+Extracts memories from agent conversations using fast LLM models, then
+persists them to the Rust memory DB (SQLite + FTS5 on port 37778).
 
-Fallback chain (speed-first, benchmarked 3R):
-  1. ollama/phi3:mini        — local, 2.2GB, ~333ms warm, best JSON quality
-  2. ollama/granite4:latest  — local, 2.1GB, ~359ms warm
-  3. deepseek/deepseek-chat  — API backup, ~1.4s
+FAISS is disabled (SIGSEGV crashes from MKL threading). The Rust memory
+system is the PRIMARY persistence layer. All extracted memories MUST be
+written to Rust before any optional FAISS/consolidation path.
 
-Each tier gets a short timeout (default 3s). Worst case: 9s total.
+Fallback chain (speed-first, benchmarked 2026-02-07):
+  1. ollama/phi3:mini                   — local, 2.2GB, ~316ms warm
+  2. ollama/llama3.2:latest             — local, ~439ms
+  3. ollama/devstral-small-2:24b-cloud  — cloud backup, ~660ms
+
+Each tier gets a short timeout (default 5s). Worst case: ~1.4s total.
 """
 
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 from python.helpers import settings as settings_module
 from python.helpers.print_style import PrintStyle
+
+# Rust memory API config (same as _50_recall_memories.py)
+_RUST_API_PORT = int(os.environ.get("MEMORY_API_PORT", "37778"))
+_RUST_API_BASE = f"http://127.0.0.1:{_RUST_API_PORT}"
 
 _printer = PrintStyle(font_color="#FFD700", bold=True, padding=False)
 
@@ -62,11 +71,11 @@ class MemoryArchivist:
         except Exception:
             pass
 
-        # Hardcoded fallback if settings unavailable
+        # Hardcoded fallback if settings unavailable (benchmarked 2026-02-07)
         return [
             {"provider": "ollama", "model": "phi3:mini"},
-            {"provider": "ollama", "model": "granite4:latest"},
-            {"provider": "deepseek", "model": "deepseek-chat"},
+            {"provider": "ollama", "model": "llama3.2:latest"},
+            {"provider": "ollama", "model": "devstral-small-2:24b-cloud"},
         ]
 
     def _get_timeout(self) -> float:
@@ -143,6 +152,60 @@ class MemoryArchivist:
                 f"Last error: {result.error[:120]}"
             )
             return None
+
+    @staticmethod
+    async def save_to_rust(
+        text: str,
+        obs_type: str = "discovery",
+        title: str = "",
+        session_id: str = "",
+        concepts: Optional[list[str]] = None,
+    ) -> bool:
+        """Save a memory observation to the Rust memory DB (port 37778).
+
+        This is the GUARANTEED persistence path. Called after extraction,
+        before any optional FAISS/consolidation branch.
+
+        Returns True if saved successfully, False otherwise.
+        """
+        try:
+            import aiohttp
+            payload = {
+                "session_id": session_id or "archivist",
+                "project": "fusion-swarms",
+                "obs_type": obs_type,
+                "text": text,
+            }
+            if title:
+                payload["title"] = title[:120]
+            if concepts:
+                payload["concepts"] = concepts
+            async with aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=2)
+            ) as session:
+                async with session.post(
+                    f"{_RUST_API_BASE}/api/memory/save", json=payload
+                ) as resp:
+                    ok = resp.status == 200
+                    if ok:
+                        _printer.print(f"[Archivist] Rust save OK: {title[:60] or text[:60]}")
+                    return ok
+        except Exception as e:
+            _printer.print(f"[Archivist] Rust save failed: {str(e)[:80]}")
+            return False
+
+    @staticmethod
+    async def check_rust_available() -> bool:
+        """Check if Rust memory API is reachable."""
+        try:
+            import aiohttp
+            async with aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=1)
+            ) as session:
+                async with session.get(f"{_RUST_API_BASE}/api/memory/health") as resp:
+                    return resp.status == 200
+        except Exception:
+            return False
 
     def get_status(self) -> dict:
         """Return health/performance dict for monitoring."""

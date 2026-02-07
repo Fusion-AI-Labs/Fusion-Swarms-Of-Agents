@@ -2,7 +2,7 @@
 **Date:** 2026-02-05
 **Version:** 7.0.0
 **Status:** CLI Monitor + Anti-Gaming + Archive System — Extension of V6
-**Completion:** 458/499 items (91.8%) — 41 items remaining
+**Completion:** 466/508 items (91.7%) — 42 items remaining (5 MA done, 3 SK done, 1 MA open)
 **Predecessor:** V6_TODO_CHECKLIST_2026_02_04.md (97.1% complete, 12 remaining)
 
 ---
@@ -340,17 +340,65 @@ V7 extends V6 with three major systems built on 2026-02-05:
 
 ---
 
-## CRITICAL PATH FOR NEXT AGENT
+## PART V: V7 NEW ITEMS — ARCHIVIST-RUST MEMORY BRIDGE (8 items)
 
-1. **SP-014**: Wire frontend to provider API (connects 29 backends to UI)
-2. **SP-015**: Server restart + browser testing
-3. **CM-031**: Provider API dispatch (unlocks auto-fix)
-4. **AR-003**: Volume 1 Book (foundation chronicle)
-5. **GA-010**: Build Rust binary (GOD Agents compilation)
-6. **CM-033**: GOD Agents health dashboard
-7. **AR-004**: Archivist Agent extension
+*Added 2026-02-07. Documented in The Eyes Of The Creator Volume 3, Chapter 16.*
+*Root cause: FAISS disabled (SIGSEGV crashes) → memories silently lost in consolidation path → agents have no recall.*
+
+### COMPLETED (5 items — done 2026-02-07)
+
+- [x] **MA-001** Fix `_50_memorize_fragments.py` — Guaranteed Rust save BEFORE consolidation/FAISS branch. All extracted fragments go to Rust DB (port 37778) regardless of FAISS state.
+  - **File:** `python/extensions/monologue_end/_50_memorize_fragments.py`
+  - **Done:** 2026-02-07. Added `MemoryArchivist.save_to_rust()` loop after archivist extraction, before consolidation branch.
+
+- [x] **MA-002** Fix `_51_memorize_solutions.py` — Same Rust save fix for solutions, with obs_type detection (bugfix/feature/refactor).
+  - **File:** `python/extensions/monologue_end/_51_memorize_solutions.py`
+  - **Done:** 2026-02-07. Mirrors MA-001 pattern with intelligent obs_type classification.
+
+- [x] **MA-003** Update archivist model fallback chain — phi3:mini (316ms) → llama3.2:latest (439ms) → devstral-small-2:24b-cloud (660ms). Worst-case 1415ms (was 5144ms).
+  - **Files:** `python/helpers/settings.py` (lines 591-593), `python/helpers/archivist.py` (lines 75-79)
+  - **Done:** 2026-02-07. 3.6x faster worst-case. All 13 speed tests pass.
+
+- [x] **MA-004** Add `save_to_rust()` + `check_rust_available()` static methods on `MemoryArchivist` class.
+  - **File:** `python/helpers/archivist.py` (lines 157-208)
+  - **Done:** 2026-02-07. Centralized Rust save logic used by both memorize extensions.
+
+- [x] **MA-006** Fix `memory_consolidation.py` false success — 3 locations now detect FAISS disabled (`if not memory_id:`) and return `{"success": False, "faiss_disabled": True}`.
+  - **File:** `python/helpers/memory_consolidation.py`
+  - **Done:** 2026-02-07. Honest status reporting when FAISS is disabled.
+
+### COMPLETED (continued — done 2026-02-07)
+
+- [x] **SK-001** Create `python/helpers/seed_capabilities.py` — 188 lines. Reads 13 knowledge MD files, POSTs to Rust memory (port 37778) with `obs_type: "system"` + concept tags per file. Idempotent. Also fixed `archivist.py` obs_type payload bug (`"type"` → `"obs_type"`).
+  - **File:** `python/helpers/seed_capabilities.py` (NEW)
+  - **Done:** 2026-02-07. All 13 files seeded, search verified, idempotency confirmed.
+
+- [x] **SK-002** Wire `seed_capabilities` into server startup — `_seed_capability_knowledge()` in `run_ui.py`, called after `_ensure_rust_memory()`. Non-blocking, graceful on failure.
+  - **Files:** `run_ui.py`
+  - **Done:** 2026-02-07. Tested: already-seeded skip, fresh seed, Rust-down graceful fail.
+
+- [x] **SK-003** FAISS permanent lockdown — Comment-blocked all FAISS code paths with Creator-authorized banner. 4 files locked: `run_ui.py` (FAISS_DISABLED env var), `_50_memorize_fragments.py` (delete+insert), `_51_memorize_solutions.py` (delete+insert), `memory_forget.py` (delete). No agent may re-enable without Creator permission.
+  - **Files:** `run_ui.py`, `_50_memorize_fragments.py`, `_51_memorize_solutions.py`, `memory_forget.py`
+  - **Done:** 2026-02-07. Documented in Volume 3, Chapter 16.12.
+
+### OPEN (1 item)
+
+#### MEDIUM PRIORITY
+
+- [ ] **MA-005** Update `test_archivist_speed.py` — Add tests for llama3.2 and devstral-small-2:24b-cloud. Add Rust write verification test. Verify extraction + save within 5s timeout.
+  - **File:** `tests/test_archivist_speed.py`
+  - **Impact:** Test coverage for new model chain
 
 ---
 
-*Generated: 2026-02-05 | Extends: V6_TODO_CHECKLIST_2026_02_04.md | Next: V8*
+## CRITICAL PATH FOR NEXT AGENT
+
+1. **MA-005**: Update archivist speed tests (coverage for new chain)
+2. **SP-014**: Wire frontend to provider API (connects 29 backends to UI)
+3. **CM-031**: Provider API dispatch (unlocks auto-fix)
+4. **AR-003**: Volume 1 Book (foundation chronicle)
+
+---
+
+*Generated: 2026-02-05 (updated 2026-02-07) | Extends: V6_TODO_CHECKLIST_2026_02_04.md | Next: V8*
 *All previous TODO versions remain authoritative for their scope. This version ADDS new items, it does NOT replace prior versions.*

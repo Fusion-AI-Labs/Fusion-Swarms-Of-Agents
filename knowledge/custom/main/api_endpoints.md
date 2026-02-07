@@ -1,6 +1,6 @@
 # Fusion Swarms Of Agents — API Endpoint Knowledge
 
-This document lists all 104 API endpoints available in the system. The agent should know about these to understand what can be done programmatically.
+This document lists all 121+ API endpoints available in the system. Updated 2026-02-07.
 
 ## Chat Operations (10 endpoints)
 - `POST /chat_create` — Create new chat context
@@ -14,15 +14,19 @@ This document lists all 104 API endpoints available in the system. The agent sho
 - `POST /api_reset_chat` — API-level chat reset
 - `POST /api_terminate_chat` — Terminate running chat
 
-## Message Processing (3 endpoints)
-- `POST /message` — Core message send/receive
+## Message Processing (5 endpoints)
+- `POST /message` — Core message send/receive (class-based handler)
 - `POST /message_async` — Async message processing
 - `POST /api_message` — External API message handler
+- `/api/message/*` — v1 message routes (message_v1.py)
+- `/api/continue/*` — Continue/resume routes (continue_v1.py)
 
-## Settings & Config (3 endpoints)
+## Settings & Config (5 endpoints)
 - `GET /settings_get` — Read all settings
 - `POST /settings_set` — Update settings
 - `GET /csrf_token` — Get CSRF token
+- `/api/settings/*` — v1 settings routes (settings_v1.py)
+- `/api/cli/*` — CLI settings routes
 
 ## File Operations (7 endpoints)
 - `POST /upload` — Upload file to chat
@@ -62,28 +66,50 @@ This document lists all 104 API endpoints available in the system. The agent sho
 - `GET /backup_inspect` — Inspect backup contents
 - `GET /backup_get_defaults` — Get backup defaults
 
-## v1 REST Routes (20+ route groups)
-- `/api/providers/*` — Provider status, health, config, failover (40+ providers)
-- `/providers/mcp/v1/*` — MCP provider bridge endpoints
-- `/api/tools/*` — Tool invocation and listing
-- `/api/workflows/*` — Workflow CRUD, execute, templates
-- `/api/batch/*` — Batch job management
-- `/api/voice/*` — Voice interface (STT/TTS)
-- `/api/image-gen/*` — Image generation
-- `/api/eval/*` — Evaluation and benchmarks
-- `/api/deploy/*` — Deployment management
-- `/api/security/*` — Security policies
-- `/api/secrets/*` — Secret management
-- `/api/tiers/*` — Tier/quota management
-- `/api/kali/*` — Kali Linux tools (600+)
-- `/api/blackarch/*` — BlackArch tools (2,850+)
-- `/api/n8n/*` — N8N workflow integration
-- `/api/stitch/*` — Stitch UI generation
-- `/api/browser/*` — Browser automation
-- `/api/audit/*` — Audit trail
-- `/api/gateway/*` — Gateway routing
-- `/api/codex/*` — Code generation
-- `/api/models/power/*` — Model power metrics
+## Voice & Speech (10+ endpoints)
+- `/api/voice/status` — Voice subsystem status (wake word, STT, TTS)
+- `/api/voice/wake-word/start` — Start wake word detection
+- `/api/voice/wake-word/stop` — Stop wake word detection
+- `/api/voice/transcribe` — Transcribe audio (STT)
+- `/api/voice/synthesize` — Synthesize speech (TTS)
+- `/api/speech/providers` — List all TTS/STT providers
+- `/api/speech/providers/tts` — List TTS providers
+- `/api/speech/providers/stt` — List STT providers
+- `/api/speech/providers/<id>/health` — Provider health check
+- `/api/speech/providers/<id>/synthesize` — Synthesize via specific provider
+- `/api/speech/providers/<id>/transcribe` — Transcribe via specific provider
+
+## v1 REST Route Modules (20+ route groups)
+- `/api/providers/*` — Provider status, health, config, failover (providers_v1.py)
+- `/api/provider-usage/*` — Provider usage tracking and analytics (provider_usage_v1.py)
+- `/providers/mcp/v1/*` — MCP provider bridge endpoints (provider_mcp_v1.py)
+- `/api/tools/*` — Tool invocation and listing (tools_v1.py)
+- `/api/workflows/*` — Workflow CRUD, execute, templates (workflows_v1.py)
+- `/api/batch/*` — Batch job management (batch_v1.py)
+- `/api/image-gen/*` — Image generation (image_gen_v1.py)
+- `/api/eval/*` — Evaluation and benchmarks (eval_v1.py)
+- `/api/deploy/*` — Deployment management (deploy_v1.py)
+- `/api/security/*` — Security policies (security_v1.py)
+- `/api/secrets/*` — Secret management (secrets_v1.py)
+- `/api/tiers/*` — Tier/quota management (tiers_v1.py)
+- `/api/kali/*` — Kali Linux tools integration
+- `/api/blackarch/*` — BlackArch tools (2,850+) (blackarch_v1.py)
+- `/api/n8n/*` — N8N workflow integration (n8n_v1.py)
+- `/api/stitch/*` — Stitch UI generation (stitch_v1.py)
+- `/api/browser/*` — Browser automation (browser_v1.py, browser_automation_v1.py)
+- `/api/audit/*` — Audit trail (audit_v1.py)
+- `/api/gateway/*` — Gateway routing (gateway_v1.py)
+- `/api/codex/*` — Code generation (codex_v1.py)
+- `/api/models/power/*` — Model power metrics (models_power_v1.py)
+- `/api/swarms/*` — Swarm orchestration (swarms_v1.py)
+- `/api/prompts/*` — Prompt templates (prompts_v1.py)
+- `/api/genui/*` — GenUI dynamic UI generation (genui_v1.py)
+- `/api/hot-patch/*` — Hot patching routes (hot_patch_v1.py)
+- `/api/meter/*` — Usage metering and cost tracking (meter_v1.py)
+- `/api/api-monitor/*` — API monitoring and health (api_monitor_v1.py)
+- `/api/health/*` — Comprehensive health checks (health_comprehensive_v1.py)
+- `/api/gpu/*` — GPU status monitoring (gpu_status_v1.py)
+- `/api/cli-monitor/*` — CLI monitor status (cli_monitor_v1.py)
 
 ## System Control (8 endpoints)
 - `GET /health` — System health check

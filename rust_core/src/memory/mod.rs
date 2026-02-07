@@ -55,10 +55,17 @@ pub struct MemoryConfig {
 
 impl Default for MemoryConfig {
     fn default() -> Self {
-        let data_dir = dirs::data_local_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("fusion-swarms")
-            .join("memory");
+        // Use MEMORY_DB_PATH env var if set, otherwise store inside project directory
+        let data_dir = std::env::var("MEMORY_DB_PATH")
+            .ok()
+            .map(|p| PathBuf::from(p))
+            .unwrap_or_else(|| {
+                // Default: ./data/memory/ (self-contained inside project)
+                std::env::current_dir()
+                    .unwrap_or_else(|_| PathBuf::from("."))
+                    .join("data")
+                    .join("memory")
+            });
 
         Self {
             db_path: data_dir.join("fusion_memory.db"),

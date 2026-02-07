@@ -10,12 +10,19 @@ import struct
 from functools import wraps
 import threading
 
-# ── FAISS DISABLED + MKL thread-safety ────────────────────────────────
-# FAISS is disabled — Rust memory (port 37778) handles search.
-# MKL is still loaded by LangChain → PyTorch. Force SEQUENTIAL threading
-# to prevent SIGSEGV when MKL is accessed from multiple Python threads.
-# ALL env vars MUST be set BEFORE any import that loads numpy/torch/langchain.
-os.environ["FAISS_DISABLED"] = "1"
+# ══════════════════════════════════════════════════════════════════════
+# ██  FAISS PERMANENTLY DISABLED — DO NOT CHANGE WITHOUT CREATOR PERMISSION  ██
+# ══════════════════════════════════════════════════════════════════════
+# FAISS caused SIGSEGV crashes from MKL threading conflicts.
+# Rust memory system (SQLite + FTS5, port 37778) is the SOLE memory backend.
+# All memory persistence flows through archivist.py → Rust API.
+# FAISS code paths are dead code — db.insert_text() and
+# db.delete_documents_by_query() are no-ops when this is set.
+#
+# DO NOT set this to "0". DO NOT remove this line.
+# Authorized by: Creator — 2026-02-07
+# ══════════════════════════════════════════════════════════════════════
+os.environ["FAISS_DISABLED"] = "1"  # LOCKED — Creator authorization required to change
 os.environ["MKL_THREADING_LAYER"] = "SEQUENTIAL"
 os.environ["MKL_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -560,6 +567,7 @@ def run():
     # Runs in main thread. FAISS forced to 1 OMP thread at top of file.
     try:
         _ensure_rust_memory()
+        _seed_capability_knowledge()
         init_chats = initialize.initialize_chats()
         init_chats.result_sync()
         initialize.initialize_mcp()
@@ -625,6 +633,35 @@ def _ensure_cli_monitor():
             )
     except Exception as e:
         PrintStyle().error(f"[CLI Monitor] Insurance start failed: {e}")
+
+
+def _seed_capability_knowledge():
+    """Seed knowledge MD files into Rust memory DB for agent recall.
+
+    Reads 13 files from knowledge/custom/main/ and POSTs them to the Rust
+    memory API (port 37778) with obs_type="system". Idempotent — skips if
+    already seeded. Non-blocking: failures are logged but don't stop startup.
+    """
+    try:
+        from python.helpers.seed_capabilities import seed_knowledge_to_rust
+        result = asyncio.run(seed_knowledge_to_rust())
+        seeded = result.get("seeded", 0)
+        if result.get("already_seeded"):
+            PrintStyle(font_color="#FFD700", bold=True, padding=False).print(
+                "[init] Capability knowledge already seeded — skipping"
+            )
+        elif seeded > 0:
+            PrintStyle(font_color="#00FF00", bold=True, padding=False).print(
+                f"[init] Seeded {seeded} capability knowledge files to Rust memory"
+            )
+        elif result.get("errors"):
+            PrintStyle(font_color="#FF8800", bold=True, padding=False).print(
+                f"[init] Capability seeding had issues: {result['errors'][:2]}"
+            )
+    except Exception as e:
+        PrintStyle(font_color="#FF8800", bold=True, padding=False).print(
+            f"[init] Capability seeding skipped: {str(e)[:80]}"
+        )
 
 
 def _ensure_rust_memory():

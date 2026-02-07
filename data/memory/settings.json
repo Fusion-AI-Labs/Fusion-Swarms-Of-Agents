@@ -1,0 +1,39 @@
+{
+  "context_observations": 50,
+  "context_session_count": 10,
+  "context_observation_types": [
+    "bugfix",
+    "feature",
+    "refactor",
+    "discovery",
+    "decision",
+    "change"
+  ],
+  "context_observation_concepts": [
+    "how-it-works",
+    "why-it-exists",
+    "what-changed",
+    "problem-solution",
+    "gotcha",
+    "pattern",
+    "trade-off"
+  ],
+  "context_full_count": 5,
+  "context_full_field": "narrative",
+  "show_read_tokens": true,
+  "show_work_tokens": true,
+  "show_savings_amount": true,
+  "show_last_summary": false,
+  "show_last_message": false,
+  "skip_tools": [
+    "SlashCommand",
+    "AskUserQuestion"
+  ],
+  "default_project": "fusion-swarms",
+  "max_context_tokens": 4000,
+  "search_limit": 20,
+  "mcp_search_enabled": true,
+  "worker_port": 37778,
+  "model": "sonnet",
+  "folder_claudemd_enabled": false
+}

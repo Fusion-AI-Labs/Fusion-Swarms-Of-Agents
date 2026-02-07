@@ -72,13 +72,107 @@ async def _save_to_rust_memory(text: str, obs_type: str = "Memory") -> bool:
         return False
 
 
-def _rust_results_to_text(results: dict) -> tuple[str, str]:
-    """Convert Rust search results to memories_txt and solutions_txt."""
+async def _fetch_observation_content(ids: list) -> dict:
+    """Fetch full observation text for given IDs via batch API (Layer 3).
+
+    Search (Layer 1) returns only metadata (id, title, obs_type, rank).
+    This function calls /api/memory/observations/batch to get the full text.
+    Returns {obs_id: text_content} mapping.
+    """
+    if not ids:
+        return {}
+    try:
+        import aiohttp
+        payload = {"ids": ids}
+        async with aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=3)
+        ) as session:
+            async with session.post(
+                f"{_RUST_API_BASE}/api/memory/observations/batch", json=payload
+            ) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    if data.get("success") and data.get("data"):
+                        return {
+                            obs["id"]: obs.get("text", "")
+                            for obs in data["data"]
+                            if obs.get("text")
+                        }
+    except Exception:
+        pass
+    return {}
+
+
+_SYSTEM_KNOWLEDGE_CACHE = None  # cached after first successful fetch
+
+
+async def _fetch_system_knowledge() -> list:
+    """Fetch ALL obs_type=system observations (capability knowledge), with caching.
+
+    Called on first recall iteration to ensure agent always knows its capabilities.
+    Results are cached in-process so subsequent agents/iterations don't re-fetch.
+    Returns list of dicts with id, title, obs_type, text fields.
+    ALL system knowledge is returned — no truncation, no budget limits.
+    The Rust memory system is designed for unlimited memory.
+    """
+    global _SYSTEM_KNOWLEDGE_CACHE
+    if _SYSTEM_KNOWLEDGE_CACHE is not None:
+        return _SYSTEM_KNOWLEDGE_CACHE
+
+    try:
+        import aiohttp
+        params = {"obs_type": "system", "limit": 50}
+        async with aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=5)
+        ) as session:
+            # Step 1: Get system observation IDs
+            async with session.get(
+                f"{_RUST_API_BASE}/api/memory/search", params=params
+            ) as resp:
+                if resp.status != 200:
+                    return []
+                data = await resp.json()
+                if not data.get("success") or not data.get("data"):
+                    return []
+                observations = data["data"].get("observations", [])
+                if not observations:
+                    return []
+                ids = [obs["id"] for obs in observations if "id" in obs]
+
+            # Step 2: Fetch full content for ALL system observations
+            async with session.post(
+                f"{_RUST_API_BASE}/api/memory/observations/batch",
+                json={"ids": ids}
+            ) as resp:
+                if resp.status != 200:
+                    return []
+                batch_data = await resp.json()
+                if not batch_data.get("success") or not batch_data.get("data"):
+                    return []
+                all_obs = [obs for obs in batch_data["data"] if obs.get("text")]
+
+        _SYSTEM_KNOWLEDGE_CACHE = all_obs
+        return all_obs
+    except Exception:
+        pass
+    return []
+
+
+def _rust_results_to_text(results: dict, content_map: dict) -> tuple:
+    """Convert Rust search results to memories_txt and solutions_txt.
+
+    Args:
+        results: Search API response with observations metadata
+        content_map: {obs_id: full_text} from batch fetch (Layer 3)
+    """
     memories_parts = []
     solutions_parts = []
     observations = results.get("observations", [])
     for obs in observations:
-        content = obs.get("content_preview") or obs.get("content", "")
+        obs_id = obs.get("id")
+        content = content_map.get(obs_id, "")
+        if not content:
+            continue
         obs_type = obs.get("obs_type", "").lower()
         if obs_type in ("bugfix", "discovery", "feature", "refactor"):
             solutions_parts.append(content)
@@ -136,10 +230,10 @@ class RecallMemories(Extension):
         try:
             return await asyncio.wait_for(
                 self._do_search(log_item, loop_data, set, extras),
-                timeout=5.0,  # 5s max for entire recall pipeline (was 8s)
+                timeout=15.0,  # 15s for full recall pipeline (system knowledge + search + batch)
             )
         except asyncio.TimeoutError:
-            log_item.update(heading="Memory search timed out (5s limit)")
+            log_item.update(heading="Memory search timed out (15s limit)")
             return
         except Exception as e:
             err = errors.format_error(e)
@@ -159,15 +253,46 @@ class RecallMemories(Extension):
         rust_available = await _check_rust_available()
         if rust_available:
             query = user_instruction[:500] if user_instruction else ""
+
+            # ── System Knowledge Injection (first iteration only) ──
+            # Always inject system/capability knowledge on the first message
+            # so the agent can answer "what can you do?" and similar questions.
+            system_knowledge_txt = ""
+            system_obs_ids = []
+            if loop_data.iteration == 0:
+                system_obs = await _fetch_system_knowledge()
+                if system_obs:
+                    system_obs_ids = [obs.get("id") for obs in system_obs if obs.get("id")]
+                    system_knowledge_txt = "\n\n".join(
+                        obs.get("text", "") for obs in system_obs if obs.get("text")
+                    )
+
             if query and len(query) > 3:
                 rust_results = await _search_rust_memory(
                     query=query,
                     limit=set["memory_recall_memories_max_search"],
                 )
                 if rust_results:
-                    memories_txt, solutions_txt = _rust_results_to_text(rust_results)
+                    # Layer 3: Fetch full content for matched observations
+                    # Exclude IDs already in system knowledge to avoid duplicates
+                    obs_ids = [
+                        obs["id"] for obs in rust_results.get("observations", [])
+                        if "id" in obs and obs["id"] not in system_obs_ids
+                    ]
+                    content_map = await _fetch_observation_content(obs_ids)
+                    memories_txt, solutions_txt = _rust_results_to_text(
+                        rust_results, content_map
+                    )
                     total_obs = rust_results.get("total_count", 0)
                     strategy = rust_results.get("strategy", "fts5")
+
+                    # Prepend system knowledge to memories (avoid duplicates)
+                    if system_knowledge_txt and memories_txt:
+                        # System knowledge first, then query-matched memories
+                        memories_txt = system_knowledge_txt + "\n\n" + memories_txt
+                    elif system_knowledge_txt:
+                        memories_txt = system_knowledge_txt
+
                     log_item.update(
                         heading=f"Found {total_obs} memories via {strategy} (instant)"
                     )
@@ -183,6 +308,16 @@ class RecallMemories(Extension):
                             "agent.system.solutions.md", solutions=solutions_txt
                         )
                     return  # Done — instant search succeeded
+
+            # If no query but we have system knowledge, still inject it
+            if system_knowledge_txt:
+                log_item.update(
+                    heading=f"Injected system knowledge ({len(system_knowledge_txt)} chars)"
+                )
+                extras["memories"] = self.agent.parse_prompt(
+                    "agent.system.memories.md", memories=system_knowledge_txt
+                )
+                return
 
         # ── Strategy 2: FAISS (fallback, run in thread to avoid blocking) ──
         log_item.update(heading="Searching memories (FAISS fallback)...")

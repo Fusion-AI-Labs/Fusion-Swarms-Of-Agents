@@ -137,6 +137,15 @@ class MemoryConsolidator:
                 if 'timestamp' not in metadata:
                     metadata['timestamp'] = self._get_timestamp()
                 memory_id = await db.insert_text(new_memory, metadata)
+                # When FAISS is disabled, insert_text returns "" (no-op).
+                # Report accurately — Rust memory handles persistence upstream.
+                if not memory_id:
+                    if log_item:
+                        log_item.update(
+                            result="FAISS disabled — skipped (Rust memory handles persistence)",
+                            consolidation_action="faiss_disabled_skip"
+                        )
+                    return {"success": False, "memory_ids": [], "faiss_disabled": True}
                 if log_item:
                     log_item.update(
                         result="Memory inserted successfully",
@@ -192,6 +201,13 @@ class MemoryConsolidator:
                 if 'timestamp' not in metadata:
                     metadata['timestamp'] = self._get_timestamp()
                 memory_id = await db.insert_text(new_memory, metadata)
+                if not memory_id:
+                    if log_item:
+                        log_item.update(
+                            result="FAISS disabled — skipped (Rust memory handles persistence)",
+                            consolidation_action="faiss_disabled_skip"
+                        )
+                    return {"success": False, "memory_ids": [], "faiss_disabled": True}
                 if log_item:
                     log_item.update(
                         result="Memory inserted successfully (no valid similar memories)",
@@ -227,6 +243,13 @@ class MemoryConsolidator:
                 if 'timestamp' not in metadata:
                     metadata['timestamp'] = self._get_timestamp()
                 memory_id = await db.insert_text(new_memory, metadata)
+                if not memory_id:
+                    if log_item:
+                        log_item.update(
+                            result="FAISS disabled — skipped (Rust memory handles persistence)",
+                            consolidation_action="faiss_disabled_skip"
+                        )
+                    return {"success": False, "memory_ids": [], "faiss_disabled": True}
                 if log_item:
                     log_item.update(
                         result="Memory inserted (consolidation skipped)",

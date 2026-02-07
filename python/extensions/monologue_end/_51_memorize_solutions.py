@@ -43,34 +43,6 @@ class MemorizeSolutions(Extension):
 
         db = await Memory.get(self.agent)
 
-        # Also save to Rust unlimited memory if available
-        from python.extensions.message_loop_prompts_after._50_recall_memories import (
-            _check_rust_available, _save_to_rust_memory, _RUST_API_BASE
-        )
-
-        async def _save_structured_observation(session_id, text, obs_type="bugfix", title="", concepts=None):
-            """Save a structured observation to Rust memory via POST /api/memory/observations."""
-            try:
-                import aiohttp
-                payload = {
-                    "session_id": session_id or "manual_solutions",
-                    "project": "fusion-swarms",
-                    "type": obs_type,
-                    "title": title[:120] if title else None,
-                    "text": text,
-                }
-                if concepts:
-                    payload["concepts"] = concepts
-                async with aiohttp.ClientSession(
-                    timeout=aiohttp.ClientTimeout(total=2)
-                ) as session:
-                    async with session.post(
-                        f"{_RUST_API_BASE}/api/memory/observations", json=payload
-                    ) as resp:
-                        return resp.status == 200
-            except Exception:
-                return False
-
         # get system message and chat history for util llm
         system = self.agent.read_prompt("memory.solutions_sum.sys.md")
         msgs_text = self.agent.concat_messages(self.agent.history)
@@ -128,7 +100,47 @@ class MemorizeSolutions(Extension):
                 heading=f"{len(solutions)} successful solutions to memorize.", solutions=solutions_txt
             )
 
-        # Process solutions with intelligent consolidation
+        # ── GUARANTEED RUST SAVE — always happens before consolidation/FAISS ──
+        # This is the PRIMARY persistence path. FAISS is disabled (SIGSEGV crashes),
+        # so without this, solutions extracted by the archivist would be silently lost.
+        from python.helpers.archivist import MemoryArchivist
+        rust_ok = await MemoryArchivist.check_rust_available()
+        if rust_ok:
+            session_id = self.agent.get_data("_rust_session_id") or ""
+            rust_saved = 0
+            for solution in solutions:
+                # Build structured text for Rust save
+                if isinstance(solution, dict):
+                    problem = solution.get('problem', 'Unknown problem')
+                    sol_text = solution.get('solution', 'Unknown solution')
+                    txt = f"# Problem\n {problem}\n# Solution\n {sol_text}"
+                    # Determine observation type
+                    problem_lower = problem.lower()
+                    if any(w in problem_lower for w in ['refactor', 'restructur', 'clean']):
+                        obs_type = "refactor"
+                    elif any(w in problem_lower for w in ['feature', 'add', 'implement', 'new']):
+                        obs_type = "feature"
+                    else:
+                        obs_type = "bugfix"
+                else:
+                    txt = f"# Solution\n {str(solution)}"
+                    obs_type = "bugfix"
+                saved = await MemoryArchivist.save_to_rust(
+                    text=txt,
+                    obs_type=obs_type,
+                    title=txt[:80] if txt else "Solution",
+                    session_id=session_id,
+                    concepts=["problem-solution"],
+                )
+                if saved:
+                    rust_saved += 1
+            log_item.update(
+                heading=f"{rust_saved}/{len(solutions)} solutions saved to Rust memory"
+            )
+        else:
+            log_item.update(heading=f"{len(solutions)} solutions to memorize (Rust unavailable)")
+
+        # ── OPTIONAL: consolidation/FAISS (secondary persistence) ──
         total_processed = 0
         total_consolidated = 0
         rem = []
@@ -206,57 +218,49 @@ class MemorizeSolutions(Extension):
                     update_progress="none"
                 )
             else:
-                # remove previous solutions too similiar to this one
-                if set["memory_memorize_replace_threshold"] > 0:
-                    try:
-                        rem += await asyncio.wait_for(
-                            db.delete_documents_by_query(
-                                query=txt,
-                                threshold=set["memory_memorize_replace_threshold"],
-                                filter=f"area=='{Memory.Area.SOLUTIONS.value}'",
-                            ),
-                            timeout=5.0,
-                        )
-                    except (asyncio.TimeoutError, Exception):
-                        pass  # don't let FAISS delete block memorization
-                    if rem:
-                        rem_txt = "\n\n".join(Memory.format_docs_plain(rem))
-                        log_item.update(replaced=rem_txt)
+                # ══════════════════════════════════════════════════════════════
+                # ██  FAISS PERMANENTLY DISABLED — DO NOT UNCOMMENT           ██
+                # ██  WITHOUT CREATOR PERMISSION                              ██
+                # ══════════════════════════════════════════════════════════════
+                # FAISS caused SIGSEGV crashes. Rust memory (port 37778) is
+                # the SOLE persistence backend. db.delete_documents_by_query()
+                # and db.insert_text() are no-ops when FAISS_DISABLED=1.
+                # Rust save is handled above (guaranteed path).
+                # Authorized by: Creator — 2026-02-07
+                # ══════════════════════════════════════════════════════════════
+                #
+                # # remove previous solutions too similiar to this one
+                # if set["memory_memorize_replace_threshold"] > 0:
+                #     try:
+                #         rem += await asyncio.wait_for(
+                #             db.delete_documents_by_query(
+                #                 query=txt,
+                #                 threshold=set["memory_memorize_replace_threshold"],
+                #                 filter=f"area=='{Memory.Area.SOLUTIONS.value}'",
+                #             ),
+                #             timeout=5.0,
+                #         )
+                #     except (asyncio.TimeoutError, Exception):
+                #         pass
+                #     if rem:
+                #         rem_txt = "\n\n".join(Memory.format_docs_plain(rem))
+                #         log_item.update(replaced=rem_txt)
+                #
+                # # insert new solution into FAISS
+                # try:
+                #     await asyncio.wait_for(
+                #         db.insert_text(text=txt, metadata={"area": Memory.Area.SOLUTIONS.value}),
+                #         timeout=5.0,
+                #     )
+                # except (asyncio.TimeoutError, Exception):
+                #     pass
 
-                # insert new solution into FAISS
-                try:
-                    await asyncio.wait_for(
-                        db.insert_text(text=txt, metadata={"area": Memory.Area.SOLUTIONS.value}),
-                        timeout=5.0,
-                    )
-                except (asyncio.TimeoutError, Exception):
-                    pass  # don't let FAISS insert block memorization
-
-                # Also save to Rust unlimited memory as structured observation (fire-and-forget)
-                if await _check_rust_available():
-                    session_id = self.agent.get_data("_rust_session_id") or ""
-                    # Determine observation type from solution content
-                    solution_type = "bugfix"
-                    if isinstance(solution, dict):
-                        problem_text = solution.get('problem', '').lower()
-                        if any(w in problem_text for w in ['refactor', 'restructur', 'clean']):
-                            solution_type = "refactor"
-                        elif any(w in problem_text for w in ['feature', 'add', 'implement', 'new']):
-                            solution_type = "feature"
-                    asyncio.create_task(_save_structured_observation(
-                        session_id=session_id,
-                        text=txt,
-                        obs_type=solution_type,
-                        title=txt[:80] if txt else "Solution",
-                        concepts=["problem-solution"],
-                    ))
+                # Rust save already handled above (guaranteed path)
 
                 log_item.update(
                     result=f"{len(solutions)} solutions memorized.",
                     heading=f"{len(solutions)} solutions memorized.",
                 )
-                if rem:
-                    log_item.stream(result=f"\nReplaced {len(rem)} previous solutions.")
 
 
     # except Exception as e:
