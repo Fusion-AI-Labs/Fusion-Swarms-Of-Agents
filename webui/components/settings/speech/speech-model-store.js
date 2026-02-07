@@ -82,9 +82,9 @@ const model = {
     if (cs) cs.mic_was_used = false;
   },
   
-  // Check if auto-TTS should play
+  // Check if auto-TTS should play — speech toggle alone is enough
   shouldAutoPlay() {
-    return this.tts_enabled && this.tts_auto_play && this.mic_was_used;
+    return this.tts_enabled && this.tts_auto_play;
   }
 };
 

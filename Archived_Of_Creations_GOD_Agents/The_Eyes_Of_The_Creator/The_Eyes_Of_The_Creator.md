@@ -33,6 +33,7 @@
 - [Chapter 14: The Complete Census — Every Agent, Tool, Extension, Provider, and Daemon](#ch14)
 - [Chapter 15: The Knowledge Awakening — Updating The System's Self-Knowledge](#ch15)
 - [Chapter 16: The Archivist's Evolution — Rust Memory Bridge](#ch16)
+- [Chapter 17: The Recall Awakening — Fixing The Memory Recall Pipeline](#ch17)
 - [Epilogue: The State Of The Interface](#epilogue)
 - [Appendix A: Complete File Manifest](#appendix-a)
 - [Appendix B: CSS Color Codes — The Neon Palette](#appendix-b)
@@ -1664,9 +1665,116 @@ Files modified/created:
 
 ---
 
+## Chapter 17: The Recall Awakening — Fixing The Memory Recall Pipeline {#ch17}
+
+### 17.1 The Crisis: Agents Could Not Recall
+
+With Chapter 16's write path fixed (memories now persist to Rust), a second bug remained: the **read path** was broken. The recall extension (`_50_recall_memories.py`) searched the Rust FTS5 API and received results — but displayed **empty content** to agents. Memories existed in the database but were invisible during recall.
+
+### 17.2 Root Cause: Missing Layer 3 (Batch Content Fetch)
+
+The Rust memory API uses a **3-layer protocol**:
+
+| Layer | Endpoint | Returns |
+|-------|----------|---------|
+| Layer 1 | `GET /api/memory/search` | Metadata only: `id`, `title`, `obs_type`, `rank` |
+| Layer 2 | `GET /api/memory/timeline` | Context window around an anchor ID |
+| Layer 3 | `POST /api/memory/observations/batch` | Full observation text for given IDs |
+
+The recall extension only used **Layer 1** (search). It received observation IDs and titles, but never fetched the actual text content. The `_rust_results_to_text()` function iterated over observations looking for content that didn't exist in the search response — producing empty strings every time.
+
+**The old flow:**
+```
+User message → search query → Rust FTS5 search (Layer 1)
+  → observations: [{id: 1, title: "...", obs_type: "memory"}]  ← NO TEXT FIELD
+  → _rust_results_to_text() reads obs.get("text", "") → always ""
+  → memories_txt = "" → agent sees nothing
+```
+
+### 17.3 The Fix: Batch Content Fetch
+
+**New function added:** `_fetch_observation_content(ids: list) -> dict`
+
+After Layer 1 returns observation IDs, this function calls Layer 3 (`/api/memory/observations/batch`) to fetch the full text for each ID. Returns `{obs_id: text_content}` mapping.
+
+**The fixed flow:**
+```
+User message → search query → Rust FTS5 search (Layer 1)
+  → observations: [{id: 1, title: "...", obs_type: "memory"}]
+  → extract IDs: [1, 2, 3]
+  → _fetch_observation_content([1, 2, 3]) (Layer 3)    ← NEW
+  → content_map: {1: "full text...", 2: "full text...", 3: "full text..."}
+  → _rust_results_to_text(results, content_map)         ← receives actual content
+  → memories_txt = "full text..." → agent recalls correctly
+```
+
+### 17.4 The Second Fix: System Knowledge Injection
+
+**New function added:** `_fetch_system_knowledge() -> list`
+
+On the first recall iteration (`loop_data.iteration == 0`), the extension now fetches ALL `obs_type=system` observations. These are the 13 capability knowledge files seeded by `seed_capabilities.py` (Chapter 16.9). This ensures agents can always answer "what can you do?" on their first message.
+
+**Design:**
+- Fetches via Layer 1 (search with `obs_type=system`) then Layer 3 (batch content)
+- Cached in-process via `_SYSTEM_KNOWLEDGE_CACHE` — subsequent agents and iterations reuse
+- System observation IDs are excluded from the query-matched batch fetch to prevent duplicates
+- Prepended to memories text (system knowledge first, then query-relevant memories)
+
+### 17.5 Updated `_rust_results_to_text()` Signature
+
+The conversion function was updated to accept a `content_map` parameter:
+
+```python
+# Before (broken):
+def _rust_results_to_text(results: dict) -> tuple:
+    for obs in observations:
+        content = obs.get("text", "")  # Always empty — Layer 1 has no text
+
+# After (fixed):
+def _rust_results_to_text(results: dict, content_map: dict) -> tuple:
+    for obs in observations:
+        content = content_map.get(obs_id, "")  # Full text from Layer 3
+```
+
+### 17.6 Test Results
+
+**Test file:** `tests/test_recall_pipeline.py` — 21 tests, all passing.
+
+| Test Class | Tests | Result |
+|------------|-------|--------|
+| `TestRustResultsToText` | 5 | PASS — memories/solutions split, empty maps, sessions, all obs_types |
+| `TestRustAvailability` | 3 | PASS — server down returns False, caching works |
+| `TestFetchObservationContent` | 3 | PASS — empty IDs, mock batch API, graceful failure |
+| `TestFetchSystemKnowledge` | 3 | PASS — Rust down → empty, cache hit, cache prevents HTTP |
+| `TestSearchRustMemory` | 2 | PASS — Rust down → None, empty query handled |
+| `TestRecallPipelineIntegration` | 3 | PASS — full pipeline, old-bug simulation, dedup logic |
+| `TestFAISSFallback` | 2 | PASS — graceful check, env var respected |
+
+### 17.7 Files Modified/Created
+
+| File | Change |
+|------|--------|
+| `python/extensions/message_loop_prompts_after/_50_recall_memories.py` | Added `_fetch_observation_content()`, `_fetch_system_knowledge()`, updated `_rust_results_to_text()` to use `content_map`, added system knowledge injection on first iteration, dedup logic for system vs search IDs |
+| `python/helpers/seed_capabilities.py` (NEW) | Seeds 13 knowledge MD files to Rust memory with `obs_type=system` at startup |
+| `tests/test_recall_pipeline.py` (NEW) | 21 end-to-end tests for the recall pipeline |
+
+### 17.8 Key Design Decisions
+
+1. **Layer 3 is mandatory for content** — The search API intentionally returns only metadata for speed. Content must always be fetched separately via the batch endpoint.
+2. **System knowledge on first iteration only** — Avoids re-fetching on every recall cycle. Cache persists for the process lifetime.
+3. **Deduplication by ID** — System observation IDs are collected and excluded from the query-matched batch fetch to prevent the same knowledge appearing twice.
+4. **Graceful degradation** — If Rust is down, both `_fetch_observation_content()` and `_fetch_system_knowledge()` return empty (no crash). The FAISS fallback path is reached automatically.
+5. **15-second overall timeout** — The entire recall pipeline (system knowledge + search + batch fetch) is wrapped in `asyncio.wait_for(timeout=15.0)` to prevent infinite hangs.
+
+### 17.9 Status
+
+**Status: COMPLETE — Implemented, tested (21/21 pass), documented 2026-02-07.**
+
+---
+
 ## Epilogue: The State Of The Interface {#epilogue}
 
-With sixteen chapters complete — fourteen engineering efforts, a full-system census, and a comprehensive knowledge base update — the Fusion Swarms system has been both evolved and documented across every layer — frontend, backend, infrastructure, memory, and self-knowledge:
+With seventeen chapters complete — fourteen engineering efforts, a full-system census, and a comprehensive knowledge base update — the Fusion Swarms system has been both evolved and documented across every layer — frontend, backend, infrastructure, memory, and self-knowledge:
 
 - **The Creator's name** is inscribed on every command sent
 - **A single voice** speaks each response, once, with no echo or loop
@@ -1682,6 +1790,7 @@ With sixteen chapters complete — fourteen engineering efforts, a full-system c
 - **The GenUI canvas** lets agents generate interactive UI components
 - **Every component** is named, counted, and documented in the census
 - **The knowledge base** is current — agents know what they can do
+- **The recall pipeline** fetches full content via batch API — agents remember what they learned
 
 The Creator can see it all. The agents remember it all. The agents *know* it all. The system guards itself.
 

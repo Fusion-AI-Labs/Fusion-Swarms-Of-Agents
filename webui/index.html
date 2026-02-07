@@ -40,7 +40,7 @@
             if (window[name]) window[name](...args)
         }
 
-        // Global Grok TTS — single voice, stops previous audio before playing
+        // Global Grok TTS — reads voice from Alpine store, stops previous audio before playing
         globalThis._grokTTSAudio = null;
         globalThis._grokTTSBusy = false;
         globalThis.playGrokTTS = async function(text) {
@@ -61,11 +61,17 @@
                 if (globalThis._grokTTSAudio) {
                     try { globalThis._grokTTSAudio.pause(); globalThis._grokTTSAudio = null; } catch(_) {}
                 }
-                console.log('%c[GrokTTS] Speaking: "' + text.substring(0, 60) + '..."', 'color: #f80; font-weight: bold');
+                // Read voice from Alpine store (user's selection), fallback to Ara
+                var voice = 'Ara';
+                try {
+                    var cs = window.Alpine && window.Alpine.store('customSpeech');
+                    if (cs && cs.xai_voice) voice = cs.xai_voice;
+                } catch(_) {}
+                console.log('%c[GrokTTS] Speaking (' + voice + '): "' + text.substring(0, 60) + '..."', 'color: #f80; font-weight: bold');
                 var resp = await fetch('/api/speech/providers/xai/synthesize/json', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: text, voice: 'Ara', format: 'wav' })
+                    body: JSON.stringify({ text: text, voice: voice, format: 'wav' })
                 });
                 var data = await resp.json();
                 if (!data.success || !data.audio) { console.error('[GrokTTS] No audio:', data.error); globalThis._grokTTSBusy = false; return; }

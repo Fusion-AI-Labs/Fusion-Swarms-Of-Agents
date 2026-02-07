@@ -7064,6 +7064,42 @@
           "raw_text": "traffic_anomaly",
           "fix_applied": "Auto-resolved on daemon startup",
           "agent_used": "cli_monitor_cleanup"
+        },
+        {
+          "id": "prob_a92df62c",
+          "type": "problem",
+          "content": "Agent idle for 121s",
+          "timestamp": 1770487957.943764,
+          "status": "fixed",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
+        },
+        {
+          "id": "prob_c9e18bfc",
+          "type": "problem",
+          "content": "Agent idle for 423s",
+          "timestamp": 1770488260.696988,
+          "status": "fixed",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
+        },
+        {
+          "id": "prob_56ff9e5c",
+          "type": "problem",
+          "content": "Agent idle for 726s",
+          "timestamp": 1770488563.2992585,
+          "status": "fixed",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         }
       ]
     },
@@ -12665,7 +12701,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770486690.1149242,
+    "last_updated": 1770488590.1165504,
     "version": 3
   }
 }

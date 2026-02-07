@@ -684,23 +684,21 @@ function speakMessages(logs) {
     return;
   }
   
-  // Auto-play when speech preference is ON, or when mic was used
-  const speechPrefOn = window.Alpine?.store("preferences")?.speech === true;
-  const shouldAutoPlay = speechPrefOn || speechModelStore.shouldAutoPlay?.() ||
-                         (speechModelStore.tts_enabled && speechModelStore.mic_was_used);
+  // Auto-play when speech preference is ON (toggle alone is enough)
+  const speechPrefOn = window.Alpine?.store("preferences")?.speech !== false;
+  const shouldAutoPlay = speechPrefOn && (speechModelStore.tts_enabled || speechModelStore.shouldAutoPlay?.());
 
-  console.log(`[TTS] speakMessages called, shouldAutoPlay: ${shouldAutoPlay}, speechPref: ${speechPrefOn}, micWasUsed: ${speechModelStore.mic_was_used}, tts_enabled: ${speechModelStore.tts_enabled}`);
-  
+  console.log(`[TTS] speakMessages called, shouldAutoPlay: ${shouldAutoPlay}, speechPref: ${speechPrefOn}, tts_enabled: ${speechModelStore.tts_enabled}`);
+
   // log.no, log.type, log.heading, log.content
   for (let i = logs.length - 1; i >= 0; i--) {
     const log = logs[i];
 
     // finished response
     if (log.type == "response" && log.kvps?.finished) {
-      
-      // Only auto-play TTS if mic was used for this interaction
+
       if (!shouldAutoPlay) {
-        console.log("[TTS] Skipping auto-play (mic not used)");
+        console.log("[TTS] Skipping auto-play (speech disabled)");
         return;
       }
       

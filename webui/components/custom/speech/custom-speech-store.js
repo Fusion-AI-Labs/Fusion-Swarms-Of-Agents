@@ -136,10 +136,10 @@ const customSpeechStore = {
   // Check if auto-TTS should play
   // Wired to left sidebar speech toggle ($store.preferences.speech)
   shouldAutoPlay() {
-    // Check preferences store speech toggle
+    // Check preferences store speech toggle — no mic requirement
     const prefs = window.Alpine?.store("preferences");
     const speechEnabled = prefs ? prefs.speech : this.tts_auto_play;
-    return this.tts_enabled && speechEnabled && this.mic_was_used;
+    return this.tts_enabled && speechEnabled;
   },
   
   // Toggle microphone

@@ -59,21 +59,38 @@
   
   <!-- Hidden socket listener for auto-TTS -->
   <div x-data x-init="
+    let _csPrevProgressActive = false;
+    let _csLastResponseContent = '';
+    let _csSpokenThisTurn = false;
     const tryBind = () => {
       const sock = window.socket || window.io?.();
       if (!sock) { setTimeout(tryBind, 2000); return; }
       sock.on('log_update', (data) => {
         const cs = Alpine.store('customSpeech');
-        const sm = Alpine.store('speechModel');
         if (!cs) return;
         const log = data.log || {};
-        const isFinished = log.type === 'response' && (log.kvps?.finished === true);
-        const shouldPlay = cs.shouldAutoPlay() || (sm && sm.shouldAutoPlay());
-        if (isFinished && shouldPlay) {
+
+        // Track response content
+        if (log.type === 'response' && log.content) {
+          _csLastResponseContent = log.content;
+        }
+        if (log.type === 'user') {
+          _csLastResponseContent = '';
+          _csSpokenThisTurn = false;
+        }
+
+        // Detect finished: kvps.finished flag OR progress_active transition
+        const isFinished = (log.type === 'response' && log.kvps?.finished === true);
+        const nowActive = !!data.progress_active;
+        const progressStopped = _csPrevProgressActive && !nowActive && _csLastResponseContent;
+        _csPrevProgressActive = nowActive;
+
+        if ((isFinished || progressStopped) && !_csSpokenThisTurn && cs.shouldAutoPlay()) {
+          _csSpokenThisTurn = true;
+          const textToSpeak = isFinished ? log.content : _csLastResponseContent;
           console.log('[CustomSpeech] Auto-playing response via', cs.tts_provider);
-          cs.speak(log.content);
-          cs.clearMicUsed();
-          if (sm) sm.clearMicUsed();
+          cs.speak(textToSpeak);
+          _csLastResponseContent = '';
         }
       });
       console.log('[CustomSpeech] Socket listener bound for auto-TTS');
