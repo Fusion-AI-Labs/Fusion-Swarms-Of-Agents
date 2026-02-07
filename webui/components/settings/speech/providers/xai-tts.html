@@ -3,7 +3,14 @@
   providerId: 'xai',
   name: 'xAI Grok',
   type: 'cloud',
-  voice: 'Ara',
+  get voice() {
+    return Alpine.store('customSpeech')?.xai_voice || 'Ara';
+  },
+  set voice(v) {
+    const cs = Alpine.store('customSpeech');
+    if (cs) cs.xai_voice = v;
+    console.log('%c[xAI TTS] Voice set globally: ' + v, 'color:#0af;font-weight:bold');
+  },
   voices: [
     { id: 'Ara', label: 'Ara', gender: 'Female' },
     { id: 'Rex', label: 'Rex', gender: 'Male' },

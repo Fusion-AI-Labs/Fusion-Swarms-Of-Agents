@@ -23,7 +23,7 @@
     newHookDialog: false,
     newRule: { name: '', description: '', enabled: true, priority: 0.5 },
     newHook: { name: '', trigger: 'manual', enabled: true, command: '' }
-  }" x-init="console.log('[SettingsDash] v3 loaded - SPEECH tab active'); try { const s = $store.settingsDashStore; if (s && !s.speechConfig) { s.speechConfig = { ttsProvider: 'xai', sttProvider: 'xai', xaiApiKey: '', elevenlabsApiKey: '', openaiApiKey: '', xaiVoice: 'Ara', openaiVoice: 'alloy', elevenlabsVoiceId: '21m00Tcm4TlvDq8ikWAM' }; } s?.init(); } catch(e) { console.error('Settings init error:', e); }" class="dp-app">
+  }" x-init="console.log('[SettingsDash] v3 loaded - SPEECH tab active'); try { const s = $store.settingsDashStore; if (s && !s.speechConfig) { s.speechConfig = { ttsProvider: 'xai', sttProvider: 'xai', xaiApiKey: '', elevenlabsApiKey: '', openaiApiKey: '', xaiVoice: 'Ara', openaiVoice: 'alloy', elevenlabsVoiceId: '21m00Tcm4TlvDq8ikWAM' }; } s?.init(); const cs = $store.customSpeech; if (cs && s?.speechConfig) { s.speechConfig.xaiVoice = cs.xai_voice || 'Ara'; } } catch(e) { console.error('Settings init error:', e); }" class="dp-app">
 
     <!-- Header -->
     <header class="dp-header">
@@ -1298,7 +1298,8 @@
                   <template x-for="v in [{n:'Ara',t:'Female'},{n:'Rex',t:'Male'},{n:'Sal',t:'Neutral'},{n:'Eve',t:'Female'},{n:'Leo',t:'Male'}]" :key="v.n">
                     <label style="display: flex; flex-direction: column; align-items: center; padding: 12px 8px; background: rgba(15,52,96,0.3); border: 1px solid var(--dp-border); border-radius: 8px; cursor: pointer; text-align: center;"
                       :style="$store.settingsDashStore.speechConfig.xaiVoice === v.n ? 'border-color: var(--dp-text-accent); background: rgba(88,166,255,0.15);' : ''">
-                      <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" :value="v.n" style="display: none;">
+                      <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" :value="v.n" style="display: none;"
+                        @change="if ($store.customSpeech) $store.customSpeech.xai_voice = v.n; console.log('[Settings] xAI voice set globally:', v.n);">
                       <div style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary);" x-text="v.n"></div>
                       <div style="font-size: 10px; color: var(--dp-text-muted);" x-text="v.t"></div>
                     </label>
