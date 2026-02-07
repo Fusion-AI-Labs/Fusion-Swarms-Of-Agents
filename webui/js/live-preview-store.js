@@ -328,61 +328,124 @@ function _registerStore() {
     },
 
     // ===================== Copy / Download / Upload =====================
+    _copyToClipboard(text) {
+      // Use textarea fallback — works on all origins (HTTP, HTTPS, LAN IPs)
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) return true;
+      // Last resort: async clipboard API (only works on HTTPS / localhost)
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+        return true;
+      }
+      return false;
+    },
+
     copyContent() {
-      let text = "";
-      if (this.activeTab === "code" || this.activeTab === "diff") {
-        // Gather all code blocks
-        text = this.codeBlocks.map(b => {
-          const header = b.filename ? `// ${b.filename}` : "";
-          return header ? `${header}\n${b.code}` : b.code;
-        }).join("\n\n");
-      } else if (this.activeTab === "html") {
-        text = this.htmlContent;
-      } else {
-        text = this.codeBlocks.map(b => b.code).join("\n\n");
+      try {
+        let text = "";
+        if (this.activeTab === "code" || this.activeTab === "diff") {
+          text = this.codeBlocks.map(b => {
+            const header = b.filename ? `// ${b.filename}` : "";
+            return header ? `${header}\n${b.code}` : b.code;
+          }).join("\n\n");
+        } else if (this.activeTab === "html") {
+          text = this.htmlContent || "";
+        } else {
+          text = this.codeBlocks.map(b => b.code).join("\n\n");
+        }
+        if (!text.trim()) {
+          text = this.markdownHtml ? this.markdownHtml.replace(/<[^>]+>/g, "") : "";
+        }
+        if (!text.trim()) {
+          this._toast("warn", "Nothing to copy");
+          return;
+        }
+        if (this._copyToClipboard(text)) {
+          this._toast("ok", "Copied to clipboard");
+        } else {
+          this._toast("err", "Copy failed — check browser permissions");
+        }
+      } catch (e) {
+        console.error("[LivePreview] copyContent error:", e);
+        this._toast("err", "Copy failed: " + (e.message || e));
       }
-      if (!text.trim()) {
-        text = this.markdownHtml ? this.markdownHtml.replace(/<[^>]+>/g, "") : "";
-      }
-      if (!text.trim()) return;
-      navigator.clipboard.writeText(text).then(() => {
-        console.log("[LivePreview] Content copied to clipboard");
-      }).catch(e => console.warn("[LivePreview] Copy failed:", e));
     },
 
     downloadContent() {
-      if (this.codeBlocks.length === 0) return;
-      // If single file, download it directly; if multiple, join them
-      const block = this.codeBlocks.length === 1 ? this.codeBlocks[0] : null;
-      const fname = block ? (block.filename || "download.txt") : "live-preview-export.txt";
-      const content = block
-        ? block.code
-        : this.codeBlocks.map(b => `// === ${b.filename || "untitled"} ===\n${b.code}`).join("\n\n");
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      try {
+        let fname, content;
+        if (this.codeBlocks.length > 0) {
+          const block = this.codeBlocks.length === 1 ? this.codeBlocks[0] : null;
+          fname = block ? (block.filename || "download.txt") : "live-preview-export.txt";
+          content = block
+            ? block.code
+            : this.codeBlocks.map(b => `// === ${b.filename || "untitled"} ===\n${b.code}`).join("\n\n");
+        } else if (this.activeTab === "html" && this.htmlContent && this.htmlContent.trim()) {
+          fname = "live-preview.html";
+          content = this.htmlContent;
+        } else if (this.markdownHtml) {
+          fname = "live-preview.md";
+          content = this.markdownHtml.replace(/<[^>]+>/g, "");
+        } else {
+          this._toast("warn", "Nothing to download");
+          return;
+        }
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        // Delay cleanup so browser has time to initiate the download
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 100);
+        this._toast("ok", "Downloaded: " + fname);
+      } catch (e) {
+        console.error("[LivePreview] downloadContent error:", e);
+        this._toast("err", "Download failed: " + (e.message || e));
+      }
+    },
+
+    triggerUpload() {
+      const input = document.getElementById("lp-file-upload-input");
+      if (input) {
+        input.click();
+      } else {
+        this._toast("err", "Upload input not found");
+      }
     },
 
     uploadFile(input) {
       const file = input.files?.[0];
       if (!file) return;
+      const self = this;
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target.result;
-        const lang = this._guessLangFromFilename(file.name) || this._guessLang(text);
-        this.codeBlocks.push({ lang, code: text, filename: file.name, _source: "upload" });
-        this._updateCodeStats();
-        this._ensureTab("code");
-        this.activeTab = "code";
-        if (!this.isOpen) this.open();
-        this.totalUpdates++;
-        if (this.mode === "detached") this._syncPopup();
+        const lang = self._guessLangFromFilename(file.name) || self._guessLang(text);
+        self.codeBlocks.push({ lang, code: text, filename: file.name, _source: "upload" });
+        self._updateCodeStats();
+        self._ensureTab("code");
+        self.activeTab = "code";
+        if (!self.isOpen) self.open();
+        self.totalUpdates++;
+        if (self.mode === "detached") self._syncPopup();
+        self._toast("ok", "Loaded: " + file.name);
+      };
+      reader.onerror = () => {
+        self._toast("err", "Failed to read file");
       };
       reader.readAsText(file);
     },
@@ -404,6 +467,14 @@ function _registerStore() {
       this.isStreaming = false;
       this.totalUpdates = 0;
       if (this.mode === "detached") this._syncPopup();
+    },
+
+    _toast(level, msg) {
+      const title = "Live Preview";
+      if (level === "ok" && window.toastFrontendSuccess) window.toastFrontendSuccess(msg, title);
+      else if (level === "warn" && window.toastFrontendWarning) window.toastFrontendWarning(msg, title);
+      else if (level === "err" && window.toastFrontendError) window.toastFrontendError(msg, title);
+      else console.log(`[LivePreview] ${level}: ${msg}`);
     },
 
     _quickHash(str) {

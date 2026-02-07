@@ -4,7 +4,14 @@
   name: 'ElevenLabs',
   testText: 'Hello from ElevenLabs premium voice synthesis.',
   apiKey: '',
-  voiceId: '21m00Tcm4TlvDq8ikWAM',
+  get voiceId() {
+    return Alpine.store('customSpeech')?.elevenlabs_voice_id || '21m00Tcm4TlvDq8ikWAM';
+  },
+  set voiceId(v) {
+    const cs = Alpine.store('customSpeech');
+    if (cs) cs.elevenlabs_voice_id = v;
+    console.log('%c[ElevenLabs] Voice ID set globally: ' + v, 'color:#a78bfa;font-weight:bold');
+  },
   modelId: 'eleven_monolingual_v1',
   stability: 0.5,
   similarityBoost: 0.75,

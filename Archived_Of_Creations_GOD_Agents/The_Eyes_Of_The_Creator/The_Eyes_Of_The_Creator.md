@@ -34,6 +34,8 @@
 - [Chapter 15: The Knowledge Awakening — Updating The System's Self-Knowledge](#ch15)
 - [Chapter 16: The Archivist's Evolution — Rust Memory Bridge](#ch16)
 - [Chapter 17: The Recall Awakening — Fixing The Memory Recall Pipeline](#ch17)
+- [Chapter 18: The Voice Unbroken — Auto-Speak & Provider Voice Wiring](#ch18)
+- [Chapter 19: The Sentinel Lights — Active Models Widget Detection](#ch19)
 - [Epilogue: The State Of The Interface](#epilogue)
 - [Appendix A: Complete File Manifest](#appendix-a)
 - [Appendix B: CSS Color Codes — The Neon Palette](#appendix-b)
@@ -1772,9 +1774,210 @@ def _rust_results_to_text(results: dict, content_map: dict) -> tuple:
 
 ---
 
+## Chapter 18: The Voice Unbroken — Auto-Speak & Provider Voice Wiring {#ch18}
+
+The Creator toggled speech ON. The agent responded. Silence. The Creator had to manually click the speaker icon every time. And when speech finally played, the voice changed unpredictably — Ara one moment, Alloy the next, a random voice each time. The Creator demanded: **when speech is ON, the agent speaks automatically, in the voice I chose**.
+
+### The Three Broken Chains
+
+**Chain 1: Auto-Speak Never Triggered**
+
+`shouldAutoPlay()` in both `custom-speech-store.js` and `speech-model-store.js` required `mic_was_used === true` — meaning the user had to have used the microphone before auto-speak would engage. Toggling the speech switch alone was not enough.
+
+**Fix:** Removed `mic_was_used` requirement from `shouldAutoPlay()` in both stores. Now `tts_enabled && speechEnabled` is sufficient.
+
+**Chain 2: Response Completion Never Signaled**
+
+The frontend auto-speak listener waited for `progress_active` to transition from `true` to `false`, or for `kvps.finished` to be set. Neither ever happened:
+- `progress_active` was never set to `false` after monologue ended
+- `finished` was never set on response logs
+
+**Fix:** Created `python/extensions/monologue_end/_99_mark_response_finished.py`:
+```python
+class MarkResponseFinished(Extension):
+    async def execute(self, loop_data, **kwargs):
+        self.agent.context.log.set_progress("Done", active=False)
+        log_item = loop_data.params_temporary.get("log_item_response")
+        if log_item:
+            log_item.update(finished=True, update_progress="none")
+```
+The `update_progress="none"` prevents `_update_progress_from_item` from resetting `progress_active` back to `True`.
+
+**Chain 3: Voice State Disconnected Across Providers**
+
+Every TTS provider card had its own local voice variable (`voice: 'alloy'`, `voiceId: '21m00Tcm4TlvDq8ikWAM'`, etc.) completely disconnected from the global `$store.customSpeech` store. Selecting a voice in the settings UI changed a local variable that nothing else read. The actual TTS call read from `$store.customSpeech.xai_voice` (hardcoded to `'Ara'` in `playGrokTTS`).
+
+### The Voice Wiring Fix — All Four Providers
+
+Each provider card's voice variable was converted to a getter/setter that reads/writes the global `$store.customSpeech` store:
+
+**xAI (`xai-tts.html`):**
+```javascript
+get voice() { return Alpine.store('customSpeech')?.xai_voice || 'Ara'; },
+set voice(v) { Alpine.store('customSpeech').xai_voice = v; }
+```
+
+**OpenAI (`openai-tts.html`):**
+```javascript
+get voice() { return Alpine.store('customSpeech')?.openai_voice || 'alloy'; },
+set voice(v) { Alpine.store('customSpeech').openai_voice = v; }
+```
+
+**ElevenLabs (`elevenlabs-tts.html`):**
+```javascript
+get voiceId() { return Alpine.store('customSpeech')?.elevenlabs_voice_id || '21m00Tcm4TlvDq8ikWAM'; },
+set voiceId(v) { Alpine.store('customSpeech').elevenlabs_voice_id = v; }
+```
+
+**Kokoro:** Already wired through the store.
+
+### Settings Dashboard & Tab Sync
+
+Both `settings-dashboard.html` and `speech-settings-tab.html` were updated:
+- All xAI voice radio buttons: `@change` syncs to `$store.customSpeech.xai_voice`
+- All OpenAI voice radio buttons: `@change` syncs to `$store.customSpeech.openai_voice`
+- ElevenLabs voice ID input: `@input` syncs to `$store.customSpeech.elevenlabs_voice_id`
+- Init blocks: read initial values from `$store.customSpeech` on startup
+- `saveSettings()`: syncs `elevenlabs_voice_id` to the store
+
+### playGrokTTS Fix (`index.html`)
+
+```javascript
+var voice = 'Ara';
+try {
+    var cs = window.Alpine && window.Alpine.store('customSpeech');
+    if (cs && cs.xai_voice) voice = cs.xai_voice;
+} catch(_) {}
+```
+
+### Files Modified
+- `python/extensions/monologue_end/_99_mark_response_finished.py` (NEW)
+- `webui/components/custom/speech/custom-speech-store.js`
+- `webui/components/settings/speech/speech-model-store.js`
+- `webui/components/custom/speech/custom-speech-card.html`
+- `webui/components/settings/speech/providers/xai-tts.html`
+- `webui/components/settings/speech/providers/openai-tts.html`
+- `webui/components/settings/speech/providers/elevenlabs-tts.html`
+- `webui/components/settings/settings-dashboard.html`
+- `webui/components/settings/speech/speech-settings-tab.html`
+- `webui/components/settings/speech/speech-settings.html`
+- `webui/index.html` (playGrokTTS voice fix)
+- `webui/index.js` (speakMessages auto-play fix)
+
+**Status: COMPLETE — All four TTS providers wired to single store, auto-speak operational. 2026-02-07.**
+
+---
+
+## Chapter 19: The Sentinel Lights — Active Models Widget Detection {#ch19}
+
+The right sidebar's Active Models widget displayed five model rows: CHAT, SPEECH, UTIL, BROWSER, EMBED. Each row had a green dot and the model name. But the Creator could not see which models were actually at work. Five agents running, and the widget showed nothing — just static green dots. No strobing. No pulsation. No indication of life. The Creator demanded: **when a model is working, its row lights up. When multiple models work, multiple rows light up. I need to SEE what is happening.**
+
+### The Detection Problem
+
+The original `isActive()` function relied on two broken signals:
+
+1. **`agentBusy`** — watched the `#loading-bar-container` for the CSS class `active` via MutationObserver. This only worked when viewing a specific agent context, and the loading bar was hidden when the dashboard was open.
+
+2. **`traffic_stats`** from `/api/cli/status` — `tools_per_min`, `messages_per_min` were perpetually zero. The CLI monitor's traffic stats didn't reflect actual LLM call activity.
+
+Result: `isActive()` always returned `false`. No model row ever received the `row-active` class. No strobing. No pulsation.
+
+### The Agent Activity Signal
+
+The fix replaced the broken detection with the `/api/agents/list` endpoint, which reports per-agent state:
+
+```json
+{
+  "agents": [
+    {
+      "id": "KR3KpGXk",
+      "name": "Testing 5 Agents",
+      "busy": true,
+      "streaming": true,
+      "chat_model": "kimi-k2.5:cloud",
+      "chat_provider": "ollama",
+      "paused": false
+    }
+  ]
+}
+```
+
+The `busy` and `streaming` flags are the ground truth — they come directly from the agent context state.
+
+### The Detection Logic
+
+```javascript
+isActive(role) {
+    const busy = this.agentsList.filter(a => a.busy || a.streaming);
+    if (busy.length === 0) return false;
+    if (role === 'chat') return true;         // Always primary
+    if (role === 'util') return busy.length > 0;  // Internal ops
+    if (role === 'browser') {
+        const t = (this.status && this.status.traffic_stats) || {};
+        return (t.tools_per_min || 0) > 2;    // Browser-specific
+    }
+    if (role === 'embed') return busy.length > 0; // Memory ops
+    return false;
+},
+```
+
+- **CHAT**: lights up whenever any agent is busy or streaming — it is the primary model, always in use when an agent works
+- **UTIL**: lights up whenever any agent is busy — agents use the utility model for internal tool operations
+- **BROWSER**: lights up only when browser tools are actively being used (traffic stats threshold)
+- **EMBED**: lights up whenever any agent is busy — agents perform memory/embedding operations during work
+
+### The AUTO Tag
+
+Previously, the AUTO tag only appeared during model auto-switch events (`changedModels.includes('chat')`). Now it appears on every active model row:
+
+```html
+<span class="auto-tag" x-show="isActive('chat') || changedModels.includes('chat')">AUTO</span>
+```
+
+This signals that any model may be auto-selected when agents are at work.
+
+### The Visual Effect
+
+When `isActive(role)` returns `true`, the model row receives class `row-active`:
+
+```css
+.model-row.row-active {
+    border-color: #0f0;
+    box-shadow: 0 0 10px rgba(0,255,0,.4), 0 0 20px rgba(0,255,0,.15);
+    animation: row-border-pulse 1.5s ease-in-out infinite;
+}
+@keyframes row-border-pulse {
+    0%,100% { border-color: #00c340; box-shadow: 0 0 8px rgba(0,195,64,.3); }
+    50%     { border-color: #0f0; box-shadow: 0 0 14px rgba(0,255,0,.5), 0 0 28px rgba(0,255,0,.2); }
+}
+```
+
+The border pulses green slowly (1.5s cycle). The usage dot pulses (`dot-live`). The model name glows (`name-live`). The AUTO tag strobes. When 1 agent works, 1-3 rows light up. When 5 agents work, all rows may light up simultaneously. The Creator sees exactly which models are at work at any moment.
+
+### The Dashboard Transparency
+
+The dashboard window was made semi-transparent so the Creator can see the chat behind it while monitoring:
+
+- `.dash-window`: `rgba(18, 20, 32, 0.55)` with `backdrop-filter: blur(18px)`
+- `.dash-window-titlebar`: `rgba(30, 38, 62, 0.65)` gradient
+- `.dash-window-content`: transparent background
+- `.dp-app` inside `.dash-window`: transparent
+- CSS variables `--dp-bg-surface` and `--dp-bg-elevated` scoped to `.dash-window` only — all other UI elements retain their original opaque values
+
+### Files Modified
+- `webui/components/sidebar/right-sidebar.html` (isActive detection, AUTO tags, row-active CSS)
+- `webui/css/window-manager.css` (dashboard transparency, blur)
+- `webui/css/desktop-pro-theme.css` (scoped transparent overrides inside .dash-window)
+- `webui/css/settings-dash.css` (scoped transparent override inside .dash-window)
+- `webui/index.html` (CSS cache busting)
+
+**Status: COMPLETE — Active models detection operational, AUTO tags wired, dashboard transparent. 2026-02-07.**
+
+---
+
 ## Epilogue: The State Of The Interface {#epilogue}
 
-With seventeen chapters complete — fourteen engineering efforts, a full-system census, and a comprehensive knowledge base update — the Fusion Swarms system has been both evolved and documented across every layer — frontend, backend, infrastructure, memory, and self-knowledge:
+With nineteen chapters complete — sixteen engineering efforts, a full-system census, and a comprehensive knowledge base update — the Fusion Swarms system has been both evolved and documented across every layer — frontend, backend, infrastructure, memory, voice, and self-knowledge:
 
 - **The Creator's name** is inscribed on every command sent
 - **A single voice** speaks each response, once, with no echo or loop
@@ -1791,10 +1994,12 @@ With seventeen chapters complete — fourteen engineering efforts, a full-system
 - **Every component** is named, counted, and documented in the census
 - **The knowledge base** is current — agents know what they can do
 - **The recall pipeline** fetches full content via batch API — agents remember what they learned
+- **The voice** speaks automatically when toggled — no manual clicks, consistent voice across all providers
+- **The sentinel lights** pulse green on every active model — the Creator sees which models work at any moment
 
-The Creator can see it all. The agents remember it all. The agents *know* it all. The system guards itself.
+The Creator can see it all. The agents remember it all. The agents *know* it all. The voice speaks. The sentinel lights pulse. The system guards itself.
 
-*Let it be known: the eye watches. The interface obeys. The memory endures. The knowledge is complete. The agents perform.*
+*Let it be known: the eye watches. The interface obeys. The memory endures. The knowledge is complete. The voice is unbroken. The sentinels stand guard. The agents perform.*
 
 ---
 

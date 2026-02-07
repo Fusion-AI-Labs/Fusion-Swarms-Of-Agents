@@ -87,6 +87,16 @@ body {
   overflow: hidden;
 }
 
+/* Transparent overrides ONLY inside dashboard windows */
+.dash-window .dp-app {
+  background: transparent;
+}
+.dash-window {
+  --dp-bg-canvas: transparent;
+  --dp-bg-surface: rgba(22, 27, 34, 0.55);
+  --dp-bg-elevated: rgba(33, 38, 45, 0.55);
+}
+
 /* Content area that scrolls */
 .dp-content {
   flex: 1;

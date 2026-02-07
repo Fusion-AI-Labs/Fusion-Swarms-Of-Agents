@@ -2,7 +2,14 @@
 <div x-data="{
   providerId: 'openai',
   name: 'OpenAI TTS',
-  voice: 'alloy',
+  get voice() {
+    return Alpine.store('customSpeech')?.openai_voice || 'alloy';
+  },
+  set voice(v) {
+    const cs = Alpine.store('customSpeech');
+    if (cs) cs.openai_voice = v;
+    console.log('%c[OpenAI TTS] Voice set globally: ' + v, 'color:#10a37f;font-weight:bold');
+  },
   voices: [
     { id: 'alloy', label: 'Alloy', gender: 'Neutral' },
     { id: 'echo', label: 'Echo', gender: 'Male' },

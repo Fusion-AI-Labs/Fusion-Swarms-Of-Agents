@@ -206,6 +206,27 @@ class AgentContext:
         self.output_data[key] = value
 
     def output(self):
+        # Per-agent model info from this context's config
+        chat_model_name = ""
+        chat_model_provider = ""
+        try:
+            if self.config and self.config.chat_model:
+                chat_model_name = self.config.chat_model.name or ""
+                chat_model_provider = self.config.chat_model.provider or ""
+        except Exception:
+            pass
+
+        # Count subordinate agents spawned from this context's root agent
+        subordinate_count = 0
+        try:
+            if self.root_agent:
+                sub = self.root_agent.data.get(Agent.DATA_NAME_SUBORDINATE, None)
+                while sub:
+                    subordinate_count += 1
+                    sub = sub.data.get(Agent.DATA_NAME_SUBORDINATE, None)
+        except Exception:
+            pass
+
         return {
             "id": self.id,
             "name": self.name,
@@ -225,6 +246,9 @@ class AgentContext:
                 else Localization.get().serialize_datetime(datetime.fromtimestamp(0))
             ),
             "type": self.type.value,
+            "chat_model_name": chat_model_name,
+            "chat_model_provider": chat_model_provider,
+            "subordinate_count": subordinate_count,
             **self.output_data,
         }
 

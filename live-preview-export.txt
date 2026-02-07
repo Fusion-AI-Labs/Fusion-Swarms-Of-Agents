@@ -1,0 +1,82 @@
+// === | ===
+{
+    "tool_name": "call_subordinate",
+    "tool_args": {
+        "profile": "developer",
+        "message": "Clear task description with role, requirements, and goals",
+        "reset": "true"
+    }
+}
+
+// === | ===
+{
+    "thoughts": [
+        "User needs a REST API implemented",
+        "This is a coding task - delegate to developer profile"
+    ],
+    "headline": "Delegating API development to developer subordinate",
+    "tool_name": "call_subordinate",
+    "tool_args": {
+        "profile": "developer",
+        "message": "You are a senior Python developer. Create a FastAPI REST endpoint that: 1) Accepts POST requests with JSON payload containing 'username' and 'email', 2) Validates the data, 3) Stores it in SQLite database, 4) Returns success/error response. Include error handling and input validation.",
+        "reset": "true"
+    }
+}
+
+// === | ===
+{
+    "thoughts": [
+        "Need to analyze this codebase for security vulnerabilities",
+        "This is a security task - delegate to hacker profile"
+    ],
+    "headline": "Delegating security audit to hacker subordinate",
+    "tool_name": "call_subordinate",
+    "tool_args": {
+        "profile": "hacker",
+        "message": "You are a penetration tester. Audit the authentication system in /path/to/auth/ directory. Check for: 1) SQL injection vulnerabilities, 2) Authentication bypass, 3) Session management issues, 4) Input validation problems. Provide a report with severity ratings and fix recommendations.",
+        "reset": "true"
+    }
+}
+
+// === | ===
+{
+    "thoughts": [
+        "User wants comprehensive research on a topic",
+        "This is a research task - delegate to researcher profile"
+    ],
+    "headline": "Delegating research to researcher subordinate",
+    "tool_name": "call_subordinate",
+    "tool_args": {
+        "profile": "researcher",
+        "message": "You are a research analyst. Research the current state of AI agent orchestration frameworks. Focus on: 1) Leading frameworks and their architectures, 2) Comparison of multi-agent vs single-agent approaches, 3) Industry adoption trends, 4) Future developments. Provide a comprehensive report with sources.",
+        "reset": "true"
+    }
+}
+
+// === | ===
+{
+    "thoughts": [
+        "The developer subordinate completed the API, now I need them to add tests",
+        "Continue with existing subordinate - set reset to false"
+    ],
+    "headline": "Following up with developer subordinate",
+    "tool_name": "call_subordinate",
+    "tool_args": {
+        "profile": "developer",
+        "message": "Great work on the API. Now add pytest unit tests covering: 1) Valid input cases, 2) Invalid input validation, 3) Database connection errors, 4) Edge cases. Aim for 90%+ coverage.",
+        "reset": "false"
+    }
+}
+
+// === | ===
+{
+    "thoughts": [
+        "Subordinate completed the task",
+        "I'll include their response as-is instead of rewriting it"
+    ],
+    "headline": "Delivering subordinate results to user",
+    "tool_name": "response",
+    "tool_args": {
+        "text": "# Development Complete\n\nThe developer subordinate has implemented the API:\n\n§§include(/path/to/subordinate/response.txt)"
+    }
+}

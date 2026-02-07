@@ -1,6 +1,6 @@
 """
 Agents List API routes — /api/agents/*
-Returns real agent data from AgentContext for the sidebar agents panel.
+Returns real agent data from AgentContext AND swarm workers for the sidebar.
 """
 
 import time
@@ -12,7 +12,7 @@ def register_agents_list_routes(app: Flask):
 
     @app.route("/api/agents/list", methods=["GET"])
     def agents_list():
-        """Get all active agent contexts with enriched data."""
+        """Get all active agent contexts + running swarm workers."""
         from agent import AgentContext
 
         contexts = AgentContext.all()
@@ -25,10 +25,11 @@ def register_agents_list_routes(app: Flask):
             streaming = ctx.streaming_agent
             is_busy = ctx.task and ctx.task.is_alive() if ctx.task else False
 
-            # Determine which agent is currently active
+            # Only mark as streaming if actively streaming AND busy
+            is_streaming = streaming is not None and is_busy
+
             active_agent = streaming or root
 
-            # Get model info from config
             chat_model = ""
             chat_provider = ""
             try:
@@ -38,19 +39,19 @@ def register_agents_list_routes(app: Flask):
             except Exception:
                 pass
 
-            # Get subordinate chain (how deep is the agent tree)
             sub_count = 0
             agent_chain = [root.agent_name]
+            subordinate_list = []
             try:
                 sub = root.data.get("_subordinate")
                 while sub:
                     sub_count += 1
                     agent_chain.append(sub.agent_name)
+                    subordinate_list.append(sub)
                     sub = sub.data.get("_subordinate")
             except Exception:
                 pass
 
-            # Last message age in seconds
             last_msg_age = 0
             try:
                 if ctx.last_message:
@@ -68,7 +69,7 @@ def register_agents_list_routes(app: Flask):
                 "type": ctx.type.value if hasattr(ctx.type, 'value') else str(ctx.type),
                 "busy": is_busy,
                 "paused": ctx.paused,
-                "streaming": streaming is not None,
+                "streaming": is_streaming,
                 "active_agent": active_agent.agent_name if active_agent else root.agent_name,
                 "chat_model": chat_model,
                 "chat_provider": chat_provider,
@@ -79,8 +80,74 @@ def register_agents_list_routes(app: Flask):
                 "created_no": ctx.no,
             })
 
-        # Sort by number (agent 0 first)
-        agents.sort(key=lambda a: a["number"])
+            # --- Subordinate agents: each gets its own card ---
+            if is_busy and subordinate_list:
+                for idx, sub in enumerate(subordinate_list):
+                    try:
+                        sub_model = ""
+                        sub_provider = ""
+                        if sub.config and sub.config.chat_model:
+                            sub_model = sub.config.chat_model.name or ""
+                            sub_provider = sub.config.chat_model.provider or ""
+                        is_streaming_sub = (streaming == sub) if streaming else False
+                        agents.append({
+                            "id": f"{ctx.id}-sub-{sub.number}",
+                            "name": ctx.name or root.agent_name,
+                            "agent_name": sub.agent_name,
+                            "number": sub.number,
+                            "type": "subordinate",
+                            "busy": True,
+                            "paused": False,
+                            "streaming": is_streaming_sub,
+                            "active_agent": sub.agent_name,
+                            "chat_model": sub_model or chat_model,
+                            "chat_provider": sub_provider or chat_provider,
+                            "log_length": 0,
+                            "last_message_age": 0,
+                            "subordinates": 0,
+                            "agent_chain": agent_chain[: idx + 2],
+                            "created_no": ctx.no,
+                        })
+                    except Exception:
+                        pass
+
+        # --- Swarm workers: running steps from active executions ---
+        try:
+            from python.swarms.storage import SwarmStorage
+            from python.swarms.models import PlanStatus, StepStatus
+
+            storage = SwarmStorage.get_instance()
+            for execution in storage.list_executions():
+                if execution.status != PlanStatus.EXECUTING:
+                    continue
+                plan = execution.plan
+                if not plan:
+                    continue
+                task_name = plan.task[:60] if plan.task else "Swarm"
+                for step in plan.steps:
+                    if step.status in (StepStatus.RUNNING, StepStatus.PENDING):
+                        agents.append({
+                            "id": f"swarm-{execution.id}-{step.id}",
+                            "name": task_name,
+                            "agent_name": step.model or step.worker_type.value,
+                            "number": 100,
+                            "type": "swarm",
+                            "busy": step.status == StepStatus.RUNNING,
+                            "paused": False,
+                            "streaming": False,
+                            "active_agent": step.description[:40] if step.description else step.worker_type.value,
+                            "chat_model": step.model or step.worker_type.value,
+                            "chat_provider": step.worker_type.value,
+                            "log_length": step.retries,
+                            "last_message_age": 0 if step.status == StepStatus.RUNNING else -1,
+                            "subordinates": 0,
+                            "agent_chain": [step.model or step.worker_type.value],
+                            "created_no": 0,
+                        })
+        except Exception:
+            pass
+
+        agents.sort(key=lambda a: (0 if a["busy"] else 1, a.get("number", 0)))
 
         return jsonify({
             "agents": agents,
@@ -102,7 +169,6 @@ def register_agents_list_routes(app: Flask):
         if not root:
             return jsonify({"error": "Agent not initialized"}), 503
 
-        # Add extra fields
         output["agent_name"] = root.agent_name
         output["number"] = root.number
         output["busy"] = ctx.task.is_alive() if ctx.task else False

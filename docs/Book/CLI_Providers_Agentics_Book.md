@@ -1,12 +1,12 @@
 # Fusion Swarms CLI Monitor — Operations Book
 
-*Auto-generated at 2026-02-07 18:43:36 UTC*
+*Auto-generated at 2026-02-07 23:18:18 UTC*
 
 ## Table of Contents
 
 - [Python Environment Errors](#ch1) (7 entries)
 - [Docker & Infrastructure](#ch2) (4 entries)
-- [Agent Behavior & Performance](#ch3) (581 entries)
+- [Agent Behavior & Performance](#ch3) (607 entries)
 - [API & Network Issues](#ch4) (5 entries)
 - [Memory & Knowledge System](#ch5) (3 entries)
 - [UI & Frontend Issues](#ch6) (2 entries)
@@ -2961,6 +2961,124 @@
 - **Fix**: Auto-resolved on daemon startup
 - **Agent**: cli_monitor_cleanup
 
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 19:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 19:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 424s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 19:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 727s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 19:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 212s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 19:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 515s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 818s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1424s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1727s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 2030s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 424s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 20:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 22:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 22:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 22:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 22:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 22:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 131s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 22:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 262s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 22:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [!] Agent idle for 121s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 22:53
+
+### [!] Agent idle for 121s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 22:58
+
+### [!] Agent idle for 424s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 23:03
+
+### [!] Agent idle for 726s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 23:08
+
+### [!] break_loop=True
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 23:10
+
+### [!] Agent idle for 121s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 23:14
+
 ## API & Network Issues {#ch4}
 
 *Connection errors, rate limits, auth failures, timeouts.*
@@ -5240,4 +5358,4 @@
 - [x] Add model performance benchmarking — track response times and success rates per model per provider — Auto-acknowledged by CLI Monitor daemon
 
 ---
-*Book stats: 1052 entries, 1036 problems, 16 solutions, 0 open, 0 TODOs pending.*
+*Book stats: 1078 entries, 1062 problems, 16 solutions, 6 open, 0 TODOs pending.*

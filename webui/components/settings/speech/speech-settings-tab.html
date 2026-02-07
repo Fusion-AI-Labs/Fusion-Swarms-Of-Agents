@@ -18,6 +18,7 @@
         Alpine.store('customSpeech').openai_api_key = cfg.openaiApiKey || '';
         Alpine.store('customSpeech').xai_voice = cfg.xaiVoice || 'Ara';
         Alpine.store('customSpeech').openai_voice = cfg.openaiVoice || 'alloy';
+        Alpine.store('customSpeech').elevenlabs_voice_id = cfg.elevenlabsVoiceId || '21m00Tcm4TlvDq8ikWAM';
         Alpine.store('customSpeech').tts_provider = cfg.ttsProvider || 'kokoro';
       }
     } finally {
@@ -318,42 +319,48 @@
       <div class="dp-card-body" style="padding: 16px;">
         <div class="voice-grid">
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'alloy' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="alloy">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="alloy"
+              @change="if ($store.customSpeech) $store.customSpeech.openai_voice = 'alloy'">
             <div class="voice-icon">🎙️</div>
             <div class="voice-name">Alloy</div>
             <div class="voice-type">Neutral</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'echo' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="echo">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="echo"
+              @change="if ($store.customSpeech) $store.customSpeech.openai_voice = 'echo'">
             <div class="voice-icon">👨</div>
             <div class="voice-name">Echo</div>
             <div class="voice-type">Male</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'fable' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="fable">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="fable"
+              @change="if ($store.customSpeech) $store.customSpeech.openai_voice = 'fable'">
             <div class="voice-icon">🧔</div>
             <div class="voice-name">Fable</div>
             <div class="voice-type">Male</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'onyx' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="onyx">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="onyx"
+              @change="if ($store.customSpeech) $store.customSpeech.openai_voice = 'onyx'">
             <div class="voice-icon">👨‍💼</div>
             <div class="voice-name">Onyx</div>
             <div class="voice-type">Male</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'nova' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="nova">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="nova"
+              @change="if ($store.customSpeech) $store.customSpeech.openai_voice = 'nova'">
             <div class="voice-icon">👩</div>
             <div class="voice-name">Nova</div>
             <div class="voice-type">Female</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.openaiVoice === 'shimmer' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="shimmer">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.openaiVoice" value="shimmer"
+              @change="if ($store.customSpeech) $store.customSpeech.openai_voice = 'shimmer'">
             <div class="voice-icon">👱‍♀️</div>
             <div class="voice-name">Shimmer</div>
             <div class="voice-type">Female</div>
@@ -373,7 +380,8 @@
       <div class="dp-card-body" style="padding: 16px;">
         <div style="margin-bottom: 12px;">
           <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Voice ID</label>
-          <input type="text" class="dp-input" x-model="$store.settingsDashStore.speechConfig.elevenlabsVoiceId" placeholder="21m00Tcm4TlvDq8ikWAM (Rachel)" style="width: 100%;">
+          <input type="text" class="dp-input" x-model="$store.settingsDashStore.speechConfig.elevenlabsVoiceId" placeholder="21m00Tcm4TlvDq8ikWAM (Rachel)" style="width: 100%;"
+            @input="if ($store.customSpeech) $store.customSpeech.elevenlabs_voice_id = $store.settingsDashStore.speechConfig.elevenlabsVoiceId">
         </div>
         <div style="font-size: 11px; color: var(--dp-text-muted);">
           Default: 21m00Tcm4TlvDq8ikWAM (Rachel)

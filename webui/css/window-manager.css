@@ -14,9 +14,9 @@
   min-height: 320px;
   border-radius: 16px;
   border: 2px solid rgba(91, 138, 245, 0.25);
-  background: rgba(18, 20, 32, 0.85);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background: rgba(18, 20, 32, 0.55);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.6),
     0 0 30px rgba(43, 90, 185, 0.12),
@@ -65,8 +65,8 @@
   flex-shrink: 0;
   padding: 0 16px;
   background: linear-gradient(180deg,
-    rgba(30, 38, 62, 0.98) 0%,
-    rgba(22, 26, 44, 0.99) 100%);
+    rgba(30, 38, 62, 0.65) 0%,
+    rgba(22, 26, 44, 0.7) 100%);
   border-bottom: 1px solid rgba(91, 138, 245, 0.15);
   cursor: grab;
   user-select: none;
@@ -93,8 +93,8 @@
 .dash-window.is-dragging .dash-window-titlebar {
   cursor: grabbing;
   background: linear-gradient(180deg,
-    rgba(35, 44, 72, 0.98) 0%,
-    rgba(28, 32, 52, 0.99) 100%);
+    rgba(35, 44, 72, 0.7) 0%,
+    rgba(28, 32, 52, 0.75) 100%);
 }
 
 .dash-window-title {
@@ -324,9 +324,7 @@
   display: flex;
   flex-direction: row;
   overflow: hidden;
-  background: linear-gradient(180deg,
-    rgba(14, 16, 26, 0.8) 0%,
-    rgba(10, 12, 20, 0.6) 100%);
+  background: transparent;
 }
 
 /* ---- Tasks panel (left side of dashboard) ---- */
@@ -338,7 +336,7 @@
   display: flex !important;
   flex-direction: column;
   border-right: 1px solid var(--color-border, rgba(255,255,255,0.1));
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.2);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0.75rem 0.5rem;

@@ -116,6 +116,11 @@ class Settings(TypedDict):
     memory_memorize_enabled: bool
     memory_memorize_consolidation: bool
     memory_memorize_replace_threshold: float
+    memory_auto_update_on_prompt: bool
+    memory_auto_update_on_task_start: bool
+    memory_auto_update_interval: int
+    memory_max_size_mb: int
+    memory_cleanup_size_mb: int
 
     api_keys: dict[str, str]
 
@@ -554,6 +559,11 @@ def get_default_settings() -> Settings:
         memory_memorize_enabled=get_default_value("memory_memorize_enabled", True),
         memory_memorize_consolidation=get_default_value("memory_memorize_consolidation", True),
         memory_memorize_replace_threshold=get_default_value("memory_memorize_replace_threshold", 0.9),
+        memory_auto_update_on_prompt=get_default_value("memory_auto_update_on_prompt", True),
+        memory_auto_update_on_task_start=get_default_value("memory_auto_update_on_task_start", True),
+        memory_auto_update_interval=get_default_value("memory_auto_update_interval", 30),  # seconds
+        memory_max_size_mb=get_default_value("memory_max_size_mb", 2048),  # 2GB limit
+        memory_cleanup_size_mb=get_default_value("memory_cleanup_size_mb", 500),  # Delete 500MB when limit reached
         api_keys={},
         auth_login="",
         auth_password="",

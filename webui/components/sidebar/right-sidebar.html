@@ -35,14 +35,47 @@
           agentsTotal: 0,
           gpu: null,
 
+          // Explicitly reactive active states - updated by loadAgents()
+          activeModels: {
+            chat: false,
+            util: false,
+            browser: false,
+            embed: false
+          },
+
           isActive(role) {
-            if (role === 'chat') return this.agentBusy;
-            if (!this.status || !this.status.traffic_stats) return false;
-            const t = this.status.traffic_stats;
-            if (role === 'util') return (t.tools_per_min || 0) > 0;
-            if (role === 'browser') return (t.tools_per_min || 0) > 2;
-            if (role === 'embed') return (t.messages_per_min || 0) > 3;
-            return false;
+            // Only light up when agents are actively working
+            const busy = this.agentsList.filter(a => a.busy || a.streaming);
+            if (busy.length === 0) return false; // No activity = no lights
+
+            const t = (this.status && this.status.traffic_stats) || {};
+
+            // DEBUG: Log when checking
+            if (busy.length > 0 && role === 'chat') {
+              console.log(`[isActive] ${role}: busy agents = ${busy.length}, agentsList = ${this.agentsList.length}`);
+            }
+
+            // CHAT: Primary model, lights up when ANY agent is busy/streaming
+            if (role === 'chat') return busy.length > 0;
+
+            // UTIL: Lights up when tools are being called (internal operations)
+            if (role === 'util') {
+              // Check if any busy agent is using tools
+              return (t.tools_per_min || 0) > 0 || busy.some(a => a.log_length > 0);
+            }
+
+            // BROWSER: Lights up ONLY when browser tools are actively used
+            if (role === 'browser') {
+              return (t.tools_per_min || 0) > 2; // Browser has higher threshold
+            }
+
+            // EMBED: Lights up when memory/embedding operations happening
+            if (role === 'embed') {
+              // Active when messages are being processed (memory operations occur during message processing)
+              return (t.messages_per_min || 0) > 0 || busy.some(a => a.log_length > 5);
+            }
+
+            return false; // Default: no light
           },
           hasModel(v) { return v && v !== 'Not set' && v !== ''; },
 
@@ -123,53 +156,67 @@
             setTimeout(() => { this.changedModels = []; }, 4000);
           },
 
-          _prevLogVersions: {},
-
           async loadAgents() {
             const fn = globalThis.fetchApi || globalThis.fetch;
             try {
-              const r = await fn('/poll', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+              const r = await fn('/api/agents/list', {
+                method: 'GET',
                 credentials: 'same-origin',
-                body: JSON.stringify({ context: '', log_from: 999999 })
+                cache: 'no-store'
               });
               if (r.ok) {
                 const d = await r.json();
-                const contexts = d.contexts || [];
-                const agents = contexts.map(ctx => {
-                  const prevVer = this._prevLogVersions[ctx.id] || 0;
-                  const logGrowing = ctx.log_version > prevVer && prevVer > 0;
-                  this._prevLogVersions[ctx.id] = ctx.log_version;
-                  let lastMsgAge = 0;
-                  if (ctx.last_message) {
-                    try {
-                      lastMsgAge = Math.max(0, Math.floor((Date.now() - new Date(ctx.last_message).getTime()) / 1000));
-                    } catch(e) {}
-                  }
-                  return {
-                    id: ctx.id,
-                    agent_name: ctx.name || ('Agent ' + ctx.no),
-                    number: ctx.no,
-                    busy: logGrowing || lastMsgAge < 10,
-                    paused: ctx.paused,
-                    chat_model: this.settings.chat_model_name || '',
-                    chat_provider: this.settings.chat_model_provider || '',
-                    subordinates: 0,
-                    last_message_age: lastMsgAge,
-                    log_length: ctx.log_length || 0,
-                    agent_chain: [],
-                    type: ctx.type
-                  };
-                });
+                const all = (d.agents || []).map(ag => ({
+                  id: ag.id,
+                  agent_name: ag.chat_model || ag.agent_name || ('Agent ' + ag.created_no),
+                  context_name: ag.name || '',
+                  number: ag.number,
+                  busy: !!ag.busy,
+                  streaming: !!ag.streaming,
+                  paused: ag.paused,
+                  chat_model: ag.chat_model || '',
+                  chat_provider: ag.chat_provider || '',
+                  subordinates: ag.subordinates || 0,
+                  last_message_age: ag.last_message_age || 0,
+                  log_length: ag.log_length || 0,
+                  agent_chain: ag.agent_chain || [],
+                  active_agent: ag.active_agent || '',
+                  type: ag.type || 'agent'
+                }));
+                // Show ALL busy agents (contexts + subordinates + swarm workers)
+                const active = all.filter(a => a.busy);
+                let agents;
+                if (active.length > 0) {
+                  agents = active;
+                } else {
+                  // No busy agents — show only the most recently used context (not subordinates/swarm)
+                  const contexts = all.filter(a => a.type !== 'subordinate' && a.type !== 'swarm');
+                  const sorted = [...contexts].sort((a, b) => a.last_message_age - b.last_message_age);
+                  agents = sorted.length > 0 ? [sorted[0]] : [];
+                }
                 this.agentsList = agents;
                 this.agentsTotal = agents.length;
-                console.log('[Sidebar] Agents:', this.agentsTotal, 'total,', agents.filter(a => a.busy).length, 'busy');
-                if (agents.length > 0) {
-                  console.log('[Sidebar] First agent:', agents[0].agent_name, '| model:', agents[0].chat_model);
+                this.agentBusy = agents.some(a => a.busy);
+
+                // UPDATE ACTIVE MODELS - use ALL agents, not filtered agents!
+                const busy = all.filter(a => a.busy || a.streaming);  // ← USE ALL, NOT agents!
+                const t = (this.status && this.status.traffic_stats) || {};
+
+                this.activeModels = {
+                  chat: busy.length > 0,
+                  util: (t.tools_per_min || 0) > 0 || busy.some(a => a.log_length > 0),
+                  browser: (t.tools_per_min || 0) > 2,
+                  embed: (t.messages_per_min || 0) > 0 || busy.some(a => a.log_length > 5)
+                };
+
+                // Debug logging
+                if (busy.length > 0) {
+                  console.log('[Sidebar] ✨ ACTIVE:', this.activeModels, '| Busy:', busy.length, '/', all.length);
+                } else {
+                  console.log('[Sidebar] 💤 All idle (' + all.length + ' total)');
                 }
               } else {
-                console.warn('[Sidebar] /poll returned', r.status);
+                console.warn('[Sidebar] /api/agents/list returned', r.status);
               }
             } catch(e) {
               if (this.backendOk) console.error('[Sidebar] Agents fetch error:', e.message);
@@ -248,15 +295,15 @@
             <div class="model-list">
               <!-- Chat -->
               <div class="model-row clickable"
-                :class="{ 'flash-active': changedModels.includes('chat'), 'row-active': isActive('chat') }"
+                :class="{ 'flash-active': changedModels.includes('chat'), 'row-active': activeModels.chat }"
                 @click="$store.modelSelectorStore.openSync('chat', settings.chat_model_name); openModal('modals/model-selector/model-selector.html')">
-                <span class="usage-dot" :class="isActive('chat') ? 'dot-live' : (hasModel(settings.chat_model_name) ? 'dot-idle' : 'dot-off')"></span>
+                <span class="usage-dot" :class="activeModels.chat ? 'dot-live' : (hasModel(settings.chat_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" :class="isActive('chat') ? 'name-live' : (hasModel(settings.chat_model_name) ? 'name-idle' : '')" x-text="settings.chat_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="activeModels.chat ? 'name-live' : (hasModel(settings.chat_model_name) ? 'name-idle' : '')" x-text="settings.chat_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">CHAT</span>
                     <span class="prov-tag" x-text="settings.chat_model_provider" x-show="settings.chat_model_provider"></span>
-                    <span class="auto-tag" x-show="changedModels.includes('chat')">AUTO</span>
+                    <span class="auto-tag" x-show="activeModels.chat || changedModels.includes('chat')">AUTO</span>
                   </div>
                 </div>
                 <span class="material-symbols-outlined edit-icon">edit</span>
@@ -280,15 +327,15 @@
 
               <!-- Utility -->
               <div class="model-row clickable"
-                :class="{ 'flash-active': changedModels.includes('util'), 'row-active': isActive('util') }"
+                :class="{ 'flash-active': changedModels.includes('util'), 'row-active': activeModels.util }"
                 @click="$store.modelSelectorStore.openSync('utility', settings.util_model_name); openModal('modals/model-selector/model-selector.html')">
-                <span class="usage-dot" :class="isActive('util') ? 'dot-live' : (hasModel(settings.util_model_name) ? 'dot-idle' : 'dot-off')"></span>
+                <span class="usage-dot" :class="activeModels.util ? 'dot-live' : (hasModel(settings.util_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" :class="isActive('util') ? 'name-live' : (hasModel(settings.util_model_name) ? 'name-idle' : '')" x-text="settings.util_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="activeModels.util ? 'name-live' : (hasModel(settings.util_model_name) ? 'name-idle' : '')" x-text="settings.util_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">UTIL</span>
                     <span class="prov-tag" x-text="settings.util_model_provider" x-show="settings.util_model_provider"></span>
-                    <span class="auto-tag" x-show="changedModels.includes('util')">AUTO</span>
+                    <span class="auto-tag" x-show="activeModels.util || changedModels.includes('util')">AUTO</span>
                   </div>
                 </div>
                 <span class="material-symbols-outlined edit-icon">edit</span>
@@ -296,15 +343,15 @@
 
               <!-- Browser -->
               <div class="model-row clickable"
-                :class="{ 'flash-active': changedModels.includes('browser'), 'row-active': isActive('browser') }"
+                :class="{ 'flash-active': changedModels.includes('browser'), 'row-active': activeModels.browser }"
                 @click="$store.modelSelectorStore.openSync('browser', settings.browser_model_name); openModal('modals/model-selector/model-selector.html')">
-                <span class="usage-dot" :class="isActive('browser') ? 'dot-live' : (hasModel(settings.browser_model_name) ? 'dot-idle' : 'dot-off')"></span>
+                <span class="usage-dot" :class="activeModels.browser ? 'dot-live' : (hasModel(settings.browser_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" :class="isActive('browser') ? 'name-live' : (hasModel(settings.browser_model_name) ? 'name-idle' : '')" x-text="settings.browser_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="activeModels.browser ? 'name-live' : (hasModel(settings.browser_model_name) ? 'name-idle' : '')" x-text="settings.browser_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">BROWSER</span>
                     <span class="prov-tag" x-text="settings.browser_model_provider" x-show="settings.browser_model_provider"></span>
-                    <span class="auto-tag" x-show="changedModels.includes('browser')">AUTO</span>
+                    <span class="auto-tag" x-show="activeModels.browser || changedModels.includes('browser')">AUTO</span>
                   </div>
                 </div>
                 <span class="material-symbols-outlined edit-icon">edit</span>
@@ -312,15 +359,15 @@
 
               <!-- Embedding -->
               <div class="model-row clickable"
-                :class="{ 'flash-active': changedModels.includes('embed'), 'row-active': isActive('embed') }"
+                :class="{ 'flash-active': changedModels.includes('embed'), 'row-active': activeModels.embed }"
                 @click="$store.modelSelectorStore.openSync('embedding', settings.embed_model_name); openModal('modals/model-selector/model-selector.html')">
-                <span class="usage-dot" :class="isActive('embed') ? 'dot-live' : (hasModel(settings.embed_model_name) ? 'dot-idle' : 'dot-off')"></span>
+                <span class="usage-dot" :class="activeModels.embed ? 'dot-live' : (hasModel(settings.embed_model_name) ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" :class="isActive('embed') ? 'name-live' : (hasModel(settings.embed_model_name) ? 'name-idle' : '')" x-text="settings.embed_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="activeModels.embed ? 'name-live' : (hasModel(settings.embed_model_name) ? 'name-idle' : '')" x-text="settings.embed_model_name || 'Not set'"></div>
                   <div class="model-meta">
                     <span class="role-tag">EMBED</span>
                     <span class="prov-tag" x-text="settings.embed_model_provider" x-show="settings.embed_model_provider"></span>
-                    <span class="auto-tag" x-show="changedModels.includes('embed')">AUTO</span>
+                    <span class="auto-tag" x-show="activeModels.embed || changedModels.includes('embed')">AUTO</span>
                   </div>
                 </div>
                 <span class="material-symbols-outlined edit-icon">edit</span>
@@ -350,18 +397,29 @@
                 <div class="agent-card" :class="{ 'agent-busy': ag.busy, 'agent-paused': ag.paused }">
                   <div class="agent-card-header">
                     <span class="usage-dot" :class="ag.busy ? 'dot-live' : (ag.paused ? 'dot-off' : 'dot-idle')"></span>
-                    <span class="agent-card-name" :class="ag.busy ? 'name-live' : 'name-idle'" x-text="ag.agent_name"></span>
+                    <span class="agent-card-name" :class="ag.busy ? 'name-live' : 'name-idle'" x-text="ag.chat_model || ag.agent_name"></span>
+                    <span class="agent-role-tag" x-show="ag.type === 'subordinate'">SUB</span>
+                    <span class="agent-role-tag agent-role-swarm" x-show="ag.type === 'swarm'">SWARM</span>
+                    <span class="agent-role-tag" x-show="ag.type !== 'subordinate' && ag.type !== 'swarm' && ag.number === 0">R4</span>
                     <span class="agent-status-tag" :class="ag.busy ? 'tag-busy' : (ag.paused ? 'tag-paused' : 'tag-idle')"
-                      x-text="ag.busy ? 'BUSY' : (ag.paused ? 'PAUSED' : 'IDLE')"></span>
+                      x-text="ag.streaming ? 'STREAMING' : (ag.busy ? 'BUSY' : (ag.paused ? 'PAUSED' : 'IDLE'))"></span>
                   </div>
                   <div class="agent-card-details">
-                    <div class="agent-detail-row">
+                    <div class="agent-detail-row" style="grid-column: 1 / -1;">
                       <span class="agent-detail-label">Model</span>
-                      <span class="agent-detail-value" :class="ag.chat_model ? 'name-idle' : ''" x-text="ag.chat_model || 'none'"></span>
+                      <span class="agent-detail-value" :class="ag.busy ? 'name-live' : ''" x-text="ag.chat_model || 'Not set'" style="font-size:.65rem;font-weight:600;"></span>
                     </div>
                     <div class="agent-detail-row">
                       <span class="agent-detail-label">Provider</span>
                       <span class="prov-tag" x-text="ag.chat_provider || 'none'" style="font-size:.55rem"></span>
+                    </div>
+                    <div class="agent-detail-row">
+                      <span class="agent-detail-label">Type</span>
+                      <span class="agent-detail-value" x-text="ag.type" style="font-size:.6rem;text-transform:uppercase;"></span>
+                    </div>
+                    <div class="agent-detail-row" x-show="ag.context_name">
+                      <span class="agent-detail-label">Task</span>
+                      <span class="agent-detail-value" x-text="ag.context_name" style="font-size:.6rem;opacity:.7;"></span>
                     </div>
                     <div class="agent-detail-row" x-show="ag.subordinates > 0">
                       <span class="agent-detail-label">Subs</span>
@@ -369,10 +427,10 @@
                     </div>
                     <div class="agent-detail-row">
                       <span class="agent-detail-label">Activity</span>
-                      <span class="agent-detail-value" x-text="agentAge(ag.last_message_age)"></span>
+                      <span class="agent-detail-value" x-text="ag.busy ? 'NOW' : agentAge(ag.last_message_age)"></span>
                     </div>
                     <div class="agent-detail-row">
-                      <span class="agent-detail-label">Messages</span>
+                      <span class="agent-detail-label">Msgs</span>
                       <span class="agent-detail-value" x-text="ag.log_length"></span>
                     </div>
                   </div>
@@ -918,8 +976,13 @@
       border-color: var(--color-primary);
     }
     .model-row.row-active {
-      border-color: #00c340;
-      box-shadow: 0 0 8px rgba(0,195,64,.3);
+      border-color: #0f0;
+      box-shadow: 0 0 10px rgba(0,255,0,.4), 0 0 20px rgba(0,255,0,.15);
+      animation: row-border-pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes row-border-pulse {
+      0%,100% { border-color: #00c340; box-shadow: 0 0 8px rgba(0,195,64,.3); }
+      50%     { border-color: #0f0; box-shadow: 0 0 14px rgba(0,255,0,.5), 0 0 28px rgba(0,255,0,.2); }
     }
 
     .model-text { flex: 1; overflow: hidden; text-align: left; }
@@ -1081,13 +1144,20 @@
     .agent-card {
       padding: 8px 10px;
       background: var(--color-input);
-      border: 1px solid var(--color-border);
+      border: 2px solid var(--color-border);
       border-radius: 6px;
       transition: all .3s ease;
+      position: relative;
     }
     .agent-card.agent-busy {
       border-color: #00c340;
-      box-shadow: 0 0 8px rgba(0,195,64,.25);
+      box-shadow: 0 0 8px rgba(0,195,64,.25), 0 0 16px rgba(0,195,64,.15);
+      animation: agent-border-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes agent-border-pulse {
+      0%   { border-color: #00c340; box-shadow: 0 0 6px rgba(0,195,64,.2), 0 0 12px rgba(0,255,0,.1); }
+      50%  { border-color: #0f0;    box-shadow: 0 0 14px rgba(0,255,0,.5), 0 0 28px rgba(0,255,0,.25); }
+      100% { border-color: #00c340; box-shadow: 0 0 6px rgba(0,195,64,.2), 0 0 12px rgba(0,255,0,.1); }
     }
     .agent-card.agent-paused {
       opacity: .6;
@@ -1105,6 +1175,15 @@
       transition: color .3s ease, text-shadow .3s ease;
     }
 
+    .agent-role-tag {
+      font-size: .5rem; font-weight: 700; letter-spacing: .06em;
+      padding: 1px 5px; border-radius: 3px;
+      background: rgba(88,166,255,.2); color: #58a6ff;
+      flex-shrink: 0;
+    }
+    .agent-role-tag.agent-role-swarm {
+      background: rgba(255,165,0,.2); color: #f5a623;
+    }
     .agent-status-tag {
       font-size: .5rem; font-weight: 700; letter-spacing: .06em;
       padding: 1px 5px; border-radius: 3px;

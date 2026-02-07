@@ -39,12 +39,12 @@
         <span class="material-symbols-outlined" style="font-size:16px;">download</span>
       </button>
       <!-- Upload / import file -->
-      <button @click="$refs.lpFileUpload.click()"
+      <button @click="$store.livePreview.triggerUpload()"
               title="Upload file"
               class="lp-action-btn">
         <span class="material-symbols-outlined" style="font-size:16px;">upload</span>
       </button>
-      <input type="file" x-ref="lpFileUpload" style="display:none;"
+      <input type="file" id="lp-file-upload-input" x-ref="lpFileUpload" style="display:none;"
              @change="$store.livePreview.uploadFile($event.target); $event.target.value='';">
       <!-- Detach to popup window -->
       <button class="lp-btn-detach"

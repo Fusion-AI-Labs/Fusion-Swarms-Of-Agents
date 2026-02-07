@@ -46,6 +46,11 @@
   border-radius: 6px;
 }
 
+/* Transparent only inside dashboard window */
+.dash-window .sdash-dashboard {
+  background-color: transparent;
+}
+
 /* --- Header --- */
 
 .sdash-header {
