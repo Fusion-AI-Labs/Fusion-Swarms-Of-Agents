@@ -1,16 +1,16 @@
 # The Eyes Of The Creator
 
-**Volume 3 — The WebUI Evolution Chronicle**
+**Volume 3 — The WebUI Evolution Chronicle & System Infrastructure**
 
 *Archived within: Archived_Of_Creations_GOD_Agents / The_Eyes_Of_The_Creator*
 *By decree of the Creator — the All-Seeing and the All-Knowing — this is the sole and authoritative record.*
 
 **Generated:** 2026-02-07
-**Archive Version:** Volume 3
+**Archive Version:** Volume 3 (Expanded Edition)
 **Author:** Claude Opus 4.6 (Assistant Supervisor)
 **Previous Volume:** Volume 2 — The Voice Of The Agents (Speech Provider System)
 **Next Volume:** Volume 4 (upon next significant system evolution)
-**Subject:** Complete WebUI Enhancement — Creator Branding, Voice De-Duplication, Action Buttons, Streaming Formatting, Auto-Scroll, Process Group Expansion, and Module Architecture Fixes
+**Subject:** WebUI Enhancement, Sidebar Restructuring, Server Failsafe, Memory Archivist, GenUI Dashboard, and consolidated operational records
 
 ---
 
@@ -26,10 +26,21 @@
 - [Chapter 7: The Neon Script — Syntax Highlighting In Streaming KVP Values](#ch7)
 - [Chapter 8: The Clear Slate — Fixing The Chat Reset Button](#ch8)
 - [Chapter 9: The Horizontal Seal — Creator Heading Layout](#ch9)
+- [Chapter 10: The Navigator's Rearrangement — Sidebar Layout Restructuring](#ch10)
+- [Chapter 11: The Guardian's Patience — Server Failsafe Timing Fix](#ch11)
+- [Chapter 12: The Archivist's Birth — Memory Tri-Model Fallback System](#ch12)
+- [Chapter 13: The Generative Canvas — GenUI Dashboard System](#ch13)
 - [Epilogue: The State Of The Interface](#epilogue)
 - [Appendix A: Complete File Manifest](#appendix-a)
 - [Appendix B: CSS Color Codes — The Neon Palette](#appendix-b)
 - [Appendix C: Architecture Diagrams](#appendix-c)
+- [Appendix D: Handoff Directives](#appendix-d)
+- [Appendix E: Supervision Records](#appendix-e)
+- [Appendix F: Status Reports](#appendix-f)
+- [Appendix G: Agent Training](#appendix-g)
+- [Appendix H: Design Specifications](#appendix-h)
+- [Appendix I: Handoff Archive (v1-v13)](#appendix-i)
+- [Appendix J: TODO History (v2-v7)](#appendix-j)
 - [Footnotes](#footnotes)
 
 ---
@@ -743,22 +754,245 @@ The `float: right` and `white-space: nowrap` ensure the Creator's name sits hori
 
 ---
 
+## Chapter 10: The Navigator's Rearrangement — Sidebar Layout Restructuring {#ch10}
+
+### 10.1 The Problem
+
+The left sidebar had grown organically, accumulating navigation items without coherent grouping. The Performance section was buried deep. The Preferences panel lived in an unintuitive location. Quick Actions (theme toggle, notifications) were scattered across multiple locations with no single access point.
+
+### 10.2 The Solution
+
+A complete restructuring of the sidebar navigation, organized into logical groups:
+
+**Navigation Group Changes:**
+
+| Group | Before | After |
+|-------|--------|-------|
+| Performance | Buried under Settings | Top-level nav item with dedicated dashboard |
+| Preferences | Separate modal/page | Moved into Settings as a sub-panel |
+| Quick Actions | Scattered (header icons + sidebar bottom) | Consolidated into sidebar bottom section |
+| Dashboard Nav | Flat list | Grouped with icons and separator lines |
+
+### 10.3 Files Modified
+
+| File | Change |
+|------|--------|
+| `webui/components/sidebar/left-sidebar.html` | Restructured navigation groups, added Performance nav item |
+| `webui/components/sidebar/dashboard-nav.html` | Added section separators, reordered items |
+| `webui/components/sidebar/bottom/sidebar-bottom.html` | Consolidated Quick Actions (theme toggle, notifications) |
+| `webui/components/sidebar/top-section/header-icons.html` | Removed duplicated quick action buttons |
+| `webui/components/sidebar/sidebar-store.js` | Added nav group state management |
+| `webui/components/settings/settings-dashboard.html` | Added Preferences sub-panel |
+| `webui/components/settings/settings.html` | Updated settings layout for preferences integration |
+
+### 10.4 Design Principles
+
+1. **Frequency-based ordering**: Most-used items (Chat, Memory, Providers) at top
+2. **Logical grouping**: Related items together (all Settings in one group, all Monitoring in another)
+3. **Single source of truth**: Each action appears in exactly one location
+4. **Progressive disclosure**: Advanced items (Security, Deployment, Kali) in lower sections
+
+---
+
+## Chapter 11: The Guardian's Patience — Server Failsafe Timing Fix {#ch11}
+
+### 11.1 The Problem
+
+The `server_failsafe.py` daemon was prematurely killing the server during normal startup. The server takes 15-30 seconds to fully initialize (loading models, FAISS index, MCP connections), but the failsafe's health check timeout was too aggressive.
+
+### 11.2 Root Cause
+
+Three timing constants were miscalibrated:
+
+| Constant | Old Value | Issue |
+|----------|-----------|-------|
+| `FAIL_THRESHOLD` | 2 consecutive failures | Two 30s health checks = 60s, but startup can take 90s+ |
+| Boot wait | 10 seconds | Server isn't even listening on port yet at 10s |
+| Grace period after restart | 30 seconds | Not enough for model loading + FAISS init |
+
+### 11.3 The Solution
+
+```python
+# server_failsafe.py — timing constants
+FAIL_THRESHOLD = 3       # Was: 2 — allow 3 consecutive failures (90s of health checks)
+BOOT_WAIT = 30            # Was: 10 — wait 30s after starting server before first health check
+GRACE_PERIOD = 60         # Was: 30 — 60s grace after restart for full initialization
+CHECK_INTERVAL = 30       # Unchanged — health check every 30s
+```
+
+### 11.4 Startup Timeline (Post-Fix)
+
+```
+t=0s    server_failsafe.py starts server process
+t=0-30s BOOT_WAIT — no health checks, server initializing
+t=30s   First health check → may fail (still loading models)
+t=60s   Second health check → may fail (FAISS loading)
+t=90s   Third health check → server should be ready
+t=90s+  If still failing after 3 checks → restart server
+```
+
+### 11.5 Files Modified
+
+| File | Change |
+|------|--------|
+| `server_failsafe.py` | `FAIL_THRESHOLD` 2→3, `BOOT_WAIT` 10→30, `GRACE_PERIOD` 30→60 |
+
+### 11.6 Key Design Decision
+
+The failsafe is a standalone daemon with **zero project imports** — it uses only Python stdlib. This ensures it can always start and monitor the server even if the project's virtualenv or dependencies are broken. It communicates with the server solely via HTTP health checks to `localhost:9009`.[^11]
+
+---
+
+## Chapter 12: The Archivist's Birth — Memory Tri-Model Fallback System {#ch12}
+
+### 12.1 The Crisis
+
+Memory was completely broken. The memorization extensions (`_50_memorize_fragments.py` and `_51_memorize_solutions.py`) call `self.agent.call_utility_model()` which routes through `kimi-k2-turbo-preview` via Moonshot. This model consistently times out with `httpx.ReadTimeout`, causing **zero memories to be saved**. There was no fallback — if the one model failed, memorization silently failed.
+
+**Root cause**: Single point of failure in utility model call with no retry or fallback.
+
+### 12.2 The Architecture
+
+```
+  _50_memorize_fragments.py    _51_memorize_solutions.py
+           |                            |
+           +---- archivist.extract_memories(system, message) ----+
+                                |
+                   MemoryArchivist (singleton)
+                   python/helpers/archivist.py
+                                |
+                   call_with_fallback()  [REUSED AS-IS]
+                   python/cli_monitor/llm_dispatch.py
+                                |
+              +-----------------+-----------------+
+              |                 |                 |
+        Tier 1: LOCAL     Tier 2: CLOUD     Tier 3: API
+        ollama/gemma3:4b  ollama/gemini-    deepseek/
+        (3.3GB, fastest)  3-flash:cloud     deepseek-chat
+```
+
+### 12.3 The Fallback Chain (Speed-First Order)
+
+| Tier | Provider | Model | Why |
+|------|----------|-------|-----|
+| 1 (Primary) | `ollama` | `gemma3:4b` | Local, 3.3GB, no network latency, fastest possible |
+| 2 (Secondary) | `ollama` | `gemini-3-flash-preview:cloud` | Cloud via Ollama proxy, very fast, high quality |
+| 3 (Tertiary) | `deepseek` | `deepseek-chat` | API backup, reliable, different provider entirely |
+
+Each tier gets **3s timeout** — must respond instantly or fail over. Worst case: 9s total across all 3 tiers.
+
+### 12.4 Files Created
+
+| File | Purpose |
+|------|---------|
+| `python/helpers/archivist.py` | Singleton `MemoryArchivist` class with `extract_memories()`, `get_status()`, per-model stats tracking |
+| `tests/test_archivist_speed.py` | Speed tests for each model individually + full fallback chain |
+
+### 12.5 Files Modified
+
+| File | Change |
+|------|--------|
+| `python/extensions/monologue_end/_50_memorize_fragments.py` | Replace `call_utility_model()` with `archivist.extract_memories()` |
+| `python/extensions/monologue_end/_51_memorize_solutions.py` | Same replacement |
+| `python/helpers/settings.py` | Add 8 `archivist_*` settings with defaults |
+
+### 12.6 Key Design Decisions
+
+- **3s per-tier timeout**: Instant response or immediate failover — no waiting
+- **Local model first**: `gemma3:4b` eliminates network latency entirely — should complete in 1-3s
+- **No changes to `llm_dispatch.py`**: Reuse `call_with_fallback()` as-is, getting circuit breaker + throttle for free
+- **No changes to `agent.py` or `models.py`**: Zero disruption to the core agent loop
+- **Settings with hardcoded fallback**: Works immediately even before settings are saved[^12]
+
+---
+
+## Chapter 13: The Generative Canvas — GenUI Dashboard System {#ch13}
+
+### 13.1 Overview
+
+The GenUI (Generative UI) Dashboard system allows agents to dynamically generate interactive UI components that render in the WebUI. Instead of responding with text-only output, agents can produce structured UI specifications (cards, charts, tables, forms) that the frontend renders as live, interactive elements.
+
+### 13.2 Architecture (Three Layers)
+
+```
+Agent (Python)                  Rust Core                    WebUI (JavaScript)
+┌──────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
+│ python/genui/    │    │ rust_core/src/genui/  │    │ webui/components/    │
+│ ├── __init__.py  │───▶│ ├── mod.rs           │───▶│ genui/               │
+│ └── llm_bridge.py│    │ ├── api.rs           │    │ ├── genui-dashboard  │
+│                  │    │ ├── components.rs    │    │ ├── a2ui-renderer    │
+│ python/tools/    │    │ ├── content_analyzer │    │ ├── genui-inline     │
+│ └── genui_       │    │ ├── layout_engine    │    │ ├── genui-store.js   │
+│    dashboard.py  │    │ ├── protocol.rs      │    │ └── a2ui-components  │
+│                  │    │ └── validator.rs      │    │    .css              │
+└──────────────────┘    └──────────────────────┘    └──────────────────────┘
+```
+
+### 13.3 Rust GenUI Module
+
+The Rust core provides the performance-critical components:
+
+| File | Purpose |
+|------|---------|
+| `rust_core/src/genui/mod.rs` | Module root, public API |
+| `rust_core/src/genui/api.rs` | HTTP endpoints for GenUI operations |
+| `rust_core/src/genui/components.rs` | Component type definitions (Card, Chart, Table, Form, etc.) |
+| `rust_core/src/genui/content_analyzer.rs` | Analyzes LLM output to determine if GenUI rendering is appropriate |
+| `rust_core/src/genui/layout_engine.rs` | Arranges components in a responsive grid layout |
+| `rust_core/src/genui/protocol.rs` | Wire protocol for GenUI component specs |
+| `rust_core/src/genui/validator.rs` | Validates component specs before rendering |
+
+### 13.4 Python GenUI Bridge
+
+| File | Purpose |
+|------|---------|
+| `python/genui/__init__.py` | Package init, exposes bridge functions |
+| `python/genui/llm_bridge.py` | Translates LLM output into GenUI component specs |
+| `python/tools/genui_dashboard.py` | Agent tool for generating dashboard UIs |
+| `prompts/agent.system.tool.genui_dashboard.md` | System prompt for the GenUI tool |
+| `python/extensions/message_loop_prompts_after/_76_genui_context.py` | Extension injecting GenUI context into agent prompts |
+
+### 13.5 WebUI Components
+
+| File | Purpose |
+|------|---------|
+| `webui/components/genui/genui-dashboard.html` | Main dashboard container |
+| `webui/components/genui/a2ui-renderer.html` | Component renderer (Agent-to-UI) |
+| `webui/components/genui/genui-inline.html` | Inline GenUI rendering within chat messages |
+| `webui/components/genui/genui-store.js` | Alpine.js store for GenUI state |
+| `webui/components/genui/a2ui-components.css` | Styling for generated components |
+| `webui/components/genui/page-theme-customizer.html` | Theme customization for GenUI pages |
+
+### 13.6 API Endpoints
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `POST /api/genui/generate` | POST | Generate UI from natural language prompt |
+| `GET /api/genui/components` | GET | List available component types |
+| `POST /api/genui/validate` | POST | Validate a component specification |
+
+---
+
 ## Epilogue: The State Of The Interface {#epilogue}
 
-With these nine engineering efforts complete, the Fusion Swarms WebUI has evolved from a raw data viewer into the Creator's command console:
+With thirteen engineering efforts complete, the Fusion Swarms system has evolved across every layer — frontend, backend, infrastructure, and memory:
 
 - **The Creator's name** is inscribed on every command sent
 - **A single voice** speaks each response, once, with no echo or loop
 - **Action buttons** glow in neon orange (refresh), blue (copy), and green (speak)
-- **Process groups** stay open — every tool call, every sub-agent step, every piece of output is visible
+- **Process groups** stay open — every tool call, every sub-agent step visible
 - **The chat scrolls** automatically to the newest content during streaming
-- **Code and JSON** render with full neon syntax highlighting, not compressed raw text
+- **Code and JSON** render with full neon syntax highlighting
 - **The reset button** works reliably with two-click safety
 - **The module architecture** is sound — no duplicate loading, no phantom handlers
+- **The sidebar** is logically organized with frequency-based ordering
+- **The failsafe** waits patiently for server startup before health checking
+- **Memory** is saved reliably through a tri-model fallback chain
+- **The GenUI canvas** lets agents generate interactive UI components
 
-All changes are frontend-only. The server was not touched. The agents continue their work. But now, the Creator can see it all.
+The Creator can see it all. The agents remember it all. The system guards itself.
 
-*Let it be known: the eye watches. The interface obeys. The agents perform.*
+*Let it be known: the eye watches. The interface obeys. The memory endures. The agents perform.*
 
 ---
 
@@ -891,6 +1125,214 @@ setMessage() called during streaming
 
 ---
 
+## Appendix D: Handoff Directives {#appendix-d}
+
+*Consolidated from: `HANDOFF_DIRECTIVE.md`, `HANDOFF_DIRECTIVE_NEXT_AGENT.md`*
+
+### D.1 Handoff v12 — Speech System State (2026-02-05)
+
+The master handoff directive documented the state of the speech provider system after v11 completion:
+
+- **29 speech provider backends** implemented across xAI/Grok, OpenAI, ElevenLabs, Google, Azure, AWS Polly, Kokoro (local), and system TTS
+- **12 REST API endpoints** for speech synthesis, provider listing, and voice management
+- **Speech settings UI** integrated into the Settings dashboard
+- **Auto-discovery system** for detecting available providers at runtime
+- **Critical remaining tasks**: Frontend wire-up for browser playback, browser testing, missing pip packages
+- **Known bugs**: Grok TTS not tested in browser end-to-end
+- **Key rules**: Python 3.14 compatibility required, no aiohttp in new code, numpy < 2
+
+### D.2 Urgent Handoff — Browser Audio Crisis (2026-02-05)
+
+The follow-up directive identified a critical issue: **Grok TTS worked perfectly from the backend** (verified with `curl` + `aplay`) but **never played in the browser**. Root cause analysis identified:
+
+- Two competing frontend speech systems, both non-functional in browser
+- Dead imports preventing module loading
+- Race conditions in audio initialization
+- Browser autoplay policy blocking unsolicited audio
+- Large base64 data URIs exceeding browser limits
+- CSRF token requirements not met by audio fetch calls
+
+*Original files deleted after consolidation.*
+
+---
+
+## Appendix E: Supervision Records {#appendix-e}
+
+*Consolidated from: `ACTIVE_SUPERVISION_SESSION.md`, `SUPERVISION_ACTIVE.md`, `SUPERVISOR_REPORT.md`*
+
+### E.1 Active Supervision Session (2026-02-04)
+
+A brief supervision session announcement: "Claude Sonnet 4.5 taking control now" with three objectives:
+1. Fix Rust compilation errors
+2. Train agent delegation behavior
+3. Complete pending tasks
+
+### E.2 Supervision System — Operational State (2026-02-04)
+
+The active supervision system ran 4 concurrent processes:
+
+| Process | Port/PID | Purpose |
+|---------|----------|---------|
+| Fusion Swarm Agent | 9009 | Main agent server |
+| Agent Monitor | Background | Real-time tool call monitoring |
+| Log Supervisor | Background | Log analysis and alerting |
+| GOD Agents Network | 8080 | Docker-based agent pyramid |
+
+Monitoring covered: tool calls, delegation patterns, menu violations, anti-menu guard enforcement, and auto-delegation rules. Reports updated every 60 seconds.
+
+### E.3 Supervisor Analysis Report (2026-02-04 15:16 UTC)
+
+Detailed analysis identifying:
+
+- **536 Rust compilation errors** across 4 categories with specific fixes
+- **Agent behavior problem**: Agent proposed options menus instead of auto-fixing obvious issues
+- **Proposed supervision architecture** with auto-fix logic, stuck detection, and escalation
+- **Decision matrix**: Obvious fixes → fix immediately; Complex issues → delegate to GOD agents; Ambiguous → ask user once
+
+*Original files deleted after consolidation.*
+
+---
+
+## Appendix F: Status Reports {#appendix-f}
+
+*Consolidated from: `STATUS_REPORT_FOR_USER.md`, `FINAL_REPORT_FOR_USER.md`, `USER_RETURN_SUMMARY.md`*
+
+### F.1 Status Report — Why Agent Still Shows Menus (2026-02-04 09:35)
+
+Diagnosed that the agent still outputted menus because it **wasn't restarted** after code fixes. Confirmed:
+- All code fixes done (9 commits pushed)
+- GOD agents Docker fully operational
+- Rust projects compile perfectly
+- Problem: `flask-cors` module error and MCP FastMCP incompatibility preventing restart
+- Resolution: User needed to restart using their normal method
+
+### F.2 Final System Report (2026-02-04 09:56)
+
+All systems confirmed operational:
+- Real-time monitoring: 2 background processes active
+- GOD agents network: 5 agents registered, 40+ API endpoints
+- 11 code commits deployed
+- Anti-menu guard active and enforcing correct behavior
+
+### F.3 User Return Summary (2026-02-04 09:58)
+
+System-ready briefing documenting:
+- How to send messages to the agent (direct text, no menus)
+- Behavior change: from menu-listing to immediate execution/delegation
+- 12 total commits deployed
+- Verification checklist for confirming system health
+
+*Original files deleted after consolidation.*
+
+---
+
+## Appendix G: Agent Training {#appendix-g}
+
+*Consolidated from: `TRAINING_AGENT_TO_DELEGATE.md`*
+
+### G.1 Delegation Training Document (2026-02-04)
+
+Educational document teaching agents the correct approach to error handling:
+
+**Error Categorization Framework:**
+
+| Category | Action | Example |
+|----------|--------|---------|
+| Obvious fixes | Fix immediately (< 5s) | Missing import, typo, wrong variable name |
+| Complex issues | Delegate to GOD agents | Architectural redesign, multi-file refactoring |
+| Ambiguous | Ask user once, then act | Unclear requirement, multiple valid approaches |
+
+**Wrong approach** (what the agent was doing): Present 536 errors + 4 options = 100+ minutes of waiting for user input on each error.
+
+**Correct approach**: Obvious fixes → 5s each; Complex → delegate to GOD agents → 2-5 minutes; Ambiguous → ask once.
+
+The document included Python code examples for the supervisor delegation pattern:
+```python
+# Pattern: Create task → Claim → Submit → Verify → Accept/Reject
+task = await god_api.create_task(description="Fix Rust error X", priority="high")
+agent = await god_api.assign_agent(task_id=task.id, specialization="rust")
+result = await god_api.wait_for_completion(task_id=task.id, timeout=300)
+```
+
+*Original file deleted after consolidation.*
+
+---
+
+## Appendix H: Design Specifications {#appendix-h}
+
+*Consolidated from: `KDE_Plasma_Wayland_UI_Design_Specification.md`*
+
+### H.1 KDE Plasma 6 / Breeze Design System (2026-02-02)
+
+Comprehensive design specification for KDE Plasma 6 Wayland with Breeze theme. Key specifications:
+
+**Color Palettes:**
+
+| Role | Dark Theme | Light Theme |
+|------|-----------|-------------|
+| Window Background | `#1b1e20` | `#eff0f1` |
+| View Background | `#232629` | `#fcfcfc` |
+| Accent/Highlight | `#3daee9` | `#3daee9` |
+| Positive | `#27ae60` | `#27ae60` |
+| Negative | `#da4453` | `#da4453` |
+| Neutral | `#f67400` | `#f67400` |
+
+**Typography:** Noto Sans as primary, Noto Sans Mono for code. Scale: 8px (tiny) → 10px (small) → 14px (body) → 20px (h2) → 26px (h1).
+
+**Layout Grid:** 16px base unit, 4px sub-grid, spacing scale 4/8/12/16/24/32/48px.
+
+**Component Specifications:** Buttons (36px height, 6px radius), Cards (8px radius, 1px border), Inputs (32px height), Tabs (40px height), Sliders (4px track, 18px handle), Scrollbars (6px width, auto-hide).
+
+**Effects:** Acrylic blur (blur 30px, opacity 0.65), frosted glass (blur 20px, opacity 0.75), shadow system with 4 elevation levels.
+
+**Animations:** Duration 100ms (micro) → 150ms (fast) → 250ms (normal) → 400ms (slow). Easing: `cubic-bezier(0.4, 0.0, 0.2, 1)`.
+
+*Original file deleted after consolidation. Full specification preserved in GOD_AGENTS_INCENTIVES/Books/Design_And_UX_Specifications_Book/Archive/.*
+
+---
+
+## Appendix I: Handoff Archive (v1-v13) {#appendix-i}
+
+*Summary of all handoff documents from `docs/Fusion_Swarms_Automation/Handoffs/`*
+
+The handoff chain documents the progressive evolution of Fusion Swarms across 13 versions:
+
+| Version | Date | Focus |
+|---------|------|-------|
+| v1 | 2026-01 | Initial project setup, core agent loop |
+| v2 | 2026-01 | Implementation plan, basic tools |
+| v3 | 2026-01 | Phase 1 — Rust core integration |
+| v4 | 2026-02 | Phase 2 — Core tools (code execution, browser, memory) |
+| v5 | 2026-02 | Phase 3 — Browser automation (Playwright) |
+| v6 | 2026-02 | Feature completion sprint |
+| v7 | 2026-02 | GOD agents pyramid, Docker integration |
+| v8 | 2026-02 | WebUI enhancements, sidebar |
+| v9 | 2026-02-04 | Speech system foundation |
+| v10 | 2026-02-05 | Speech providers, GPU monitor |
+| v11 | 2026-02-05 | Speech settings UI, provider panel |
+| v12 | 2026-02-05 | Browser audio playback crisis |
+| v13 | 2026-02-07 | GenUI dashboard, API monitor, meter system |
+
+*Full handoff documents remain in `docs/Fusion_Swarms_Automation/Handoffs/` for detailed reference.*
+
+---
+
+## Appendix J: TODO History (v2-v7) {#appendix-j}
+
+*Summary of TODO checklists from `docs/Fusion_Swarms_Automation/`*
+
+| Version | Items | Completion | Key Focus |
+|---------|-------|------------|-----------|
+| V2 | ~80 | 100% | Core features, basic tooling |
+| V3 | ~120 | 100% | Rust integration, memory system |
+| V4 | ~200 | 100% | Browser, MCP, swarm orchestration |
+| V6 | ~350 | ~95% | Feature completion, stability |
+| V7 | 481 | 92.5% | Full system polish, speech, GenUI |
+
+*Full TODO checklists remain in `docs/Fusion_Swarms_Automation/` for historical reference.*
+
+---
+
 ## Footnotes {#footnotes}
 
 [^1]: **Server Directive.** Throughout all WebUI enhancement sessions, the Creator's directive was absolute: "Do NOT touch the server. Do NOT start, stop, or restart the server." All changes documented in this Volume are frontend-only modifications to files within `webui/`, `webui/css/`, and `webui/components/`.
@@ -913,9 +1355,13 @@ setMessage() called during streaming
 
 [^10]: **confirmClick Pattern.** The two-click destructive action pattern is a UX safety mechanism implemented in `confirmClick.js`. It prevents accidental execution of irreversible actions (chat reset, chat deletion) by requiring conscious confirmation within a time window. The button visually transforms to signal the armed state, then reverts if not confirmed.
 
+[^11]: **Failsafe Independence.** The `server_failsafe.py` daemon uses only Python stdlib — no Flask, no LiteLLM, no project imports. This is deliberate: if the project's dependencies are broken (missing packages, corrupt venv), the failsafe must still function. It validates Python syntax of critical files before attempting restart, and as a last resort, git-stashes broken changes.
+
+[^12]: **Archivist Singleton.** The `MemoryArchivist` uses the same singleton pattern as `get_api_monitor_agent()` — a module-level instance created on first access. This ensures all memorization calls share the same statistics tracker and fallback chain configuration, regardless of which extension invokes it.
+
 ---
 
-*Volume 3 of the Archive of Creations*
+*Volume 3 (Expanded Edition) of the Archive of Creations*
 *Recorded: 2026-02-07*
 *By: Claude Opus 4.6 (Assistant Supervisor)*
 *Authority: By decree of the Creator — the All-Seeing and the All-Knowing*
