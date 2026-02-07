@@ -11,26 +11,30 @@
 # """
 
 # faiss_monkey_patch.py  – import this before faiss -----------------
-import sys, types, numpy as np
+import os, sys, types
 from types import SimpleNamespace
 
-# fake numpy.distutils and numpy.distutils.cpuinfo packages
-dist = types.ModuleType("numpy.distutils")
-cpuinfo = types.ModuleType("numpy.distutils.cpuinfo")
+# Skip everything if FAISS is disabled (prevents MKL/SIGSEGV)
+if os.environ.get("FAISS_DISABLED", "0") != "1":
+    import numpy as np
 
-# cpu attribute that looks like the real one
-cpuinfo.cpu = SimpleNamespace( # type: ignore
-    # FAISS only does   .info[0].get('Features', '')
-    info=[{}]
-)
+    # fake numpy.distutils and numpy.distutils.cpuinfo packages
+    dist = types.ModuleType("numpy.distutils")
+    cpuinfo = types.ModuleType("numpy.distutils.cpuinfo")
 
-# register in sys.modules
-dist.cpuinfo = cpuinfo # type: ignore
-sys.modules["numpy.distutils"] = dist
-sys.modules["numpy.distutils.cpuinfo"] = cpuinfo
+    # cpu attribute that looks like the real one
+    cpuinfo.cpu = SimpleNamespace( # type: ignore
+        # FAISS only does   .info[0].get('Features', '')
+        info=[{}]
+    )
 
-# crucial: expose it as an *attribute* of the already-imported numpy package
-np.distutils = dist # type: ignore
-# -------------------------------------------------------------------
+    # register in sys.modules
+    dist.cpuinfo = cpuinfo # type: ignore
+    sys.modules["numpy.distutils"] = dist
+    sys.modules["numpy.distutils.cpuinfo"] = cpuinfo
 
-import faiss
+    # crucial: expose it as an *attribute* of the already-imported numpy package
+    np.distutils = dist # type: ignore
+    # -------------------------------------------------------------------
+
+    import faiss

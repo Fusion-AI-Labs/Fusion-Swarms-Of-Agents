@@ -21,7 +21,7 @@ const SECTIONS = [
     label: "Chat Messages",
     icon: "chat_bubble",
     vars: [
-      { key: "--color-message-bg",           label: "User Message BG",      fallback: "#2d2d2d" },
+      { key: "--color-message-bg",           label: "Creator Message BG",      fallback: "#2d2d2d" },
       { key: "--color-agent-message-bg",     label: "Agent Message BG",     fallback: "transparent",         type: "text" },
       { key: "--color-agent-response-bg",    label: "Agent Response BG",    fallback: "rgba(45,45,45,0.3)", type: "text" },
       { key: "--color-message-border",       label: "Message Border Color", fallback: "#444444" },

@@ -21,14 +21,6 @@
           </button>
         </div>
 
-        <!-- Providers Button -->
-        <div class="right-sidebar-section">
-          <button class="quick-action-btn full-width" @click="openModal('providers/providers-dashboard.html')">
-            <span class="material-symbols-outlined">cloud</span>
-            Providers
-          </button>
-        </div>
-
         <!-- UNIFIED DATA SCOPE -->
         <div x-data="{
           settings: {},
@@ -36,6 +28,7 @@
           changedModels: [],
           agentBusy: false,
           backendOk: false,
+          _lastBackendOk: true,
           ollamaOk: false,
           ollamaCount: 0,
           agentsList: [],
@@ -65,6 +58,8 @@
               });
               this.backendOk = r.ok;
               if (r.ok) {
+                if (!this._lastBackendOk) console.log('[Sidebar] Backend reconnected');
+                this._lastBackendOk = true;
                 const d = await r.json();
                 this.settings = d.settings || d || {};
                 console.log('[Sidebar] Settings loaded:', this.settings.chat_model_name, '/', this.settings.chat_model_provider);
@@ -72,8 +67,11 @@
                 console.warn('[Sidebar] Settings fetch failed:', r.status);
               }
             } catch(e) {
+              if (this.backendOk || this._lastBackendOk) {
+                console.error('[Sidebar] Backend disconnected:', e.message);
+                this._lastBackendOk = false;
+              }
               this.backendOk = false;
-              console.error('[Sidebar] Settings error:', e.message);
             }
           },
 
@@ -90,7 +88,7 @@
                 console.warn('[Sidebar] CLI status:', r.status, '(route may not be registered yet)');
               }
             } catch(e) {
-              console.error('[Sidebar] CLI status error:', e.message);
+              if (this.backendOk) console.error('[Sidebar] CLI status error:', e.message);
             }
           },
 
@@ -112,7 +110,7 @@
             } catch(e) {
               this.ollamaOk = false;
               this.ollamaCount = 0;
-              console.error('[Sidebar] Ollama error:', e.message);
+              if (this.backendOk) console.error('[Sidebar] Ollama error:', e.message);
             }
           },
 
@@ -174,7 +172,7 @@
                 console.warn('[Sidebar] /poll returned', r.status);
               }
             } catch(e) {
-              console.error('[Sidebar] Agents fetch error:', e.message);
+              if (this.backendOk) console.error('[Sidebar] Agents fetch error:', e.message);
             }
           },
 
@@ -188,7 +186,7 @@
 
           async loadGpu() {
             try {
-              const r = await fetch('/data/gpu_live.json?_t=' + Date.now(), {
+              const r = await fetch('/api/gpu/live?_t=' + Date.now(), {
                 method: 'GET', cache: 'no-store'
               });
               if (r.ok) {
@@ -207,18 +205,20 @@
               }
             } catch(e) {
               this.gpu = null;
-              console.error('[Sidebar] GPU fetch error:', e.message);
+              if (this.backendOk) console.error('[Sidebar] GPU fetch error:', e.message);
             }
           }
         }" x-init="
           console.log('[Sidebar] Initializing right-sidebar data scope...');
           console.log('[Sidebar] fetchApi available:', !!globalThis.fetchApi);
           loadSettings(); loadStatus(); checkOllama(); loadAgents(); loadGpu();
-          setInterval(() => loadSettings(), 10000);
-          setInterval(() => loadStatus(), 5000);
-          setInterval(() => checkOllama(), 15000);
-          setInterval(() => loadAgents(), 5000);
-          setInterval(() => loadGpu(), 3000);
+          setInterval(() => { if (this.backendOk) loadSettings(); }, 10000);
+          setInterval(() => { if (this.backendOk) loadStatus(); }, 5000);
+          setInterval(() => { if (this.backendOk) checkOllama(); }, 15000);
+          setInterval(() => { if (this.backendOk) loadAgents(); }, 5000);
+          setInterval(() => { if (this.backendOk) loadGpu(); }, 3000);
+          // Reconnect probe: when backend is down, try settings every 5s to detect recovery
+          setInterval(() => { if (!this.backendOk) loadSettings(); }, 5000);
 
           document.addEventListener('model-selector-changed', () => loadSettings());
           document.addEventListener('settings-updated', () => loadSettings());
@@ -510,24 +510,299 @@
 
         </div><!-- end unified x-data -->
 
+        <!-- Unlimited Memory -->
+        <div class="right-sidebar-section" x-data="{
+          mem: null,
+          memSettings: null,
+          memSessions: [],
+          memSearch: '',
+          memSearchResults: [],
+          memSearching: false,
+          memSaveText: '',
+          memSaving: false,
+          memPanel: 'stats',
+          memOnline: false,
+
+          async loadMem() {
+            try {
+              const [statsR, settingsR, sessionsR] = await Promise.allSettled([
+                fetch('http://127.0.0.1:37778/api/memory/stats'),
+                fetch('http://127.0.0.1:37778/api/memory/settings'),
+                fetch('http://127.0.0.1:37778/api/memory/sessions?limit=5'),
+              ]);
+              if (statsR.status === 'fulfilled' && statsR.value.ok) {
+                const d = await statsR.value.json();
+                this.mem = d.data || d;
+                this.memOnline = true;
+              } else { this.memOnline = false; }
+              if (settingsR.status === 'fulfilled' && settingsR.value.ok) {
+                const d = await settingsR.value.json();
+                this.memSettings = d.data || d;
+              }
+              if (sessionsR.status === 'fulfilled' && sessionsR.value.ok) {
+                const d = await sessionsR.value.json();
+                this.memSessions = (d.data || []).slice(0, 5);
+              }
+            } catch(e) { this.memOnline = false; }
+          },
+
+          async searchMem() {
+            if (!this.memSearch.trim()) return;
+            this.memSearching = true;
+            try {
+              const r = await fetch('http://127.0.0.1:37778/api/memory/search?query=' + encodeURIComponent(this.memSearch) + '&limit=5');
+              if (r.ok) {
+                const d = await r.json();
+                this.memSearchResults = (d.data?.observations || []).slice(0, 5);
+              }
+            } catch(e) {}
+            this.memSearching = false;
+          },
+
+          async saveMem() {
+            if (!this.memSaveText.trim()) return;
+            this.memSaving = true;
+            try {
+              await fetch('http://127.0.0.1:37778/api/memory/observations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  session_id: 'manual_' + Date.now(),
+                  project: 'fusion-swarms',
+                  type: 'memory',
+                  title: this.memSaveText.substring(0, 80),
+                  text: this.memSaveText,
+                }),
+              });
+              this.memSaveText = '';
+              this.loadMem();
+            } catch(e) {}
+            this.memSaving = false;
+          },
+
+          async patchSetting(key, val) {
+            try {
+              const body = {}; body[key] = val;
+              await fetch('http://127.0.0.1:37778/api/memory/settings', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+              });
+              this.loadMem();
+            } catch(e) {}
+          },
+
+          fmtBytes(b) {
+            if (!b) return '0 B';
+            if (b < 1024) return b + ' B';
+            if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+            return (b/1048576).toFixed(1) + ' MB';
+          },
+          fmtAge(epoch) {
+            if (!epoch) return 'never';
+            const diff = Math.floor(Date.now()/1000) - epoch;
+            if (diff < 60) return 'just now';
+            if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+            if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+            return Math.floor(diff/86400) + 'd ago';
+          }
+        }" x-init="loadMem(); setInterval(() => loadMem(), 15000)">
+
+          <div class="section-title">
+            <span class="material-symbols-outlined">all_inclusive</span>
+            Unlimited Memory
+            <span class="mem-status-pill" :class="memOnline ? 'mem-online' : 'mem-offline'"
+              x-text="memOnline ? 'LIVE' : 'OFF'"></span>
+          </div>
+
+          <!-- Stats bar -->
+          <div class="mem-stats-bar" x-show="memOnline">
+            <div class="mem-stat-chip">
+              <span class="mem-stat-num" x-text="mem?.total_observations || 0"></span>
+              <span class="mem-stat-lbl">memories</span>
+            </div>
+            <div class="mem-stat-chip">
+              <span class="mem-stat-num" x-text="mem?.total_sessions || 0"></span>
+              <span class="mem-stat-lbl">sessions</span>
+            </div>
+            <div class="mem-stat-chip">
+              <span class="mem-stat-num" x-text="mem?.active_sessions || 0"></span>
+              <span class="mem-stat-lbl">active</span>
+            </div>
+            <div class="mem-stat-chip">
+              <span class="mem-stat-num" x-text="fmtBytes(mem?.db_size_bytes)"></span>
+              <span class="mem-stat-lbl">DB size</span>
+            </div>
+          </div>
+
+          <!-- Panel tabs -->
+          <div class="mem-tabs" x-show="memOnline">
+            <button class="mem-tab" :class="memPanel === 'stats' && 'mem-tab-active'" @click="memPanel = 'stats'">
+              <span class="material-symbols-outlined">analytics</span>
+            </button>
+            <button class="mem-tab" :class="memPanel === 'search' && 'mem-tab-active'" @click="memPanel = 'search'">
+              <span class="material-symbols-outlined">search</span>
+            </button>
+            <button class="mem-tab" :class="memPanel === 'save' && 'mem-tab-active'" @click="memPanel = 'save'">
+              <span class="material-symbols-outlined">add_circle</span>
+            </button>
+            <button class="mem-tab" :class="memPanel === 'sessions' && 'mem-tab-active'" @click="memPanel = 'sessions'">
+              <span class="material-symbols-outlined">history</span>
+            </button>
+            <button class="mem-tab" :class="memPanel === 'config' && 'mem-tab-active'" @click="memPanel = 'config'">
+              <span class="material-symbols-outlined">tune</span>
+            </button>
+          </div>
+
+          <!-- Panel: Stats -->
+          <div class="mem-panel" x-show="memOnline && memPanel === 'stats'">
+            <div class="mem-info-row">
+              <span class="mem-info-label">Search Engine</span>
+              <span class="mem-info-value">FTS5 Full-Text</span>
+            </div>
+            <div class="mem-info-row">
+              <span class="mem-info-label">Storage</span>
+              <span class="mem-info-value">SQLite WAL</span>
+            </div>
+            <div class="mem-info-row">
+              <span class="mem-info-label">Projects</span>
+              <span class="mem-info-value" x-text="mem?.total_projects || 0"></span>
+            </div>
+            <div class="mem-info-row">
+              <span class="mem-info-label">Summaries</span>
+              <span class="mem-info-value" x-text="mem?.total_summaries || 0"></span>
+            </div>
+            <div class="mem-info-row">
+              <span class="mem-info-label">Oldest</span>
+              <span class="mem-info-value" x-text="fmtAge(mem?.oldest_observation_epoch)"></span>
+            </div>
+            <div class="mem-info-row">
+              <span class="mem-info-label">Newest</span>
+              <span class="mem-info-value" x-text="fmtAge(mem?.newest_observation_epoch)"></span>
+            </div>
+            <div class="mem-info-row">
+              <span class="mem-info-label">Max Tokens</span>
+              <span class="mem-info-value" x-text="memSettings?.max_context_tokens || 4000"></span>
+            </div>
+          </div>
+
+          <!-- Panel: Search -->
+          <div class="mem-panel" x-show="memOnline && memPanel === 'search'">
+            <div class="mem-search-box">
+              <input type="text" class="mem-input" placeholder="Search memories..."
+                x-model="memSearch" @keydown.enter="searchMem()">
+              <button class="mem-search-go" @click="searchMem()" :disabled="memSearching">
+                <span class="material-symbols-outlined" :class="memSearching && 'mem-spin'" x-text="memSearching ? 'progress_activity' : 'search'"></span>
+              </button>
+            </div>
+            <div class="mem-results">
+              <template x-if="memSearchResults.length === 0 && memSearch">
+                <div class="mem-empty">No results</div>
+              </template>
+              <template x-for="obs in memSearchResults" :key="obs.id">
+                <div class="mem-result-card">
+                  <div class="mem-result-type" x-text="'[' + (obs.obs_type || 'memory') + ']'"></div>
+                  <div class="mem-result-title" x-text="obs.title || 'Untitled'"></div>
+                  <div class="mem-result-text" x-text="(obs.text || '').substring(0, 120) + (obs.text?.length > 120 ? '...' : '')"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Panel: Save -->
+          <div class="mem-panel" x-show="memOnline && memPanel === 'save'">
+            <textarea class="mem-textarea" placeholder="Save a new observation..."
+              x-model="memSaveText" rows="3"></textarea>
+            <button class="mem-save-btn" @click="saveMem()" :disabled="memSaving || !memSaveText.trim()">
+              <span class="material-symbols-outlined" x-text="memSaving ? 'progress_activity' : 'save'"></span>
+              <span x-text="memSaving ? 'Saving...' : 'Save to Memory'"></span>
+            </button>
+          </div>
+
+          <!-- Panel: Sessions -->
+          <div class="mem-panel" x-show="memOnline && memPanel === 'sessions'">
+            <template x-if="memSessions.length === 0">
+              <div class="mem-empty">No sessions yet</div>
+            </template>
+            <template x-for="s in memSessions" :key="s.session_id || s.id">
+              <div class="mem-session-card">
+                <div class="mem-session-header">
+                  <span class="mem-session-status" :class="s.status === 'active' ? 'dot-live' : 'dot-idle'"></span>
+                  <span class="mem-session-id" x-text="(s.session_id || s.id || '').substring(0,12) + '...'"></span>
+                  <span class="mem-session-badge" x-text="s.status || 'unknown'"></span>
+                </div>
+                <div class="mem-session-detail" x-show="s.project">
+                  <span x-text="s.project"></span>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Panel: Config -->
+          <div class="mem-panel" x-show="memOnline && memPanel === 'config'">
+            <div class="mem-config-row">
+              <span>Context Observations</span>
+              <input type="number" class="mem-config-input" :value="memSettings?.context_observations || 50"
+                @change="patchSetting('context_observations', parseInt($event.target.value))">
+            </div>
+            <div class="mem-config-row">
+              <span>Max Context Tokens</span>
+              <input type="number" class="mem-config-input" :value="memSettings?.max_context_tokens || 4000"
+                @change="patchSetting('max_context_tokens', parseInt($event.target.value))">
+            </div>
+            <div class="mem-config-row">
+              <span>Search Limit</span>
+              <input type="number" class="mem-config-input" :value="memSettings?.search_limit || 20"
+                @change="patchSetting('search_limit', parseInt($event.target.value))">
+            </div>
+            <div class="mem-config-row">
+              <span>Show Token Economics</span>
+              <div class="dp-toggle" :class="memSettings?.show_read_tokens && 'active'"
+                @click="patchSetting('show_read_tokens', !(memSettings?.show_read_tokens))" style="margin-left:auto;">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+            <div class="mem-config-row">
+              <span>Show Savings</span>
+              <div class="dp-toggle" :class="memSettings?.show_savings_amount && 'active'"
+                @click="patchSetting('show_savings_amount', !(memSettings?.show_savings_amount))" style="margin-left:auto;">
+                <div class="dp-toggle-thumb"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Offline state -->
+          <div class="mem-offline-box" x-show="!memOnline">
+            <span class="material-symbols-outlined" style="font-size:24px; color:#555;">cloud_off</span>
+            <span>Rust Memory API offline</span>
+            <small>Port 37778 not responding</small>
+          </div>
+        </div>
+
         <!-- Quick Actions -->
         <div class="right-sidebar-section">
           <div class="section-title">
             <span class="material-symbols-outlined">bolt</span>
             Quick Actions
           </div>
-          <div class="actions-col">
+          <div class="actions-grid">
             <button class="quick-action-btn" @click="openModal('settings/settings.html')">
               <span class="material-symbols-outlined">settings</span> Settings
+            </button>
+            <button class="quick-action-btn" @click="openModal('providers/providers-dashboard.html')">
+              <span class="material-symbols-outlined">cloud</span> Providers
             </button>
             <button class="quick-action-btn" @click="openModal('modals/memory/memory-dashboard.html')">
               <span class="material-symbols-outlined">psychology</span> Memory
             </button>
-            <button class="quick-action-btn" @click="openModal('modals/performance/performance-dashboard.html')">
-              <span class="material-symbols-outlined">speed</span> Performance
+            <button class="quick-action-btn" @click="openModal('mcp/mcp-dashboard.html')">
+              <span class="material-symbols-outlined">hub</span> MCP
             </button>
             <button class="quick-action-btn" @click="$store.chats.newChat()">
               <span class="material-symbols-outlined">add</span> New Chat
+            </button>
+            <button class="quick-action-btn" @click="openModal('security/security-dashboard.html')">
+              <span class="material-symbols-outlined">shield</span> Security
             </button>
           </div>
         </div>
@@ -575,18 +850,39 @@
     }
 
     .right-sidebar-header {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; align-items: center;
       padding-bottom: var(--spacing-md);
       border-bottom: 1px solid var(--color-border);
       margin-bottom: var(--spacing-md);
+      gap: 0;
     }
-    .right-sidebar-header h3 { margin: 0; font-size: 1rem; font-weight: 500; }
+    .right-sidebar-header h3 { margin: 0; font-size: 1rem; font-weight: 500; flex-shrink: 0; }
+    .right-sidebar-header .sidebar-theme-btn { margin: 0 auto; }
+    .right-sidebar-header .close-btn { flex-shrink: 0; margin-left: auto; }
     .live-indicator {
       font-size: 0.6rem;
       color: #0f0;
       margin-left: 8px;
       animation: pulse-green 1.5s ease-in-out infinite;
     }
+    .sidebar-theme-btn {
+      width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid rgba(0,195,64,.35);
+      background: rgba(0,195,64,.12);
+      color: #00c340;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s ease;
+      margin: 0 auto;
+    }
+    .sidebar-theme-btn:hover {
+      background: rgba(0,195,64,.25);
+      border-color: rgba(0,195,64,.55);
+      box-shadow: 0 0 8px rgba(0,195,64,.3);
+      transform: scale(1.08);
+    }
+    .sidebar-theme-btn .material-symbols-outlined { font-size: 16px; }
+
     .close-btn {
       background: transparent; border: none; cursor: pointer; opacity: .7;
       padding: 4px; border-radius: 4px; display: flex; align-items: center;
@@ -911,6 +1207,9 @@
     }
 
     /* QUICK ACTIONS */
+    .actions-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
     .actions-col { display: flex; flex-direction: column; gap: 6px; }
     .quick-action-btn {
       display: flex; align-items: center; gap: 8px;
@@ -942,6 +1241,176 @@
     @media (max-width: 1024px) {
       #right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; z-index: 1003; }
     }
+    /* UNLIMITED MEMORY WIDGET */
+    .mem-status-pill {
+      font-size: .5rem; font-weight: 700; letter-spacing: .06em;
+      padding: 1px 6px; border-radius: 8px; margin-left: auto;
+    }
+    .mem-status-pill.mem-online {
+      background: rgba(0,255,0,.2); color: #0f0;
+      animation: pulse-green 1.5s ease-in-out infinite alternate;
+    }
+    .mem-status-pill.mem-offline { background: rgba(255,0,0,.15); color: #e40138; }
+
+    .mem-stats-bar {
+      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 4px;
+      margin-bottom: 8px;
+    }
+    .mem-stat-chip {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 6px 2px; background: var(--color-input);
+      border: 1px solid var(--color-border); border-radius: 6px;
+    }
+    .mem-stat-num {
+      font-size: .8rem; font-weight: 700; font-family: var(--font-family-code);
+      color: #00c340;
+    }
+    .mem-stat-lbl {
+      font-size: .5rem; text-transform: uppercase; letter-spacing: .04em;
+      color: var(--color-text-muted); margin-top: 1px;
+    }
+
+    .mem-tabs {
+      display: flex; gap: 2px; margin-bottom: 6px;
+      border-bottom: 1px solid var(--color-border); padding-bottom: 4px;
+    }
+    .mem-tab {
+      flex: 1; display: flex; justify-content: center; align-items: center;
+      padding: 4px; border: none; background: transparent; cursor: pointer;
+      border-radius: 4px; transition: all .2s; color: var(--color-text-muted);
+    }
+    .mem-tab .material-symbols-outlined { font-size: 16px; }
+    .mem-tab:hover { background: var(--color-background-hover); color: var(--color-text); }
+    .mem-tab.mem-tab-active {
+      background: rgba(0,195,64,.1); color: #00c340;
+    }
+
+    .mem-panel { min-height: 60px; }
+
+    .mem-info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 3px 0; font-size: .75rem;
+    }
+    .mem-info-label { color: var(--color-text-muted); }
+    .mem-info-value { color: var(--color-text); font-family: var(--font-family-code); font-size: .7rem; }
+
+    .mem-search-box {
+      display: flex; gap: 4px; margin-bottom: 6px;
+    }
+    .mem-input {
+      flex: 1; padding: 6px 8px; font-size: .8rem;
+      background: var(--color-input); border: 1px solid var(--color-border);
+      border-radius: 5px; color: var(--color-text); outline: none;
+    }
+    .mem-input:focus { border-color: #00c340; }
+    .mem-search-go {
+      padding: 4px 8px; background: rgba(0,195,64,.15); border: 1px solid rgba(0,195,64,.3);
+      border-radius: 5px; cursor: pointer; color: #00c340;
+      display: flex; align-items: center;
+    }
+    .mem-search-go .material-symbols-outlined { font-size: 16px; }
+    .mem-search-go:hover { background: rgba(0,195,64,.25); }
+    @keyframes mem-spin-anim { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .mem-spin { animation: mem-spin-anim .8s linear infinite; }
+
+    .mem-results { display: flex; flex-direction: column; gap: 4px; }
+    .mem-empty { font-size: .75rem; color: var(--color-text-muted); text-align: center; padding: 12px; font-style: italic; }
+
+    .mem-result-card {
+      padding: 6px 8px; background: var(--color-input);
+      border: 1px solid var(--color-border); border-radius: 5px;
+    }
+    .mem-result-type {
+      font-size: .55rem; font-weight: 700; color: #00c340;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .mem-result-title {
+      font-size: .75rem; font-weight: 600; color: var(--color-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .mem-result-text {
+      font-size: .65rem; color: var(--color-text-muted);
+      line-height: 1.3; margin-top: 2px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .mem-textarea {
+      width: 100%; padding: 8px; font-size: .8rem;
+      background: var(--color-input); border: 1px solid var(--color-border);
+      border-radius: 5px; color: var(--color-text); outline: none;
+      resize: vertical; min-height: 60px; font-family: inherit;
+      box-sizing: border-box;
+    }
+    .mem-textarea:focus { border-color: #00c340; }
+    .mem-save-btn {
+      display: flex; align-items: center; gap: 6px; justify-content: center;
+      width: 100%; margin-top: 6px; padding: 7px;
+      background: rgba(0,195,64,.12); border: 1px solid rgba(0,195,64,.3);
+      border-radius: 5px; color: #00c340; cursor: pointer;
+      font-size: .8rem; font-weight: 600; transition: all .2s;
+    }
+    .mem-save-btn:hover:not(:disabled) { background: rgba(0,195,64,.2); }
+    .mem-save-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .mem-save-btn .material-symbols-outlined { font-size: 16px; }
+
+    .mem-session-card {
+      padding: 6px 8px; background: var(--color-input);
+      border: 1px solid var(--color-border); border-radius: 5px;
+      margin-bottom: 4px;
+    }
+    .mem-session-header {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .mem-session-status {
+      width: 6px; height: 6px; border-radius: 50%;
+    }
+    .mem-session-id {
+      font-size: .7rem; font-family: var(--font-family-code);
+      color: var(--color-text); flex: 1;
+    }
+    .mem-session-badge {
+      font-size: .5rem; font-weight: 700; text-transform: uppercase;
+      padding: 1px 4px; border-radius: 3px;
+      background: rgba(255,255,255,.06); color: var(--color-text-muted);
+    }
+    .mem-session-detail {
+      font-size: .6rem; color: var(--color-text-muted); margin-top: 2px;
+    }
+
+    .mem-config-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 0; font-size: .75rem; color: var(--color-text);
+      gap: 8px;
+    }
+    .mem-config-input {
+      width: 60px; padding: 3px 6px; font-size: .75rem;
+      background: var(--color-input); border: 1px solid var(--color-border);
+      border-radius: 4px; color: var(--color-text); text-align: right;
+      font-family: var(--font-family-code); outline: none;
+    }
+    .mem-config-input:focus { border-color: #00c340; }
+
+    .dp-toggle {
+      width: 32px; height: 18px; border-radius: 9px;
+      background: #333; cursor: pointer; position: relative;
+      transition: background .2s;
+    }
+    .dp-toggle.active { background: #00c340; }
+    .dp-toggle-thumb {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #fff; position: absolute; top: 2px; left: 2px;
+      transition: transform .2s;
+    }
+    .dp-toggle.active .dp-toggle-thumb { transform: translateX(14px); }
+
+    .mem-offline-box {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 16px; text-align: center; font-size: .8rem;
+      color: var(--color-text-muted);
+    }
+    .mem-offline-box small { font-size: .7rem; }
+
     @media (max-width: 768px) { #right-sidebar { display: none; } }
   </style>
 </body>

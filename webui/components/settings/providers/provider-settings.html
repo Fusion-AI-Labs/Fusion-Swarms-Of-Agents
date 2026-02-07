@@ -1,0 +1,237 @@
+<script type="module">
+  import { store as providersStore } from "/components/providers/providers-store.js";
+</script>
+<link rel="stylesheet" href="/css/infra-pages.css">
+
+<div x-data="{
+  searchQuery: '',
+  testingAll: false,
+  get filteredCards() {
+    const q = this.searchQuery.toLowerCase().trim();
+    const cards = $store.providersStore?.allProviderCards || [];
+    if (!q) return cards;
+    return cards.filter(c =>
+      c.label.toLowerCase().includes(q) ||
+      c.id.toLowerCase().includes(q) ||
+      (c.desc || '').toLowerCase().includes(q) ||
+      (_tierLabel(_tierOf(c.id)) || '').toLowerCase().includes(q)
+    );
+  },
+  get tierGrouped() {
+    const order = ['major', 'challenger', 'speed', 'aggregator', 'regional', 'local', 'other'];
+    const groups = {};
+    for (const card of this.filteredCards) {
+      const tier = _tierOf(card.id);
+      if (!groups[tier]) groups[tier] = [];
+      groups[tier].push(card);
+    }
+    return order.filter(t => groups[t]?.length).map(t => ({ tier: t, label: _tierLabel(t), cards: groups[t] }));
+  },
+  async testAll() {
+    this.testingAll = true;
+    await $store.providersStore?.testAllProviders();
+    this.testingAll = false;
+  }
+}"
+x-init="$store.providersStore?.init()"
+class="infra-page" style="background: transparent; min-height: auto; padding: 0;">
+
+  <!-- Header row -->
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+    <div class="infra-search" style="flex: 1; min-width: 180px;">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" x-model="searchQuery" placeholder="Search providers by name, tier...">
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button class="infra-btn infra-btn-primary infra-btn-sm" @click="testAll()" :disabled="testingAll">
+        <span class="material-symbols-outlined" :class="testingAll ? 'infra-spin' : ''" x-text="testingAll ? 'progress_activity' : 'play_arrow'"></span>
+        <span x-text="testingAll ? 'Testing...' : 'Test All'"></span>
+      </button>
+      <button class="infra-btn infra-btn-sm" @click="$store.providersStore?.refresh(); $store.providersStore?._loadAllModels();">
+        <span class="material-symbols-outlined">refresh</span> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="infra-stats" style="margin-bottom: 16px; grid-template-columns: repeat(3, 1fr);">
+    <div class="infra-stat">
+      <div class="infra-stat-icon is-success">
+        <span class="material-symbols-outlined">cloud_done</span>
+      </div>
+      <div>
+        <div class="infra-stat-label">Online</div>
+        <div class="infra-stat-value" x-text="$store.providersStore?.onlineCount || 0"></div>
+        <div class="infra-stat-hint">
+          <span class="material-symbols-outlined">vpn_key</span> With API keys
+        </div>
+      </div>
+    </div>
+    <div class="infra-stat">
+      <div class="infra-stat-icon is-primary">
+        <span class="material-symbols-outlined">model_training</span>
+      </div>
+      <div>
+        <div class="infra-stat-label">Models</div>
+        <div class="infra-stat-value" x-text="$store.providersStore?.modelCount || 0"></div>
+        <div class="infra-stat-hint">
+          <span class="material-symbols-outlined">layers</span> Auto-detected
+        </div>
+      </div>
+    </div>
+    <div class="infra-stat">
+      <div class="infra-stat-icon is-warning">
+        <span class="material-symbols-outlined">speed</span>
+      </div>
+      <div>
+        <div class="infra-stat-label">Avg Latency</div>
+        <div class="infra-stat-value" x-text="$store.providersStore?.avgLatency || '-'"></div>
+        <div class="infra-stat-hint">
+          <span class="material-symbols-outlined">monitor_heart</span> Health checks
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tier-grouped provider cards -->
+  <template x-for="group in tierGrouped" :key="group.tier">
+    <div style="margin-bottom: 18px;">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+        <span class="infra-badge" x-text="group.label"></span>
+        <span style="font-size: 11px; color: var(--pt-text-muted, #94a3b8);" x-text="group.cards.length + ' provider' + (group.cards.length !== 1 ? 's' : '')"></span>
+      </div>
+      <div class="infra-card-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+        <template x-for="card in group.cards" :key="card.id">
+          <div class="infra-card" :style="!card.enabled ? 'opacity: 0.45;' : ''">
+            <!-- Card Header -->
+            <div class="infra-card-header">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <!-- Provider icon badge -->
+                <div class="infra-card-icon"
+                     :style="`background: ${card.grad}; color: ${card.fg}; font-weight: 700; font-size: ${card.icon ? '20px' : '11px'};`">
+                  <template x-if="card.icon">
+                    <span class="material-symbols-outlined" :style="`color: ${card.fg}; font-size: 20px;`" x-text="card.icon"></span>
+                  </template>
+                  <template x-if="!card.icon">
+                    <span x-text="card.abbr || card.id.slice(0,2).toUpperCase()"></span>
+                  </template>
+                </div>
+                <div>
+                  <div class="infra-card-title" x-text="card.label"></div>
+                  <span class="infra-badge"
+                        :class="card.online ? 'infra-badge-success' : card.hasKey === false ? 'infra-badge-warning' : 'infra-badge-default'"
+                        style="margin-top: 2px;"
+                        x-text="card.online ? 'Online' : card.hasKey === false ? 'No API Key' : 'Unknown'"></span>
+                </div>
+              </div>
+              <!-- Toggle -->
+              <button class="infra-toggle" :class="{ 'active': card.toggleActive }"
+                   @click.stop="$store.providersStore?.toggleProvider(card.id)"></button>
+            </div>
+
+            <!-- Card Body -->
+            <div class="infra-card-body">
+              <p style="color: var(--pt-text-secondary, #cbd5e1); font-size: 12px; margin: 0 0 10px 0; line-height: 1.5;" x-text="card.desc"></p>
+
+              <!-- Quick links -->
+              <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px;">
+                <a x-show="card.urls?.website" :href="card.urls?.website" target="_blank" rel="noopener"
+                  class="infra-btn infra-btn-ghost infra-btn-sm" style="text-decoration: none; padding: 2px 6px; font-size: 10px;">
+                  <span class="material-symbols-outlined" style="font-size: 13px;">language</span> Website
+                </a>
+                <a x-show="card.urls?.apiKey" :href="card.urls?.apiKey" target="_blank" rel="noopener"
+                  class="infra-btn infra-btn-ghost infra-btn-sm" style="text-decoration: none; padding: 2px 6px; font-size: 10px;"
+                  :style="card.hasKey === false ? 'border-color: var(--pt-warning); color: var(--pt-warning);' : ''">
+                  <span class="material-symbols-outlined" style="font-size: 13px;">vpn_key</span> Get API Key
+                </a>
+                <a x-show="card.urls?.models" :href="card.urls?.models" target="_blank" rel="noopener"
+                  class="infra-btn infra-btn-ghost infra-btn-sm" style="text-decoration: none; padding: 2px 6px; font-size: 10px;">
+                  <span class="material-symbols-outlined" style="font-size: 13px;">smart_toy</span> Models
+                </a>
+                <a x-show="card.urls?.docs" :href="card.urls?.docs" target="_blank" rel="noopener"
+                  class="infra-btn infra-btn-ghost infra-btn-sm" style="text-decoration: none; padding: 2px 6px; font-size: 10px;">
+                  <span class="material-symbols-outlined" style="font-size: 13px;">description</span> Docs
+                </a>
+                <a x-show="card.urls?.pricing" :href="card.urls?.pricing" target="_blank" rel="noopener"
+                  class="infra-btn infra-btn-ghost infra-btn-sm" style="text-decoration: none; padding: 2px 6px; font-size: 10px;">
+                  <span class="material-symbols-outlined" style="font-size: 13px;">payments</span> Pricing
+                </a>
+              </div>
+
+              <!-- Test result inline -->
+              <template x-if="card.testResult?.testing">
+                <span class="infra-badge infra-badge-info" style="animation: infra-spin 1s infinite;">Testing...</span>
+              </template>
+              <template x-if="card.testResult && !card.testResult.testing && card.testResult.status === 'ok'">
+                <span class="infra-badge infra-badge-success" x-text="'OK - ' + card.testResult.latency_ms + 'ms'"></span>
+              </template>
+              <template x-if="card.testResult && !card.testResult.testing && card.testResult.status === 'error'">
+                <span class="infra-badge infra-badge-danger" x-text="card.testResult.error || 'Error'" style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+              </template>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="infra-card-footer">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <span class="infra-badge infra-badge-info" x-show="card.modelCount" x-text="card.modelCount + ' models'"></span>
+                <span class="infra-badge infra-badge-default" x-show="card.latencyMs" x-text="card.latencyMs"></span>
+              </div>
+              <button class="infra-btn infra-btn-sm" title="Test connection"
+                @click.stop="$store.providersStore?.testProvider(card.id)">
+                <span class="material-symbols-outlined" style="font-size: 14px;">play_arrow</span> Test
+              </button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+
+  <!-- Empty state -->
+  <div x-show="filteredCards.length === 0" class="infra-empty">
+    <span class="material-symbols-outlined">search_off</span>
+    <div class="infra-empty-title">No providers found</div>
+    <div class="infra-empty-text" x-text="searchQuery ? 'No providers match \"' + searchQuery + '\"' : 'No providers configured'"></div>
+  </div>
+
+</div>
+
+<script>
+// Tier helpers (available in template scope via window)
+function _tierOf(id) {
+  const map = {
+    openai: 'major', anthropic: 'major', google: 'major', azure: 'major', bedrock: 'major', meta: 'major',
+    deepseek: 'challenger', mistral: 'challenger', xai: 'challenger', cohere: 'challenger', qwen: 'challenger',
+    cerebras: 'speed', groq: 'speed', sambanova: 'speed', nvidia: 'speed', together: 'speed', databricks: 'speed',
+    openrouter: 'aggregator', perplexity: 'aggregator', huggingface: 'aggregator', moonshot: 'aggregator', venice: 'aggregator',
+    tencent: 'regional', upstage: 'regional', yi: 'regional', microsoft: 'regional', kimi: 'regional',
+    ollama: 'local', lm_studio: 'local', voyage: 'local',
+  };
+  return map[id] || 'other';
+}
+function _tierLabel(tier) {
+  const labels = {
+    major: 'Major Cloud', challenger: 'Challenger', speed: 'Speed / Infra',
+    aggregator: 'Aggregator', regional: 'Regional', local: 'Local', other: 'Other',
+  };
+  return labels[tier] || tier;
+}
+window._tierOf = _tierOf;
+window._tierLabel = _tierLabel;
+</script>
+
+<style>
+  /* Compact overrides for settings modal context */
+  .infra-card-grid {
+    gap: 12px !important;
+  }
+  .infra-stat {
+    padding: 12px !important;
+  }
+  .infra-stat-value {
+    font-size: 18px !important;
+  }
+  .infra-search input {
+    width: 100% !important;
+  }
+</style>

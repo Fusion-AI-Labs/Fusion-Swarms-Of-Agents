@@ -348,7 +348,7 @@ class Agent:
 
         # non-config vars
         self.number = number
-        self.agent_name = f"Fusion Swarm {self.number}"
+        self.agent_name = "Fusion Swarms"
 
         self.history = history.History(self)  # type: ignore[abstract]
         self.last_user_message: history.Message | None = None

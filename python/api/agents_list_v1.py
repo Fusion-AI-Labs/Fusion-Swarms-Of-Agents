@@ -19,7 +19,9 @@ def register_agents_list_routes(app: Flask):
         agents = []
 
         for ctx in contexts:
-            root = ctx.root_agent
+            root = getattr(ctx, "root_agent", None)
+            if not root:
+                continue
             streaming = ctx.streaming_agent
             is_busy = ctx.task and ctx.task.is_alive() if ctx.task else False
 
@@ -96,7 +98,9 @@ def register_agents_list_routes(app: Flask):
             return jsonify({"error": "Agent not found"}), 404
 
         output = ctx.output()
-        root = ctx.root_agent
+        root = getattr(ctx, "root_agent", None)
+        if not root:
+            return jsonify({"error": "Agent not initialized"}), 503
 
         # Add extra fields
         output["agent_name"] = root.agent_name

@@ -9,6 +9,8 @@
 pub mod websocket;
 pub mod file_ops;
 pub mod process;
+pub mod memory;
+pub mod genui;
 
 // Domain modules
 pub mod creative;

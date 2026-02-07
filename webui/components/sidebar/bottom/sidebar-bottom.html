@@ -8,9 +8,6 @@
   <div x-data>
     <template x-if="$store.sidebarBottom">
       <div class="sidebar-bottom-wrapper">
-        <!-- Preferences Panel -->
-        <x-component path="sidebar/bottom/preferences/preferences-panel.html"></x-component>
-        
         <!-- Version Info -->
         <div class="version-info">
           <span id="a0version" x-text="$store.sidebarBottom.versionLabel"></span>

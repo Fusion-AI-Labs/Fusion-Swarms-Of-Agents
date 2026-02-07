@@ -4,6 +4,8 @@
 
 // cache object to store loaded components
 const componentCache = {};
+// Session-stable token for cache-busting network requests (fresh per page reload, stable within session)
+const _sessionToken = Date.now();
 
 // Lock map to prevent multiple simultaneous imports of the same component
 const importLocks = new Map();
@@ -33,13 +35,12 @@ export async function importComponent(path, targetElement) {
     const trimmedPath = path.replace(/^\/+/, "");
     const componentUrl = trimmedPath.startsWith("components/") ? trimmedPath : "components/" + trimmedPath;
 
-    // get html from cache or fetch it
+    // get html from cache or fetch it (cache keyed by path, not timestamp)
     let html;
-    // Force fresh load by adding cache-busting parameter
-    const cacheBustedUrl = componentUrl + (componentUrl.includes('?') ? '&' : '?') + '_cb=' + Date.now();
-    if (componentCache[cacheBustedUrl]) {
-      html = componentCache[cacheBustedUrl];
+    if (componentCache[componentUrl]) {
+      html = componentCache[componentUrl];
     } else {
+      const cacheBustedUrl = componentUrl + (componentUrl.includes('?') ? '&' : '?') + '_cb=' + _sessionToken;
       const response = await fetch(cacheBustedUrl);
       if (!response.ok) {
         throw new Error(
@@ -47,8 +48,8 @@ export async function importComponent(path, targetElement) {
         );
       }
       html = await response.text();
-      // store in cache
-      componentCache[cacheBustedUrl] = html;
+      // store in cache keyed by clean path for fast re-navigation
+      componentCache[componentUrl] = html;
     }
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");

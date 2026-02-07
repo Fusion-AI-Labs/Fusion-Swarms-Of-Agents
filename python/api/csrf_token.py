@@ -63,12 +63,53 @@ class GetCsrfToken(ApiHandler):
         # list of allowed origins
         allowed_origins = await self.get_allowed_origins()
 
-        # check if the origin is allowed
-        match = any(
-            fnmatch.fnmatch(origin, allowed_origin)
-            for allowed_origin in allowed_origins
-        )
+        # check if the origin is allowed using secure URL comparison
+        # (fnmatch is insecure: "localhost-evil.com" matches "*://localhost*")
+        match = self._secure_origin_match(origin, allowed_origins)
         return {"ok": match, "origin": origin, "allowed_origins": allowed_origins}
+
+    def _secure_origin_match(self, origin: str, allowed_origins: list[str]) -> bool:
+        """Securely match origin against allowed patterns using URL parsing."""
+        parsed = urlparse(origin)
+        origin_host = parsed.hostname or ""
+        origin_scheme = parsed.scheme or ""
+        try:
+            origin_port = str(parsed.port) if parsed.port else ""
+        except ValueError:
+            origin_port = ""
+
+        for pattern in allowed_origins:
+            # Exact match first
+            if origin == pattern:
+                return True
+
+            # Parse the pattern — replace wildcard scheme so urlparse works
+            pat_parsed = urlparse(pattern.replace("*://", "http://"))
+            pat_host = pat_parsed.hostname or ""
+            pat_scheme = pattern.split("://")[0] if "://" in pattern else ""
+
+            # Extract port safely — patterns like *://localhost:* have non-integer ports
+            try:
+                pat_port = str(pat_parsed.port) if pat_parsed.port else ""
+            except ValueError:
+                # Port is a wildcard like "*" — treat as match-any
+                pat_port = "*"
+
+            # Scheme check: "*" matches any scheme
+            if pat_scheme != "*" and pat_scheme and pat_scheme != origin_scheme:
+                continue
+
+            # Host check: must be exact match (no wildcard in hostname)
+            if pat_host != origin_host:
+                continue
+
+            # Port check: "*" matches any port, empty matches any
+            if pat_port == "*" or pat_port == "" or pat_port == "0":
+                return True
+            if pat_port == origin_port:
+                return True
+
+        return False
 
 
     def get_origin_from_request(self, request: Request):

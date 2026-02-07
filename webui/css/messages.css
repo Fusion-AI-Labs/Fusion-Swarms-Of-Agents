@@ -95,6 +95,23 @@
   font-size: var(--font-size-smaller);
 }
 
+.message-user .msg-heading {
+  float: right;
+  padding: 0 var(--spacing-sm);
+  margin: 0;
+}
+.message-user .creator-heading {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #00c340;
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-family-code, monospace);
+  text-shadow: 0 0 6px rgba(0,195,64,0.5);
+}
+
 .message-user .message-text {
   text-align: start;
   font-family: var(--font-family-main);
@@ -357,6 +374,8 @@
   margin-right: 4em;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: #0099cc;
+  filter: drop-shadow(0 0 2px rgba(0,153,204,0.35));
 }
 
 /* Message Actions */
@@ -407,6 +426,36 @@
 .kvps-val {
   /* margin: 0.65rem 0 0.65rem 0.4rem; */
   white-space: pre-wrap;
+}
+
+/* Formatted KVP values (markdown + syntax highlighted) */
+.kvp-formatted {
+  white-space: normal;
+  font-family: var(--font-family-code);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.kvp-formatted p {
+  margin: 0.25rem 0;
+}
+
+.kvp-formatted pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  margin: 0.35rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.kvp-formatted pre code {
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-family-code);
 }
 
 .kvps-img {

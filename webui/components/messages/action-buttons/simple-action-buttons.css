@@ -22,11 +22,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   cursor: pointer;
   background-color: var(--color-chat-background);
-  border: 1px solid var(--color-border);
+  border: none;
   /* transition: background-color var(--transition-speed) ease-in-out; */
   color: var(--color-text);
   padding: 0;
@@ -55,9 +55,9 @@
 
 /* Material icons - same as original */
 .action-buttons .action-button .material-symbols-outlined {
-  font-size: 16px;
+  font-size: 22px;
   line-height: 1;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24;
 }
 
 /* Success state - same as original */
@@ -82,6 +82,46 @@
   font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
 }
 
+/* Copy icon — blue (same as Start Time) */
+.action-buttons .copy-action {
+  color: #00bfff;
+}
+.action-buttons .copy-action .material-symbols-outlined {
+  color: #00bfff;
+  filter: drop-shadow(0 0 3px rgba(0,191,255,0.5));
+}
+
+/* Speaker icon — green (same as Duration) */
+.action-buttons .speak-action {
+  color: #00e060;
+}
+.action-buttons .speak-action .material-symbols-outlined {
+  color: #00e060;
+  filter: drop-shadow(0 0 3px rgba(0,224,96,0.5));
+}
+
+/* Refresh icon — neon orange (agent messages only) */
+.action-buttons .refresh-action {
+  color: #ffb020;
+}
+.action-buttons .refresh-action .material-symbols-outlined {
+  color: #ffb020;
+  filter: drop-shadow(0 0 3px rgba(255,176,32,0.5));
+}
+
+/* Refreshing state — spinning */
+.action-buttons .action-button.refreshing {
+  animation: spin 1s linear infinite;
+}
+.action-buttons .action-button.refreshing .material-symbols-outlined {
+  color: #ffb020;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Speaking state - same as original */
 .action-buttons .action-button.speaking {
   background: var(--color-primary);
@@ -96,19 +136,21 @@
   100% { opacity: 1; }
 }
 
+/* User message action buttons — bottom row */
+.message-user .action-buttons {
+  position: static;
+  height: auto;
+  width: auto;
+  justify-content: flex-end;
+  margin: 6px 0 0 0;
+  gap: 6px;
+}
+
 /* Always show action buttons on response messages */
 .msg-content .action-buttons,
 .message-text .action-buttons,
 .kvps-val .action-buttons,
 .message-body > .action-buttons {
   display: flex;
-  opacity: 0.5;
-}
-
-/* Full opacity on hover */
-.msg-content:hover .action-buttons,
-.message-text:hover .action-buttons,
-.kvps-val:hover .action-buttons,
-.message-body:hover > .action-buttons {
   opacity: 1;
 }

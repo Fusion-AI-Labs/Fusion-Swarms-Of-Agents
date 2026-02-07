@@ -1,0 +1,26 @@
+<!-- GenUI Inline — compact dashboard renderer for embedding in chat messages -->
+<div x-data x-init="import('/components/genui/genui-store.js')" class="genui-inline">
+  <template x-if="$store.genUiStore && $store.genUiStore.hasDashboard">
+    <div class="genui-inline-wrap">
+      <div class="genui-inline-header">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <span x-text="$store.genUiStore.activeDashboard?.title || 'Dashboard'"></span>
+        <span class="genui-inline-count" x-text="$store.genUiStore.surfaceCount + ' components'"></span>
+        <button class="genui-inline-expand" @click="
+          if($store.dashboardNav) {
+            $store.dashboardNav.navigate('genui');
+          }
+        " title="Open full dashboard">
+          <span class="material-symbols-outlined">open_in_full</span>
+        </button>
+      </div>
+      <div class="genui-inline-preview">
+        <template x-for="surface in ($store.genUiStore.surfaces || []).slice(0, 4)" :key="surface.id">
+          <div class="genui-inline-surface" x-html="$store.genUiStore.renderComponent(surface)"></div>
+        </template>
+        <div class="genui-inline-more" x-show="$store.genUiStore.surfaceCount > 4"
+             x-text="'+' + ($store.genUiStore.surfaceCount - 4) + ' more'"></div>
+      </div>
+    </div>
+  </template>
+</div>

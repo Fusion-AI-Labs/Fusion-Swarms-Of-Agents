@@ -378,6 +378,46 @@ class LiteLLMChatWrapper(SimpleChatModel):
             result.append(message_dict)
         return result
 
+    def _check_monitor_state(self, call_kwargs: dict) -> dict:
+        """Apply runtime overrides from the API monitor agent before LLM calls.
+
+        Checks circuit breaker (raises if open), applies timeout/token overrides.
+        """
+        try:
+            from python.cli_monitor.api_monitor_agent import get_api_monitor_agent
+            monitor = get_api_monitor_agent()
+            provider = self.provider.lower()
+
+            # Circuit breaker — if open, fail fast so caller can use fallback
+            if monitor.is_circuit_open(provider):
+                fallback = monitor.get_fallback_for(provider)
+                fb_info = ""
+                if fallback:
+                    fb_info = f" Fallback: {fallback.get('provider')}/{fallback.get('model')}"
+                raise RuntimeError(
+                    f"Circuit breaker OPEN for provider '{provider}'.{fb_info} "
+                    f"Retry after cooldown expires."
+                )
+
+            # Timeout override — monitor may have bumped timeout for slow providers
+            timeout_ms = monitor.get_timeout_override(provider)
+            if timeout_ms:
+                call_kwargs["timeout"] = max(timeout_ms / 1000, call_kwargs.get("timeout", 0))
+
+            # Token override — monitor may cap tokens for overloaded providers
+            max_tokens = monitor.get_token_override(provider)
+            if max_tokens:
+                existing = call_kwargs.get("max_tokens")
+                if existing:
+                    call_kwargs["max_tokens"] = min(existing, max_tokens)
+                else:
+                    call_kwargs["max_tokens"] = max_tokens
+        except RuntimeError:
+            raise  # Re-raise circuit breaker errors
+        except Exception:
+            pass  # Don't break calls if monitor is unavailable
+        return call_kwargs
+
     def _call(
         self,
         messages: List[BaseMessage],
@@ -392,9 +432,12 @@ class LiteLLMChatWrapper(SimpleChatModel):
         # Apply rate limiting if configured
         apply_rate_limiter_sync(self.a0_model_conf, str(msgs))
 
+        # Apply monitor overrides (circuit breaker, timeout, token limits)
+        merged = self._check_monitor_state({**self.kwargs, **kwargs})
+
         # Call the model
         resp = completion(
-            model=self.model_name, messages=msgs, stop=stop, **{**self.kwargs, **kwargs}
+            model=self.model_name, messages=msgs, stop=stop, **merged
         )
 
         # Parse output
@@ -416,6 +459,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
         # Apply rate limiting if configured
         apply_rate_limiter_sync(self.a0_model_conf, str(msgs))
 
+        # Apply monitor overrides (circuit breaker, timeout, token limits)
+        merged = self._check_monitor_state({**self.kwargs, **kwargs})
+
         result = ChatGenerationResult()
 
         for chunk in completion(
@@ -423,7 +469,7 @@ class LiteLLMChatWrapper(SimpleChatModel):
             messages=msgs,
             stream=True,
             stop=stop,
-            **{**self.kwargs, **kwargs},
+            **merged,
         ):
             # parse chunk
             parsed = _parse_chunk(chunk) # chunk parsing
@@ -447,6 +493,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
         # Apply rate limiting if configured
         await apply_rate_limiter(self.a0_model_conf, str(msgs))
 
+        # Apply monitor overrides (circuit breaker, timeout, token limits)
+        merged = self._check_monitor_state({**self.kwargs, **kwargs})
+
         result = ChatGenerationResult()
 
         response = await acompletion(
@@ -454,7 +503,7 @@ class LiteLLMChatWrapper(SimpleChatModel):
             messages=msgs,
             stream=True,
             stop=stop,
-            **{**self.kwargs, **kwargs},
+            **merged,
         )
         async for chunk in response:  # type: ignore
             # parse chunk
@@ -504,6 +553,9 @@ class LiteLLMChatWrapper(SimpleChatModel):
         max_retries: int = int(call_kwargs.pop("a0_retry_attempts", 2))
         retry_delay_s: float = float(call_kwargs.pop("a0_retry_delay_seconds", 0.5))
         stream = reasoning_callback is not None or response_callback is not None or tokens_callback is not None
+
+        # Apply monitor overrides (circuit breaker, timeout, token limits)
+        call_kwargs = self._check_monitor_state(call_kwargs)
 
         # results
         result = ChatGenerationResult()

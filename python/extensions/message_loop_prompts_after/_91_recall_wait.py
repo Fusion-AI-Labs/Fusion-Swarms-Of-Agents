@@ -1,8 +1,11 @@
 import asyncio
 from python.helpers.extension import Extension
 from agent import LoopData
-from python.extensions.message_loop_prompts_after._50_recall_memories import DATA_NAME_TASK as DATA_NAME_TASK_MEMORIES, DATA_NAME_ITER as DATA_NAME_ITER_MEMORIES
-# from python.extensions.message_loop_prompts_after._51_recall_solutions import DATA_NAME_TASK as DATA_NAME_TASK_SOLUTIONS
+from python.extensions.message_loop_prompts_after._50_recall_memories import (
+    DATA_NAME_TASK as DATA_NAME_TASK_MEMORIES,
+    DATA_NAME_ITER as DATA_NAME_ITER_MEMORIES,
+    _RUST_AVAILABLE,
+)
 from python.helpers import settings
 
 class RecallWait(Extension):
@@ -14,10 +17,14 @@ class RecallWait(Extension):
         iter = self.agent.get_data(DATA_NAME_ITER_MEMORIES) or 0
 
         if task and not task.done():
-            # On iteration 0, wait up to 5s so the first response has knowledge
+            # When Rust memory is available, search is instant (<100ms)
+            # so we can wait a shorter time. FAISS fallback needs more.
+            wait_timeout = 0.5 if _RUST_AVAILABLE else 2.0
+
+            # On iteration 0, wait so the first response has knowledge
             if loop_data.iteration == 0:
                 try:
-                    await asyncio.wait_for(asyncio.shield(task), timeout=2.0)
+                    await asyncio.wait_for(asyncio.shield(task), timeout=wait_timeout)
                 except asyncio.TimeoutError:
                     pass  # Still not ready — fall through to delay message
 
@@ -28,10 +35,7 @@ class RecallWait(Extension):
 
         if task and task.done():
             # Propagate any exception from the completed task
-            await task
-
-        # task = self.agent.get_data(DATA_NAME_TASK_SOLUTIONS)
-        # if task and not task.done():
-        #     # self.agent.context.log.set_progress("Recalling solutions...")
-        #     await task
-
+            try:
+                await task
+            except Exception:
+                pass  # Don't let recall errors block the response

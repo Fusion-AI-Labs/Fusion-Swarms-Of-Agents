@@ -171,7 +171,137 @@ def register_security_routes(app):
         _append_audit("moderation_updated", {"changes": list(data.keys())})
         return {"status": "updated", "moderation": _moderation}
 
-    logger.info("Security management API routes registered")
+    # ------------------------------------------------------------------
+    # Server Guard — Shutdown/restart permission tokens
+    # ------------------------------------------------------------------
+
+    @app.route("/api/security/server-guard/status", methods=["GET"])
+    def server_guard_status():
+        """Get server guard status — token info, uses remaining, denied log."""
+        from python.cli_monitor.server_guard import ServerGuard
+        guard = ServerGuard.get()
+        return guard.get_status()
+
+    @app.route("/api/security/server-guard/grant", methods=["POST"])
+    def server_guard_grant():
+        """Grant a new 3-use shutdown permission token to Agent 0."""
+        from flask import request as req
+        from python.cli_monitor.server_guard import ServerGuard
+        data = req.get_json(silent=True) or {}
+        max_uses = min(int(data.get("max_uses", 3)), 10)  # cap at 10
+        guard = ServerGuard.get()
+        token = guard.grant_token(max_uses=max_uses)
+        _append_audit("server_guard_token_granted", {
+            "token_id": token.token_id,
+            "max_uses": token.max_uses,
+        })
+        return {
+            "status": "granted",
+            "token_id": token.token_id,
+            "max_uses": token.max_uses,
+            "uses_remaining": token.uses_remaining,
+        }
+
+    @app.route("/api/security/server-guard/revoke", methods=["POST"])
+    def server_guard_revoke():
+        """Revoke the current shutdown permission token immediately."""
+        from flask import request as req
+        from python.cli_monitor.server_guard import ServerGuard
+        data = req.get_json(silent=True) or {}
+        reason = data.get("reason", "revoked by user via API")
+        guard = ServerGuard.get()
+        revoked = guard.revoke_token(reason=reason)
+        if revoked:
+            _append_audit("server_guard_token_revoked", {"reason": reason})
+        return {
+            "status": "revoked" if revoked else "no_active_token",
+            "revoked": revoked,
+        }
+
+    # ------------------------------------------------------------------
+    # Server Guard — Permission request workflow
+    # ------------------------------------------------------------------
+
+    @app.route("/api/security/server-guard/request-permission", methods=["POST"])
+    def server_guard_request_permission():
+        """Agent requests restart permission from the user (sends notification)."""
+        from flask import request as req
+        from python.cli_monitor.server_guard import ServerGuard
+        data = req.get_json(silent=True) or {}
+        agent_type = data.get("agent_type", "o_agent")
+        reason = data.get("reason", "Server restart needed")
+        max_uses = min(int(data.get("max_uses", 3)), 10)
+        guard = ServerGuard.get()
+        result = guard.request_permission(agent_type, reason, max_uses)
+        _append_audit("server_guard_permission_requested", {
+            "agent_type": agent_type,
+            "reason": reason[:200],
+            "result": result.get("status"),
+        })
+        return result
+
+    @app.route("/api/security/server-guard/pending-requests", methods=["GET"])
+    def server_guard_pending_requests():
+        """List all pending permission requests from agents."""
+        from python.cli_monitor.server_guard import ServerGuard
+        guard = ServerGuard.get()
+        return {"requests": guard.get_pending_requests()}
+
+    @app.route("/api/security/server-guard/approve/<request_id>", methods=["POST"])
+    def server_guard_approve(request_id):
+        """User approves an agent's permission request — grants a new token."""
+        from flask import request as req
+        from python.cli_monitor.server_guard import ServerGuard
+        data = req.get_json(silent=True) or {}
+        max_uses = data.get("max_uses")  # None = use requested amount
+        if max_uses is not None:
+            max_uses = min(int(max_uses), 10)
+        guard = ServerGuard.get()
+        result = guard.approve_request(request_id, max_uses=max_uses)
+        if result.get("status") == "approved":
+            _append_audit("server_guard_request_approved", {
+                "request_id": request_id,
+                "token_id": result.get("token_id"),
+                "agent_type": result.get("agent_type"),
+                "max_uses": result.get("max_uses"),
+            })
+        return result
+
+    @app.route("/api/security/server-guard/deny/<request_id>", methods=["POST"])
+    def server_guard_deny(request_id):
+        """User denies an agent's permission request."""
+        from flask import request as req
+        from python.cli_monitor.server_guard import ServerGuard
+        data = req.get_json(silent=True) or {}
+        reason = data.get("reason", "denied by user")
+        guard = ServerGuard.get()
+        result = guard.deny_request(request_id, reason=reason)
+        if result.get("status") == "denied":
+            _append_audit("server_guard_request_denied", {
+                "request_id": request_id,
+                "agent_type": result.get("agent_type"),
+                "reason": reason,
+            })
+        return result
+
+    @app.route("/api/security/server-guard/restart", methods=["POST"])
+    def server_guard_restart():
+        """Trigger a guarded server restart (consumes a token use)."""
+        from flask import request as req
+        from python.cli_monitor.server_guard import ServerGuard
+        data = req.get_json(silent=True) or {}
+        agent_type = data.get("agent_type", "o_agent")
+        reason = data.get("reason", "restart requested via API")
+        guard = ServerGuard.get()
+        result = guard.restart_server(agent_type=agent_type, reason=reason)
+        _append_audit("server_guard_restart_attempted", {
+            "agent_type": agent_type,
+            "reason": reason[:200],
+            "result": result.get("status"),
+        })
+        return result
+
+    logger.info("Security management API routes registered (with Server Guard)")
 
 
 def _append_audit(action: str, details: Dict[str, Any] = None):

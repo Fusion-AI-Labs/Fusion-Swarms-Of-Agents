@@ -24,15 +24,22 @@ def register_tier_routes(app):
 
     @app.route("/api/tiers/budget", methods=["GET"])
     async def tiers_budget():
-        """Get budget tracking data."""
-        return {
-            "daily_limit": 50.0,
-            "monthly_limit": 500.0,
-            "daily_spent": 0.0,
-            "monthly_spent": 0.0,
-            "by_provider": {},
-            "by_tier": {},
-        }
+        """Get budget tracking data (real data from meter aggregator)."""
+        try:
+            from python.helpers.meter_aggregator import get_meter_aggregator
+            aggregator = get_meter_aggregator()
+            budget = aggregator.get_budget_status()
+            return budget
+        except Exception as e:
+            logger.warning(f"Meter aggregator unavailable, returning defaults: {e}")
+            return {
+                "daily_limit": 50.0,
+                "monthly_limit": 500.0,
+                "daily_spent": 0.0,
+                "monthly_spent": 0.0,
+                "by_provider": {},
+                "by_tier": {},
+            }
 
     @app.route("/api/tiers/budget", methods=["POST"])
     async def tiers_budget_update():

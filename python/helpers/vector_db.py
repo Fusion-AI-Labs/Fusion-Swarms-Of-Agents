@@ -1,67 +1,80 @@
 from typing import Any, List, Sequence
-from langchain_community.vectorstores import FAISS
-
-# faiss needs to be patched for python 3.12 on arm #TODO remove once not needed
-from python.helpers import faiss_monkey_patch
-import faiss
-
+import os
 
 from langchain_core.documents import Document
-from langchain.storage import InMemoryByteStore
-from langchain_community.docstore.in_memory import InMemoryDocstore
-from langchain_community.vectorstores.utils import (
-    DistanceStrategy,
-)
-from langchain.embeddings import CacheBackedEmbeddings
 from simpleeval import simple_eval
 
 from agent import Agent
 from python.helpers import guids
 
+# ── FAISS kill switch — matches memory.py ──────────────────────────
+_FAISS_DISABLED = os.environ.get("FAISS_DISABLED", "0") == "1"
 
-class MyFaiss(FAISS):
-    # override aget_by_ids
-    def get_by_ids(self, ids: Sequence[str], /) -> List[Document]:
-        # return all self.docstore._dict[id] in ids
-        return [self.docstore._dict[id] for id in (ids if isinstance(ids, list) else [ids]) if id in self.docstore._dict]  # type: ignore
+def _lazy_faiss_imports():
+    """Import FAISS libs only when actually needed and not disabled."""
+    if _FAISS_DISABLED:
+        raise RuntimeError("FAISS is disabled (FAISS_DISABLED=1)")
+    from python.helpers import faiss_monkey_patch  # noqa: F401
+    import faiss
+    from langchain_community.vectorstores import FAISS as _FAISS
+    from langchain.storage import InMemoryByteStore
+    from langchain_community.docstore.in_memory import InMemoryDocstore
+    from langchain_community.vectorstores.utils import DistanceStrategy
+    from langchain.embeddings import CacheBackedEmbeddings
+    return faiss, _FAISS, InMemoryByteStore, InMemoryDocstore, DistanceStrategy, CacheBackedEmbeddings
 
-    async def aget_by_ids(self, ids: Sequence[str], /) -> List[Document]:
-        return self.get_by_ids(ids)
 
-    def get_all_docs(self) -> dict[str, Document]:
-        return self.docstore._dict  # type: ignore
+# MyFaiss is created dynamically to avoid importing FAISS at module level
+_MyFaiss = None
+
+def _get_my_faiss_class():
+    global _MyFaiss
+    if _MyFaiss is not None:
+        return _MyFaiss
+    faiss_mod, _FAISS, *_ = _lazy_faiss_imports()
+
+    class _MyFaissImpl(_FAISS):
+        def get_by_ids(self, ids: Sequence[str], /) -> List[Document]:
+            return [self.docstore._dict[id] for id in (ids if isinstance(ids, list) else [ids]) if id in self.docstore._dict]  # type: ignore
+
+        async def aget_by_ids(self, ids: Sequence[str], /) -> List[Document]:
+            return self.get_by_ids(ids)
+
+        def get_all_docs(self) -> dict[str, Document]:
+            return self.docstore._dict  # type: ignore
+
+    _MyFaiss = _MyFaissImpl
+    return _MyFaiss
 
 
 class VectorDB:
 
-    _cached_embeddings: dict[str, CacheBackedEmbeddings] = {}
+    _cached_embeddings: dict = {}
 
     @staticmethod
     def _get_embeddings(agent: Agent, cache: bool = True):
         model = agent.get_embedding_model()
         if not cache:
-            return model  # return raw embeddings if cache is False
-        namespace = getattr(
-            model,
-            "model_name",
-            "default",
-        )
+            return model
+        _, _, InMemoryByteStore, _, _, CacheBackedEmbeddings = _lazy_faiss_imports()
+        namespace = getattr(model, "model_name", "default")
         if namespace not in VectorDB._cached_embeddings:
             store = InMemoryByteStore()
             VectorDB._cached_embeddings[namespace] = (
-                CacheBackedEmbeddings.from_bytes_store(
-                    model,
-                    store,
-                    namespace=namespace,
-                )
+                CacheBackedEmbeddings.from_bytes_store(model, store, namespace=namespace)
             )
         return VectorDB._cached_embeddings[namespace]
 
     def __init__(self, agent: Agent, cache: bool = True):
+        if _FAISS_DISABLED:
+            raise RuntimeError("VectorDB unavailable — FAISS is disabled (FAISS_DISABLED=1)")
+        faiss_mod, _, _, InMemoryDocstore, DistanceStrategy, _ = _lazy_faiss_imports()
+        MyFaiss = _get_my_faiss_class()
+
         self.agent = agent
-        self.cache = cache  # store cache preference
+        self.cache = cache
         self.embeddings = self._get_embeddings(agent, cache=cache)
-        self.index = faiss.IndexFlatIP(len(self.embeddings.embed_query("example")))
+        self.index = faiss_mod.IndexFlatIP(len(self.embeddings.embed_query("example")))
 
         self.db = MyFaiss(
             embedding_function=self.embeddings,
@@ -69,7 +82,6 @@ class VectorDB:
             docstore=InMemoryDocstore(),
             index_to_docstore_id={},
             distance_strategy=DistanceStrategy.COSINE,
-            # normalize_L2=True,
             relevance_score_fn=cosine_normalizer,
         )
 

@@ -34,13 +34,17 @@
                  :class="{'active': $store.settingsStore.activeTab === 'agent'}"
                  @click="$store.settingsStore.switchTab('agent')" 
                  title="Agent Settings">Agent Settings</div>
-            <div class="settings-tab" 
+            <div class="settings-tab"
                  :class="{'active': $store.settingsStore.activeTab === 'external'}"
-                 @click="$store.settingsStore.switchTab('external')" 
+                 @click="$store.settingsStore.switchTab('external')"
                  title="External Services">External Services</div>
-            <div class="settings-tab" 
+            <div class="settings-tab"
+                 :class="{'active': $store.settingsStore.activeTab === 'providers'}"
+                 @click="$store.settingsStore.switchTab('providers')"
+                 title="AI Providers">Providers</div>
+            <div class="settings-tab"
                  :class="{'active': $store.settingsStore.activeTab === 'mcp'}"
-                 @click="$store.settingsStore.switchTab('mcp')" 
+                 @click="$store.settingsStore.switchTab('mcp')"
                  title="MCP">MCP/A2A</div>
             <div class="settings-tab" 
                  :class="{'active': $store.settingsStore.activeTab === 'developer'}"
@@ -68,6 +72,9 @@
           </div>
           <div x-show="$store.settingsStore.activeTab === 'external'">
             <x-component path="settings/external/external-settings.html"></x-component>
+          </div>
+          <div x-show="$store.settingsStore.activeTab === 'providers'">
+            <x-component path="settings/providers/provider-settings.html"></x-component>
           </div>
           <div x-show="$store.settingsStore.activeTab === 'mcp'">
             <x-component path="settings/mcp/mcp-settings.html"></x-component>

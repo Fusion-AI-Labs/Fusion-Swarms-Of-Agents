@@ -14,6 +14,8 @@ export const store = Alpine.store("cliStore", {
   antiGamingViolations: [],
   antiGamingRiskScores: [],
   antiGamingRules: [],
+  dispatchStatus: { active_dispatches: 0, budget_ok: true, hourly_cost: 0, hourly_cost_limit: 1, total_dispatches: 0 },
+  dispatchHistory: [],
   activeSection: "providers",
   isLoading: false,
   error: null,
@@ -39,6 +41,8 @@ export const store = Alpine.store("cliStore", {
         this.fetchTraffic(),
         this.fetchConfig(),
         this.fetchAgents(),
+        this.fetchDispatchStatus(),
+        this.fetchDispatchHistory(),
         this.fetchAntiGaming(),
       ]);
     } catch (e) {
@@ -253,10 +257,45 @@ export const store = Alpine.store("cliStore", {
         body: JSON.stringify({ provider, task }),
       });
       const result = await resp.json();
-      await this.fetchAgents();
+      await Promise.all([this.fetchAgents(), this.fetchDispatchStatus()]);
       return result;
     } catch (e) {
       return { success: false, error: e.message };
+    }
+  },
+
+  async injectTestProblem(problem) {
+    try {
+      const resp = await api.fetchApi("/api/cli/dispatch/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ problem: problem || "Test: Agent response latency exceeds 30s — possible LiteLLM timeout", severity: "high" }),
+      });
+      const result = await resp.json();
+      await this.fetchDispatchStatus();
+      return result;
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  },
+
+  // Dispatch Status & History
+  async fetchDispatchStatus() {
+    try {
+      const resp = await api.fetchApi("/api/cli/dispatch/status");
+      this.dispatchStatus = await resp.json();
+    } catch (e) {
+      this.dispatchStatus = { active_dispatches: 0, budget_ok: true, hourly_cost: 0, hourly_cost_limit: 1, total_dispatches: 0 };
+    }
+  },
+
+  async fetchDispatchHistory() {
+    try {
+      const resp = await api.fetchApi("/api/cli/dispatch/history?limit=50");
+      const data = await resp.json();
+      this.dispatchHistory = data.history || [];
+    } catch (e) {
+      this.dispatchHistory = [];
     }
   },
 

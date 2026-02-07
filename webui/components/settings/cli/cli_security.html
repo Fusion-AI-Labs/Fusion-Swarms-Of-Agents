@@ -1,4 +1,114 @@
-<div x-data="{ activeTab: 'overview', scanResult: null }" class="cli-security-section">
+<div x-data="{ activeTab: 'overview', scanResult: null, guardStatus: null, guardLoading: false }"
+     x-init="guardLoading = true; fetch('/api/security/server-guard/status').then(r=>r.json()).then(d=>{guardStatus=d;guardLoading=false}).catch(()=>guardLoading=false)"
+     class="cli-security-section">
+
+  <!-- ========== SERVER GUARD ========== -->
+  <h3 class="cli-section-title">Server Guard — Shutdown Permission Control</h3>
+  <p class="cli-section-desc">
+    Agent 0 can shutdown/restart the server only with your permission. Each token grants limited uses.
+    You can revoke at any time.
+  </p>
+
+  <div class="guard-panel">
+    <!-- Guard Status -->
+    <div class="guard-status-row">
+      <div class="guard-indicator" :class="guardStatus?.has_token ? 'guard-active' : 'guard-locked'">
+        <span class="material-symbols-outlined" x-text="guardStatus?.has_token ? 'lock_open' : 'lock'"></span>
+        <span x-text="guardStatus?.has_token
+          ? `Token Active — ${guardStatus?.uses_remaining} of ${guardStatus?.token?.max_uses || 3} uses remaining`
+          : 'No Active Token — Agent 0 cannot shutdown the server'">
+        </span>
+      </div>
+      <span class="guard-pid" x-show="guardStatus?.server_pid">
+        PID: <code x-text="guardStatus?.server_pid"></code>
+      </span>
+    </div>
+
+    <!-- Token Details (when active) -->
+    <div x-show="guardStatus?.token && !guardStatus?.token?.revoked" class="guard-token-info">
+      <div class="guard-token-detail">
+        <span class="guard-label">Token ID:</span>
+        <code x-text="guardStatus?.token?.token_id"></code>
+      </div>
+      <div class="guard-token-detail">
+        <span class="guard-label">Uses:</span>
+        <span class="guard-uses-bar">
+          <template x-for="i in (guardStatus?.token?.max_uses || 3)" :key="i">
+            <span class="guard-use-dot"
+                  :class="i <= (guardStatus?.token?.max_uses - guardStatus?.uses_remaining) ? 'used' : 'available'">
+            </span>
+          </template>
+        </span>
+        <span x-text="`${guardStatus?.uses_remaining} remaining`" style="font-size:0.8rem; color:#999"></span>
+      </div>
+      <div class="guard-token-detail" x-show="guardStatus?.token?.audit?.length">
+        <span class="guard-label">Recent actions:</span>
+        <span x-text="guardStatus?.token?.audit?.slice(-3).map(a => `${a.action} (${new Date(a.at*1000).toLocaleTimeString()})`).join(', ')"
+              style="font-size:0.78rem; color:#999"></span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="guard-actions">
+      <button class="btn guard-btn guard-grant-btn"
+              @click="
+                guardLoading = true;
+                fetch('/api/security/server-guard/grant', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({max_uses: 3})})
+                  .then(r=>r.json())
+                  .then(d => {
+                    fetch('/api/security/server-guard/status').then(r=>r.json()).then(s=>{guardStatus=s;guardLoading=false})
+                  })
+                  .catch(()=>guardLoading=false)
+              "
+              :disabled="guardLoading">
+        <span class="material-symbols-outlined" style="font-size:16px">key</span>
+        Grant 3-Use Token
+      </button>
+
+      <button class="btn guard-btn guard-revoke-btn"
+              x-show="guardStatus?.has_token"
+              @click="
+                if(!confirm('Revoke shutdown permission? Agent 0 will be blocked immediately.')) return;
+                guardLoading = true;
+                fetch('/api/security/server-guard/revoke', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reason:'manual revoke from UI'})})
+                  .then(r=>r.json())
+                  .then(d => {
+                    fetch('/api/security/server-guard/status').then(r=>r.json()).then(s=>{guardStatus=s;guardLoading=false})
+                  })
+                  .catch(()=>guardLoading=false)
+              "
+              :disabled="guardLoading">
+        <span class="material-symbols-outlined" style="font-size:16px">block</span>
+        Revoke Token
+      </button>
+
+      <button class="btn guard-btn"
+              @click="guardLoading=true; fetch('/api/security/server-guard/status').then(r=>r.json()).then(d=>{guardStatus=d;guardLoading=false}).catch(()=>guardLoading=false)"
+              :disabled="guardLoading">
+        <span class="material-symbols-outlined" :class="guardLoading ? 'spinning' : ''" style="font-size:16px">refresh</span>
+        Refresh
+      </button>
+    </div>
+
+    <!-- Denied Log -->
+    <div x-show="guardStatus?.denied_count > 0" class="guard-denied-section">
+      <h4 style="color:#e74c3c; font-size:0.85rem; margin-bottom:0.4rem">
+        <span class="material-symbols-outlined" style="font-size:16px; vertical-align:middle">warning</span>
+        Blocked Attempts (<span x-text="guardStatus?.denied_count"></span>)
+      </h4>
+      <template x-for="d in (guardStatus?.recent_denials || [])" :key="d.at">
+        <div class="guard-denied-entry">
+          <code x-text="d.command?.substring(0, 80)" style="color:#e74c3c; font-size:0.78rem"></code>
+          <span style="font-size:0.75rem; color:#999" x-text="new Date(d.at * 1000).toLocaleTimeString()"></span>
+          <span style="font-size:0.75rem; color:#e67e22" x-text="d.reason"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <hr style="border-color: rgba(255,255,255,0.08); margin: 1rem 0">
+
+  <!-- ========== ANTI-GAMING ========== -->
   <h3 class="cli-section-title">Anti-Gaming & Collusion Detection</h3>
   <p class="cli-section-desc">16-rule enforcement engine protecting GOD Agents pyramid integrity.</p>
 
@@ -280,6 +390,91 @@
 .rule-meta { display: flex; gap: 0.5rem; font-size: 0.7rem; }
 .rule-category { padding: 1px 6px; background: rgba(255,255,255,0.06); border-radius: 8px; color: var(--color-text-secondary, #999); }
 .rule-severity { font-weight: 600; text-transform: uppercase; }
+
+/* Server Guard */
+.guard-panel {
+  padding: 1rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.02);
+}
+.guard-status-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.guard-indicator {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-weight: 600; font-size: 0.9rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+}
+.guard-active {
+  background: rgba(46, 204, 113, 0.12);
+  color: #2ecc71;
+  border: 1px solid rgba(46, 204, 113, 0.3);
+}
+.guard-locked {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border: 1px solid rgba(231, 76, 60, 0.25);
+}
+.guard-pid { font-size: 0.78rem; color: var(--color-text-secondary, #999); }
+.guard-pid code { color: #00BFFF; }
+
+.guard-token-info {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  padding: 0.5rem 0.7rem;
+  background: rgba(0,191,255,0.05);
+  border: 1px solid rgba(0,191,255,0.15);
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+}
+.guard-token-detail { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; }
+.guard-label { font-weight: 600; color: var(--color-text-secondary, #999); min-width: 100px; }
+.guard-token-detail code { color: #00BFFF; font-family: monospace; }
+
+.guard-uses-bar { display: flex; gap: 4px; align-items: center; }
+.guard-use-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+.guard-use-dot.available { background: #2ecc71; border-color: #2ecc71; }
+.guard-use-dot.used { background: rgba(231,76,60,0.4); border-color: #e74c3c; }
+
+.guard-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.guard-btn {
+  display: flex; align-items: center; gap: 0.35rem;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem; font-weight: 600;
+  cursor: pointer;
+}
+.guard-grant-btn {
+  background: rgba(46, 204, 113, 0.15);
+  border: 1px solid rgba(46, 204, 113, 0.3);
+  color: #2ecc71;
+}
+.guard-grant-btn:hover { background: rgba(46, 204, 113, 0.25); }
+.guard-revoke-btn {
+  background: rgba(231, 76, 60, 0.12);
+  border: 1px solid rgba(231, 76, 60, 0.3);
+  color: #e74c3c;
+}
+.guard-revoke-btn:hover { background: rgba(231, 76, 60, 0.2); }
+
+.guard-denied-section {
+  margin-top: 0.75rem;
+  padding: 0.6rem;
+  background: rgba(231, 76, 60, 0.06);
+  border: 1px solid rgba(231, 76, 60, 0.15);
+  border-radius: 6px;
+}
+.guard-denied-entry {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
 
 .spinning { animation: spin 1s linear infinite; }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

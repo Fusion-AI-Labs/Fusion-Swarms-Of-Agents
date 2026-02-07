@@ -1,15 +1,15 @@
 # Fusion Swarms CLI Monitor — Operations Book
 
-*Auto-generated at 2026-02-06 08:26:15 UTC*
+*Auto-generated at 2026-02-07 12:50:51 UTC*
 
 ## Table of Contents
 
 - [Python Environment Errors](#ch1) (7 entries)
 - [Docker & Infrastructure](#ch2) (4 entries)
-- [Agent Behavior & Performance](#ch3) (314 entries)
-- [API & Network Issues](#ch4) (1 entries)
-- [Memory & Knowledge System](#ch5) (1 entries)
-- [UI & Frontend Issues](#ch6) (0 entries)
+- [Agent Behavior & Performance](#ch3) (519 entries)
+- [API & Network Issues](#ch4) (5 entries)
+- [Memory & Knowledge System](#ch5) (3 entries)
+- [UI & Frontend Issues](#ch6) (2 entries)
 - [Provider & Model Issues](#ch7) (5 entries)
 - [Miscellaneous](#ch8) (445 entries)
 - [Pending TODOs](#todos) (0 items)
@@ -61,951 +61,2598 @@
 - **Fix**: Fixed Response import; model may need switching if persistent
 - **Agent**: claude-code
 
-### [!] Agent idle for 125s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:31
-
-### [!] Agent idle for 141s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:31
-
-### [!] Agent idle for 157s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:32
-
-### [!] Agent idle for 174s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:32
-
-### [!] Agent idle for 190s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:32
-
-### [!] Agent idle for 205s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:32
-
-### [!] Agent idle for 222s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:33
-
-### [!] Agent idle for 235s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:33
-
-### [!] Agent idle for 250s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:33
-
-### [!] Agent idle for 267s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:34
-
-### [!] Agent idle for 282s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:34
-
-### [!] Agent idle for 297s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:34
-
-### [!] Agent idle for 316s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:34
-
-### [!] Agent idle for 333s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:35
-
-### [!] Agent idle for 349s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:35
-
-### [!] Agent idle for 363s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:35
-
-### [!] Agent idle for 378s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:35
-
-### [!] Agent idle for 395s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:36
-
-### [!] Agent idle for 413s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:36
-
-### [!] Agent idle for 429s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:36
-
-### [!] Agent idle for 443s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:36
-
-### [!] Agent idle for 457s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:37
-
-### [!] Agent idle for 470s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:37
-
-### [!] Agent idle for 482s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:37
-
-### [!] Agent idle for 496s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:37
-
-### [!] Agent idle for 513s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:38
-
-### [!] Agent idle for 528s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:38
-
-### [!] Agent idle for 543s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:38
-
-### [!] Agent idle for 556s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:38
-
-### [!] Agent idle for 570s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:39
-
-### [!] Agent idle for 582s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:39
-
-### [!] Agent idle for 595s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:39
-
-### [!] Agent idle for 609s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:39
-
-### [!] Agent idle for 622s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:39
-
-### [!] Agent idle for 635s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:40
-
-### [!] Agent idle for 649s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:40
-
-### [!] Agent idle for 662s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:40
-
-### [!] Agent idle for 674s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:40
-
-### [!] Agent idle for 689s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:41
-
-### [!] Agent idle for 702s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:41
-
-### [!] Agent idle for 715s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:41
-
-### [!] Agent idle for 730s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:41
-
-### [!] Agent idle for 744s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:41
-
-### [!] Agent idle for 760s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:42
-
-### [!] Agent idle for 775s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:42
-
-### [!] Agent idle for 791s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:42
-
-### [!] Agent idle for 804s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:42
-
-### [!] Agent idle for 818s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:43
-
-### [!] Agent idle for 122s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:45
-
-### [!] Agent idle for 135s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:45
-
-### [!] Agent idle for 149s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:45
-
-### [!] Agent idle for 162s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:46
-
-### [!] Agent idle for 175s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:46
-
-### [!] Agent idle for 189s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:46
-
-### [!] Agent idle for 126s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:54
-
-### [!] Agent idle for 138s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:54
-
-### [!] Agent idle for 150s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:54
-
-### [!] Agent idle for 163s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:55
-
-### [!] Agent idle for 177s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:55
-
-### [!] Agent idle for 189s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:55
-
-### [!] Agent idle for 204s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:55
-
-### [!] Agent idle for 128s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:59
-
-### [!] Agent idle for 144s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:00
-
-### [!] Agent idle for 136s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:11
-
-### [!] Agent idle for 150s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:11
-
-### [!] Agent idle for 165s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:11
-
-### [!] Agent idle for 180s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:11
-
-### [!] Agent idle for 195s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:12
-
-### [!] Agent idle for 211s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:12
-
-### [!] Agent idle for 226s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:12
-
-### [!] Agent idle for 242s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:12
-
-### [!] Agent idle for 258s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:13
-
-### [!] Agent idle for 271s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:13
-
-### [!] Agent idle for 285s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:13
-
-### [!] Agent idle for 301s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:13
-
-### [!] Agent idle for 316s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:14
-
-### [!] Agent idle for 331s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:14
-
-### [!] Agent idle for 347s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:14
-
-### [!] Agent idle for 130s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:17
+### [X] Agent idle for 125s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 141s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 157s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 174s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 190s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 205s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 222s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 235s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 250s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 267s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 282s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 297s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 316s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 333s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 349s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 363s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 378s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 395s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 413s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 429s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 443s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 457s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 470s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 482s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 496s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 513s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 528s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 543s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 556s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 570s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 582s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 595s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 609s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 622s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 635s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 649s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 662s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 674s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 689s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 702s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 715s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 730s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 744s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 760s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 775s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 791s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 804s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 818s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 122s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 135s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 149s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 162s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 175s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 189s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 126s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 138s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 150s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 163s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 177s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 189s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 204s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 128s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 144s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 136s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 150s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 165s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 180s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 195s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 211s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 226s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 242s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 258s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 271s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 285s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 301s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 316s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 331s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 347s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 130s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 135s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 142s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 164s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 188s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 208s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 226s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 245s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 263s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 132s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 145s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 157s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 169s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 181s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 193s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 207s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 220s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 232s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 245s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 264s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 278s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 290s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 302s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 315s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 327s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 339s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 358s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 376s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 388s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 404s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 415s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 427s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 439s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 451s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 466s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 480s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 493s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 505s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 517s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 531s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 546s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 562s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 576s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 122s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 134s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 156s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 168s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 183s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 195s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 207s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 221s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 233s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 246s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 258s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 272s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 285s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 297s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 312s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 327s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 341s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 354s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 367s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 135s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 150s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 165s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 180s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 196s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 124s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 137s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 149s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 161s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 173s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 185s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 202s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 218s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 233s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 134s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 147s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 160s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 172s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 185s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 197s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 209s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 221s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 234s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 246s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 259s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 270s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 283s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 296s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 308s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 322s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 336s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 348s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 360s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 371s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 385s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 397s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 409s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 423s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 437s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 449s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 461s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 474s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 489s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 500s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 513s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 531s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 543s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 555s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 569s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 584s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 599s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 615s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 631s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 643s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 656s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 127s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 141s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 154s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 168s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 183s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 195s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 209s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 226s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 244s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 260s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 124s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 136s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 149s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 164s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 176s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 189s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 204s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 216s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 229s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 244s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 256s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 269s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 284s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 296s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 309s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 324s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 336s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 350s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 364s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 376s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 390s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 404s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 416s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 430s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 444s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 456s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 468s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 483s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 495s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 123s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 138s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 151s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 163s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 177s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 189s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 202s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 224s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 241s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 07:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 260s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 273s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 286s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 298s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 311s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 324s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 337s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 349s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 363s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 377s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 389s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 401s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 415s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 428s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 440s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 454s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 467s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 479s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 491s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 505s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 517s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 530s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 543s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 557s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 569s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 581s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 596s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 609s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 621s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 635s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 647s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 120s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 132s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 145s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 158s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 171s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 186s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 200s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 123s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 136s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 150s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 162s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 174s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 187s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 200s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 212s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 224s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 242s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 258s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 272s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 120s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 133s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 147s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 159s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 171s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 186s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 198s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 210s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 223s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 236s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 249s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 261s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 274s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 288s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 300s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 312s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 326s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 338s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 351s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 364s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 08:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 127s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 147s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 167s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 185s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 200s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 214s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 226s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 241s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 253s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 267s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 131s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 143s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 156s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 169s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 181s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 198s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 215s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 233s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 253s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 272s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 291s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 308s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 324s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 339s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 354s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 368s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 382s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 395s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 410s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 424s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 436s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 452s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 465s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 479s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 493s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 508s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 522s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 535s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 549s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 563s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 577s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 591s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 604s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 618s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 635s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 649s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 664s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 677s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 691s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 704s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 719s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 733s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 746s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 762s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 775s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 789s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 804s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 815s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 830s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 845s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 859s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 873s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 887s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 906s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 921s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 938s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 954s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 970s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 985s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 999s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1016s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1030s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 125s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 140s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 155s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 170s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 185s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 198s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 215s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 136s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 152s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 168s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 182s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 196s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 211s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 225s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 239s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 128s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 141s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 155s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 170s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 184s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 201s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 215s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 230s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 244s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 130s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 129s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 143s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 157s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 170s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 184s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 198s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 212s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 224s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 238s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 253s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 266s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 280s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 293s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 306s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 320s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 336s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 351s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 20:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 135s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 155s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 173s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 194s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 213s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 229s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 245s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 130s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 154s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 173s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 127s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 120s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 433s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 735s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1044s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 22:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 131s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 22:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 146s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 22:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 122s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 22:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 122s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 23:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 123s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 23:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 429s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 23:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 120s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 23:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 126s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 23:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 126s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 01:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 428s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 122s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 274s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 576s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 129s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 431s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 128s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 123s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 267s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 570s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 02:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 870s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1173s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 125s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 429s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 439s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 748s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 132s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 449s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 04:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 759s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 04:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1062s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 04:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1374s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 04:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1678s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 04:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 141s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 452s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 764s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1076s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1388s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1713s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 2032s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 2332s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 170s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 05:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 474s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 06:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 779s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 06:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 09:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 423s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 09:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 217s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 09:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 09:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 424s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 09:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 727s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 09:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 1030s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 09:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 122s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 11:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 11:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 11:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Agent idle for 423s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 11:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
 ### [!] Agent idle for 121s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:24
-
-### [!] Agent idle for 135s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:24
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 11:45
 
 ### [!] break_loop=True
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:25
-
-### [!] break_loop=True
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:30
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 11:54
 
 ### [!] Agent idle for 121s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:32
-
-### [!] Agent idle for 142s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:32
-
-### [!] Agent idle for 164s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:33
-
-### [!] Agent idle for 188s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:33
-
-### [!] Agent idle for 208s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:34
-
-### [!] Agent idle for 226s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:34
-
-### [!] Agent idle for 245s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:34
-
-### [!] Agent idle for 263s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:34
-
-### [!] Agent idle for 121s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:03
-
-### [!] Agent idle for 132s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:03
-
-### [!] Agent idle for 145s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:04
-
-### [!] Agent idle for 157s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:04
-
-### [!] Agent idle for 169s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:04
-
-### [!] Agent idle for 181s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:04
-
-### [!] Agent idle for 193s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:04
-
-### [!] Agent idle for 207s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:05
-
-### [!] Agent idle for 220s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:05
-
-### [!] Agent idle for 232s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:05
-
-### [!] Agent idle for 245s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:05
-
-### [!] Agent idle for 264s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:06
-
-### [!] Agent idle for 278s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:06
-
-### [!] Agent idle for 290s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:06
-
-### [!] Agent idle for 302s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:06
-
-### [!] Agent idle for 315s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:06
-
-### [!] Agent idle for 327s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:07
-
-### [!] Agent idle for 339s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:07
-
-### [!] Agent idle for 358s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:07
-
-### [!] Agent idle for 376s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:07
-
-### [!] Agent idle for 388s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:08
-
-### [!] Agent idle for 404s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:08
-
-### [!] Agent idle for 415s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:08
-
-### [!] Agent idle for 427s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:08
-
-### [!] Agent idle for 439s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:08
-
-### [!] Agent idle for 451s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:09
-
-### [!] Agent idle for 466s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:09
-
-### [!] Agent idle for 480s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:09
-
-### [!] Agent idle for 493s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:09
-
-### [!] Agent idle for 505s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:10
-
-### [!] Agent idle for 517s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:10
-
-### [!] Agent idle for 531s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:10
-
-### [!] Agent idle for 546s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:10
-
-### [!] Agent idle for 562s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:11
-
-### [!] Agent idle for 576s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:11
-
-### [!] Agent idle for 122s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:13
-
-### [!] Agent idle for 134s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:13
-
-### [!] Agent idle for 156s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:14
-
-### [!] Agent idle for 168s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:14
-
-### [!] Agent idle for 183s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:14
-
-### [!] Agent idle for 195s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:14
-
-### [!] Agent idle for 207s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:14
-
-### [!] Agent idle for 221s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:15
-
-### [!] Agent idle for 233s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:15
-
-### [!] Agent idle for 246s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:15
-
-### [!] Agent idle for 258s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:15
-
-### [!] Agent idle for 272s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:15
-
-### [!] Agent idle for 285s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:16
-
-### [!] Agent idle for 297s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:16
-
-### [!] Agent idle for 312s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:16
-
-### [!] Agent idle for 327s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:16
-
-### [!] Agent idle for 341s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:17
-
-### [!] Agent idle for 354s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:17
-
-### [!] Agent idle for 367s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:17
-
-### [!] Agent idle for 135s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:22
-
-### [!] Agent idle for 150s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:22
-
-### [!] Agent idle for 165s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:22
-
-### [!] Agent idle for 180s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:22
-
-### [!] Agent idle for 196s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:23
-
-### [!] Agent idle for 124s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:25
-
-### [!] Agent idle for 137s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:25
-
-### [!] Agent idle for 149s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:25
-
-### [!] Agent idle for 161s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:25
-
-### [!] Agent idle for 173s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:26
-
-### [!] Agent idle for 185s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:26
-
-### [!] Agent idle for 202s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:26
-
-### [!] Agent idle for 218s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:26
-
-### [!] Agent idle for 233s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:27
-
-### [!] Agent idle for 121s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:30
-
-### [!] Agent idle for 134s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:31
-
-### [!] Agent idle for 147s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:31
-
-### [!] Agent idle for 160s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:31
-
-### [!] Agent idle for 172s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:31
-
-### [!] Agent idle for 185s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:31
-
-### [!] Agent idle for 197s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:32
-
-### [!] Agent idle for 209s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:32
-
-### [!] Agent idle for 221s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:32
-
-### [!] Agent idle for 234s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:32
-
-### [!] Agent idle for 246s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:32
-
-### [!] Agent idle for 259s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:33
-
-### [!] Agent idle for 270s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:33
-
-### [!] Agent idle for 283s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:33
-
-### [!] Agent idle for 296s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:33
-
-### [!] Agent idle for 308s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:33
-
-### [!] Agent idle for 322s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:34
-
-### [!] Agent idle for 336s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:34
-
-### [!] Agent idle for 348s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:34
-
-### [!] Agent idle for 360s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:34
-
-### [!] Agent idle for 371s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:34
-
-### [!] Agent idle for 385s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:35
-
-### [!] Agent idle for 397s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:35
-
-### [!] Agent idle for 409s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:35
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 11:58
 
 ### [!] Agent idle for 423s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:35
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:03
 
-### [!] Agent idle for 437s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:36
+### [!] Agent idle for 726s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:08
 
-### [!] Agent idle for 449s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:36
+### [!] Agent idle for 1029s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:13
 
-### [!] Agent idle for 461s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:36
+### [!] Agent idle for 1331s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:18
 
-### [!] Agent idle for 474s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:36
+### [!] Agent idle for 1634s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:23
 
-### [!] Agent idle for 489s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:36
+### [!] Agent idle for 1937s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:28
 
-### [!] Agent idle for 500s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:37
+### [!] Agent idle for 2240s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:33
 
-### [!] Agent idle for 513s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:37
+### [!] Agent idle for 2543s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:38
 
-### [!] Agent idle for 531s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:37
+### [!] Agent idle for 2846s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:43
 
-### [!] Agent idle for 543s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:37
-
-### [!] Agent idle for 555s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:38
-
-### [!] Agent idle for 569s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:38
-
-### [!] Agent idle for 584s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:38
-
-### [!] Agent idle for 599s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:38
-
-### [!] Agent idle for 615s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:39
-
-### [!] Agent idle for 631s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:39
-
-### [!] Agent idle for 643s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:39
-
-### [!] Agent idle for 656s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:39
-
-### [!] Agent idle for 127s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:42
-
-### [!] Agent idle for 141s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:42
-
-### [!] Agent idle for 154s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:42
-
-### [!] Agent idle for 168s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:42
-
-### [!] Agent idle for 183s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:42
-
-### [!] Agent idle for 195s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:43
-
-### [!] Agent idle for 209s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:43
-
-### [!] Agent idle for 226s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:43
-
-### [!] Agent idle for 244s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:43
-
-### [!] Agent idle for 260s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:44
-
-### [!] Agent idle for 124s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:46
-
-### [!] Agent idle for 136s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:46
-
-### [!] Agent idle for 149s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:46
-
-### [!] Agent idle for 164s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:47
-
-### [!] Agent idle for 176s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:47
-
-### [!] Agent idle for 189s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:47
-
-### [!] Agent idle for 204s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:47
-
-### [!] Agent idle for 216s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:48
-
-### [!] Agent idle for 229s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:48
-
-### [!] Agent idle for 244s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:48
-
-### [!] Agent idle for 256s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:48
-
-### [!] Agent idle for 269s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:48
-
-### [!] Agent idle for 284s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:49
-
-### [!] Agent idle for 296s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:49
-
-### [!] Agent idle for 309s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:49
-
-### [!] Agent idle for 324s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:49
-
-### [!] Agent idle for 336s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:50
-
-### [!] Agent idle for 350s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:50
-
-### [!] Agent idle for 364s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:50
-
-### [!] Agent idle for 376s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:50
-
-### [!] Agent idle for 390s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:50
-
-### [!] Agent idle for 404s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:51
-
-### [!] Agent idle for 416s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:51
-
-### [!] Agent idle for 430s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:51
-
-### [!] Agent idle for 444s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:51
-
-### [!] Agent idle for 456s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:52
-
-### [!] Agent idle for 468s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:52
-
-### [!] Agent idle for 483s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:52
-
-### [!] Agent idle for 495s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:52
-
-### [!] Agent idle for 123s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:57
-
-### [!] Agent idle for 138s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:57
-
-### [!] Agent idle for 151s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:58
-
-### [!] Agent idle for 163s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:58
-
-### [!] Agent idle for 177s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:58
-
-### [!] Agent idle for 189s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:58
-
-### [!] Agent idle for 202s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:59
-
-### [!] Agent idle for 224s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:59
-
-### [!] Agent idle for 241s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 07:59
-
-### [!] Agent idle for 260s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:00
-
-### [!] Agent idle for 273s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:00
-
-### [!] Agent idle for 286s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:00
-
-### [!] Agent idle for 298s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:00
-
-### [!] Agent idle for 311s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:00
-
-### [!] Agent idle for 324s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:01
-
-### [!] Agent idle for 337s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:01
-
-### [!] Agent idle for 349s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:01
-
-### [!] Agent idle for 363s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:01
-
-### [!] Agent idle for 377s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:01
-
-### [!] Agent idle for 389s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:02
-
-### [!] Agent idle for 401s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:02
-
-### [!] Agent idle for 415s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:02
-
-### [!] Agent idle for 428s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:02
-
-### [!] Agent idle for 440s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:03
-
-### [!] Agent idle for 454s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:03
-
-### [!] Agent idle for 467s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:03
-
-### [!] Agent idle for 479s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:03
-
-### [!] Agent idle for 491s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:03
-
-### [!] Agent idle for 505s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:04
-
-### [!] Agent idle for 517s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:04
-
-### [!] Agent idle for 530s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:04
-
-### [!] Agent idle for 543s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:04
-
-### [!] Agent idle for 557s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:04
-
-### [!] Agent idle for 569s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:05
-
-### [!] Agent idle for 581s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:05
-
-### [!] Agent idle for 596s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:05
-
-### [!] Agent idle for 609s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:05
-
-### [!] Agent idle for 621s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:06
-
-### [!] Agent idle for 635s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:06
-
-### [!] Agent idle for 647s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:06
-
-### [!] Agent idle for 120s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:13
-
-### [!] Agent idle for 132s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:13
-
-### [!] Agent idle for 145s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:13
-
-### [!] Agent idle for 158s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:13
-
-### [!] Agent idle for 171s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:14
-
-### [!] Agent idle for 186s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:14
-
-### [!] Agent idle for 200s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:14
-
-### [!] Agent idle for 123s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:17
-
-### [!] Agent idle for 136s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:17
-
-### [!] Agent idle for 150s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:17
-
-### [!] Agent idle for 162s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:18
-
-### [!] Agent idle for 174s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:18
-
-### [!] Agent idle for 187s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:18
-
-### [!] Agent idle for 200s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:18
-
-### [!] Agent idle for 212s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:18
-
-### [!] Agent idle for 224s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:19
-
-### [!] Agent idle for 242s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:19
-
-### [!] Agent idle for 258s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:19
-
-### [!] Agent idle for 272s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:19
-
-### [!] Agent idle for 120s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:23
-
-### [!] Agent idle for 133s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:23
-
-### [!] Agent idle for 147s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:23
-
-### [!] Agent idle for 159s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:24
-
-### [!] Agent idle for 171s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:24
-
-### [!] Agent idle for 186s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:24
-
-### [!] Agent idle for 198s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:24
-
-### [!] Agent idle for 210s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:24
-
-### [!] Agent idle for 223s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:25
-
-### [!] Agent idle for 236s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:25
-
-### [!] Agent idle for 249s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:25
-
-### [!] Agent idle for 261s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:25
-
-### [!] Agent idle for 274s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:26
-
-### [!] Agent idle for 288s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 08:26
+### [!] Agent idle for 3149s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-07 12:48
 
 ## API & Network Issues {#ch4}
 
 *Connection errors, rate limits, auth failures, timeouts.*
 
-### [!] Timeout
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 06:15
+### [X] Timeout
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 06:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Timeout
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] TIMEOUT
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] RateLimit
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] timeout
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 21:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
 ## Memory & Knowledge System {#ch5}
 
@@ -1016,11 +2663,29 @@
 - **Fix**: _91_recall_wait.py waits up to 5s on iteration 0
 - **Agent**: manual
 
+### [X] embedding:8b', 'gpt-oss:20b', 'embeddinggemma:300m', 'gpt-oss:120b', 'gemma3:12b', 'gemma3:4b', 'qwe
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 22:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] Embedding depth |\n| **Vocabulary** | 50,000 code tokens | Python + syntax coverage |\n| **Resonance
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-07 03:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
 ## UI & Frontend Issues {#ch6}
 
 *CSRF errors, rendering problems, WebSocket disconnections.*
 
-*No entries yet.*
+### [X] CSRF token missing
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 23:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] CSRF token missing
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 23:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
 ## Provider & Model Issues {#ch7}
 
@@ -1030,1322 +2695,2200 @@
 
 *Uncategorized issues and general notes.*
 
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:28
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:34
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:37
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:39
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:43
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:44
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:54
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:56
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 18:59
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:02
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:05
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:08
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:12
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:14
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:18
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:23
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:25
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:27
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:28
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:34
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:44
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:45
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:47
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:50
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:51
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:52
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:53
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:55
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:56
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 19:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:00
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:02
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:06
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:10
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:14
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:16
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:18
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:23
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:25
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:26
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:28
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:32
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:37
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:44
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:49
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:50
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:51
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:54
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:55
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 20:59
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:05
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:06
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:10
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:12
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:14
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:18
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:20
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:25
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:27
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:28
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:32
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:37
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:39
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:43
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:45
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:47
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:49
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:51
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:52
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:53
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:54
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:55
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 21:59
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:00
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:05
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:08
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:12
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:14
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:16
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:18
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:25
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:26
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:28
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:32
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:34
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:39
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:43
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:44
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:47
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:50
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:51
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:54
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:56
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-05 22:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:02
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:05
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:08
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:10
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:14
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:16
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:20
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:25
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:26
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:27
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:32
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:37
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:43
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:44
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:47
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:49
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:51
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:52
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:53
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:55
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:56
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 00:59
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:02
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:06
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:08
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:12
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:16
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:18
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:20
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:23
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:26
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:27
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:28
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:34
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:37
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:43
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:44
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:45
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:49
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:50
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:52
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:53
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:54
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:55
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 01:59
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:02
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:05
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:06
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:08
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:10
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:12
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:16
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:20
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:23
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:26
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:27
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:32
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:39
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:44
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:45
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:47
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:50
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:52
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:55
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 02:59
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:05
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:06
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:08
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:10
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:12
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:14
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:16
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:20
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:22
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:23
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:26
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:27
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:30
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:34
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:36
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:37
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:39
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:40
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:43
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:45
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:47
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:50
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:51
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:52
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:53
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:54
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:56
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:57
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 03:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:00
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:01
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:04
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:06
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:07
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:08
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:12
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:16
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:19
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:20
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:23
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:24
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:25
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:26
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:28
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:29
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:31
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:32
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:33
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:35
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:37
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:38
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:39
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:41
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:42
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:43
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:45
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:46
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:48
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:50
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:55
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:56
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:58
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 04:59
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:00
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:02
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:03
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:05
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:06
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:09
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:10
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:11
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:13
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:14
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:15
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:17
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:18
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:20
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:21
-
-### [!] GOD Agents swarm health critically low: 0.0/100
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-06 05:23
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 18:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 19:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 20:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 21:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-05 22:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 00:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:49
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 01:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:44
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 02:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:30
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:34
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:36
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:40
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:51
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:53
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:54
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 03:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:01
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:04
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:08
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:16
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:19
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:24
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:25
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:26
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:28
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:31
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:33
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:38
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:39
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:41
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:43
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:45
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:46
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:50
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:55
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:56
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:58
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 04:59
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:00
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:03
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:05
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:06
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:09
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:10
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:11
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:13
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:14
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:15
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:18
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:20
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:21
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
+
+### [X] GOD Agents swarm health critically low: 0.0/100
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-06 05:23
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
 ## Pending TODOs {#todos}
 
@@ -2361,4 +4904,4 @@
 - [x] Add model performance benchmarking — track response times and success rates per model per provider — Auto-acknowledged by CLI Monitor daemon
 
 ---
-*Book stats: 777 entries, 761 problems, 16 solutions, 753 open, 0 TODOs pending.*
+*Book stats: 990 entries, 974 problems, 16 solutions, 13 open, 0 TODOs pending.*

@@ -1,1707 +1,1235 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BlackArch Arsenal - Security Tools Repository</title>
-  
-  <!-- Desktop Pro Theme CSS -->
-  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
-  
-  <!-- Material Symbols Outlined -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-  
-  <script type="module">
-    import { store as blackarchStore } from "/components/blackarch/blackarch-store.js";
-    import { store as dashNav } from "/js/dashboard-nav-store.js";
-  </script>
-  
-  <style>
-    /* ===== Security/Hacker Theme Overrides ===== */
-    :root {
-      /* Dark Security Theme - Matrix/Cyberpunk inspired */
-      --dp-bg-canvas: #0a0c10;
-      --dp-bg-surface: #111318;
-      --dp-bg-elevated: #1a1d24;
-      --dp-bg-hover: #252a33;
-      
-      --dp-border-default: #2d333b;
-      --dp-border-muted: #21262d;
-      
-      --dp-text-primary: #ffffff;
-      --dp-text-secondary: #8b949e;
-      --dp-text-muted: #6e7681;
-      
-      /* Security accent colors */
-      --sec-accent: #00ff41;
-      --sec-accent-dim: rgba(0, 255, 65, 0.15);
-      --sec-accent-glow: rgba(0, 255, 65, 0.4);
-      --sec-red: #ff4444;
-      --sec-red-dim: rgba(255, 68, 68, 0.15);
-      --sec-amber: #ffaa00;
-      --sec-amber-dim: rgba(255, 170, 0, 0.15);
-      --sec-cyan: #00d4ff;
-      --sec-cyan-dim: rgba(0, 212, 255, 0.15);
-      
-      --dp-accent-primary: var(--sec-accent);
-      --dp-accent-success: var(--sec-accent);
-      --dp-accent-warning: var(--sec-amber);
-      --dp-accent-danger: var(--sec-red);
-      
-      --dp-text-accent: var(--sec-accent);
-      --dp-text-success: var(--sec-accent);
-      --dp-text-warning: var(--sec-amber);
-      --dp-text-danger: var(--sec-red);
-      
-      --dp-font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Monaco, Consolas, monospace;
-    }
-    
-    /* ===== App Container ===== */
-    .ba-app {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      background: var(--dp-bg-canvas);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-    
-    /* ===== Header - White background as requested ===== */
-    .ba-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 20px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--dp-border-default);
-      flex-shrink: 0;
-    }
-    
-    .ba-header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
-    .ba-header-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #1a1d24 0%, #252a33 100%);
-      color: var(--sec-accent);
-      box-shadow: 0 0 20px var(--sec-accent-dim);
-    }
-    
-    .ba-header-icon .material-symbols-outlined {
-      font-size: 22px;
-      font-variation-settings: 'FILL' 1;
-    }
-    
-    .ba-header-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    
-    .ba-header-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #0a0c10;
-      margin: 0;
-      letter-spacing: -0.02em;
-    }
-    
-    .ba-header-subtitle {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--sec-red);
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-    }
-    
-    .ba-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    /* ===== Buttons ===== */
-    .ba-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
-      background: var(--dp-bg-elevated);
-      color: var(--dp-text-primary);
-    }
-    
-    .ba-btn:hover {
-      background: var(--dp-bg-hover);
-      transform: translateY(-1px);
-    }
-    
-    .ba-btn-primary {
-      background: linear-gradient(135deg, #1a1d24 0%, #252a33 100%);
-      color: var(--sec-accent);
-      border-color: var(--sec-accent);
-      box-shadow: 0 0 15px var(--sec-accent-dim);
-    }
-    
-    .ba-btn-primary:hover {
-      background: var(--sec-accent);
-      color: #0a0c10;
-      box-shadow: 0 0 25px var(--sec-accent-glow);
-    }
-    
-    .ba-btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-    
-    .ba-btn-secondary {
-      background: var(--dp-bg-elevated);
-      border-color: var(--dp-border-default);
-      color: var(--dp-text-secondary);
-    }
-    
-    .ba-btn-secondary:hover {
-      border-color: var(--sec-accent);
-      color: var(--sec-accent);
-    }
-    
-    .ba-btn-icon {
-      padding: 8px;
-      width: 36px;
-      height: 36px;
-    }
-    
-    .ba-btn-sm {
-      padding: 6px 12px;
-      font-size: 0.8rem;
-    }
-    
-    .ba-btn .material-symbols-outlined {
-      font-size: 18px;
-    }
-    
-    .ba-spin {
-      animation: ba-spin-anim 1s linear infinite;
-    }
-    
-    @keyframes ba-spin-anim {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    
-    /* ===== Content Area ===== */
-    .ba-content {
-      flex: 1;
-      padding: 20px;
-      overflow-y: auto;
-      background: var(--dp-bg-canvas);
-    }
-    
-    /* ===== Stats Row ===== */
-    .ba-stats-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    
-    @media (max-width: 1000px) {
-      .ba-stats-row { grid-template-columns: repeat(2, 1fr); }
-    }
-    
-    @media (max-width: 600px) {
-      .ba-stats-row { grid-template-columns: 1fr; }
-    }
-    
-    .ba-stat-card {
-      background: var(--dp-bg-surface);
-      border: 1px solid var(--dp-border-default);
-      border-radius: 8px;
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      transition: all 0.2s ease;
-      position: relative;
-      overflow: hidden;
-    }
-    
-    .ba-stat-card::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: var(--sec-accent);
-    }
-    
-    .ba-stat-card:hover {
-      border-color: var(--sec-accent);
-      box-shadow: 0 0 20px var(--sec-accent-dim);
-      transform: translateY(-2px);
-    }
-    
-    .ba-stat-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--sec-accent-dim);
-      color: var(--sec-accent);
-      flex-shrink: 0;
-    }
-    
-    .ba-stat-icon .material-symbols-outlined {
-      font-size: 22px;
-    }
-    
-    .ba-stat-content {
-      flex: 1;
-    }
-    
-    .ba-stat-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--dp-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 4px;
-    }
-    
-    .ba-stat-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--dp-text-primary);
-      line-height: 1.2;
-      font-family: var(--dp-font-mono);
-    }
-    
-    .ba-stat-status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      color: var(--dp-text-secondary);
-    }
-    
-    .ba-status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-    
-    .ba-status-dot.active {
-      background: var(--sec-accent);
-      box-shadow: 0 0 10px var(--sec-accent);
-      animation: ba-pulse 2s infinite;
-    }
-    
-    @keyframes ba-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    
-    .ba-status-dot.inactive {
-      background: var(--dp-text-muted);
-    }
-    
-    /* ===== Tabs ===== */
-    .ba-tabs-container {
-      background: var(--dp-bg-surface);
-      border: 1px solid var(--dp-border-default);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    
-    .ba-tabs {
-      display: flex;
-      gap: 0;
-      border-bottom: 1px solid var(--dp-border-default);
-      background: var(--dp-bg-elevated);
-      padding: 0 8px;
-    }
-    
-    .ba-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--dp-text-secondary);
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
-      position: relative;
-    }
-    
-    .ba-tab:hover {
-      color: var(--dp-text-primary);
-      background: rgba(255, 255, 255, 0.03);
-    }
-    
-    .ba-tab.active {
-      color: var(--sec-accent);
-      border-bottom-color: var(--sec-accent);
-    }
-    
-    .ba-tab .material-symbols-outlined {
-      font-size: 20px;
-    }
-    
-    .ba-tab-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #0a0c10;
-      background: var(--sec-accent);
-      border-radius: 9px;
-      margin-left: 4px;
-    }
-    
-    /* ===== Tab Content ===== */
-    .ba-tab-content {
-      padding: 20px;
-      min-height: 400px;
-    }
-    
-    /* ===== Search Bar ===== */
-    .ba-search-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      background: var(--dp-bg-elevated);
-      border: 1px solid var(--dp-border-default);
-      border-radius: 8px;
-      margin-bottom: 16px;
-      transition: all 0.15s ease;
-    }
-    
-    .ba-search-bar:focus-within {
-      border-color: var(--sec-accent);
-      box-shadow: 0 0 0 3px var(--sec-accent-dim);
-    }
-    
-    .ba-search-icon {
-      color: var(--dp-text-muted);
-      font-size: 20px;
-    }
-    
-    .ba-search-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--dp-text-primary);
-      font-size: 0.95rem;
-      font-family: inherit;
-      outline: none;
-    }
-    
-    .ba-search-input::placeholder {
-      color: var(--dp-text-muted);
-    }
-    
-    /* ===== Category Grid ===== */
-    .ba-categories-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    
-    .ba-cat-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px;
-      background: var(--dp-bg-elevated);
-      border: 1px solid var(--dp-border-default);
-      border-left: 3px solid var(--sec-accent);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    
-    .ba-cat-card:hover {
-      background: var(--dp-bg-hover);
-      border-color: var(--sec-accent);
-      box-shadow: 0 0 20px var(--sec-accent-dim);
-      transform: translateX(4px);
-    }
-    
-    .ba-cat-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background: var(--sec-accent-dim);
-      color: var(--sec-accent);
-      flex-shrink: 0;
-    }
-    
-    .ba-cat-icon .material-symbols-outlined {
-      font-size: 22px;
-    }
-    
-    .ba-cat-info {
-      flex: 1;
-      min-width: 0;
-    }
-    
-    .ba-cat-name {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--dp-text-primary);
-      margin-bottom: 4px;
-    }
-    
-    .ba-cat-count {
-      font-size: 0.8rem;
-      color: var(--dp-text-muted);
-    }
-    
-    .ba-cat-arrow {
-      color: var(--dp-text-muted);
-      transition: all 0.2s ease;
-    }
-    
-    .ba-cat-card:hover .ba-cat-arrow {
-      color: var(--sec-accent);
-      transform: translateX(4px);
-    }
-    
-    /* ===== Tool Cards ===== */
-    .ba-tools-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    
-    .ba-tool-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 16px;
-      background: var(--dp-bg-elevated);
-      border: 1px solid var(--dp-border-default);
-      border-radius: 8px;
-      transition: all 0.15s ease;
-    }
-    
-    .ba-tool-card:hover {
-      background: var(--dp-bg-hover);
-      border-color: var(--dp-border-muted);
-    }
-    
-    .ba-tool-card-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex: 1;
-      min-width: 0;
-    }
-    
-    .ba-tool-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      background: var(--sec-accent-dim);
-      color: var(--sec-accent);
-      flex-shrink: 0;
-    }
-    
-    .ba-tool-icon .material-symbols-outlined {
-      font-size: 20px;
-    }
-    
-    .ba-tool-info {
-      flex: 1;
-      min-width: 0;
-    }
-    
-    .ba-tool-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    
-    .ba-tool-name {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--dp-text-primary);
-      font-family: var(--dp-font-mono);
-    }
-    
-    .ba-tool-version {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--dp-text-muted);
-      padding: 2px 8px;
-      background: var(--dp-bg-surface);
-      border-radius: 4px;
-      font-family: var(--dp-font-mono);
-    }
-    
-    /* Category Badge - dp-badge style */
-    .ba-category-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-    
-    .ba-category-badge.recon {
-      background: var(--sec-cyan-dim);
-      color: var(--sec-cyan);
-      border: 1px solid rgba(0, 212, 255, 0.3);
-    }
-    
-    .ba-category-badge.exploitation {
-      background: var(--sec-red-dim);
-      color: var(--sec-red);
-      border: 1px solid rgba(255, 68, 68, 0.3);
-    }
-    
-    .ba-category-badge.forensics {
-      background: var(--sec-amber-dim);
-      color: var(--sec-amber);
-      border: 1px solid rgba(255, 170, 0, 0.3);
-    }
-    
-    .ba-category-badge.default {
-      background: var(--sec-accent-dim);
-      color: var(--sec-accent);
-      border: 1px solid rgba(0, 255, 65, 0.3);
-    }
-    
-    .ba-tool-desc {
-      font-size: 0.9rem;
-      color: var(--dp-text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    
-    .ba-tool-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    
-    .ba-btn-install {
-      background: rgba(0, 255, 65, 0.1);
-      color: var(--sec-accent);
-      border-color: rgba(0, 255, 65, 0.3);
-    }
-    
-    .ba-btn-install:hover:not(:disabled) {
-      background: var(--sec-accent);
-      color: #0a0c10;
-    }
-    
-    .ba-btn-run {
-      background: rgba(0, 212, 255, 0.1);
-      color: var(--sec-cyan);
-      border-color: rgba(0, 212, 255, 0.3);
-    }
-    
-    .ba-btn-run:hover {
-      background: var(--sec-cyan);
-      color: #0a0c10;
-    }
-    
-    /* ===== Filter Chips ===== */
-    .ba-chip-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    
-    .ba-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--dp-text-secondary);
-      background: var(--dp-bg-elevated);
-      border: 1px solid var(--dp-border-default);
-      border-radius: 20px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-    
-    .ba-chip:hover {
-      color: var(--dp-text-primary);
-      border-color: var(--dp-border-muted);
-    }
-    
-    .ba-chip.active {
-      color: var(--sec-accent);
-      background: var(--sec-accent-dim);
-      border-color: var(--sec-accent);
-    }
-    
-    /* ===== Table - dp-table style ===== */
-    .ba-table-container {
-      background: var(--dp-bg-surface);
-      border: 1px solid var(--dp-border-default);
-      border-radius: 8px;
-      overflow: auto;
-      max-height: 350px;
-    }
-    
-    .ba-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    
-    .ba-table th {
-      text-align: left;
-      padding: 12px 16px;
-      font-weight: 600;
-      color: var(--dp-text-secondary);
-      background: var(--dp-bg-elevated);
-      border-bottom: 1px solid var(--dp-border-default);
-      text-transform: uppercase;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-    }
-    
-    .ba-table td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--dp-border-default);
-      color: var(--dp-text-primary);
-      vertical-align: middle;
-    }
-    
-    .ba-table tr:hover td {
-      background: var(--dp-bg-hover);
-    }
-    
-    .ba-table tr:last-child td {
-      border-bottom: none;
-    }
-    
-    /* Status badges for table */
-    .ba-table-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-    
-    .ba-table-badge.success {
-      background: rgba(0, 255, 65, 0.15);
-      color: var(--sec-accent);
-      border: 1px solid rgba(0, 255, 65, 0.3);
-    }
-    
-    .ba-table-badge.warning {
-      background: rgba(255, 170, 0, 0.15);
-      color: var(--sec-amber);
-      border: 1px solid rgba(255, 170, 0, 0.3);
-    }
-    
-    .ba-table-badge.danger {
-      background: rgba(255, 68, 68, 0.15);
-      color: var(--sec-red);
-      border: 1px solid rgba(255, 68, 68, 0.3);
-    }
-    
-    .ba-table-badge.info {
-      background: rgba(0, 212, 255, 0.15);
-      color: var(--sec-cyan);
-      border: 1px solid rgba(0, 212, 255, 0.3);
-    }
-    
-    /* ===== Empty State ===== */
-    .ba-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      padding: 60px 20px;
-      text-align: center;
-    }
-    
-    .ba-empty-icon {
-      font-size: 56px;
-      color: var(--sec-accent);
-      opacity: 0.3;
-    }
-    
-    .ba-empty-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--dp-text-primary);
-    }
-    
-    .ba-empty-msg {
-      font-size: 0.9rem;
-      color: var(--dp-text-muted);
-      max-width: 400px;
-    }
-    
-    /* ===== Loading State ===== */
-    .ba-loading {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      padding: 60px;
-    }
-    
-    .ba-spinner {
-      width: 40px;
-      height: 40px;
-      border: 3px solid var(--dp-border-default);
-      border-top-color: var(--sec-accent);
-      border-radius: 50%;
-      animation: ba-spin-anim 0.8s linear infinite;
-    }
-    
-    /* ===== Terminal ===== */
-    .ba-terminal {
-      background: #050608;
-      border: 1px solid var(--dp-border-default);
-      border-radius: 8px;
-      overflow: hidden;
-      font-family: var(--dp-font-mono);
-    }
-    
-    .ba-terminal-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      background: var(--dp-bg-elevated);
-      border-bottom: 1px solid var(--dp-border-default);
-    }
-    
-    .ba-terminal-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-    
-    .ba-terminal-dot.red { background: var(--sec-red); }
-    .ba-terminal-dot.yellow { background: var(--sec-amber); }
-    .ba-terminal-dot.green { background: var(--sec-accent); }
-    
-    .ba-terminal-title {
-      font-size: 0.8rem;
-      color: var(--dp-text-muted);
-      margin-left: 8px;
-      font-family: var(--dp-font-mono);
-    }
-    
-    .ba-terminal-body {
-      padding: 16px;
-      font-size: 0.85rem;
-      line-height: 1.7;
-      color: var(--sec-accent);
-      min-height: 250px;
-      max-height: 450px;
-      overflow-y: auto;
-    }
-    
-    /* ===== Modal ===== */
-    .ba-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 20px;
-    }
-    
-    .ba-modal {
-      width: 100%;
-      max-width: 600px;
-      max-height: 85vh;
-      background: var(--dp-bg-surface);
-      border: 1px solid var(--dp-border-default);
-      border-radius: 12px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 255, 65, 0.1);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      animation: ba-modal-enter 0.25s ease-out;
-    }
-    
-    @keyframes ba-modal-enter {
-      from {
-        opacity: 0;
-        transform: translateY(20px) scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-    
-    .ba-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 20px;
-      border-bottom: 1px solid var(--dp-border-default);
-    }
-    
-    .ba-modal-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
-    .ba-modal-body {
-      padding: 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
-    
-    .ba-modal-close {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      background: transparent;
-      border: 1px solid var(--dp-border-default);
-      border-radius: 6px;
-      color: var(--dp-text-muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    
-    .ba-modal-close:hover {
-      color: var(--sec-red);
-      border-color: var(--sec-red);
-      background: var(--sec-red-dim);
-    }
-    
-    /* ===== Error Bar ===== */
-    .ba-error-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      background: var(--sec-red-dim);
-      border: 1px solid rgba(255, 68, 68, 0.3);
-      border-radius: 8px;
-      color: var(--sec-red);
-      margin-top: 16px;
-    }
-    
-    .ba-error-close {
-      margin-left: auto;
-      background: transparent;
-      border: none;
-      color: inherit;
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 4px;
-    }
-    
-    .ba-error-close:hover {
-      background: rgba(255, 68, 68, 0.2);
-    }
-    
-    /* ===== Scrollbar ===== */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    
-    ::-webkit-scrollbar-track {
-      background: var(--dp-bg-surface);
-    }
-    
-    ::-webkit-scrollbar-thumb {
-      background: var(--dp-border-default);
-      border-radius: 4px;
-    }
-    
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--sec-accent);
-    }
-    
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: var(--dp-border-default) var(--dp-bg-surface);
-    }
-    
-    /* ===== Cursor Animation ===== */
-    .ba-cursor {
-      animation: ba-blink 1s step-end infinite;
-    }
-    
-    @keyframes ba-blink {
-      50% { opacity: 0; }
-    }
-  </style>
-</head>
+<script type="module">
+  import { store as blackarchStore } from "/components/blackarch/blackarch-store.js";
+  import { store as dashNav } from "/js/dashboard-nav-store.js";
+</script>
 
-<body>
-  <div class="ba-app" x-data="{
-    catSearch: '',
-    chipFilter: 'all',
-    fontSize: localStorage.getItem('ba-font-size') || 'M',
-    setFontSize(size) {
-      this.fontSize = size;
-      localStorage.setItem('ba-font-size', size);
-      const map = { S: '14px', M: '16px', L: '18px', XL: '20px' };
-      document.documentElement.style.setProperty('--ba-font-base', map[size]);
-    }
-  }" x-init="$store.blackarchStore.init(); $nextTick(() => { const map = { S: '14px', M: '16px', L: '18px', XL: '20px' }; document.documentElement.style.setProperty('--ba-font-base', map[fontSize]); })">
-    
-    <!-- ===== HEADER ===== -->
-    <header class="ba-header">
-      <div class="ba-header-left">
-        <div class="ba-header-icon">
-          <span class="material-symbols-outlined">security</span>
-        </div>
-        <div class="ba-header-text">
-          <h1 class="ba-header-title">BlackArch Arsenal</h1>
-          <span class="ba-header-subtitle">Security Tools Repository</span>
+<style>
+  /* ── BlackArch Arsenal: Matrix/Security Theme Overrides ── */
+  [data-page-theme="blackarch"].infra-page {
+    --pt-bg:              rgba(5, 10, 8, 0.97);
+    --pt-bg-card:         rgba(10, 20, 15, 0.75);
+    --pt-bg-card-hover:   rgba(15, 30, 20, 0.9);
+    --pt-bg-surface:      rgba(5, 15, 10, 0.65);
+    --pt-bg-header:       rgba(5, 10, 8, 0.92);
+    --pt-bg-input:        rgba(5, 15, 10, 0.6);
+    --pt-card-border:     rgba(0, 255, 65, 0.08);
+    --pt-card-shadow:     0 4px 24px rgba(0, 0, 0, 0.5);
+    --pt-text:            #c8e6c9;
+    --pt-text-secondary:  #81c784;
+    --pt-text-muted:      #4a7c59;
+    --pt-text-heading:    #e8f5e9;
+    --pt-font-family:     'JetBrains Mono', 'Fira Code', 'SF Mono', Monaco, Consolas, monospace;
+    --pt-primary:         #00ff41;
+    --pt-accent:          #00e676;
+    --pt-success:         #00ff41;
+    --pt-warning:         #ffab00;
+    --pt-error:           #ff1744;
+    --pt-info:            #00e5ff;
+    --pt-btn-bg:          rgba(0, 255, 65, 0.08);
+    --pt-btn-text:        #00ff41;
+    --pt-btn-border:      rgba(0, 255, 65, 0.2);
+    --pt-btn-hover-bg:    rgba(0, 255, 65, 0.18);
+    --pt-tab-active-bg:   rgba(0, 255, 65, 0.12);
+    --pt-tab-active-border: #00ff41;
+    --pt-badge-bg:        rgba(0, 255, 65, 0.1);
+    --pt-badge-text:      #00ff41;
+    --pt-badge-success-bg: rgba(0, 255, 65, 0.12);
+    --pt-badge-warning-bg: rgba(255, 171, 0, 0.12);
+    --pt-badge-error-bg:  rgba(255, 23, 68, 0.12);
+    --pt-border:          rgba(0, 255, 65, 0.06);
+    --pt-border-hover:    rgba(0, 255, 65, 0.18);
+    --pt-glow-color:      rgba(0, 255, 65, 0.2);
+    --pt-glow-spread:     0 0 20px;
+
+    /* Security-specific colors */
+    --ba-green:       #00ff41;
+    --ba-green-dim:   rgba(0, 255, 65, 0.12);
+    --ba-green-glow:  rgba(0, 255, 65, 0.35);
+    --ba-red:         #ff1744;
+    --ba-red-dim:     rgba(255, 23, 68, 0.12);
+    --ba-amber:       #ffab00;
+    --ba-amber-dim:   rgba(255, 171, 0, 0.12);
+    --ba-cyan:        #00e5ff;
+    --ba-cyan-dim:    rgba(0, 229, 255, 0.12);
+    --ba-purple:      #b388ff;
+    --ba-purple-dim:  rgba(179, 136, 255, 0.12);
+  }
+
+  /* ── Scanline overlay effect ── */
+  [data-page-theme="blackarch"] .ba-scanline-bg::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 255, 65, 0.015) 2px,
+      rgba(0, 255, 65, 0.015) 4px
+    );
+  }
+
+  /* ── Header icon glow ── */
+  .ba-header-glow {
+    background: linear-gradient(135deg, rgba(0,255,65,0.15), rgba(0,229,255,0.1));
+    border: 1px solid rgba(0,255,65,0.15);
+    box-shadow: 0 0 20px rgba(0,255,65,0.15);
+  }
+  .ba-header-glow .material-symbols-outlined {
+    color: var(--pt-primary);
+  }
+
+  /* ── Version label in header ── */
+  .ba-version-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--ba-red-dim);
+    color: var(--ba-red);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* ── Stat left accent line ── */
+  .ba-stat-accent {
+    position: relative;
+  }
+  .ba-stat-accent::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--pt-primary);
+    box-shadow: 0 0 6px var(--ba-green-glow);
+  }
+
+  /* ── Pulsing dot for active status ── */
+  .ba-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ba-green);
+    box-shadow: 0 0 8px var(--ba-green);
+    animation: ba-dot-pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .ba-pulse-dot.is-warning { background: var(--ba-amber); box-shadow: 0 0 8px var(--ba-amber); }
+  .ba-pulse-dot.is-error   { background: var(--ba-red); box-shadow: 0 0 8px var(--ba-red); }
+  .ba-pulse-dot.is-off     { background: var(--pt-text-muted); box-shadow: none; animation: none; }
+  @keyframes ba-dot-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Category filter chips ── */
+  .ba-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .ba-chip {
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--pt-text-muted);
+    background: transparent;
+    border: 1px solid var(--pt-border);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .ba-chip:hover {
+    color: var(--pt-text-secondary);
+    border-color: var(--pt-border-hover);
+  }
+  .ba-chip.active {
+    color: var(--pt-primary);
+    background: rgba(0, 255, 65, 0.08);
+    border-color: rgba(0, 255, 65, 0.25);
+    box-shadow: 0 0 8px rgba(0, 255, 65, 0.1);
+  }
+
+  /* ── Tool cards grid ── */
+  .ba-tools-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ba-tool-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    background: var(--pt-bg-card);
+    border: 1px solid var(--pt-card-border);
+    border-radius: var(--pt-radius-sm);
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .ba-tool-row:hover {
+    background: var(--pt-bg-card-hover);
+    border-color: var(--pt-border-hover);
+    box-shadow: 0 0 12px rgba(0, 255, 65, 0.06);
+  }
+  .ba-tool-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ba-tool-icon-box .material-symbols-outlined { font-size: 20px; }
+  .ba-tool-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .ba-tool-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .ba-tool-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pt-text-heading);
+  }
+  .ba-tool-ver {
+    font-size: 10px;
+    color: var(--pt-text-muted);
+    padding: 1px 6px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 3px;
+  }
+  .ba-tool-desc {
+    font-size: 11px;
+    color: var(--pt-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ba-tool-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── Category badge colors ── */
+  .ba-cat-tag {
+    display: inline-flex;
+    padding: 2px 8px;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .ba-cat-tag.is-recon       { background: rgba(234,179,8,0.12); color: #eab308; }
+  .ba-cat-tag.is-exploit     { background: var(--ba-red-dim); color: var(--ba-red); }
+  .ba-cat-tag.is-forensic    { background: rgba(96,165,250,0.12); color: #60a5fa; }
+  .ba-cat-tag.is-wireless    { background: rgba(6,182,212,0.12); color: #06b6d4; }
+  .ba-cat-tag.is-webapp      { background: rgba(34,197,94,0.12); color: #22c55e; }
+  .ba-cat-tag.is-default     { background: var(--ba-green-dim); color: var(--ba-green); }
+
+  /* ── Category grid cards ── */
+  .ba-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  .ba-cat-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    background: var(--pt-bg-card);
+    border: 1px solid var(--pt-card-border);
+    border-left: 2px solid var(--pt-primary);
+    border-radius: var(--pt-radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .ba-cat-card:hover {
+    background: var(--pt-bg-card-hover);
+    border-color: var(--pt-border-hover);
+    border-left-color: var(--pt-primary);
+    transform: translateX(3px);
+    box-shadow: 0 0 16px rgba(0, 255, 65, 0.08);
+  }
+  .ba-cat-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ba-cat-card-icon .material-symbols-outlined { font-size: 20px; }
+  .ba-cat-card-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .ba-cat-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pt-text-heading);
+  }
+  .ba-cat-card-hint {
+    font-size: 11px;
+    color: var(--pt-text-muted);
+    margin-top: 1px;
+  }
+  .ba-cat-card-arrow {
+    color: var(--pt-text-muted);
+    font-size: 18px;
+    transition: all 0.2s ease;
+  }
+  .ba-cat-card:hover .ba-cat-card-arrow {
+    color: var(--pt-primary);
+    transform: translateX(3px);
+  }
+
+  /* ── Terminal ── */
+  .ba-terminal {
+    background: rgba(2, 5, 3, 0.95);
+    border: 1px solid var(--pt-card-border);
+    border-radius: var(--pt-radius-sm);
+    overflow: hidden;
+    font-family: var(--pt-font-family);
+  }
+  .ba-terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(10, 20, 15, 0.8);
+    border-bottom: 1px solid var(--pt-border);
+  }
+  .ba-terminal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .ba-terminal-dot.r { background: var(--ba-red); }
+  .ba-terminal-dot.y { background: var(--ba-amber); }
+  .ba-terminal-dot.g { background: var(--ba-green); }
+  .ba-terminal-label {
+    font-size: 11px;
+    color: var(--pt-text-muted);
+    margin-left: 6px;
+  }
+  .ba-terminal-body {
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--ba-green);
+    min-height: 240px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .ba-terminal-body pre {
+    margin: 6px 0;
+    white-space: pre-wrap;
+    color: var(--ba-cyan);
+    font-family: inherit;
+  }
+  .ba-terminal-prompt {
+    color: var(--ba-green);
+    font-weight: 700;
+  }
+  .ba-terminal-cmd {
+    color: var(--pt-text-heading);
+  }
+  .ba-cursor-blink {
+    animation: ba-blink-kf 1s step-end infinite;
+  }
+  @keyframes ba-blink-kf {
+    50% { opacity: 0; }
+  }
+
+  /* ── Install/Run button accents ── */
+  .ba-btn-install {
+    background: rgba(0, 255, 65, 0.06);
+    border-color: rgba(0, 255, 65, 0.2);
+    color: var(--ba-green);
+  }
+  .ba-btn-install:hover:not(:disabled) {
+    background: rgba(0, 255, 65, 0.15);
+    box-shadow: 0 0 10px rgba(0, 255, 65, 0.15);
+  }
+  .ba-btn-run {
+    background: rgba(0, 229, 255, 0.06);
+    border-color: rgba(0, 229, 255, 0.2);
+    color: var(--ba-cyan);
+  }
+  .ba-btn-run:hover {
+    background: rgba(0, 229, 255, 0.15);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+  }
+
+  /* ── Modal override for security aesthetic ── */
+  .ba-modal-box {
+    width: 100%;
+    max-width: 580px;
+    max-height: 85vh;
+    background: var(--pt-bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--pt-border-hover);
+    border-radius: var(--pt-card-radius);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,255,65,0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: ba-modal-in 0.2s ease-out;
+  }
+  @keyframes ba-modal-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .ba-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--pt-border);
+  }
+  .ba-modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  /* ── Exec prompt line ── */
+  .ba-exec-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(2, 5, 3, 0.8);
+    border: 1px solid var(--pt-border);
+    border-radius: 6px;
+    font-family: var(--pt-font-family);
+    font-size: 12px;
+  }
+  .ba-exec-line input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--pt-text);
+    outline: none;
+    font-family: inherit;
+    font-size: inherit;
+  }
+  .ba-exec-line input::placeholder { color: var(--pt-text-muted); }
+
+  /* ── Error toast at page bottom ── */
+  .ba-error-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--ba-red-dim);
+    border: 1px solid rgba(255, 23, 68, 0.25);
+    border-radius: var(--pt-radius-sm);
+    color: var(--ba-red);
+    font-size: 12px;
+    margin-top: 12px;
+  }
+
+  /* ── Spin animation ── */
+  .ba-spin { animation: ba-spin-kf 1s linear infinite; }
+  @keyframes ba-spin-kf { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* ── Settings form sections ── */
+  .ba-form-section {
+    margin-bottom: 18px;
+  }
+  .ba-form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--pt-border);
+  }
+  .ba-form-row:last-child { border-bottom: none; }
+  .ba-form-label-main {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pt-text);
+  }
+  .ba-form-label-hint {
+    font-size: 11px;
+    color: var(--pt-text-muted);
+    margin-top: 1px;
+  }
+
+  /* ── Section headings inside tab panels ── */
+  .ba-section-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--pt-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  /* ── Responsive tweaks ── */
+  @media (max-width: 768px) {
+    .ba-cat-grid { grid-template-columns: 1fr; }
+    .ba-tool-row { flex-wrap: wrap; }
+    .ba-tool-actions { width: 100%; justify-content: flex-end; margin-top: 6px; }
+  }
+</style>
+
+<!-- ════════════════════════════════════════════════════════════════
+     BlackArch Arsenal Dashboard
+     Alpine.js x-component, loaded inside SPA shell.
+     ════════════════════════════════════════════════════════════════ -->
+
+<div class="infra-page ba-scanline-bg"
+     data-page-theme="blackarch"
+     x-data="{
+       chipFilter: 'all',
+       fontSize: localStorage.getItem('ba-font-size') || 'M',
+       setFontSize(size) {
+         this.fontSize = size;
+         localStorage.setItem('ba-font-size', size);
+       }
+     }"
+     x-init="$store.blackarchStore?.init()">
+
+  <!-- ══════ HEADER ══════ -->
+  <header class="infra-header">
+    <div class="infra-header-left">
+      <div class="infra-header-icon ba-header-glow">
+        <span class="material-symbols-outlined">security</span>
+      </div>
+      <div>
+        <div class="infra-header-title">BlackArch Arsenal</div>
+        <div class="infra-flex-center infra-gap-sm" style="margin-top: 2px;">
+          <span class="ba-version-tag">Security Tools Repository</span>
         </div>
       </div>
-      
-      <div class="ba-header-actions">
-        <button class="ba-btn ba-btn-icon ba-btn-secondary" 
-          @click="$store.blackarchStore.setTab('tools'); $nextTick(() => document.querySelector('.ba-search-input')?.focus())"
-          title="Search tools">
-          <span class="material-symbols-outlined">search</span>
-        </button>
-        
-        <button class="ba-btn ba-btn-icon ba-btn-secondary"
-          @click="$store.blackarchStore.setTab('terminal')"
-          title="Terminal">
-          <span class="material-symbols-outlined">terminal</span>
-        </button>
-        
-        <button class="ba-btn ba-btn-primary"
-          @click="$store.blackarchStore.updateRepo()"
-          :disabled="$store.blackarchStore.isUpdating">
-          <span class="material-symbols-outlined" :class="$store.blackarchStore.isUpdating ? 'ba-spin' : ''">sync</span>
-          <span>Update Repo</span>
-        </button>
-        
-        <button class="ba-btn ba-btn-secondary"
-          @click="$store.blackarchStore.refresh()">
-          <span class="material-symbols-outlined" :class="$store.blackarchStore.loading ? 'ba-spin' : ''">refresh</span>
-          <span>Refresh</span>
-        </button>
+    </div>
+
+    <div class="infra-header-right">
+      <!-- Search shortcut -->
+      <div class="infra-search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text"
+               placeholder="Search arsenal..."
+               x-model="$store.blackarchStore.searchQuery"
+               @keydown.enter="$store.blackarchStore.setTab('tools'); $store.blackarchStore.searchTools()">
       </div>
-    </header>
-    
-    <!-- ===== CONTENT ===== -->
-    <main class="ba-content">
-      
-      <!-- ===== STATS ROW - 4 Stats ===== -->
-      <div class="ba-stats-row">
-        <!-- Tools Available -->
-        <div class="ba-stat-card">
-          <div class="ba-stat-icon">
-            <span class="material-symbols-outlined">inventory_2</span>
-          </div>
-          <div class="ba-stat-content">
-            <div class="ba-stat-label">Tools Available</div>
-            <div class="ba-stat-value">2,850+</div>
-          </div>
+
+      <!-- Category filter in header -->
+      <select class="infra-input" style="width: auto; padding: 6px 10px;"
+              x-model="$store.blackarchStore.selectedCategory"
+              @change="if ($store.blackarchStore.selectedCategory) { $store.blackarchStore.selectCategory($store.blackarchStore.selectedCategory); } else { chipFilter = 'all'; $store.blackarchStore.searchTools(); }">
+        <option value="">All Categories</option>
+        <option value="recon">Reconnaissance</option>
+        <option value="exploitation">Exploitation</option>
+        <option value="forensics">Forensics</option>
+        <option value="wireless">Wireless</option>
+        <option value="webapp">Web App</option>
+      </select>
+
+      <button class="infra-btn infra-btn-primary"
+              @click="$store.blackarchStore.updateRepo()"
+              :disabled="$store.blackarchStore.isUpdating">
+        <span class="material-symbols-outlined" :class="$store.blackarchStore.isUpdating ? 'ba-spin' : ''">sync</span>
+        Update
+      </button>
+
+      <button class="infra-btn"
+              @click="$store.blackarchStore.refresh()">
+        <span class="material-symbols-outlined" :class="$store.blackarchStore.loading ? 'ba-spin' : ''">refresh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════ CONTENT ══════ -->
+  <div class="infra-content">
+
+    <!-- ── Stats Row ── -->
+    <div class="infra-stats">
+
+      <!-- Tools Available -->
+      <div class="infra-stat ba-stat-accent">
+        <div class="infra-stat-icon is-success">
+          <span class="material-symbols-outlined">inventory_2</span>
         </div>
-        
-        <!-- Installed -->
-        <div class="ba-stat-card">
-          <div class="ba-stat-icon">
-            <span class="material-symbols-outlined">download_done</span>
-          </div>
-          <div class="ba-stat-content">
-            <div class="ba-stat-label">Installed</div>
-            <div class="ba-stat-value" x-text="$store.blackarchStore.installedCount">0</div>
-          </div>
-        </div>
-        
-        <!-- Running Tasks -->
-        <div class="ba-stat-card">
-          <div class="ba-stat-icon">
-            <span class="material-symbols-outlined">play_circle</span>
-          </div>
-          <div class="ba-stat-content">
-            <div class="ba-stat-label">Running Tasks</div>
-            <div class="ba-stat-value" x-text="$store.blackarchStore.runningTasks || 0">0</div>
-          </div>
-        </div>
-        
-        <!-- Last Scan -->
-        <div class="ba-stat-card">
-          <div class="ba-stat-icon">
-            <span class="material-symbols-outlined">schedule</span>
-          </div>
-          <div class="ba-stat-content">
-            <div class="ba-stat-label">Last Scan</div>
-            <div class="ba-stat-value" style="font-size: 1rem; margin-top: 4px;" x-text="$store.blackarchStore.lastScan || 'Never'">Never</div>
+        <div>
+          <div class="infra-stat-label">Tools Available</div>
+          <div class="infra-stat-value">2,850+</div>
+          <div class="infra-stat-hint is-positive">
+            <span class="ba-pulse-dot" style="width:6px;height:6px;"></span>
+            Repository online
           </div>
         </div>
       </div>
-      
-      <!-- ===== TABS - Tools | Scans | Reports | Settings ===== -->
-      <div class="ba-tabs-container">
-        <div class="ba-tabs">
-          <button class="ba-tab" 
-            :class="$store.blackarchStore.activeTab === 'tools' ? 'active' : ''"
-            @click="$store.blackarchStore.setTab('tools')">
-            <span class="material-symbols-outlined">construction</span>
-            <span>Tools</span>
-          </button>
-          
-          <button class="ba-tab" 
-            :class="$store.blackarchStore.activeTab === 'scans' ? 'active' : ''"
-            @click="$store.blackarchStore.setTab('scans')">
-            <span class="material-symbols-outlined">radar</span>
-            <span>Scans</span>
-            <span class="ba-tab-badge" x-show="$store.blackarchStore.scanCount > 0" x-text="$store.blackarchStore.scanCount || 0"></span>
-          </button>
-          
-          <button class="ba-tab" 
-            :class="$store.blackarchStore.activeTab === 'reports' ? 'active' : ''"
-            @click="$store.blackarchStore.setTab('reports')">
-            <span class="material-symbols-outlined">assessment</span>
-            <span>Reports</span>
-          </button>
-          
-          <button class="ba-tab" 
-            :class="$store.blackarchStore.activeTab === 'settings' ? 'active' : ''"
-            @click="$store.blackarchStore.setTab('settings')">
-            <span class="material-symbols-outlined">settings</span>
-            <span>Settings</span>
-          </button>
+
+      <!-- Installed -->
+      <div class="infra-stat ba-stat-accent">
+        <div class="infra-stat-icon is-primary">
+          <span class="material-symbols-outlined">download_done</span>
         </div>
-        
-        <!-- ===== TAB CONTENT ===== -->
-        <div class="ba-tab-content">
-          
-          <!-- ===== TOOLS TAB ===== -->
-          <template x-if="$store.blackarchStore.activeTab === 'tools'">
-            <div class="ba-tools-panel">
-              <!-- Search -->
-              <div class="ba-search-bar">
-                <span class="material-symbols-outlined ba-search-icon">search</span>
-                <input type="text" class="ba-search-input"
-                  placeholder="Search tools by name, description, or keyword..."
-                  x-model="$store.blackarchStore.searchQuery"
-                  @keydown.enter="$store.blackarchStore.searchTools()">
-                <button class="ba-btn ba-btn-primary ba-btn-sm" @click="$store.blackarchStore.searchTools()">
-                  <span class="material-symbols-outlined">search</span>
-                  Search
-                </button>
+        <div>
+          <div class="infra-stat-label">Installed</div>
+          <div class="infra-stat-value" x-text="$store.blackarchStore.installedCount">0</div>
+          <div class="infra-stat-hint">
+            <span class="material-symbols-outlined">check_circle</span>
+            Ready to deploy
+          </div>
+        </div>
+      </div>
+
+      <!-- Running Tasks -->
+      <div class="infra-stat ba-stat-accent">
+        <div class="infra-stat-icon is-warning">
+          <span class="material-symbols-outlined">play_circle</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Running Tasks</div>
+          <div class="infra-stat-value" x-text="$store.blackarchStore.runningTasks || 0">0</div>
+          <div class="infra-stat-hint">
+            <span class="ba-pulse-dot is-warning" style="width:6px;height:6px;" x-show="($store.blackarchStore.runningTasks || 0) > 0"></span>
+            <span x-text="($store.blackarchStore.runningTasks || 0) > 0 ? 'Active' : 'Idle'"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Last Scan -->
+      <div class="infra-stat ba-stat-accent">
+        <div class="infra-stat-icon is-info">
+          <span class="material-symbols-outlined">schedule</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Last Scan</div>
+          <div class="infra-stat-value" style="font-size: 16px;" x-text="$store.blackarchStore.lastScan || 'Never'">Never</div>
+          <div class="infra-stat-hint">
+            <span class="material-symbols-outlined">history</span>
+            Last activity
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Tabs ── -->
+    <div class="infra-tabs">
+      <button class="infra-tab"
+              :class="$store.blackarchStore.activeTab === 'tools' ? 'active' : ''"
+              @click="$store.blackarchStore.setTab('tools')">
+        <span class="material-symbols-outlined">construction</span>
+        Tools
+      </button>
+      <button class="infra-tab"
+              :class="$store.blackarchStore.activeTab === 'scans' ? 'active' : ''"
+              @click="$store.blackarchStore.setTab('scans')">
+        <span class="material-symbols-outlined">radar</span>
+        Scans
+        <template x-if="$store.blackarchStore.scanCount > 0">
+          <span class="infra-badge" x-text="$store.blackarchStore.scanCount || 0"></span>
+        </template>
+      </button>
+      <button class="infra-tab"
+              :class="$store.blackarchStore.activeTab === 'reports' ? 'active' : ''"
+              @click="$store.blackarchStore.setTab('reports')">
+        <span class="material-symbols-outlined">assessment</span>
+        Reports
+      </button>
+      <button class="infra-tab"
+              :class="$store.blackarchStore.activeTab === 'settings' ? 'active' : ''"
+              @click="$store.blackarchStore.setTab('settings')">
+        <span class="material-symbols-outlined">settings</span>
+        Settings
+      </button>
+      <button class="infra-tab"
+              :class="$store.blackarchStore.activeTab === 'terminal' ? 'active' : ''"
+              @click="$store.blackarchStore.setTab('terminal')">
+        <span class="material-symbols-outlined">terminal</span>
+        Terminal
+      </button>
+    </div>
+
+    <!-- ══════ TAB PANELS ══════ -->
+    <div class="infra-card" style="min-height: 400px;">
+      <div class="infra-card-body">
+
+        <!-- ════ TOOLS TAB ════ -->
+        <template x-if="$store.blackarchStore.activeTab === 'tools'">
+          <div>
+            <!-- Search bar -->
+            <div class="infra-search" style="margin-bottom: 14px;">
+              <span class="material-symbols-outlined">search</span>
+              <input type="text"
+                     style="width: 100%;"
+                     placeholder="Search tools by name, description, or keyword..."
+                     x-model="$store.blackarchStore.searchQuery"
+                     @keydown.enter="$store.blackarchStore.searchTools()">
+            </div>
+
+            <!-- Category filter chips -->
+            <div class="ba-chips">
+              <button class="ba-chip"
+                      :class="chipFilter === 'all' ? 'active' : ''"
+                      @click="chipFilter = 'all'; $store.blackarchStore.selectedCategory = null; $store.blackarchStore.searchTools();">
+                All Tools
+              </button>
+              <button class="ba-chip"
+                      :class="chipFilter === 'recon' ? 'active' : ''"
+                      @click="chipFilter = 'recon'; $store.blackarchStore.selectCategory('recon');">
+                Reconnaissance
+              </button>
+              <button class="ba-chip"
+                      :class="chipFilter === 'exploitation' ? 'active' : ''"
+                      @click="chipFilter = 'exploitation'; $store.blackarchStore.selectCategory('exploitation');">
+                Exploitation
+              </button>
+              <button class="ba-chip"
+                      :class="chipFilter === 'forensics' ? 'active' : ''"
+                      @click="chipFilter = 'forensics'; $store.blackarchStore.selectCategory('forensics');">
+                Forensics
+              </button>
+              <button class="ba-chip"
+                      :class="chipFilter === 'wireless' ? 'active' : ''"
+                      @click="chipFilter = 'wireless'; $store.blackarchStore.selectCategory('wireless');">
+                Wireless
+              </button>
+              <button class="ba-chip"
+                      :class="chipFilter === 'webapp' ? 'active' : ''"
+                      @click="chipFilter = 'webapp'; $store.blackarchStore.selectCategory('webapp');">
+                Web Application
+              </button>
+            </div>
+
+            <!-- Category grid (when no category selected) -->
+            <div class="ba-cat-grid" x-show="!$store.blackarchStore.selectedCategory">
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('recon')">
+                <div class="ba-cat-card-icon" style="background: rgba(234,179,8,0.12); color: #eab308;">
+                  <span class="material-symbols-outlined">travel_explore</span>
+                </div>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Reconnaissance</div>
+                  <div class="ba-cat-card-hint">Information gathering tools</div>
+                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
               </div>
-              
-              <!-- Category Filter Chips -->
-              <div class="ba-chip-row">
-                <button class="ba-chip" 
-                  :class="chipFilter === 'all' ? 'active' : ''"
-                  @click="chipFilter = 'all'; $store.blackarchStore.selectedCategory = null; $store.blackarchStore.searchTools();">
-                  All Tools
-                </button>
-                <button class="ba-chip"
-                  :class="chipFilter === 'recon' ? 'active' : ''"
-                  @click="chipFilter = 'recon'; $store.blackarchStore.selectCategory('recon');">
-                  Reconnaissance
-                </button>
-                <button class="ba-chip"
-                  :class="chipFilter === 'exploitation' ? 'active' : ''"
-                  @click="chipFilter = 'exploitation'; $store.blackarchStore.selectCategory('exploitation');">
-                  Exploitation
-                </button>
-                <button class="ba-chip"
-                  :class="chipFilter === 'forensics' ? 'active' : ''"
-                  @click="chipFilter = 'forensics'; $store.blackarchStore.selectCategory('forensics');">
-                  Forensics
-                </button>
-                <button class="ba-chip"
-                  :class="chipFilter === 'wireless' ? 'active' : ''"
-                  @click="chipFilter = 'wireless'; $store.blackarchStore.selectCategory('wireless');">
-                  Wireless
-                </button>
-                <button class="ba-chip"
-                  :class="chipFilter === 'webapp' ? 'active' : ''"
-                  @click="chipFilter = 'webapp'; $store.blackarchStore.selectCategory('webapp');">
-                  Web Application
-                </button>
+
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('exploitation')">
+                <div class="ba-cat-card-icon" style="background: rgba(255,23,68,0.12); color: #ff1744;">
+                  <span class="material-symbols-outlined">bug_report</span>
+                </div>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Exploitation</div>
+                  <div class="ba-cat-card-hint">Vulnerability exploitation</div>
+                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
               </div>
-              
-              <!-- Tool Categories Grid -->
-              <div class="ba-categories-grid" x-show="!$store.blackarchStore.selectedCategory">
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('recon')">
-                  <div class="ba-cat-icon" style="background: rgba(0, 212, 255, 0.15); color: var(--sec-cyan);">
-                    <span class="material-symbols-outlined">travel_explore</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Reconnaissance</div>
-                    <div class="ba-cat-count">Information gathering tools</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
+
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('forensics')">
+                <div class="ba-cat-card-icon" style="background: rgba(96,165,250,0.12); color: #60a5fa;">
+                  <span class="material-symbols-outlined">search_insights</span>
                 </div>
-                
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('exploitation')">
-                  <div class="ba-cat-icon" style="background: rgba(255, 68, 68, 0.15); color: var(--sec-red);">
-                    <span class="material-symbols-outlined">bug_report</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Exploitation</div>
-                    <div class="ba-cat-count">Vulnerability exploitation</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Forensics</div>
+                  <div class="ba-cat-card-hint">Digital investigation tools</div>
                 </div>
-                
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('forensics')">
-                  <div class="ba-cat-icon" style="background: rgba(255, 170, 0, 0.15); color: var(--sec-amber);">
-                    <span class="material-symbols-outlined">search_insights</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Forensics</div>
-                    <div class="ba-cat-count">Digital investigation tools</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
-                </div>
-                
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('wireless')">
-                  <div class="ba-cat-icon" style="background: rgba(0, 255, 65, 0.15); color: var(--sec-accent);">
-                    <span class="material-symbols-outlined">wifi_tethering</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Wireless</div>
-                    <div class="ba-cat-count">WiFi and RF analysis</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
-                </div>
-                
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('webapp')">
-                  <div class="ba-cat-icon" style="background: rgba(136, 68, 255, 0.15); color: #8844ff;">
-                    <span class="material-symbols-outlined">language</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Web Application</div>
-                    <div class="ba-cat-count">Web pentesting tools</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
-                </div>
-                
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('crypto')">
-                  <div class="ba-cat-icon" style="background: rgba(255, 0, 128, 0.15); color: #ff0080;">
-                    <span class="material-symbols-outlined">encryption</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Cryptography</div>
-                    <div class="ba-cat-count">Crypto analysis tools</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
-                </div>
-                
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('sniffer')">
-                  <div class="ba-cat-icon" style="background: rgba(0, 150, 255, 0.15); color: #0096ff;">
-                    <span class="material-symbols-outlined">network_check</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Sniffing & Spoofing</div>
-                    <div class="ba-cat-count">Network traffic analysis</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
-                </div>
-                
-                <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('post')">
-                  <div class="ba-cat-icon" style="background: rgba(255, 100, 0, 0.15); color: #ff6400;">
-                    <span class="material-symbols-outlined">admin_panel_settings</span>
-                  </div>
-                  <div class="ba-cat-info">
-                    <div class="ba-cat-name">Post Exploitation</div>
-                    <div class="ba-cat-count">Persistence & privilege</div>
-                  </div>
-                  <span class="material-symbols-outlined ba-cat-arrow">arrow_forward</span>
-                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
               </div>
-              
-              <!-- Tools List -->
-              <div class="ba-tools-list" x-show="$store.blackarchStore.selectedCategory || $store.blackarchStore.searchQuery">
-                <template x-for="tool in $store.blackarchStore.displayTools" :key="tool.name || tool">
-                  <div class="ba-tool-card" @click="$store.blackarchStore.selectTool(tool.name || tool)">
-                    <div class="ba-tool-card-left">
-                      <div class="ba-tool-icon"
-                        :style="'background: ' + $store.blackarchStore.getCategoryColor(tool.category || '') + '20; color: ' + $store.blackarchStore.getCategoryColor(tool.category || '')">
-                        <span class="material-symbols-outlined"
-                          x-text="$store.blackarchStore.getCategoryIcon(tool.category || '')"></span>
-                      </div>
-                      <div class="ba-tool-info">
-                        <div class="ba-tool-header">
-                          <span class="ba-tool-name" x-text="tool.name || tool"></span>
-                          <span class="ba-tool-version" x-show="tool.version" x-text="tool.version"></span>
-                          <span class="ba-category-badge" 
-                            :class="(tool.category || 'default').toLowerCase().includes('recon') ? 'recon' : 
-                                    (tool.category || 'default').toLowerCase().includes('exploit') ? 'exploitation' :
-                                    (tool.category || 'default').toLowerCase().includes('forensic') ? 'forensics' : 'default'"
-                            x-text="$store.blackarchStore.formatCategoryName(tool.category || 'Uncategorized')">
-                          </span>
-                        </div>
-                        <div class="ba-tool-desc" x-text="tool.description || 'No description available'"></div>
-                      </div>
-                    </div>
-                    <div class="ba-tool-actions" @click.stop>
-                      <template x-if="!$store.blackarchStore.isToolInstalled(tool.name || tool)">
-                        <button class="ba-btn ba-btn-sm ba-btn-install"
-                          @click="$store.blackarchStore.installTool(tool.name || tool)"
-                          :disabled="$store.blackarchStore.isInstalling">
-                          <span class="material-symbols-outlined">download</span>
-                          Install
-                        </button>
-                      </template>
-                      <template x-if="$store.blackarchStore.isToolInstalled(tool.name || tool)">
-                        <button class="ba-btn ba-btn-sm ba-btn-run"
-                          @click="$store.blackarchStore.selectTool(tool.name || tool)">
-                          <span class="material-symbols-outlined">play_arrow</span>
-                          Run
-                        </button>
-                      </template>
-                      <button class="ba-btn ba-btn-sm ba-btn-secondary"
-                        @click="$store.blackarchStore.selectTool(tool.name || tool)">
-                        <span class="material-symbols-outlined">settings</span>
-                      </button>
-                    </div>
-                  </div>
-                </template>
-                
-                <template x-if="$store.blackarchStore.displayTools.length === 0 && !$store.blackarchStore.loading">
-                  <div class="ba-empty">
-                    <span class="material-symbols-outlined ba-empty-icon">search_off</span>
-                    <div class="ba-empty-title">No Tools Found</div>
-                    <div class="ba-empty-msg">Try a different search query or select a category to browse tools.</div>
-                  </div>
-                </template>
-              </div>
-              
-              <!-- Recent Scan Results Table -->
-              <div style="margin-top: 24px;">
-                <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--dp-text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">
-                  Recent Scan Results
-                </h3>
-                <div class="ba-table-container">
-                  <table class="ba-table">
-                    <thead>
-                      <tr>
-                        <th>Target</th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Findings</th>
-                        <th>Date</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td><span style="font-family: var(--dp-font-mono); color: var(--sec-cyan);">192.168.1.0/24</span></td>
-                        <td>Network Discovery</td>
-                        <td><span class="ba-table-badge success">Completed</span></td>
-                        <td>12 hosts found</td>
-                        <td>2 min ago</td>
-                      </tr>
-                      <tr>
-                        <td><span style="font-family: var(--dp-font-mono); color: var(--sec-cyan);">target.example.com</span></td>
-                        <td>Vulnerability Scan</td>
-                        <td><span class="ba-table-badge warning">Running</span></td>
-                        <td>--</td>
-                        <td>15 min ago</td>
-                      </tr>
-                      <tr>
-                        <td><span style="font-family: var(--dp-font-mono); color: var(--sec-cyan);">10.0.0.5</span></td>
-                        <td>Port Scan</td>
-                        <td><span class="ba-table-badge success">Completed</span></td>
-                        <td>24 open ports</td>
-                        <td>1 hour ago</td>
-                      </tr>
-                      <tr>
-                        <td><span style="font-family: var(--dp-font-mono); color: var(--sec-cyan);">webapp.local</span></td>
-                        <td>Web Audit</td>
-                        <td><span class="ba-table-badge danger">Failed</span></td>
-                        <td>Connection timeout</td>
-                        <td>3 hours ago</td>
-                      </tr>
-                      <tr>
-                        <td><span style="font-family: var(--dp-font-mono); color: var(--sec-cyan);">mail.server.com</span></td>
-                        <td>Service Enum</td>
-                        <td><span class="ba-table-badge info">Queued</span></td>
-                        <td>--</td>
-                        <td>5 hours ago</td>
-                      </tr>
-                    </tbody>
-                  </table>
+
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('wireless')">
+                <div class="ba-cat-card-icon" style="background: rgba(6,182,212,0.12); color: #06b6d4;">
+                  <span class="material-symbols-outlined">wifi_tethering</span>
                 </div>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Wireless</div>
+                  <div class="ba-cat-card-hint">WiFi and RF analysis</div>
+                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
+              </div>
+
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('webapp')">
+                <div class="ba-cat-card-icon" style="background: rgba(34,197,94,0.12); color: #22c55e;">
+                  <span class="material-symbols-outlined">language</span>
+                </div>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Web Application</div>
+                  <div class="ba-cat-card-hint">Web pentesting tools</div>
+                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
+              </div>
+
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('crypto')">
+                <div class="ba-cat-card-icon" style="background: rgba(129,140,248,0.12); color: #818cf8;">
+                  <span class="material-symbols-outlined">encryption</span>
+                </div>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Cryptography</div>
+                  <div class="ba-cat-card-hint">Crypto analysis tools</div>
+                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
+              </div>
+
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('sniffer')">
+                <div class="ba-cat-card-icon" style="background: rgba(14,165,233,0.12); color: #0ea5e9;">
+                  <span class="material-symbols-outlined">network_check</span>
+                </div>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Sniffing &amp; Spoofing</div>
+                  <div class="ba-cat-card-hint">Network traffic analysis</div>
+                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
+              </div>
+
+              <div class="ba-cat-card" @click="$store.blackarchStore.selectCategory('post')">
+                <div class="ba-cat-card-icon" style="background: rgba(251,146,60,0.12); color: #fb923c;">
+                  <span class="material-symbols-outlined">admin_panel_settings</span>
+                </div>
+                <div class="ba-cat-card-text">
+                  <div class="ba-cat-card-name">Post Exploitation</div>
+                  <div class="ba-cat-card-hint">Persistence &amp; privilege</div>
+                </div>
+                <span class="material-symbols-outlined ba-cat-card-arrow">arrow_forward</span>
               </div>
             </div>
-          </template>
-          
-          <!-- ===== SCANS TAB ===== -->
-          <template x-if="$store.blackarchStore.activeTab === 'scans'">
-            <div class="ba-scans-panel">
-              <div class="ba-search-bar">
-                <span class="material-symbols-outlined ba-search-icon">radar</span>
-                <input type="text" class="ba-search-input"
-                  placeholder="Search scan history..."
-                  x-model="$store.blackarchStore.scanSearch">
-                <button class="ba-btn ba-btn-primary ba-btn-sm">
-                  <span class="material-symbols-outlined">add</span>
-                  New Scan
-                </button>
-              </div>
-              
-              <div class="ba-table-container">
-                <table class="ba-table">
+
+            <!-- Tools list (when category selected or searching) -->
+            <div class="ba-tools-grid" x-show="$store.blackarchStore.selectedCategory || $store.blackarchStore.searchQuery">
+              <template x-for="tool in $store.blackarchStore.displayTools" :key="tool.name || tool">
+                <div class="ba-tool-row" @click="$store.blackarchStore.selectTool(tool.name || tool)">
+                  <div class="ba-tool-icon-box"
+                       :style="'background: ' + $store.blackarchStore.getCategoryColor(tool.category || '') + '14; color: ' + $store.blackarchStore.getCategoryColor(tool.category || '')">
+                    <span class="material-symbols-outlined"
+                          x-text="$store.blackarchStore.getCategoryIcon(tool.category || '')"></span>
+                  </div>
+                  <div class="ba-tool-meta">
+                    <div class="ba-tool-name-row">
+                      <span class="ba-tool-name" x-text="tool.name || tool"></span>
+                      <span class="ba-tool-ver" x-show="tool.version" x-text="tool.version"></span>
+                      <span class="ba-cat-tag"
+                            :class="(tool.category || '').toLowerCase().includes('recon') ? 'is-recon' :
+                                    (tool.category || '').toLowerCase().includes('exploit') ? 'is-exploit' :
+                                    (tool.category || '').toLowerCase().includes('forensic') ? 'is-forensic' :
+                                    (tool.category || '').toLowerCase().includes('wireless') ? 'is-wireless' :
+                                    (tool.category || '').toLowerCase().includes('webapp') ? 'is-webapp' : 'is-default'"
+                            x-text="$store.blackarchStore.formatCategoryName(tool.category || 'Uncategorized')">
+                      </span>
+                    </div>
+                    <div class="ba-tool-desc" x-text="tool.description || 'No description available'"></div>
+                  </div>
+                  <div class="ba-tool-actions" @click.stop>
+                    <template x-if="!$store.blackarchStore.isToolInstalled(tool.name || tool)">
+                      <button class="infra-btn infra-btn-sm ba-btn-install"
+                              @click="$store.blackarchStore.installTool(tool.name || tool)"
+                              :disabled="$store.blackarchStore.isInstalling">
+                        <span class="material-symbols-outlined">download</span>
+                        Install
+                      </button>
+                    </template>
+                    <template x-if="$store.blackarchStore.isToolInstalled(tool.name || tool)">
+                      <button class="infra-btn infra-btn-sm ba-btn-run"
+                              @click="$store.blackarchStore.selectTool(tool.name || tool)">
+                        <span class="material-symbols-outlined">play_arrow</span>
+                        Run
+                      </button>
+                    </template>
+                    <button class="infra-btn infra-btn-sm infra-btn-ghost"
+                            @click="$store.blackarchStore.selectTool(tool.name || tool)">
+                      <span class="material-symbols-outlined">settings</span>
+                    </button>
+                  </div>
+                </div>
+              </template>
+
+              <!-- Empty state -->
+              <template x-if="$store.blackarchStore.displayTools.length === 0 && !$store.blackarchStore.loading">
+                <div class="infra-empty">
+                  <span class="material-symbols-outlined">search_off</span>
+                  <div class="infra-empty-title">No Tools Found</div>
+                  <div class="infra-empty-text">Try a different search query or select a category to browse tools.</div>
+                </div>
+              </template>
+            </div>
+
+            <!-- Recent Scan Results Table (below tools) -->
+            <div style="margin-top: 20px;">
+              <div class="ba-section-title">Recent Scan Results</div>
+              <div class="infra-table-wrap">
+                <table class="infra-table">
                   <thead>
                     <tr>
-                      <th>Scan ID</th>
                       <th>Target</th>
-                      <th>Profile</th>
+                      <th>Type</th>
                       <th>Status</th>
-                      <th>Progress</th>
-                      <th>Started</th>
-                      <th>Actions</th>
+                      <th>Findings</th>
+                      <th>Date</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td><span style="font-family: var(--dp-font-mono);">SCN-001</span></td>
-                      <td>192.168.1.0/24</td>
-                      <td>Full Port Scan</td>
-                      <td><span class="ba-table-badge success">Completed</span></td>
-                      <td>100%</td>
-                      <td>Today, 10:30 AM</td>
-                      <td>
-                        <button class="ba-btn ba-btn-sm ba-btn-secondary">
-                          <span class="material-symbols-outlined">visibility</span>
-                        </button>
-                      </td>
+                      <td><span class="infra-mono" style="color: var(--ba-cyan);">192.168.1.0/24</span></td>
+                      <td>Network Discovery</td>
+                      <td><span class="infra-badge-success">Completed</span></td>
+                      <td>12 hosts found</td>
+                      <td>2 min ago</td>
                     </tr>
                     <tr>
-                      <td><span style="font-family: var(--dp-font-mono);">SCN-002</span></td>
-                      <td>target.example.com</td>
-                      <td>Web Vulnerability</td>
-                      <td><span class="ba-table-badge warning">Running</span></td>
-                      <td>67%</td>
-                      <td>Today, 09:15 AM</td>
-                      <td>
-                        <button class="ba-btn ba-btn-sm ba-btn-secondary">
-                          <span class="material-symbols-outlined">stop</span>
-                        </button>
-                      </td>
+                      <td><span class="infra-mono" style="color: var(--ba-cyan);">target.example.com</span></td>
+                      <td>Vulnerability Scan</td>
+                      <td><span class="infra-badge-warning">Running</span></td>
+                      <td>--</td>
+                      <td>15 min ago</td>
                     </tr>
                     <tr>
-                      <td><span style="font-family: var(--dp-font-mono);">SCN-003</span></td>
-                      <td>10.0.0.0/16</td>
-                      <td>Host Discovery</td>
-                      <td><span class="ba-table-badge info">Queued</span></td>
+                      <td><span class="infra-mono" style="color: var(--ba-cyan);">10.0.0.5</span></td>
+                      <td>Port Scan</td>
+                      <td><span class="infra-badge-success">Completed</span></td>
+                      <td>24 open ports</td>
+                      <td>1 hour ago</td>
+                    </tr>
+                    <tr>
+                      <td><span class="infra-mono" style="color: var(--ba-cyan);">webapp.local</span></td>
+                      <td>Web Audit</td>
+                      <td><span class="infra-badge-error">Failed</span></td>
+                      <td>Connection timeout</td>
+                      <td>3 hours ago</td>
+                    </tr>
+                    <tr>
+                      <td><span class="infra-mono" style="color: var(--ba-cyan);">mail.server.com</span></td>
+                      <td>Service Enum</td>
+                      <td><span class="infra-badge-info">Queued</span></td>
                       <td>--</td>
-                      <td>--</td>
-                      <td>
-                        <button class="ba-btn ba-btn-sm ba-btn-secondary">
-                          <span class="material-symbols-outlined">play_arrow</span>
-                        </button>
-                      </td>
+                      <td>5 hours ago</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
-          </template>
-          
-          <!-- ===== REPORTS TAB ===== -->
-          <template x-if="$store.blackarchStore.activeTab === 'reports'">
-            <div class="ba-reports-panel">
-              <div class="ba-empty">
-                <span class="material-symbols-outlined ba-empty-icon">assessment</span>
-                <div class="ba-empty-title">Reports</div>
-                <div class="ba-empty-msg">Generate and view security assessment reports. Run scans to create reports.</div>
-                <button class="ba-btn ba-btn-primary" style="margin-top: 8px;">
-                  <span class="material-symbols-outlined">add</span>
-                  Generate Report
-                </button>
+          </div>
+        </template>
+
+        <!-- ════ SCANS TAB ════ -->
+        <template x-if="$store.blackarchStore.activeTab === 'scans'">
+          <div>
+            <div class="infra-flex-between" style="margin-bottom: 14px;">
+              <div class="infra-search">
+                <span class="material-symbols-outlined">radar</span>
+                <input type="text"
+                       placeholder="Search scan history..."
+                       x-model="$store.blackarchStore.scanSearch">
+              </div>
+              <button class="infra-btn infra-btn-primary">
+                <span class="material-symbols-outlined">add</span>
+                New Scan
+              </button>
+            </div>
+
+            <div class="infra-table-wrap">
+              <table class="infra-table">
+                <thead>
+                  <tr>
+                    <th>Scan ID</th>
+                    <th>Target</th>
+                    <th>Profile</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Started</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="infra-mono">SCN-001</span></td>
+                    <td>192.168.1.0/24</td>
+                    <td>Full Port Scan</td>
+                    <td><span class="infra-badge-success">Completed</span></td>
+                    <td>100%</td>
+                    <td>Today, 10:30 AM</td>
+                    <td>
+                      <button class="infra-btn infra-btn-sm infra-btn-ghost">
+                        <span class="material-symbols-outlined">visibility</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="infra-mono">SCN-002</span></td>
+                    <td>target.example.com</td>
+                    <td>Web Vulnerability</td>
+                    <td><span class="infra-badge-warning">Running</span></td>
+                    <td>67%</td>
+                    <td>Today, 09:15 AM</td>
+                    <td>
+                      <button class="infra-btn infra-btn-sm infra-btn-danger">
+                        <span class="material-symbols-outlined">stop</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><span class="infra-mono">SCN-003</span></td>
+                    <td>10.0.0.0/16</td>
+                    <td>Host Discovery</td>
+                    <td><span class="infra-badge-info">Queued</span></td>
+                    <td>--</td>
+                    <td>--</td>
+                    <td>
+                      <button class="infra-btn infra-btn-sm infra-btn-ghost">
+                        <span class="material-symbols-outlined">play_arrow</span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+
+        <!-- ════ REPORTS TAB ════ -->
+        <template x-if="$store.blackarchStore.activeTab === 'reports'">
+          <div>
+            <div class="infra-empty">
+              <span class="material-symbols-outlined">assessment</span>
+              <div class="infra-empty-title">Reports</div>
+              <div class="infra-empty-text">Generate and view security assessment reports. Run scans to create reports.</div>
+              <button class="infra-btn infra-btn-primary" style="margin-top: 12px;">
+                <span class="material-symbols-outlined">add</span>
+                Generate Report
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- ════ SETTINGS TAB ════ -->
+        <template x-if="$store.blackarchStore.activeTab === 'settings'">
+          <div style="max-width: 580px;">
+            <div class="infra-card">
+              <div class="infra-card-header">
+                <div class="infra-flex-center infra-gap-sm">
+                  <span class="material-symbols-outlined" style="font-size: 18px; color: var(--pt-primary);">settings</span>
+                  <span class="infra-card-title">Configuration</span>
+                </div>
+              </div>
+              <div class="infra-card-body">
+                <div class="ba-form-section">
+                  <label class="infra-label">Repository URL</label>
+                  <input type="text" class="infra-input" value="https://blackarch.org/repo" readonly>
+                </div>
+
+                <div class="ba-form-section">
+                  <label class="infra-label">Default Scan Timeout</label>
+                  <select class="infra-input">
+                    <option>5 minutes</option>
+                    <option selected>15 minutes</option>
+                    <option>30 minutes</option>
+                    <option>1 hour</option>
+                  </select>
+                </div>
+
+                <div class="ba-form-row">
+                  <div>
+                    <div class="ba-form-label-main">Auto-update Repository</div>
+                    <div class="ba-form-label-hint">Check for updates on startup</div>
+                  </div>
+                  <button class="infra-toggle active"></button>
+                </div>
+
+                <div class="ba-form-row">
+                  <div>
+                    <div class="ba-form-label-main">Anonymous Statistics</div>
+                    <div class="ba-form-label-hint">Help improve BlackArch</div>
+                  </div>
+                  <button class="infra-toggle"></button>
+                </div>
+              </div>
+              <div class="infra-card-footer">
+                <button class="infra-btn">Cancel</button>
+                <button class="infra-btn infra-btn-primary">Save Settings</button>
               </div>
             </div>
-          </template>
-          
-          <!-- ===== SETTINGS TAB ===== -->
-          <template x-if="$store.blackarchStore.activeTab === 'settings'">
-            <div class="ba-settings-panel">
-              <div class="dp-card" style="max-width: 600px;">
-                <div class="dp-card-header">
-                  <div class="dp-card-title">
-                    <span class="material-symbols-outlined">settings</span>
-                    Configuration
+          </div>
+        </template>
+
+        <!-- ════ TERMINAL TAB ════ -->
+        <template x-if="$store.blackarchStore.activeTab === 'terminal'">
+          <div class="ba-terminal">
+            <div class="ba-terminal-bar">
+              <span class="ba-terminal-dot r"></span>
+              <span class="ba-terminal-dot y"></span>
+              <span class="ba-terminal-dot g"></span>
+              <span class="ba-terminal-label">meterpreter :: root@blackarch ~</span>
+            </div>
+            <div class="ba-terminal-body">
+              <template x-if="$store.blackarchStore.runOutput">
+                <div>
+                  <span class="ba-terminal-prompt">root@blackarch:</span>
+                  <span class="ba-terminal-cmd">~# </span>
+                  <span x-text="($store.blackarchStore.selectedTool ? $store.blackarchStore.selectedTool.name : '') + ' ' + $store.blackarchStore.runArgs"></span>
+                  <pre x-text="$store.blackarchStore.runOutput"></pre>
+                </div>
+              </template>
+              <template x-if="$store.blackarchStore.runError">
+                <div>
+                  <span class="ba-terminal-prompt">root@blackarch:</span>
+                  <span class="ba-terminal-cmd">~# error</span>
+                  <pre style="color: var(--ba-red);" x-text="$store.blackarchStore.runError"></pre>
+                </div>
+              </template>
+              <template x-if="!$store.blackarchStore.runOutput && !$store.blackarchStore.runError">
+                <div>
+                  <span class="ba-terminal-prompt">root@blackarch:</span>
+                  <span class="ba-terminal-cmd">~# </span>
+                  <span class="ba-cursor-blink">_</span>
+                  <div style="color: var(--pt-text-muted); margin-top: 14px; line-height: 1.8;">
+                    BlackArch Terminal v1.0<br>
+                    Type 'help' for available commands or run a tool from the Tools tab.
                   </div>
                 </div>
-                <div class="dp-card-body">
-                  <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--dp-text-secondary); margin-bottom: 8px;">
-                      Repository URL
-                    </label>
-                    <input type="text" class="dp-input" value="https://blackarch.org/repo" readonly>
-                  </div>
-                  
-                  <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--dp-text-secondary); margin-bottom: 8px;">
-                      Default Scan Timeout
-                    </label>
-                    <select class="dp-input">
-                      <option>5 minutes</option>
-                      <option selected>15 minutes</option>
-                      <option>30 minutes</option>
-                      <option>1 hour</option>
-                    </select>
-                  </div>
-                  
-                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--dp-border-default);">
-                    <div>
-                      <div style="font-weight: 600;">Auto-update Repository</div>
-                      <div style="font-size: 0.85rem; color: var(--dp-text-muted);">Check for updates on startup</div>
-                    </div>
-                    <div class="dp-toggle active">
-                      <div class="dp-toggle-thumb"></div>
-                    </div>
-                  </div>
-                  
-                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0;">
-                    <div>
-                      <div style="font-weight: 600;">Anonymous Statistics</div>
-                      <div style="font-size: 0.85rem; color: var(--dp-text-muted);">Help improve BlackArch</div>
-                    </div>
-                    <div class="dp-toggle">
-                      <div class="dp-toggle-thumb"></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="dp-card-footer">
-                  <button class="ba-btn ba-btn-secondary">Cancel</button>
-                  <button class="ba-btn ba-btn-primary">Save Settings</button>
-                </div>
-              </div>
+              </template>
             </div>
-          </template>
-          
-          <!-- ===== TERMINAL TAB ===== -->
-          <template x-if="$store.blackarchStore.activeTab === 'terminal'">
-            <div class="ba-terminal">
-              <div class="ba-terminal-header">
-                <span class="ba-terminal-dot red"></span>
-                <span class="ba-terminal-dot yellow"></span>
-                <span class="ba-terminal-dot green"></span>
-                <span class="ba-terminal-title">root@blackarch:~</span>
-              </div>
-              <div class="ba-terminal-body">
-                <template x-if="$store.blackarchStore.runOutput">
-                  <div>
-                    <span style="color: var(--sec-accent); font-weight: 700;">root@blackarch:</span>
-                    <span style="color: var(--dp-text-primary);">~# </span>
-                    <span x-text="($store.blackarchStore.selectedTool ? $store.blackarchStore.selectedTool.name : '') + ' ' + $store.blackarchStore.runArgs"></span>
-                    <pre style="margin: 8px 0; white-space: pre-wrap; color: var(--sec-cyan);" x-text="$store.blackarchStore.runOutput"></pre>
-                  </div>
-                </template>
-                <template x-if="$store.blackarchStore.runError">
-                  <div>
-                    <span style="color: var(--sec-accent); font-weight: 700;">root@blackarch:</span>
-                    <span style="color: var(--dp-text-primary);">~# error</span>
-                    <pre style="margin: 8px 0; white-space: pre-wrap; color: var(--sec-red);" x-text="$store.blackarchStore.runError"></pre>
-                  </div>
-                </template>
-                <template x-if="!$store.blackarchStore.runOutput && !$store.blackarchStore.runError">
-                  <div>
-                    <span style="color: var(--sec-accent); font-weight: 700;">root@blackarch:</span>
-                    <span style="color: var(--dp-text-primary);">~# </span>
-                    <span class="ba-cursor">_</span>
-                    <div style="color: var(--dp-text-muted); margin-top: 16px;">
-                      BlackArch Terminal v1.0<br>
-                      Type 'help' for available commands or run a tool from the Tools tab.
-                    </div>
-                  </div>
-                </template>
-              </div>
-            </div>
-          </template>
-          
-          <!-- ===== LOADING OVERLAY ===== -->
-          <template x-if="$store.blackarchStore.loading">
-            <div class="ba-loading">
-              <div class="ba-spinner"></div>
-              <div style="color: var(--dp-text-muted);">Loading security tools...</div>
-            </div>
-          </template>
-          
-        </div>
+          </div>
+        </template>
+
+        <!-- ── Loading overlay ── -->
+        <template x-if="$store.blackarchStore.loading">
+          <div class="infra-loading">
+            <span class="material-symbols-outlined infra-spin">hourglass_top</span>
+            <div class="infra-loading-text">Loading security tools...</div>
+          </div>
+        </template>
+
       </div>
-      
-      <!-- ===== ERROR BAR ===== -->
-      <template x-if="$store.blackarchStore.error">
-        <div class="ba-error-bar">
-          <span class="material-symbols-outlined">error</span>
-          <span x-text="$store.blackarchStore.error"></span>
-          <button class="ba-error-close" @click="$store.blackarchStore.error = null">
+    </div>
+
+    <!-- ── Error bar ── -->
+    <template x-if="$store.blackarchStore.error">
+      <div class="ba-error-strip">
+        <span class="material-symbols-outlined">error</span>
+        <span style="flex:1;" x-text="$store.blackarchStore.error"></span>
+        <button class="infra-btn infra-btn-sm infra-btn-ghost" @click="$store.blackarchStore.error = null">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </template>
+
+  </div>
+
+  <!-- ══════ TOOL DETAIL MODAL ══════ -->
+  <template x-if="$store.blackarchStore.selectedTool">
+    <div class="infra-dialog-overlay" @click.self="$store.blackarchStore.closeToolDetail()">
+      <div class="ba-modal-box">
+        <div class="ba-modal-head">
+          <div class="infra-flex-center infra-gap-md">
+            <div class="ba-tool-icon-box"
+                 :style="'background: ' + $store.blackarchStore.getCategoryColor($store.blackarchStore.selectedTool.category || '') + '14; color: ' + $store.blackarchStore.getCategoryColor($store.blackarchStore.selectedTool.category || '')">
+              <span class="material-symbols-outlined"
+                    x-text="$store.blackarchStore.getCategoryIcon($store.blackarchStore.selectedTool.category || '')"></span>
+            </div>
+            <div>
+              <div style="font-size: 15px; font-weight: 700; color: var(--pt-text-heading);"
+                   x-text="$store.blackarchStore.selectedTool.name"></div>
+              <div class="infra-flex-center infra-gap-sm" style="margin-top: 4px;">
+                <span class="ba-cat-tag is-default"
+                      x-text="$store.blackarchStore.formatCategoryName($store.blackarchStore.selectedTool.category || '')"></span>
+                <span class="infra-badge"
+                      :class="$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name) ? 'infra-badge-success' : 'infra-badge-default'"
+                      x-text="$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name) ? 'Installed' : 'Not Installed'">
+                </span>
+              </div>
+            </div>
+          </div>
+          <button class="infra-btn infra-btn-sm infra-btn-ghost" @click="$store.blackarchStore.closeToolDetail()">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
-      </template>
-      
-    </main>
-    
-    <!-- ===== TOOL DETAIL MODAL ===== -->
-    <template x-if="$store.blackarchStore.selectedTool">
-      <div class="ba-modal-overlay" @click.self="$store.blackarchStore.closeToolDetail()">
-        <div class="ba-modal">
-          <div class="ba-modal-header">
-            <div class="ba-modal-title">
-              <div class="ba-tool-icon"
-                :style="'background: ' + $store.blackarchStore.getCategoryColor($store.blackarchStore.selectedTool.category || '') + '20; color: ' + $store.blackarchStore.getCategoryColor($store.blackarchStore.selectedTool.category || '')">
-                <span class="material-symbols-outlined"
-                  x-text="$store.blackarchStore.getCategoryIcon($store.blackarchStore.selectedTool.category || '')"></span>
-              </div>
-              <div>
-                <div style="font-size: 1.15rem; font-weight: 700; color: var(--dp-text-primary);" x-text="$store.blackarchStore.selectedTool.name"></div>
-                <div style="display: flex; gap: 8px; margin-top: 4px;">
-                  <span class="ba-category-badge default" x-text="$store.blackarchStore.formatCategoryName($store.blackarchStore.selectedTool.category || '')"></span>
-                  <span class="ba-table-badge" 
-                    :class="$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name) ? 'success' : 'default'"
-                    style="background: var(--dp-bg-hover); color: var(--dp-text-muted);"
-                    x-text="$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name) ? 'Installed' : 'Not Installed'">
-                  </span>
-                </div>
-              </div>
-            </div>
-            <button class="ba-modal-close" @click="$store.blackarchStore.closeToolDetail()">
-              <span class="material-symbols-outlined">close</span>
-            </button>
+
+        <div class="ba-modal-body">
+          <!-- Description -->
+          <div style="margin-bottom: 16px;">
+            <div class="ba-section-title">Description</div>
+            <div style="color: var(--pt-text-secondary); line-height: 1.7; font-size: 12px;"
+                 x-text="$store.blackarchStore.selectedTool.description || 'No description available'"></div>
           </div>
-          
-          <div class="ba-modal-body">
-            <div style="margin-bottom: 20px;">
-              <div style="font-size: 0.75rem; font-weight: 600; color: var(--dp-text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Description</div>
-              <div style="color: var(--dp-text-secondary); line-height: 1.7;" x-text="$store.blackarchStore.selectedTool.description || 'No description available'"></div>
+
+          <!-- Version -->
+          <template x-if="$store.blackarchStore.selectedTool.version">
+            <div class="infra-flex-center infra-gap-sm" style="margin-bottom: 14px; font-size: 12px;">
+              <span style="color: var(--pt-text-muted);">Version:</span>
+              <span class="infra-mono" style="color: var(--pt-primary);"
+                    x-text="$store.blackarchStore.selectedTool.version"></span>
             </div>
-            
-            <template x-if="$store.blackarchStore.selectedTool.version">
-              <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-                <span style="color: var(--dp-text-muted);">Version:</span>
-                <span style="font-family: var(--dp-font-mono); color: var(--sec-accent);" x-text="$store.blackarchStore.selectedTool.version"></span>
-              </div>
-            </template>
-            
-            <!-- Install Button -->
-            <template x-if="!$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name)">
-              <div style="margin-top: 20px;">
-                <button class="ba-btn ba-btn-primary" style="width: 100%; padding: 14px;"
-                  @click="$store.blackarchStore.installTool($store.blackarchStore.selectedTool.name)"
-                  :disabled="$store.blackarchStore.isInstalling">
-                  <span class="material-symbols-outlined" :class="$store.blackarchStore.isInstalling ? 'ba-spin' : ''">download</span>
-                  <span x-text="$store.blackarchStore.isInstalling ? 'Installing...' : 'INSTALL TOOL'"></span>
+          </template>
+
+          <!-- Install button (when not installed) -->
+          <template x-if="!$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name)">
+            <div style="margin-top: 16px;">
+              <button class="infra-btn infra-btn-primary" style="width: 100%; padding: 12px; justify-content: center;"
+                      @click="$store.blackarchStore.installTool($store.blackarchStore.selectedTool.name)"
+                      :disabled="$store.blackarchStore.isInstalling">
+                <span class="material-symbols-outlined" :class="$store.blackarchStore.isInstalling ? 'ba-spin' : ''">download</span>
+                <span x-text="$store.blackarchStore.isInstalling ? 'Installing...' : 'INSTALL TOOL'"></span>
+              </button>
+              <template x-if="$store.blackarchStore.installProgress">
+                <div style="margin-top: 8px; font-size: 11px; color: var(--pt-primary);"
+                     x-text="$store.blackarchStore.installProgress"></div>
+              </template>
+            </div>
+          </template>
+
+          <!-- Run interface (when installed) -->
+          <template x-if="$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name)">
+            <div style="margin-top: 16px;">
+              <div class="ba-section-title">Execute</div>
+              <div class="ba-exec-line">
+                <span style="color: var(--pt-primary);">$</span>
+                <span style="color: var(--ba-cyan);" x-text="$store.blackarchStore.selectedTool.name"></span>
+                <input type="text"
+                       placeholder="arguments..."
+                       x-model="$store.blackarchStore.runArgs"
+                       @keydown.enter="$store.blackarchStore.runTool($store.blackarchStore.selectedTool.name, $store.blackarchStore.runArgs)">
+                <button class="infra-btn infra-btn-sm infra-btn-primary"
+                        @click="$store.blackarchStore.runTool($store.blackarchStore.selectedTool.name, $store.blackarchStore.runArgs)"
+                        :disabled="$store.blackarchStore.isRunning">
+                  <span class="material-symbols-outlined">play_arrow</span>
+                  <span x-text="$store.blackarchStore.isRunning ? 'Running...' : 'Run'"></span>
                 </button>
-                <template x-if="$store.blackarchStore.installProgress">
-                  <div style="margin-top: 8px; font-size: 0.85rem; color: var(--sec-accent); font-family: var(--dp-font-mono);" x-text="$store.blackarchStore.installProgress"></div>
-                </template>
               </div>
-            </template>
-            
-            <!-- Run Interface -->
-            <template x-if="$store.blackarchStore.isToolInstalled($store.blackarchStore.selectedTool.name)">
-              <div style="margin-top: 20px;">
-                <div style="font-size: 0.75rem; font-weight: 600; color: var(--dp-text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Execute</div>
-                <div style="display: flex; gap: 8px; padding: 10px; background: var(--dp-bg-canvas); border: 1px solid var(--dp-border-default); border-radius: 6px; font-family: var(--dp-font-mono);">
-                  <span style="color: var(--sec-accent);">$</span>
-                  <span style="color: var(--sec-cyan);" x-text="$store.blackarchStore.selectedTool.name"></span>
-                  <input type="text" style="flex: 1; background: transparent; border: none; color: var(--dp-text-primary); outline: none; font-family: inherit;"
-                    placeholder="arguments..."
-                    x-model="$store.blackarchStore.runArgs"
-                    @keydown.enter="$store.blackarchStore.runTool($store.blackarchStore.selectedTool.name, $store.blackarchStore.runArgs)">
-                  <button class="ba-btn ba-btn-primary ba-btn-sm"
-                    @click="$store.blackarchStore.runTool($store.blackarchStore.selectedTool.name, $store.blackarchStore.runArgs)"
-                    :disabled="$store.blackarchStore.isRunning">
-                    <span class="material-symbols-outlined">play_arrow</span>
-                    <span x-text="$store.blackarchStore.isRunning ? 'Running...' : 'Run'"></span>
-                  </button>
-                </div>
-                
-                <!-- Terminal Output -->
-                <template x-if="$store.blackarchStore.runOutput !== null || $store.blackarchStore.runError !== null">
-                  <div class="ba-terminal" style="margin-top: 16px;">
-                    <div class="ba-terminal-header">
-                      <span class="ba-terminal-dot red"></span>
-                      <span class="ba-terminal-dot yellow"></span>
-                      <span class="ba-terminal-dot green"></span>
-                      <span class="ba-terminal-title" x-text="$store.blackarchStore.selectedTool.name + ' output'"></span>
-                    </div>
-                    <div class="ba-terminal-body">
-                      <pre style="margin: 0;" x-text="$store.blackarchStore.runOutput || $store.blackarchStore.runError"></pre>
-                    </div>
+
+              <!-- Terminal output in modal -->
+              <template x-if="$store.blackarchStore.runOutput !== null || $store.blackarchStore.runError !== null">
+                <div class="ba-terminal" style="margin-top: 12px;">
+                  <div class="ba-terminal-bar">
+                    <span class="ba-terminal-dot r"></span>
+                    <span class="ba-terminal-dot y"></span>
+                    <span class="ba-terminal-dot g"></span>
+                    <span class="ba-terminal-label" x-text="$store.blackarchStore.selectedTool.name + ' output'"></span>
                   </div>
-                </template>
-              </div>
-            </template>
-          </div>
+                  <div class="ba-terminal-body" style="min-height: 120px; max-height: 260px;">
+                    <pre x-text="$store.blackarchStore.runOutput || $store.blackarchStore.runError"></pre>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
         </div>
       </div>
-    </template>
-    
-  </div>
-</body>
-</html>
+    </div>
+  </template>
+
+  <!-- ══════ Theme Customizer ══════ -->
+
+</div>

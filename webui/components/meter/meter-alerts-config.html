@@ -1,0 +1,84 @@
+<div class="meter-card meter-card-edit">
+  <div class="meter-card-header">
+    <h3 x-text="$store.meterStore.editAlert.id ? 'Edit Alert Rule' : 'New Alert Rule'"></h3>
+    <button class="meter-btn meter-btn-sm" @click="$store.meterStore.editingAlert = false; $store.meterStore.editAlert = null">
+      <span class="material-symbols-outlined" style="font-size:14px">close</span>
+    </button>
+  </div>
+
+  <div class="meter-form">
+    <div class="meter-input-row">
+      <label>Name</label>
+      <input type="text" x-model="$store.meterStore.editAlert.name" placeholder="e.g. Daily budget 80%" class="meter-input">
+    </div>
+
+    <div class="meter-input-row-group">
+      <div class="meter-input-row">
+        <label>Metric</label>
+        <select x-model="$store.meterStore.editAlert.metric" class="meter-select">
+          <option value="cost_usd">Cost (USD)</option>
+          <option value="calls">API Calls</option>
+          <option value="tokens">Tokens</option>
+        </select>
+      </div>
+
+      <div class="meter-input-row">
+        <label>Condition</label>
+        <select x-model="$store.meterStore.editAlert.condition" class="meter-select">
+          <option value=">=">>=</option>
+          <option value=">">&gt;</option>
+          <option value="==">==</option>
+        </select>
+      </div>
+
+      <div class="meter-input-row">
+        <label>Threshold</label>
+        <input type="number" x-model="$store.meterStore.editAlert.threshold" step="0.01" min="0" class="meter-input">
+      </div>
+    </div>
+
+    <div class="meter-input-row-group">
+      <div class="meter-input-row">
+        <label>Window</label>
+        <select x-model="$store.meterStore.editAlert.window" class="meter-select">
+          <option value="hourly">Hourly</option>
+          <option value="daily">Daily</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+
+      <div class="meter-input-row">
+        <label>Cooldown (min)</label>
+        <input type="number" x-model="$store.meterStore.editAlert.cooldown_minutes" step="1" min="1" class="meter-input">
+      </div>
+    </div>
+
+    <div class="meter-input-row-group">
+      <div class="meter-input-row">
+        <label>Filter Dimension (optional)</label>
+        <select x-model="$store.meterStore.editAlert.dimension" class="meter-select">
+          <option value="">None</option>
+          <option value="provider">Provider</option>
+          <option value="model">Model</option>
+        </select>
+      </div>
+
+      <div class="meter-input-row" x-show="$store.meterStore.editAlert.dimension">
+        <label>Dimension Value</label>
+        <input type="text" x-model="$store.meterStore.editAlert.dimension_value" placeholder="e.g. anthropic" class="meter-input">
+      </div>
+    </div>
+
+    <div class="meter-input-row">
+      <label class="meter-checkbox-label">
+        <input type="checkbox" x-model="$store.meterStore.editAlert.enabled">
+        <span>Enabled</span>
+      </label>
+    </div>
+
+    <div class="meter-btn-group" style="margin-top:0.75rem">
+      <button class="meter-btn meter-btn-primary" @click="$store.meterStore.saveAlertRule()">Save Rule</button>
+      <button class="meter-btn" @click="$store.meterStore.editingAlert = false; $store.meterStore.editAlert = null">Cancel</button>
+    </div>
+  </div>
+</div>

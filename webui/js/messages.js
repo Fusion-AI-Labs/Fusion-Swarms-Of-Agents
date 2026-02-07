@@ -55,7 +55,7 @@ function updateBadgeText(badge, newCode) {
 }
 
 // Process types that should be grouped into collapsible sections
-const PROCESS_TYPES = ['agent', 'tool', 'code_exe', 'browser', 'progress', 'info', 'hint', 'util', 'warning'];
+const PROCESS_TYPES = ['agent', 'tool', 'code_exe', 'browser', 'progress', 'info', 'hint', 'util', 'warning', 'genui'];
 // Main types that should always be visible (not collapsed)
 const MAIN_TYPES = ['user', 'response', 'error', 'rate_limit'];
 
@@ -220,6 +220,8 @@ export function getHandler(type) {
       return drawMessageUtil;
     case "hint":
       return drawMessageInfo;
+    case "genui":
+      return drawMessageGenUI;
     default:
       return drawMessageDefault;
   }
@@ -354,8 +356,8 @@ export function _drawMessage(
         });
       }
 
-      // Ensure action buttons exist
-      addActionButtonsToElement(bodyDiv);
+      // Ensure action buttons exist (agent messages get refresh button)
+      addActionButtonsToElement(bodyDiv, { isAgent: true });
       adjustMarkdownRender(contentDiv);
 
     } else {
@@ -379,8 +381,8 @@ export function _drawMessage(
 
       spanElement.innerHTML = convertHTML(content);
 
-      // Ensure action buttons exist
-      addActionButtonsToElement(bodyDiv);
+      // Ensure action buttons exist (agent messages get refresh button)
+      addActionButtonsToElement(bodyDiv, { isAgent: true });
 
     }
   } else {
@@ -559,11 +561,14 @@ export function drawMessageUser(
     messageDiv.className = "message message-user";
   }
 
-  // Remove heading element if it exists (user messages no longer show label per target design)
+  // Show "THE CREATOR" label for user messages
   let headingElement = messageDiv.querySelector(".msg-heading");
-  if (headingElement) {
-    headingElement.remove();
+  if (!headingElement) {
+    headingElement = document.createElement("div");
+    headingElement.classList.add("msg-heading");
+    messageDiv.insertBefore(headingElement, messageDiv.firstChild);
   }
+  headingElement.innerHTML = `<h4 class="creator-heading">THE CREATOR</h4>`;
 
   // Handle content
   let textDiv = messageDiv.querySelector(".message-text");
@@ -579,7 +584,13 @@ export function drawMessageUser(
       textDiv.appendChild(spanElement);
     }
     spanElement.innerHTML = escapeHTML(content);
-    addActionButtonsToElement(textDiv);
+    // Add action buttons at the bottom for user messages
+    let btnContainer = textDiv.querySelector(".action-buttons");
+    if (!btnContainer) {
+      addActionButtonsToElement(textDiv);
+      btnContainer = textDiv.querySelector(".action-buttons");
+      if (btnContainer) textDiv.appendChild(btnContainer);
+    }
   } else {
     if (textDiv) textDiv.remove();
   }
@@ -810,6 +821,36 @@ export function drawMessageWarning(
   );
 }
 
+export function drawMessageGenUI(
+  messageContainer,
+  id,
+  type,
+  heading,
+  content,
+  temp,
+  kvps = null
+) {
+  _drawMessage(
+    messageContainer,
+    heading || "GenUI Dashboard",
+    content,
+    temp,
+    false,
+    "message-genui",
+    kvps,
+    ["message-ai"],
+    [],
+    false,
+    true
+  );
+  // If there's dashboard data in kvps, trigger the genui store update
+  if (kvps && kvps.dashboard) {
+    try {
+      document.dispatchEvent(new CustomEvent("genui-dashboard-update", { detail: kvps.dashboard }));
+    } catch (_e) { /* genui store not loaded */ }
+  }
+}
+
 export function drawMessageError(
   messageContainer,
   id,
@@ -829,6 +870,61 @@ export function drawMessageError(
     temp,
     kvps
   );
+}
+
+/**
+ * Render a KVP value string with markdown + neon syntax highlighting.
+ * Detects JSON/code and wraps in fences if needed. Returns a DOM element.
+ */
+function renderFormattedValue(value) {
+  if (typeof value !== "string") value = String(value);
+
+  const trimmed = value.trim();
+  let markdownText = value;
+
+  // If value has no markdown code fences, detect JSON/code and wrap it
+  const hasCodeFence = /^```/m.test(trimmed);
+  if (!hasCodeFence && trimmed.length > 2) {
+    const looksLikeJSON =
+      (trimmed.startsWith("{") && trimmed.endsWith("}")) ||
+      (trimmed.startsWith("[") && trimmed.endsWith("]"));
+    if (looksLikeJSON) {
+      markdownText = "```json\n" + value + "\n```";
+    } else if (
+      /^(function |const |let |var |import |export |class |def |async |<!DOCTYPE|<html|<div|<script)/.test(trimmed)
+    ) {
+      markdownText = "```\n" + value + "\n```";
+    }
+  }
+
+  // Parse markdown
+  let html = marked.parse(markdownText, { breaks: true });
+  html = convertPathsToLinks(html);
+  html = addBlankTargetsToLinks(html);
+
+  // Create container
+  const container = document.createElement("div");
+  container.className = "kvp-formatted";
+  container.innerHTML = html;
+
+  // Apply neon syntax highlighting to code blocks
+  if (_neonHL) {
+    container.querySelectorAll("pre > code").forEach((codeEl) => {
+      const pre = codeEl.parentElement;
+      let lang = "";
+      for (const cls of codeEl.classList) {
+        if (cls.startsWith("language-")) {
+          lang = cls.slice(9);
+          break;
+        }
+      }
+      const raw = codeEl.textContent || "";
+      codeEl.innerHTML = _neonHL.highlightCode(raw, lang);
+      pre.classList.add("lp-neon-code");
+    });
+  }
+
+  return container;
 }
 
 function drawKvps(container, kvps, latex) {
@@ -866,7 +962,7 @@ function drawKvps(container, kvps, latex) {
       // autoscroll the KVP value if needed
       // if (getAutoScroll()) #TODO needs a better redraw system
       setTimeout(() => {
-        tdiv.scrollTop = tdiv.scrollHeight;
+        tdiv.scrollTo({ top: tdiv.scrollHeight, behavior: "smooth" });
       }, 0);
 
       function addValue(value) {
@@ -885,15 +981,12 @@ function drawKvps(container, kvps, latex) {
             openImageModal(imgElement.src, 1000);
           });
         } else {
-          const pre = document.createElement("pre");
-          const span = document.createElement("span");
-          span.innerHTML = convertHTML(value);
-          pre.appendChild(span);
-          tdiv.appendChild(pre);
+          const rendered = renderFormattedValue(value);
+          tdiv.appendChild(rendered);
 
           // KaTeX rendering for markdown
           if (latex) {
-            span.querySelectorAll("latex").forEach((element) => {
+            rendered.querySelectorAll("latex").forEach((element) => {
               katex.render(element.innerHTML, element, {
                 throwOnError: false,
               });
@@ -1001,21 +1094,12 @@ function drawKvpsIncremental(container, kvps, latex) {
           imageViewerStore.open(imgElement.src, { refreshInterval: 1000 });
         });
       } else {
-        const pre = document.createElement("pre");
-        const span = document.createElement("span");
-        span.innerHTML = convertHTML(value);
-        pre.appendChild(span);
-        tdiv.appendChild(pre);
-
-        // Add action buttons to the row
-        // const row = tdiv.closest(".kvps-row");
-        // if (row) {
-          // addActionButtonsToElement(pre);
-        // }
+        const rendered = renderFormattedValue(value);
+        tdiv.appendChild(rendered);
 
         // KaTeX rendering for markdown
         if (latex) {
-          span.querySelectorAll("latex").forEach((element) => {
+          rendered.querySelectorAll("latex").forEach((element) => {
             katex.render(element.innerHTML, element, {
               throwOnError: false,
             });
@@ -1167,7 +1251,9 @@ class Scroller {
   }
 
   reApplyScroll() {
-    if (this.wasAtBottom) this.element.scrollTop = this.element.scrollHeight;
+    if (this.wasAtBottom) {
+      this.element.scrollTo({ top: this.element.scrollHeight, behavior: "smooth" });
+    }
   }
 }
 
@@ -1650,7 +1736,7 @@ function renderStepDetailContent(container, content, kvps, type = null) {
       if (output && output.trim()) {
         const outputPre = document.createElement("pre");
         outputPre.classList.add("terminal-output");
-        outputPre.textContent = truncateText(output, 1000);
+        outputPre.textContent = truncateText(output, 4000);
         terminalDiv.appendChild(outputPre);
       }
 
@@ -1740,16 +1826,74 @@ function renderStepDetailContent(container, content, kvps, type = null) {
             argLabel.textContent = convertToTitleCase(argKey) + ":";
           }
           
-          const argVal = document.createElement("span");
-          argVal.classList.add("tool-arg-value");
-          
           const argText = cleanTextValue(argValue);
-          
-          argVal.textContent = truncateText(argText, 300);
-          
-          argRow.appendChild(argLabel);
-          argRow.appendChild(argVal);
-          argsDiv.appendChild(argRow);
+          const isMarkdownContent = lowerArgKey === "text" && argText.includes("\n") && argText.length > 200
+            && (/^#{1,3}\s/m.test(argText) || /^\|.*\|/m.test(argText) || /^[-*]\s/m.test(argText));
+          const isCodeBlock = !isMarkdownContent && argText.includes("\n") && argText.length > 200;
+
+          if (isMarkdownContent) {
+            // Markdown content (e.g. response text) — render as formatted markdown
+            const argVal = document.createElement("div");
+            argVal.classList.add("tool-arg-value", "step-response-content");
+            let rendered = convertImageTags(argText);
+            rendered = convertImgFilePaths(rendered);
+            rendered = marked.parse(rendered, { breaks: true });
+            rendered = convertPathsToLinks(rendered);
+            rendered = addBlankTargetsToLinks(rendered);
+            argVal.innerHTML = rendered;
+            if (_neonHL) {
+              argVal.querySelectorAll("pre > code").forEach((codeEl) => {
+                let lang = "";
+                for (const cls of codeEl.classList) {
+                  if (cls.startsWith("language-")) { lang = cls.slice(9); break; }
+                }
+                codeEl.innerHTML = _neonHL.highlightCode(codeEl.textContent || "", lang);
+                codeEl.parentElement.classList.add("lp-neon-code");
+              });
+            }
+            wrapOverflowTables(argVal);
+            argRow.appendChild(argLabel);
+            argRow.appendChild(argVal);
+            argsDiv.appendChild(argRow);
+          } else if (isCodeBlock) {
+            // Multi-line code content — render as syntax-highlighted code block
+            const argVal = document.createElement("div");
+            argVal.classList.add("tool-arg-value", "tool-arg-code-block");
+            const pre = document.createElement("pre");
+            pre.classList.add("lp-neon-code", "tool-args-code");
+            const codeEl = document.createElement("code");
+            // Guess language from file_path sibling arg or content heuristics
+            let lang = "";
+            const filePath = value.file_path || value.path || "";
+            if (filePath.endsWith(".py")) lang = "python";
+            else if (filePath.endsWith(".js") || filePath.endsWith(".mjs")) lang = "javascript";
+            else if (filePath.endsWith(".ts") || filePath.endsWith(".tsx")) lang = "typescript";
+            else if (filePath.endsWith(".rs")) lang = "rust";
+            else if (filePath.endsWith(".json")) lang = "json";
+            else if (filePath.endsWith(".html") || filePath.endsWith(".htm")) lang = "html";
+            else if (filePath.endsWith(".css")) lang = "css";
+            else if (filePath.endsWith(".sh") || filePath.endsWith(".bash")) lang = "bash";
+            else if (argText.trimStart().startsWith("#!/")) lang = "bash";
+            else if (argText.includes("def ") || argText.includes("import ")) lang = "python";
+            if (_neonHL) {
+              codeEl.innerHTML = _neonHL.highlightCode(argText, lang);
+            } else {
+              codeEl.textContent = argText;
+            }
+            pre.appendChild(codeEl);
+            argVal.appendChild(pre);
+            argRow.appendChild(argLabel);
+            argRow.appendChild(argVal);
+            argsDiv.appendChild(argRow);
+          } else {
+            // Short value — render inline as before
+            const argVal = document.createElement("span");
+            argVal.classList.add("tool-arg-value");
+            argVal.textContent = truncateText(argText, 500);
+            argRow.appendChild(argLabel);
+            argRow.appendChild(argVal);
+            argsDiv.appendChild(argRow);
+          }
         }
         
         kvpsDiv.appendChild(argsDiv);
@@ -1813,7 +1957,29 @@ function renderStepDetailContent(container, content, kvps, type = null) {
         valueSpan.appendChild(imgElement);
       } else {
         const valueText = cleanTextValue(value);
-        valueSpan.textContent = truncateText(valueText, 1000);
+        const isMultiline = valueText.includes("\n") && valueText.length > 120;
+        if (isMultiline) {
+          // Multi-line content — render as markdown with code highlighting
+          valueSpan.classList.add("step-kvp-value-rich");
+          let rendered = convertImageTags(valueText);
+          rendered = convertImgFilePaths(rendered);
+          rendered = marked.parse(rendered, { breaks: true });
+          rendered = convertPathsToLinks(rendered);
+          rendered = addBlankTargetsToLinks(rendered);
+          valueSpan.innerHTML = rendered;
+          if (_neonHL) {
+            valueSpan.querySelectorAll("pre > code").forEach((codeEl) => {
+              let lang = "";
+              for (const cls of codeEl.classList) {
+                if (cls.startsWith("language-")) { lang = cls.slice(9); break; }
+              }
+              codeEl.innerHTML = _neonHL.highlightCode(codeEl.textContent || "", lang);
+              codeEl.parentElement.classList.add("lp-neon-code");
+            });
+          }
+        } else {
+          valueSpan.textContent = truncateText(valueText, 2000);
+        }
       }
       
       kvpDiv.appendChild(keySpan);
@@ -1824,12 +1990,242 @@ function renderStepDetailContent(container, content, kvps, type = null) {
     container.appendChild(kvpsDiv);
   }
   
-  // Add main content if present (JSON content)
+  // Add main content if present — try to parse JSON and format nicely
   if (content && content.trim()) {
-    const pre = document.createElement("pre");
-    pre.classList.add("msg-json");
-    pre.textContent = truncateText(content, 1000);
-    container.appendChild(pre);
+    let parsed = null;
+    try {
+      parsed = JSON.parse(content);
+    } catch (e) {
+      // Not JSON — might be plain text or already markdown
+    }
+
+    if (parsed && typeof parsed === "object") {
+      // Structured JSON response — render formatted sections
+      // Track which keys were already rendered via KVPs to avoid duplicates
+      const kvpRenderedKeys = new Set();
+      if (kvps) {
+        for (const k of Object.keys(kvps)) {
+          kvpRenderedKeys.add(k.toLowerCase());
+        }
+      }
+      const structDiv = document.createElement("div");
+      structDiv.classList.add("step-structured-content");
+
+      // Thoughts — skip if already rendered via KVPs
+      if (parsed.thoughts && !kvpRenderedKeys.has("thoughts") && !kvpRenderedKeys.has("thinking")) {
+        renderThoughts(structDiv, parsed.thoughts);
+      }
+
+      // Headline — skip if already in KVPs
+      if (parsed.headline && !kvpRenderedKeys.has("headline")) {
+        const headDiv = document.createElement("div");
+        headDiv.classList.add("step-headline-badge");
+        headDiv.textContent = parsed.headline;
+        structDiv.appendChild(headDiv);
+      }
+
+      // Tool call info — skip if already in KVPs
+      if (parsed.tool_name && !kvpRenderedKeys.has("tool_name")) {
+        const toolDiv = document.createElement("div");
+        toolDiv.classList.add("step-tool-call");
+        const toolLabel = document.createElement("span");
+        toolLabel.classList.add("tool-call-label");
+        toolLabel.innerHTML = `<span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle">build</span> ${escapeHTML(parsed.tool_name)}`;
+        toolDiv.appendChild(toolLabel);
+
+        // Tool args with syntax highlighting — skip if already in KVPs
+        if (parsed.tool_args && !kvpRenderedKeys.has("tool_args")) {
+          const toolArgs = parsed.tool_args;
+
+          // Response tool: render tool_args.text as formatted markdown
+          if (parsed.tool_name === "response" && typeof toolArgs.text === "string" && toolArgs.text.trim()) {
+            const mdDiv = document.createElement("div");
+            mdDiv.classList.add("step-response-content");
+            let rendered = toolArgs.text;
+            rendered = convertImageTags(rendered);
+            rendered = convertImgFilePaths(rendered);
+            rendered = marked.parse(rendered, { breaks: true });
+            rendered = convertPathsToLinks(rendered);
+            rendered = addBlankTargetsToLinks(rendered);
+            mdDiv.innerHTML = rendered;
+            if (_neonHL) {
+              mdDiv.querySelectorAll("pre > code").forEach((codeEl) => {
+                let lang = "";
+                for (const cls of codeEl.classList) {
+                  if (cls.startsWith("language-")) { lang = cls.slice(9); break; }
+                }
+                codeEl.innerHTML = _neonHL.highlightCode(codeEl.textContent || "", lang);
+                codeEl.parentElement.classList.add("lp-neon-code");
+              });
+            }
+            wrapOverflowTables(mdDiv);
+            toolDiv.appendChild(mdDiv);
+          } else {
+
+          const codeContent = toolArgs.content || toolArgs.code || toolArgs.text || "";
+          const hasCodeContent = typeof codeContent === "string" && codeContent.includes("\n") && codeContent.length > 200;
+
+          if (hasCodeContent) {
+            // Render metadata args (file_path, method, etc.) separately from code content
+            const metaArgs = {};
+            let codeField = "";
+            for (const [ak, av] of Object.entries(toolArgs)) {
+              if ((ak === "content" || ak === "code") && av === codeContent) {
+                codeField = ak;
+              } else {
+                metaArgs[ak] = av;
+              }
+            }
+            // Show metadata as compact JSON
+            if (Object.keys(metaArgs).length > 0) {
+              const metaPre = document.createElement("pre");
+              metaPre.classList.add("lp-neon-code", "tool-args-code");
+              const metaCode = document.createElement("code");
+              const metaJson = JSON.stringify(metaArgs, null, 2);
+              if (_neonHL) {
+                metaCode.innerHTML = _neonHL.highlightCode(metaJson, "json");
+              } else {
+                metaCode.textContent = metaJson;
+              }
+              metaPre.appendChild(metaCode);
+              toolDiv.appendChild(metaPre);
+            }
+            // Render code content with language-aware highlighting
+            const codePre = document.createElement("pre");
+            codePre.classList.add("lp-neon-code", "tool-args-code");
+            const codeEl = document.createElement("code");
+            let lang = "";
+            const fp = toolArgs.file_path || toolArgs.path || "";
+            if (fp.endsWith(".py")) lang = "python";
+            else if (fp.endsWith(".js") || fp.endsWith(".mjs")) lang = "javascript";
+            else if (fp.endsWith(".ts") || fp.endsWith(".tsx")) lang = "typescript";
+            else if (fp.endsWith(".rs")) lang = "rust";
+            else if (fp.endsWith(".json")) lang = "json";
+            else if (fp.endsWith(".html") || fp.endsWith(".htm")) lang = "html";
+            else if (fp.endsWith(".css")) lang = "css";
+            else if (fp.endsWith(".sh") || fp.endsWith(".bash")) lang = "bash";
+            else if (codeContent.trimStart().startsWith("#!/")) lang = "bash";
+            else if (codeContent.includes("def ") || codeContent.includes("import ")) lang = "python";
+            if (_neonHL) {
+              codeEl.innerHTML = _neonHL.highlightCode(codeContent, lang);
+            } else {
+              codeEl.textContent = codeContent;
+            }
+            codePre.appendChild(codeEl);
+            toolDiv.appendChild(codePre);
+          } else {
+            // Original path: show full tool_args as JSON
+            const argsPre = document.createElement("pre");
+            argsPre.classList.add("lp-neon-code", "tool-args-code");
+            const argsCode = document.createElement("code");
+            const argsJson = JSON.stringify(toolArgs, null, 2);
+            if (_neonHL) {
+              argsCode.innerHTML = _neonHL.highlightCode(argsJson, "json");
+            } else {
+              argsCode.textContent = argsJson;
+            }
+            argsPre.appendChild(argsCode);
+            toolDiv.appendChild(argsPre);
+          }
+        } // end else (non-response tool_args)
+        }
+        structDiv.appendChild(toolDiv);
+      }
+
+      // Tool result
+      if (parsed.tool_result) {
+        const resultDiv = document.createElement("div");
+        resultDiv.classList.add("step-tool-result");
+        const resultLabel = document.createElement("div");
+        resultLabel.classList.add("tool-result-label");
+        resultLabel.innerHTML = `<span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle">output</span> Result`;
+        resultDiv.appendChild(resultLabel);
+
+        // If tool_result has stdout/stderr, format as terminal with highlighting
+        if (typeof parsed.tool_result === "object") {
+          if (parsed.tool_result.stdout) {
+            const outPre = document.createElement("pre");
+            outPre.classList.add("terminal-output", "lp-neon-code");
+            const outCode = document.createElement("code");
+            const outText = truncateText(parsed.tool_result.stdout, 5000);
+            if (_neonHL) {
+              outCode.innerHTML = _neonHL.highlightCode(outText, "");
+            } else {
+              outCode.textContent = outText;
+            }
+            outPre.appendChild(outCode);
+            resultDiv.appendChild(outPre);
+          }
+          if (parsed.tool_result.stderr && parsed.tool_result.stderr.trim()) {
+            const errPre = document.createElement("pre");
+            errPre.classList.add("terminal-output", "terminal-stderr");
+            errPre.textContent = truncateText(parsed.tool_result.stderr, 3000);
+            resultDiv.appendChild(errPre);
+          }
+        } else {
+          const resultStr = String(parsed.tool_result);
+          const outPre = document.createElement("pre");
+          outPre.classList.add("terminal-output", "lp-neon-code");
+          const outCode = document.createElement("code");
+          const outText = truncateText(resultStr, 5000);
+          if (_neonHL && outText.length > 80) {
+            outCode.innerHTML = _neonHL.highlightCode(outText, "");
+          } else {
+            outCode.textContent = outText;
+          }
+          outPre.appendChild(outCode);
+          resultDiv.appendChild(outPre);
+        }
+        structDiv.appendChild(resultDiv);
+      }
+
+      // Any remaining keys as formatted JSON
+      const shownKeys = new Set(["thoughts", "headline", "tool_name", "tool_args", "tool_result"]);
+      const remaining = Object.keys(parsed).filter(k => !shownKeys.has(k));
+      if (remaining.length > 0) {
+        const extraObj = {};
+        remaining.forEach(k => extraObj[k] = parsed[k]);
+        const extraPre = document.createElement("pre");
+        extraPre.classList.add("lp-neon-code", "msg-json-formatted");
+        const extraCode = document.createElement("code");
+        const extraJson = JSON.stringify(extraObj, null, 2);
+        if (_neonHL) {
+          extraCode.innerHTML = _neonHL.highlightCode(extraJson, "json");
+        } else {
+          extraCode.textContent = extraJson;
+        }
+        extraPre.appendChild(extraCode);
+        structDiv.appendChild(extraPre);
+      }
+
+      container.appendChild(structDiv);
+    } else {
+      // Plain text or unparseable — render as markdown with syntax highlighting
+      const contentDiv = document.createElement("div");
+      contentDiv.classList.add("step-response-content");
+      let processed = content;
+      processed = convertImageTags(processed);
+      processed = convertImgFilePaths(processed);
+      processed = marked.parse(processed, { breaks: true });
+      processed = convertPathsToLinks(processed);
+      processed = addBlankTargetsToLinks(processed);
+      contentDiv.innerHTML = processed;
+
+      // Syntax highlight code blocks
+      if (_neonHL) {
+        contentDiv.querySelectorAll("pre > code").forEach((codeEl) => {
+          let lang = "";
+          for (const cls of codeEl.classList) {
+            if (cls.startsWith("language-")) { lang = cls.slice(9); break; }
+          }
+          const raw = codeEl.textContent || "";
+          codeEl.innerHTML = _neonHL.highlightCode(raw, lang);
+          codeEl.parentElement.classList.add("lp-neon-code");
+        });
+      }
+
+      container.appendChild(contentDiv);
+    }
   }
 }
 
@@ -1839,11 +2235,20 @@ function renderStepDetailContent(container, content, kvps, type = null) {
 function renderThoughts(container, value) {
   const thoughtsDiv = document.createElement("div");
   thoughtsDiv.classList.add("step-thoughts", "msg-thoughts");
-  
+
   const thoughtText = cleanTextValue(value);
-  
+
   if (thoughtText) {
-    thoughtsDiv.innerHTML = `<span class="thought-icon material-symbols-outlined">lightbulb</span><span class="thought-text">${escapeHTML(thoughtText)}</span>`;
+    // Render thoughts as markdown for lists, code refs, etc.
+    const isRich = thoughtText.includes("\n") || thoughtText.includes("```") || thoughtText.includes("- ");
+    let renderedText;
+    if (isRich) {
+      renderedText = marked.parse(thoughtText, { breaks: true });
+      renderedText = addBlankTargetsToLinks(renderedText);
+    } else {
+      renderedText = escapeHTML(thoughtText);
+    }
+    thoughtsDiv.innerHTML = `<span class="thought-icon material-symbols-outlined">lightbulb</span><span class="thought-text">${renderedText}</span>`;
     container.appendChild(thoughtsDiv);
   }
 }
@@ -1999,14 +2404,10 @@ function markProcessGroupComplete(group, responseTitle) {
   // Add completed class to group
   group.classList.add("process-group-completed");
 
-  // Auto-collapse completed group after a short delay so user sees the final state
-  const groupId = group.getAttribute("data-group-id");
-  if (groupId) {
-    setTimeout(() => {
-      processGroupStore.collapseCompleted(groupId);
-      group.classList.remove("expanded");
-    }, 800);
-  }
+  // Keep completed groups expanded by default so user can see results
+  // (User can manually collapse via the toggle button)
+  // const groupId = group.getAttribute("data-group-id");
+  // Auto-collapse disabled — groups stay open to show activity
 
   // Calculate final duration from backend data (sum of all step durations)
   const steps = group.querySelectorAll(".process-step");

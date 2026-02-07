@@ -1,4 +1,4 @@
-import * as msgs from "/js/messages.js";
+import * as msgs from "/js/messages.js?v=2";
 import * as api from "/js/api.js";
 import * as css from "/js/css.js";
 import { sleep } from "/js/sleep.js";
@@ -13,51 +13,82 @@ import { store as chatsStore } from "/components/sidebar/chats/chats-store.js";
 import { store as tasksStore } from "/components/sidebar/tasks/tasks-store.js";
 import { store as chatTopStore } from "/components/chat/top-section/chat-top-store.js";
 import { store as _tooltipsStore } from "/components/tooltips/tooltip-store.js";
+import { store as _pageThemeStore } from "/js/page-theme-store.js";
 
 globalThis.fetchApi = api.fetchApi; // TODO - backward compatibility for non-modular scripts, remove once refactored to alpine
 
-// ── GLOBAL GROK TTS — proven working, bypasses all stores ──
-// This is the ONLY TTS path that works. Used by speakMessages() and test buttons.
-globalThis.playGrokTTS = async function(text) {
+// playGrokTTS is defined in index.html (inline script, loads first)
+// with single-play protection (_grokTTSBusy + _grokTTSAudio).
+
+// ── AGENT ACTIVITY NARRATION ──
+// Speaks brief summaries of what agents are doing during processing.
+// DISABLED by default — conflicts with response TTS. Enable via preferences.narration toggle.
+let _narrationLastTime = 0;
+const _NARRATION_COOLDOWN_MS = 12000; // minimum 12s between narration calls
+
+function _narrateActivity(text) {
   if (!text || !text.trim()) return;
-  // Clean markdown/code blocks for speech
-  text = text.replace(/```[\s\S]*?```/g, 'See code attached.')
-             .replace(/`([^`]*)`/g, '$1')
-             .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
-             .replace(/[*_#]+/g, '')
-             .replace(/https?:\/\/[^\s]+/g, '')
-             .trim();
-  if (!text) return;
-  // Limit to first 500 chars for TTS
-  if (text.length > 500) text = text.substring(0, 500) + '...';
-  console.log('%c[GrokTTS] Speaking: "' + text.substring(0, 60) + '..."', 'color: #f80; font-weight: bold');
-  try {
-    const resp = await fetch('/api/speech/providers/xai/synthesize/json', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, voice: 'Ara', format: 'wav' })
-    });
-    const data = await resp.json();
-    if (!data.success || !data.audio) {
-      console.error('[GrokTTS] No audio:', data.error);
-      return;
-    }
-    console.log('[GrokTTS] Got ' + data.size_bytes + 'B in ' + data.latency_ms + 'ms');
-    const bin = atob(data.audio);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: 'audio/wav' });
-    const url = URL.createObjectURL(blob);
-    const audio = new Audio(url);
-    audio.onended = () => { URL.revokeObjectURL(url); console.log('[GrokTTS] Done'); };
-    audio.onerror = () => { URL.revokeObjectURL(url); console.error('[GrokTTS] Audio error'); };
-    await audio.play();
-    console.log('%c[GrokTTS] >>> PLAYING <<<', 'color: #0f0; font-weight: bold; font-size: 14px');
-  } catch (e) {
-    console.error('[GrokTTS] Error:', e);
+  // Requires EXPLICIT narration preference (separate from speech toggle)
+  const narrationOn = window.Alpine?.store("preferences")?.narration === true;
+  if (!narrationOn) return;
+  // Don't narrate while response TTS is playing
+  if (_wasProgressActive) return;
+  const now = Date.now();
+  if (now - _narrationLastTime < _NARRATION_COOLDOWN_MS) return; // throttle
+  _narrationLastTime = now;
+  // Limit length for brief announcements
+  if (text.length > 120) text = text.substring(0, 120);
+  console.log(`%c[Narrate] ${text}`, 'color: #0cf; font-style: italic');
+  if (globalThis.playGrokTTS) {
+    globalThis.playGrokTTS(text);
   }
-};
-// ── END GLOBAL GROK TTS ──
+}
+
+function _buildNarration(log) {
+  const type = log.type;
+  const heading = (log.heading || "").trim();
+  const kvps = log.kvps || {};
+
+  // Tool calls: announce tool name and target
+  if (type === "tool" || type === "code_exe") {
+    const toolName = kvps.tool_name || kvps.name || heading || "a tool";
+    const target = kvps.path || kvps.file || kvps.filename || kvps.url || "";
+    const shortTarget = target ? target.split("/").pop() : "";
+    if (toolName.toLowerCase().includes("code_exe") || toolName.toLowerCase().includes("execute")) {
+      return `Executing code${shortTarget ? " in " + shortTarget : ""}`;
+    }
+    if (toolName.toLowerCase().includes("web") || toolName.toLowerCase().includes("search")) {
+      return `Searching the web${kvps.query ? " for " + kvps.query.substring(0, 40) : ""}`;
+    }
+    if (toolName.toLowerCase().includes("browser")) {
+      return `Using browser automation`;
+    }
+    if (toolName.toLowerCase().includes("memory") || toolName.toLowerCase().includes("knowledge")) {
+      return `Accessing memory`;
+    }
+    if (toolName.toLowerCase().includes("write") || toolName.toLowerCase().includes("save")) {
+      return `Writing ${shortTarget || "a file"}`;
+    }
+    if (toolName.toLowerCase().includes("read") || toolName.toLowerCase().includes("file")) {
+      return `Reading ${shortTarget || "a file"}`;
+    }
+    return `Using ${toolName}${shortTarget ? " on " + shortTarget : ""}`;
+  }
+
+  // Agent type with tool info: announce agent activity
+  if (type === "agent" && (kvps.tool_name || kvps.tool_args)) {
+    const toolName = kvps.tool_name || "a tool";
+    return `Agent is using ${toolName}`;
+  }
+
+  // Delegation
+  if (type === "delegation") {
+    return `Delegating task to subordinate agent`;
+  }
+
+  return null; // nothing to narrate
+}
+// ── END AGENT ACTIVITY NARRATION ──
 
 // Declare variables for DOM elements, they will be assigned on DOMContentLoaded
 let leftPanel,
@@ -78,9 +109,10 @@ globalThis.resetCounter = 0; // Used by stores and getChatBasedId
 let skipOneSpeech = false;
 let socket = null;
 
-// Track last response for auto-TTS when agent finishes
-let _lastResponseContent = "";
+// Track progress state for TTS and narration guard
 let _wasProgressActive = false;
+let _lastResponseContent = "";
+let _ttsSpokenForThisTurn = false;
 
 // Sidebar toggle logic is now handled by sidebar-store.js
 
@@ -113,10 +145,43 @@ function initSocket() {
       console.error('[WS] connect_error:', err.message);
     });
 
+    socket.on('genui_update', (data) => {
+      console.log('[WS] genui_update received');
+      try {
+        const genUiStore = globalThis.Alpine?.store('genUiStore');
+        if (genUiStore && data.dashboard) {
+          genUiStore.setDashboard(data.dashboard);
+        }
+        // Also dispatch DOM event for non-Alpine listeners
+        document.dispatchEvent(new CustomEvent('genui-dashboard-update', { detail: data.dashboard }));
+      } catch (_e) { /* genui store not loaded yet */ }
+    });
+
     socket.on('model_change', (data) => {
       console.log('[WS] model_change:', data.changes, 'reason:', data.reason);
       document.dispatchEvent(new CustomEvent('model-auto-changed', { detail: data }));
       document.dispatchEvent(new Event('settings-updated'));
+    });
+
+    // Hot-patch: reload CSS and optionally execute JS without full page refresh
+    socket.on('hot_patch', (data) => {
+      console.log('[HOT_PATCH] Received hot patch signal');
+      // Reload all CSS by cache-busting link tags
+      if (data.css !== false) {
+        document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+          const href = link.getAttribute("href");
+          if (href) {
+            const url = new URL(href, window.location);
+            url.searchParams.set("_hp", Date.now());
+            link.setAttribute("href", url.toString());
+          }
+        });
+        console.log('[HOT_PATCH] CSS reloaded');
+      }
+      // Execute arbitrary JS if provided (for re-rendering existing content)
+      if (data.js) {
+        try { new Function(data.js)(); } catch (e) { console.error('[HOT_PATCH] JS error:', e); }
+      }
     });
 
     socket.on('log_update', (data) => {
@@ -166,25 +231,31 @@ function initSocket() {
         if (log.type === "response" && log.content) {
           _lastResponseContent = log.content;
         }
-        // Clear tracked response on new user message
         if (log.type === "user") {
           _lastResponseContent = "";
+          _ttsSpokenForThisTurn = false;
         }
 
-        // Detect agent finishing: progress_active goes from true → false
+        // Detect agent finishing: progress_active goes true → false
         const nowActive = !!data.progress_active;
-        if (_wasProgressActive && !nowActive && _lastResponseContent && globalThis.playGrokTTS) {
+        if (_wasProgressActive && !nowActive && _lastResponseContent && !_ttsSpokenForThisTurn) {
           const speechOn = window.Alpine?.store("preferences")?.speech !== false;
-          console.log(`%c[TTS] Agent finished — speechToggle=${speechOn}, content=${_lastResponseContent.substring(0,60)}...`, 'color: #f80; font-weight: bold');
-          if (speechOn) {
+          if (speechOn && globalThis.playGrokTTS) {
+            _ttsSpokenForThisTurn = true; // prevent re-firing
             const textToSpeak = _lastResponseContent;
-            _lastResponseContent = ""; // clear so we don't repeat
+            _lastResponseContent = "";
             globalThis.playGrokTTS(textToSpeak);
           }
         }
         _wasProgressActive = nowActive;
 
         updateProgress(data.progress, data.progress_active);
+
+        // Narrate agent activity (tool calls, delegation, etc.)
+        try {
+          const narration = _buildNarration(log);
+          if (narration) _narrateActivity(narration);
+        } catch (_e) { /* narration is non-critical */ }
       }
     });
   } else {
@@ -223,7 +294,7 @@ export async function sendMessage() {
       adjustTextareaHeight();
 
       // Always render user message optimistically before API call
-      setMessage(messageId, "user", hasAttachments ? "Uploading attachments..." : "User message", message, false, {});
+      setMessage(messageId, "user", hasAttachments ? "Uploading attachments..." : "THE CREATOR", message, false, {});
 
       // Include attachments in the user message
       if (hasAttachments) {
@@ -353,11 +424,26 @@ async function updateUserTime() {
 updateUserTime();
 setInterval(updateUserTime, 1000);
 
+// Debounced smooth auto-scroll — coalesces rapid scroll requests into one per frame
+let _scrollRafId = null;
+let _programmaticScroll = false; // flag to ignore scroll events from our own scrolling
+function _smoothAutoScroll(el) {
+  if (_scrollRafId) return; // already scheduled
+  _scrollRafId = requestAnimationFrame(() => {
+    _scrollRafId = null;
+    _programmaticScroll = true;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    // Clear flag after scroll settles
+    setTimeout(() => { _programmaticScroll = false; }, 300);
+  });
+}
+
 function setMessage(id, type, heading, content, temp, kvps = null, timestamp = null, durationMs = null, /* tokensIn = 0, tokensOut = 0, */ agentNumber = 0) {
   const result = msgs.setMessage(id, type, heading, content, temp, kvps, timestamp, durationMs, /* tokensIn, tokensOut, */ agentNumber);
   const chatHistoryEl = document.getElementById("chat-history");
-  if (preferencesStore.autoScroll && chatHistoryEl) {
-    chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+  // Always scroll during active streaming, or when autoScroll is on
+  if (chatHistoryEl && (preferencesStore.autoScroll || _wasProgressActive)) {
+    _smoothAutoScroll(chatHistoryEl);
   }
   return result;
 }
@@ -447,7 +533,7 @@ export async function poll() {
     // deselect chat if it is requested by the backend
     if (response.deselect_chat) {
       chatsStore.deselectChat();
-      return
+      return;
     }
 
     // Check for API key request
@@ -574,8 +660,8 @@ export async function poll() {
     lastLogVersion = response.log_version;
     lastLogGuid = response.log_guid;
   } catch (error) {
-    console.error("Error:", error);
     setConnectionStatus(false);
+    throw error; // Let _doPoll handle logging with backoff
   }
 
   return updated;
@@ -806,8 +892,9 @@ function scrollChanged(isAtBottom) {
 }
 
 export function updateAfterScroll() {
-  // const toleranceEm = 1; // Tolerance in em units
-  // const tolerancePx = toleranceEm * parseFloat(getComputedStyle(document.documentElement).fontSize); // Convert em to pixels
+  // Skip scroll detection during our own programmatic scrolling
+  if (_programmaticScroll) return;
+
   const tolerancePx = 10;
   const chatHistory = document.getElementById("chat-history");
   if (!chatHistory) return;
@@ -829,6 +916,7 @@ async function startPolling() {
   const longInterval = 250;
   const shortIntervalPeriod = 100;
   let shortIntervalCount = 0;
+  let consecutiveErrors = 0;
 
   async function _doPoll() {
     // Standby mode — skip polling to save resources
@@ -843,11 +931,20 @@ async function startPolling() {
 
     try {
       const result = await poll();
-      if (result) shortIntervalCount = shortIntervalPeriod; // Reset the counter when the result is true
-      if (shortIntervalCount > 0) shortIntervalCount--; // Decrease the counter on each call
+      consecutiveErrors = 0; // Reset on success
+      if (result) shortIntervalCount = shortIntervalPeriod;
+      if (shortIntervalCount > 0) shortIntervalCount--;
       nextInterval = shortIntervalCount > 0 ? shortInterval : longInterval;
     } catch (error) {
-      console.error("Error:", error);
+      consecutiveErrors++;
+      // Exponential backoff: 1s, 2s, 4s, 8s... capped at 15s
+      nextInterval = Math.min(1000 * Math.pow(2, consecutiveErrors - 1), 15000);
+      if (consecutiveErrors <= 3) {
+        console.error("Poll error (retry in " + nextInterval + "ms):", error);
+      } else if (consecutiveErrors === 4) {
+        console.error("Server unreachable — backing off (suppressing further errors)");
+      }
+      // else: suppress further console spam
     } finally {
       isPolling = false;
     }
@@ -896,24 +993,8 @@ document.addEventListener("DOMContentLoaded", function () {
  * - Tasks use the same context system as chats for communication with the backend
  */
 
-// Global Logo Animation Loop for Chat
-// Replicates the splash screen animation for elements with class 'splash-anim'
-(function() {
-    const totalFrames = 145;
-    const frameInterval = 41;
-    let currentFrame = 0;
-    
-    // Simple interval loop to update src of any .splash-anim images in DOM
-    setInterval(() => {
-        if (globalThis._standbyActive) return; // Skip animation in standby
-        const animElements = document.querySelectorAll('img.splash-anim');
-        if (animElements.length === 0) return;
-        
-        currentFrame = (currentFrame + 1) % totalFrames;
-        const src = `/splash_images/seq_0_${currentFrame}.png`;
-        
-        animElements.forEach(el => {
-            el.src = src;
-        });
-    }, frameInterval);
-})();
+// Global Logo Animation — now handled by <video> elements (zero server requests).
+// The old setInterval img.src loop has been removed because it flooded
+// Flask's single-threaded werkzeug with ~24 req/s per animated element,
+// blocking all other requests and crashing the server.
+// All logo animations now use: <video autoplay muted loop playsinline src="/Video/Logo/logo-animation.webm">

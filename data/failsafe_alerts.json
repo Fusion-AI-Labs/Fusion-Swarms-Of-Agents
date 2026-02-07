@@ -1,0 +1,37 @@
+[
+  {
+    "level": "critical",
+    "title": "Server Unrecoverable",
+    "message": "Failed to recover after 5 attempts. Manual restart required.",
+    "timestamp": "2026-02-07T07:25:53.855943+00:00",
+    "source": "failsafe"
+  },
+  {
+    "level": "info",
+    "title": "Server Started",
+    "message": "Server is running on port 9009 (PID: 2035554)",
+    "timestamp": "2026-02-07T07:48:37.302127+00:00",
+    "source": "failsafe"
+  },
+  {
+    "level": "critical",
+    "title": "Server Unrecoverable",
+    "message": "Failed to recover after 5 attempts. Manual restart required.",
+    "timestamp": "2026-02-07T07:50:36.985377+00:00",
+    "source": "failsafe"
+  },
+  {
+    "level": "info",
+    "title": "Server Started",
+    "message": "Server is running on port 9009 (PID: 2062219)",
+    "timestamp": "2026-02-07T08:08:17.406541+00:00",
+    "source": "failsafe"
+  },
+  {
+    "level": "info",
+    "title": "Server Started",
+    "message": "Server is running on port 9009 (PID: 2068041)",
+    "timestamp": "2026-02-07T08:11:41.243905+00:00",
+    "source": "failsafe"
+  }
+]

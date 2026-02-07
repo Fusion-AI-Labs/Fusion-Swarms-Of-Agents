@@ -1,893 +1,714 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kali Linux Security Dashboard</title>
-  
-  <!-- Desktop Pro Theme CSS -->
-  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
-  
-  <!-- Material Symbols Outlined -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-  
-  <!-- Alpine.js Store imports -->
-  <script type="module">
-    import { store as kaliStore } from "/components/kali/kali-store.js";
-  </script>
-</head>
+<script type="module">
+  import { store as kaliStore } from "/components/kali/kali-store.js";
+  import { store as dashNav } from "/js/dashboard-nav-store.js";
+</script>
+<link rel="stylesheet" href="/css/infra-pages.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
 
-<body>
-  <div class="dp-app" x-data x-init="$store.kaliStore.init()">
-    
-    <!-- ==================== HEADER ==================== -->
-    <header class="dp-header">
-      <div class="dp-header-left">
-        <div class="kali-logo">
-          <span class="material-symbols-outlined kali-icon">security</span>
-        </div>
-        <div>
-          <h1 class="dp-header-title">Kali Security Dashboard</h1>
-          <span class="dp-header-subtitle">Penetration Testing & Vulnerability Assessment</span>
-        </div>
-      </div>
-      
-      <div class="dp-header-right">
-        <button 
-          class="dp-btn dp-btn-primary"
-          @click="$store.kaliStore.refreshScan()"
-          :disabled="$store.kaliStore.isScanning">
-          <span class="material-symbols-outlined" :class="$store.kaliStore.isScanning ? 'spin' : ''">sync</span>
-          <span x-text="$store.kaliStore.isScanning ? 'Scanning...' : 'New Scan'">New Scan</span>
-        </button>
-      </div>
-    </header>
+<div data-page-theme="kali"
+     x-data
+     x-init="$store.kaliStore?.init()"
+     class="infra-page">
 
-    <!-- ==================== CONTENT ==================== -->
-    <div class="dp-content">
-      
-      <!-- Stats Row -->
-      <div class="dp-stats-grid kali-stats">
-        <div class="dp-stat-card kali-stat-card">
-          <div class="dp-stat-icon kali-icon-blue">
-            <span class="material-symbols-outlined">build</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Pentest Tools</div>
-            <div class="dp-stat-value" x-text="$store.kaliStore.totalTools || '600+'">600+</div>
-          </div>
-        </div>
-
-        <div class="dp-stat-card kali-stat-card">
-          <div class="dp-stat-icon kali-icon-green">
-            <span class="material-symbols-outlined">terminal</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Active Sessions</div>
-            <div class="dp-stat-value" x-text="$store.kaliStore.activeSessions || '3'">3</div>
-          </div>
-        </div>
-
-        <div class="dp-stat-card kali-stat-card">
-          <div class="dp-stat-icon kali-icon-orange">
-            <span class="material-symbols-outlined">bug_report</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Vulns Found</div>
-            <div class="dp-stat-value" x-text="$store.kaliStore.vulnerabilitiesFound || '12'">12</div>
-          </div>
-        </div>
-
-        <div class="dp-stat-card kali-stat-card">
-          <div class="dp-stat-icon kali-icon-red">
-            <span class="material-symbols-outlined">bolt</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Exploits Ready</div>
-            <div class="dp-stat-value" x-text="$store.kaliStore.exploitsReady || '8'">8</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tabs -->
-      <nav class="dp-tabs kali-tabs">
-        <button 
-          class="dp-tab" 
-          :class="$store.kaliStore.activeTab === 'dashboard' ? 'active' : ''"
-          @click="$store.kaliStore.setTab('dashboard')">
-          <span class="material-symbols-outlined">dashboard</span>
-          Dashboard
-        </button>
-        <button 
-          class="dp-tab" 
-          :class="$store.kaliStore.activeTab === 'targets' ? 'active' : ''"
-          @click="$store.kaliStore.setTab('targets')">
-          <span class="material-symbols-outlined">devices</span>
-          Targets
-        </button>
-        <button 
-          class="dp-tab" 
-          :class="$store.kaliStore.activeTab === 'exploits' ? 'active' : ''"
-          @click="$store.kaliStore.setTab('exploits')">
-          <span class="material-symbols-outlined">flash_on</span>
-          Exploits
-        </button>
-        <button 
-          class="dp-tab" 
-          :class="$store.kaliStore.activeTab === 'sessions' ? 'active' : ''"
-          @click="$store.kaliStore.setTab('sessions')">
-          <span class="material-symbols-outlined">terminal</span>
-          Sessions
-        </button>
-        <button 
-          class="dp-tab" 
-          :class="$store.kaliStore.activeTab === 'reports' ? 'active' : ''"
-          @click="$store.kaliStore.setTab('reports')">
-          <span class="material-symbols-outlined">description</span>
-          Reports
-        </button>
-      </nav>
-
-      <!-- ==================== DASHBOARD TAB ==================== -->
-      <template x-if="$store.kaliStore.activeTab === 'dashboard'">
-        <div class="kali-dashboard-content">
-          <div class="dp-grid dp-grid-2">
-            <!-- Recent Targets Card -->
-            <div class="dp-card">
-              <div class="dp-card-header">
-                <h3 class="dp-card-title">
-                  <span class="material-symbols-outlined">devices</span>
-                  Recent Targets
-                </h3>
-                <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.setTab('targets')">
-                  View All
-                </button>
-              </div>
-              <div class="dp-card-body">
-                <div class="dp-table-container">
-                  <table class="dp-table kali-table">
-                    <thead>
-                      <tr>
-                        <th>Target</th>
-                        <th>Status</th>
-                        <th>Ports</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <template x-for="target in ($store.kaliStore.recentTargets || []).slice(0, 5)" :key="target.id">
-                        <tr>
-                          <td>
-                            <div class="kali-target-cell">
-                              <span class="material-symbols-outlined kali-target-icon">computer</span>
-                              <span x-text="target.host">192.168.1.1</span>
-                            </div>
-                          </td>
-                          <td>
-                            <span class="dp-badge" :class="'dp-badge-' + target.statusClass" x-text="target.status">Scanning</span>
-                          </td>
-                          <td x-text="target.ports">22, 80, 443</td>
-                        </tr>
-                      </template>
-                      <tr x-show="!($store.kaliStore.recentTargets || []).length">
-                        <td colspan="3" class="kali-empty-row">No recent targets</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- Active Exploits Card -->
-            <div class="dp-card">
-              <div class="dp-card-header">
-                <h3 class="dp-card-title">
-                  <span class="material-symbols-outlined">bolt</span>
-                  Active Exploits
-                </h3>
-                <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.setTab('exploits')">
-                  View All
-                </button>
-              </div>
-              <div class="dp-card-body">
-                <div class="kali-exploit-list">
-                  <template x-for="exploit in ($store.kaliStore.activeExploits || []).slice(0, 4)" :key="exploit.id">
-                    <div class="kali-exploit-item">
-                      <div class="kali-exploit-info">
-                        <span class="material-symbols-outlined kali-exploit-icon">flash_on</span>
-                        <div>
-                          <div class="kali-exploit-name" x-text="exploit.name">MS17-010</div>
-                          <div class="kali-exploit-target" x-text="exploit.target">192.168.1.10</div>
-                        </div>
-                      </div>
-                      <span class="dp-badge" :class="'dp-badge-' + exploit.severityClass" x-text="exploit.severity">Critical</span>
-                    </div>
-                  </template>
-                  <div class="kali-empty-row" x-show="!($store.kaliStore.activeExploits || []).length">No active exploits</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </template>
-
-      <!-- ==================== TARGETS TAB ==================== -->
-      <template x-if="$store.kaliStore.activeTab === 'targets'">
-        <div class="kali-targets-content">
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <h3 class="dp-card-title">
-                <span class="material-symbols-outlined">devices</span>
-                Target Inventory
-              </h3>
-              <div class="dp-flex dp-gap-2">
-                <input 
-                  type="text" 
-                  class="dp-input kali-search-input" 
-                  placeholder="Search targets..."
-                  x-model="$store.kaliStore.targetSearch">
-                <button class="dp-btn dp-btn-primary" @click="$store.kaliStore.addTarget()">
-                  <span class="material-symbols-outlined">add</span>
-                  Add Target
-                </button>
-              </div>
-            </div>
-            <div class="dp-card-body dp-p-0">
-              <div class="dp-table-container">
-                <table class="dp-table kali-table kali-target-table">
-                  <thead>
-                    <tr>
-                      <th>Target</th>
-                      <th>Status</th>
-                      <th>Open Ports</th>
-                      <th>Last Scan</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <template x-for="target in $store.kaliStore.filteredTargets || []" :key="target.id">
-                      <tr>
-                        <td>
-                          <div class="kali-target-cell">
-                            <span class="material-symbols-outlined kali-target-icon">computer</span>
-                            <div>
-                              <div class="kali-target-host" x-text="target.host">192.168.1.1</div>
-                              <div class="kali-target-os" x-text="target.os || 'Unknown OS'">Linux</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <span class="dp-badge kali-badge" :class="'kali-badge-' + target.status" x-text="target.status">Scanning</span>
-                        </td>
-                        <td>
-                          <span class="kali-ports" x-text="target.openPorts || target.ports || '-'">22, 80, 443</span>
-                        </td>
-                        <td>
-                          <span class="kali-last-scan" x-text="target.lastScan || 'Never'">2 min ago</span>
-                        </td>
-                        <td>
-                          <div class="kali-actions">
-                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.scanTarget(target.id)" title="Scan">
-                              <span class="material-symbols-outlined">radar</span>
-                            </button>
-                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.exploitTarget(target.id)" title="Exploit">
-                              <span class="material-symbols-outlined">bolt</span>
-                            </button>
-                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.viewTarget(target.id)" title="Details">
-                              <span class="material-symbols-outlined">visibility</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    </template>
-                    <tr x-show="!($store.kaliStore.filteredTargets || []).length">
-                      <td colspan="5" class="kali-empty-row">
-                        <div class="dp-empty">
-                          <span class="material-symbols-outlined dp-empty-icon">devices_off</span>
-                          <div class="dp-empty-title">No Targets Found</div>
-                          <div class="dp-empty-desc">Add a target to begin penetration testing</div>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </template>
-
-      <!-- ==================== EXPLOITS TAB ==================== -->
-      <template x-if="$store.kaliStore.activeTab === 'exploits'">
-        <div class="kali-exploits-content">
-          <div class="dp-content-grid">
-            <template x-for="exploit in $store.kaliStore.exploits || []" :key="exploit.id">
-              <div class="dp-card kali-exploit-card">
-                <div class="dp-card-header">
-                  <h3 class="dp-card-title">
-                    <span class="material-symbols-outlined">flash_on</span>
-                    <span x-text="exploit.name">Exploit Name</span>
-                  </h3>
-                  <span class="dp-badge" :class="'dp-badge-' + exploit.severityClass" x-text="exploit.severity">Critical</span>
-                </div>
-                <div class="dp-card-body">
-                  <p class="kali-exploit-desc" x-text="exploit.description">Exploit description goes here...</p>
-                  <div class="kali-exploit-meta">
-                    <div class="kali-meta-item">
-                      <span class="material-symbols-outlined">label</span>
-                      <span x-text="exploit.cve || 'N/A'">CVE-2023-1234</span>
-                    </div>
-                    <div class="kali-meta-item">
-                      <span class="material-symbols-outlined">devices</span>
-                      <span x-text="exploit.platform">Windows</span>
-                    </div>
-                    <div class="kali-meta-item">
-                      <span class="material-symbols-outlined">speed</span>
-                      <span x-text="exploit.successRate || '95%'">95%</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="dp-card-footer">
-                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.viewExploit(exploit.id)">
-                    <span class="material-symbols-outlined">info</span>
-                    Details
-                  </button>
-                  <button class="dp-btn dp-btn-primary dp-btn-sm" @click="$store.kaliStore.runExploit(exploit.id)">
-                    <span class="material-symbols-outlined">play_arrow</span>
-                    Launch
-                  </button>
-                </div>
-              </div>
-            </template>
-            
-            <!-- Empty State -->
-            <div class="dp-card kali-empty-card" x-show="!($store.kaliStore.exploits || []).length">
-              <div class="dp-card-body">
-                <div class="dp-empty">
-                  <span class="material-symbols-outlined dp-empty-icon">bolt</span>
-                  <div class="dp-empty-title">No Exploits Available</div>
-                  <div class="dp-empty-desc">Scan targets to discover vulnerabilities and available exploits</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </template>
-
-      <!-- ==================== SESSIONS TAB ==================== -->
-      <template x-if="$store.kaliStore.activeTab === 'sessions'">
-        <div class="kali-sessions-content">
-          <div class="dp-card">
-            <div class="dp-card-header">
-              <h3 class="dp-card-title">
-                <span class="material-symbols-outlined">terminal</span>
-                Active Sessions
-              </h3>
-              <button class="dp-btn dp-btn-primary dp-btn-sm" @click="$store.kaliStore.newSession()">
-                <span class="material-symbols-outlined">add</span>
-                New Session
-              </button>
-            </div>
-            <div class="dp-card-body dp-p-0">
-              <div class="dp-table-container">
-                <table class="dp-table kali-table">
-                  <thead>
-                    <tr>
-                      <th>Session ID</th>
-                      <th>Type</th>
-                      <th>Target</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <template x-for="session in $store.kaliStore.sessions || []" :key="session.id">
-                      <tr>
-                        <td>
-                          <span class="kali-session-id" x-text="session.id">sess-001</span>
-                        </td>
-                        <td x-text="session.type">Meterpreter</td>
-                        <td x-text="session.target">192.168.1.10</td>
-                        <td>
-                          <div class="dp-status">
-                            <span class="dp-status-dot" :class="session.status === 'active' ? 'online' : 'offline'"></span>
-                            <span x-text="session.status">Active</span>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="kali-actions">
-                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.interactSession(session.id)" title="Interact">
-                              <span class="material-symbols-outlined">chat</span>
-                            </button>
-                            <button class="dp-btn dp-btn-ghost dp-btn-sm dp-btn-icon" @click="$store.kaliStore.killSession(session.id)" title="Kill">
-                              <span class="material-symbols-outlined">close</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    </template>
-                    <tr x-show="!($store.kaliStore.sessions || []).length">
-                      <td colspan="5" class="kali-empty-row">
-                        <div class="dp-empty">
-                          <span class="material-symbols-outlined dp-empty-icon">terminal</span>
-                          <div class="dp-empty-title">No Active Sessions</div>
-                          <div class="dp-empty-desc">Exploit a target to establish a session</div>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </template>
-
-      <!-- ==================== REPORTS TAB ==================== -->
-      <template x-if="$store.kaliStore.activeTab === 'reports'">
-        <div class="kali-reports-content">
-          <div class="dp-content-grid">
-            <template x-for="report in $store.kaliStore.reports || []" :key="report.id">
-              <div class="dp-card kali-report-card">
-                <div class="dp-card-header">
-                  <h3 class="dp-card-title">
-                    <span class="material-symbols-outlined">description</span>
-                    <span x-text="report.name">Report Name</span>
-                  </h3>
-                </div>
-                <div class="dp-card-body">
-                  <div class="kali-report-meta">
-                    <div class="kali-meta-item">
-                      <span class="material-symbols-outlined">schedule</span>
-                      <span x-text="report.date">2024-01-15</span>
-                    </div>
-                    <div class="kali-meta-item">
-                      <span class="material-symbols-outlined">devices</span>
-                      <span x-text="report.targets + ' targets'">5 targets</span>
-                    </div>
-                  </div>
-                  <div class="kali-report-stats">
-                    <div class="kali-rstat">
-                      <span class="kali-rstat-value kali-text-danger" x-text="report.critical">2</span>
-                      <span class="kali-rstat-label">Critical</span>
-                    </div>
-                    <div class="kali-rstat">
-                      <span class="kali-rstat-value kali-text-warning" x-text="report.high">5</span>
-                      <span class="kali-rstat-label">High</span>
-                    </div>
-                    <div class="kali-rstat">
-                      <span class="kali-rstat-value kali-text-info" x-text="report.medium">8</span>
-                      <span class="kali-rstat-label">Medium</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="dp-card-footer">
-                  <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.kaliStore.viewReport(report.id)">
-                    <span class="material-symbols-outlined">visibility</span>
-                    View
-                  </button>
-                  <button class="dp-btn dp-btn-secondary dp-btn-sm" @click="$store.kaliStore.downloadReport(report.id)">
-                    <span class="material-symbols-outlined">download</span>
-                    Download
-                  </button>
-                </div>
-              </div>
-            </template>
-            <div class="dp-card kali-empty-card" x-show="!($store.kaliStore.reports || []).length">
-              <div class="dp-card-body">
-                <div class="dp-empty">
-                  <span class="material-symbols-outlined dp-empty-icon">description</span>
-                  <div class="dp-empty-title">No Reports</div>
-                  <div class="dp-empty-desc">Generate a report from scan results</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </template>
-
-    </div>
-
-    <!-- ==================== ERROR TOAST ==================== -->
-    <template x-if="$store.kaliStore.error">
-      <div class="kali-error-toast">
-        <span class="material-symbols-outlined">error</span>
-        <span x-text="$store.kaliStore.error">Error message</span>
-        <button class="kali-error-close" @click="$store.kaliStore.error = null">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-    </template>
-
-  </div>
-
-  <!-- ==================== KALI SECURITY THEME STYLES ==================== -->
+  <!-- ══════════════════════════════════════════════════════════
+       KALI BLUE THEME OVERRIDES
+       ══════════════════════════════════════════════════════════ -->
   <style>
-    /* ============================================
-       KALI SECURITY DASHBOARD - DESKTOP PRO THEME
-       ============================================ */
+    [data-page-theme="kali"] {
+      --pt-primary:           #367bf0;
+      --pt-accent:            #2563eb;
+      --pt-glow-color:        rgba(54, 123, 240, 0.3);
+      --pt-tab-active-bg:     rgba(54, 123, 240, 0.2);
+      --pt-tab-active-border: #367bf0;
+      --pt-btn-bg:            rgba(54, 123, 240, 0.15);
+      --pt-btn-text:          #7fb3ff;
+      --pt-btn-border:        rgba(54, 123, 240, 0.3);
+      --pt-btn-hover-bg:      rgba(54, 123, 240, 0.25);
+      --pt-badge-bg:          rgba(54, 123, 240, 0.15);
+      --pt-badge-text:        #7fb3ff;
+    }
 
-    /* Logo & Branding */
-    .kali-logo {
+    /* Severity colors for vulnerability badges */
+    [data-page-theme="kali"] .kali-severity-critical {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+    [data-page-theme="kali"] .kali-severity-high {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+    }
+    [data-page-theme="kali"] .kali-severity-medium {
+      background: rgba(6, 182, 212, 0.15);
+      color: #22d3ee;
+    }
+    [data-page-theme="kali"] .kali-severity-low {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    /* Stat border accent stripes */
+    [data-page-theme="kali"] .kali-stat-stripe {
+      position: relative;
+    }
+    [data-page-theme="kali"] .kali-stat-stripe::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 2px;
+    }
+    [data-page-theme="kali"] .kali-stat-stripe.is-blue::before   { background: #367bf0; }
+    [data-page-theme="kali"] .kali-stat-stripe.is-green::before  { background: #10b981; }
+    [data-page-theme="kali"] .kali-stat-stripe.is-orange::before { background: #f59e0b; }
+    [data-page-theme="kali"] .kali-stat-stripe.is-red::before    { background: #ef4444; }
+
+    /* Exploit card severity border */
+    [data-page-theme="kali"] .kali-exploit-card-border-critical { border-left: 3px solid #ef4444; }
+    [data-page-theme="kali"] .kali-exploit-card-border-high     { border-left: 3px solid #f59e0b; }
+    [data-page-theme="kali"] .kali-exploit-card-border-medium   { border-left: 3px solid #06b6d4; }
+    [data-page-theme="kali"] .kali-exploit-card-border-low      { border-left: 3px solid #10b981; }
+
+    /* Exploit meta items */
+    [data-page-theme="kali"] .kali-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    [data-page-theme="kali"] .kali-meta-item {
       display: flex;
       align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, #367bf0 0%, #1e4db3 100%);
-      border-radius: 8px;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--pt-text-muted);
+    }
+    [data-page-theme="kali"] .kali-meta-item .material-symbols-outlined {
+      font-size: 14px;
     }
 
-    .kali-icon {
-      font-size: 24px;
-      color: white;
+    /* Exploit list items (dashboard card) */
+    [data-page-theme="kali"] .kali-exploit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--pt-border);
     }
-
-    /* Stats Customization */
-    .kali-stats .dp-stat-icon {
-      border-radius: 8px;
+    [data-page-theme="kali"] .kali-exploit-row:last-child {
+      border-bottom: none;
     }
-
-    .kali-icon-blue {
-      background: rgba(54, 123, 240, 0.2) !important;
-      color: #367bf0 !important;
-    }
-
-    .kali-icon-green {
-      background: rgba(46, 160, 67, 0.2) !important;
-      color: #3fb950 !important;
-    }
-
-    .kali-icon-orange {
-      background: rgba(210, 153, 34, 0.2) !important;
-      color: #d29922 !important;
-    }
-
-    .kali-icon-red {
-      background: rgba(248, 81, 73, 0.2) !important;
-      color: #f85149 !important;
-    }
-
-    .kali-stat-card {
-      border-left: 3px solid transparent;
-      transition: all 0.15s ease;
-    }
-
-    .kali-stat-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .kali-stat-card:nth-child(1) { border-left-color: #367bf0; }
-    .kali-stat-card:nth-child(2) { border-left-color: #3fb950; }
-    .kali-stat-card:nth-child(3) { border-left-color: #d29922; }
-    .kali-stat-card:nth-child(4) { border-left-color: #f85149; }
-
-    /* Tabs Customization */
-    .kali-tabs {
-      background: var(--dp-bg-surface);
-      padding: 0 var(--dp-space-4);
-      border-radius: 8px 8px 0 0;
-      margin-bottom: 0;
-    }
-
-    .kali-tabs .dp-tab {
-      padding: var(--dp-space-3) var(--dp-space-4);
-    }
-
-    .kali-tabs .dp-tab.active {
-      color: #367bf0 !important;
-      border-bottom-color: #367bf0;
-    }
-
-    /* Table Customization */
-    .kali-table {
-      font-size: 13px;
-    }
-
-    .kali-target-cell {
+    [data-page-theme="kali"] .kali-exploit-info {
       display: flex;
       align-items: center;
       gap: 10px;
     }
-
-    .kali-target-icon {
-      color: var(--dp-text-muted);
+    [data-page-theme="kali"] .kali-exploit-info .material-symbols-outlined {
       font-size: 20px;
+      color: var(--pt-text-muted);
     }
-
-    .kali-target-host {
+    [data-page-theme="kali"] .kali-exploit-name {
       font-weight: 500;
-      color: #ffffff;
+      font-size: 13px;
+      color: var(--pt-text-heading);
     }
-
-    .kali-target-os {
+    [data-page-theme="kali"] .kali-exploit-target {
       font-size: 11px;
-      color: var(--dp-text-muted);
+      color: var(--pt-text-muted);
     }
 
-    .kali-ports {
-      font-family: "SF Mono", Monaco, monospace;
-      font-size: 12px;
-      color: var(--dp-text-secondary);
+    /* Report severity stat counters */
+    [data-page-theme="kali"] .kali-report-counts {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--pt-border);
     }
-
-    .kali-last-scan {
-      font-size: 12px;
-      color: var(--dp-text-muted);
+    [data-page-theme="kali"] .kali-rcount {
+      text-align: center;
     }
-
-    /* Status Badges */
-    .kali-badge {
-      text-transform: capitalize;
+    [data-page-theme="kali"] .kali-rcount-value {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
     }
-
-    .kali-badge-scanning {
-      background: rgba(88, 166, 255, 0.15) !important;
-      color: #58a6ff !important;
-      border-color: rgba(88, 166, 255, 0.3) !important;
+    [data-page-theme="kali"] .kali-rcount-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--pt-text-muted);
     }
+    [data-page-theme="kali"] .kali-text-critical { color: #f87171; }
+    [data-page-theme="kali"] .kali-text-high     { color: #fbbf24; }
+    [data-page-theme="kali"] .kali-text-medium   { color: #22d3ee; }
 
-    .kali-badge-compromised {
-      background: rgba(248, 81, 73, 0.15) !important;
-      color: #f85149 !important;
-      border-color: rgba(248, 81, 73, 0.3) !important;
+    /* Session status dot */
+    [data-page-theme="kali"] .kali-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
     }
+    [data-page-theme="kali"] .kali-status-dot.is-active  { background: #10b981; box-shadow: 0 0 6px rgba(16,185,129,0.5); }
+    [data-page-theme="kali"] .kali-status-dot.is-offline { background: #6b7280; }
 
-    .kali-badge-safe {
-      background: rgba(46, 160, 67, 0.15) !important;
-      color: #3fb950 !important;
-      border-color: rgba(46, 160, 67, 0.3) !important;
-    }
-
-    .kali-badge-pending {
-      background: rgba(210, 153, 34, 0.15) !important;
-      color: #d29922 !important;
-      border-color: rgba(210, 153, 34, 0.3) !important;
-    }
-
-    /* Action Buttons */
-    .kali-actions {
+    /* Action button row */
+    [data-page-theme="kali"] .kali-actions {
       display: flex;
       gap: 4px;
     }
 
-    .kali-actions .dp-btn-icon {
-      color: var(--dp-text-muted);
+    /* Two-column grid for dashboard */
+    [data-page-theme="kali"] .kali-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--pt-gap);
     }
-
-    .kali-actions .dp-btn-icon:hover {
-      color: var(--dp-text-primary);
-      background: var(--dp-bg-hover);
-    }
-
-    /* Exploit Cards */
-    .kali-exploit-card {
-      border-left: 3px solid;
-    }
-
-    .kali-exploit-card:has(.dp-badge-danger) {
-      border-left-color: #f85149;
-    }
-
-    .kali-exploit-card:has(.dp-badge-warning) {
-      border-left-color: #d29922;
-    }
-
-    .kali-exploit-card:has(.dp-badge-info) {
-      border-left-color: #58a6ff;
-    }
-
-    .kali-exploit-desc {
-      font-size: 13px;
-      color: var(--dp-text-secondary);
-      margin-bottom: var(--dp-space-3);
-      line-height: 1.5;
-    }
-
-    .kali-exploit-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--dp-space-3);
-    }
-
-    .kali-meta-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--dp-text-muted);
-    }
-
-    .kali-meta-item .material-symbols-outlined {
-      font-size: 14px;
-    }
-
-    /* Exploit List (Dashboard) */
-    .kali-exploit-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .kali-exploit-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--dp-space-3) 0;
-      border-bottom: 1px solid var(--dp-border-default);
-    }
-
-    .kali-exploit-item:last-child {
-      border-bottom: none;
-    }
-
-    .kali-exploit-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .kali-exploit-icon {
-      color: var(--dp-text-muted);
-      font-size: 20px;
-    }
-
-    .kali-exploit-name {
-      font-weight: 500;
-      color: #ffffff;
-      font-size: 13px;
-    }
-
-    .kali-exploit-target {
-      font-size: 11px;
-      color: var(--dp-text-muted);
-    }
-
-    /* Report Cards */
-    .kali-report-stats {
-      display: flex;
-      gap: var(--dp-space-4);
-      margin-top: var(--dp-space-3);
-      padding-top: var(--dp-space-3);
-      border-top: 1px solid var(--dp-border-default);
-    }
-
-    .kali-rstat {
-      text-align: center;
-    }
-
-    .kali-rstat-value {
-      display: block;
-      font-size: 20px;
-      font-weight: 600;
-    }
-
-    .kali-rstat-label {
-      font-size: 11px;
-      color: var(--dp-text-muted);
-      text-transform: uppercase;
-    }
-
-    .kali-text-danger { color: #f85149; }
-    .kali-text-warning { color: #d29922; }
-    .kali-text-info { color: #58a6ff; }
-
-    /* Session ID */
-    .kali-session-id {
-      font-family: "SF Mono", Monaco, monospace;
-      font-size: 12px;
-      color: var(--dp-text-accent);
-    }
-
-    /* Search Input */
-    .kali-search-input {
-      width: 200px;
-    }
-
-    /* Empty States */
-    .kali-empty-row {
-      text-align: center;
-      padding: var(--dp-space-6);
-    }
-
-    .kali-empty-row .dp-empty {
-      padding: 0;
-    }
-
-    .kali-empty-card {
-      grid-column: 1 / -1;
-    }
-
-    /* Error Toast */
-    .kali-error-toast {
-      position: fixed;
-      bottom: var(--dp-space-4);
-      right: var(--dp-space-4);
-      display: flex;
-      align-items: center;
-      gap: var(--dp-space-2);
-      padding: var(--dp-space-3) var(--dp-space-4);
-      background: rgba(248, 81, 73, 0.15);
-      border: 1px solid rgba(248, 81, 73, 0.3);
-      border-radius: 8px;
-      color: #ff7b72;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      z-index: 1000;
-      animation: kali-slide-in 0.3s ease;
-    }
-
-    @keyframes kali-slide-in {
-      from {
-        transform: translateX(100%);
-        opacity: 0;
-      }
-      to {
-        transform: translateX(0);
-        opacity: 1;
-      }
-    }
-
-    .kali-error-toast .material-symbols-outlined {
-      color: #f85149;
-    }
-
-    .kali-error-close {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-left: var(--dp-space-2);
-      background: transparent;
-      border: none;
-      color: inherit;
-      cursor: pointer;
-      padding: var(--dp-space-1);
-      border-radius: 4px;
-      transition: background 0.15s;
-    }
-
-    .kali-error-close:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    /* Spin Animation */
-    .spin {
-      animation: kali-spin 1s linear infinite;
-    }
-
-    @keyframes kali-spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Responsive */
     @media (max-width: 900px) {
-      .dp-grid-2 {
+      [data-page-theme="kali"] .kali-two-col {
         grid-template-columns: 1fr;
-      }
-      
-      .kali-search-input {
-        width: 150px;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .dp-header {
-        flex-direction: column;
-        gap: var(--dp-space-3);
-        padding: var(--dp-space-3);
-      }
-
-      .kali-tabs {
-        overflow-x: auto;
-        padding: 0 var(--dp-space-2);
-      }
-
-      .kali-tabs .dp-tab {
-        padding: var(--dp-space-2) var(--dp-space-3);
-        font-size: 12px;
-      }
-
-      .kali-search-input {
-        width: 120px;
       }
     }
   </style>
-</body>
-</html>
+
+  <!-- ══════════════════════════════════════════════════════════
+       HEADER
+       ══════════════════════════════════════════════════════════ -->
+  <header class="infra-header">
+    <div class="infra-header-left">
+      <div class="infra-header-icon" style="background: linear-gradient(135deg, rgba(54,123,240,0.2), rgba(37,99,235,0.2)); border-color: rgba(54,123,240,0.2);">
+        <span class="material-symbols-outlined" style="color: #367bf0;">terminal</span>
+      </div>
+      <div>
+        <div class="infra-header-title">Kali Toolkit</div>
+        <div class="infra-header-subtitle">Penetration Testing & Vulnerability Assessment</div>
+      </div>
+    </div>
+    <div class="infra-header-right">
+      <div class="infra-search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" placeholder="Search tools, exploits..." x-model="$store.kaliStore.searchQuery">
+      </div>
+      <button class="infra-btn infra-btn-ghost"
+              @click="$store.kaliStore.refreshScan()"
+              :disabled="$store.kaliStore.isScanning">
+        <span class="material-symbols-outlined" :class="$store.kaliStore.isScanning ? 'infra-spin' : ''">sync</span>
+        <span x-text="$store.kaliStore.isScanning ? 'Scanning...' : 'New Scan'">New Scan</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════
+       CONTENT
+       ══════════════════════════════════════════════════════════ -->
+  <div class="infra-content">
+
+    <!-- ── Stats Grid ─────────────────────────────────────────── -->
+    <div class="infra-stats">
+
+      <div class="infra-stat kali-stat-stripe is-blue">
+        <div class="infra-stat-icon is-primary">
+          <span class="material-symbols-outlined">build</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Pentest Tools</div>
+          <div class="infra-stat-value" x-text="$store.kaliStore.totalTools || '600+'">600+</div>
+          <div class="infra-stat-hint">Available in repository</div>
+        </div>
+      </div>
+
+      <div class="infra-stat kali-stat-stripe is-green">
+        <div class="infra-stat-icon is-success">
+          <span class="material-symbols-outlined">terminal</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Active Sessions</div>
+          <div class="infra-stat-value" x-text="$store.kaliStore.activeSessions || '3'">3</div>
+          <div class="infra-stat-hint is-positive">Connected</div>
+        </div>
+      </div>
+
+      <div class="infra-stat kali-stat-stripe is-orange">
+        <div class="infra-stat-icon is-warning">
+          <span class="material-symbols-outlined">bug_report</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Vulns Found</div>
+          <div class="infra-stat-value" x-text="$store.kaliStore.vulnerabilitiesFound || '12'">12</div>
+          <div class="infra-stat-hint">Across all targets</div>
+        </div>
+      </div>
+
+      <div class="infra-stat kali-stat-stripe is-red">
+        <div class="infra-stat-icon is-error">
+          <span class="material-symbols-outlined">bolt</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Exploits Ready</div>
+          <div class="infra-stat-value" x-text="$store.kaliStore.exploitsReady || '8'">8</div>
+          <div class="infra-stat-hint is-negative">Actionable</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Tabs ───────────────────────────────────────────────── -->
+    <div class="infra-tabs">
+      <button class="infra-tab" :class="{ 'active': $store.kaliStore.activeTab === 'dashboard' }" @click="$store.kaliStore.setTab('dashboard')">
+        <span class="material-symbols-outlined">dashboard</span>
+        Dashboard
+      </button>
+      <button class="infra-tab" :class="{ 'active': $store.kaliStore.activeTab === 'targets' }" @click="$store.kaliStore.setTab('targets')">
+        <span class="material-symbols-outlined">devices</span>
+        Targets
+      </button>
+      <button class="infra-tab" :class="{ 'active': $store.kaliStore.activeTab === 'exploits' }" @click="$store.kaliStore.setTab('exploits')">
+        <span class="material-symbols-outlined">flash_on</span>
+        Exploits
+      </button>
+      <button class="infra-tab" :class="{ 'active': $store.kaliStore.activeTab === 'sessions' }" @click="$store.kaliStore.setTab('sessions')">
+        <span class="material-symbols-outlined">terminal</span>
+        Sessions
+      </button>
+      <button class="infra-tab" :class="{ 'active': $store.kaliStore.activeTab === 'reports' }" @click="$store.kaliStore.setTab('reports')">
+        <span class="material-symbols-outlined">description</span>
+        Reports
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         TAB: DASHBOARD
+         ══════════════════════════════════════════════════════════ -->
+    <template x-if="$store.kaliStore.activeTab === 'dashboard'">
+      <div class="kali-two-col">
+
+        <!-- Recent Targets Card -->
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-primary);">devices</span>
+              <span class="infra-card-title">Recent Targets</span>
+            </div>
+            <button class="infra-btn infra-btn-ghost infra-btn-sm" @click="$store.kaliStore.setTab('targets')">
+              View All
+            </button>
+          </div>
+          <div class="infra-card-body" style="padding:0;">
+            <table class="infra-table">
+              <thead>
+                <tr>
+                  <th>Target</th>
+                  <th>Status</th>
+                  <th>Ports</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="target in ($store.kaliStore.recentTargets || []).slice(0, 5)" :key="target.id">
+                  <tr>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-text-muted);">computer</span>
+                        <span x-text="target.host" class="infra-mono" style="font-size:12px;">192.168.1.1</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="infra-badge"
+                            :class="{
+                              'infra-badge-success': target.statusClass === 'success' || target.status === 'safe',
+                              'infra-badge-danger':  target.statusClass === 'danger' || target.status === 'compromised',
+                              'infra-badge-warning': target.statusClass === 'warning' || target.status === 'pending',
+                              'infra-badge-info':    target.statusClass === 'info' || target.status === 'scanning'
+                            }"
+                            x-text="target.status">Scanning</span>
+                    </td>
+                    <td>
+                      <span class="infra-mono" style="font-size:11px; color: var(--pt-text-secondary);" x-text="target.ports">22, 80, 443</span>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="!($store.kaliStore.recentTargets || []).length">
+                  <td colspan="3">
+                    <div class="infra-empty" style="padding: 24px;">
+                      <span class="material-symbols-outlined">devices_off</span>
+                      <div class="infra-empty-title" style="font-size:13px;">No recent targets</div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Active Exploits Card -->
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-error);">bolt</span>
+              <span class="infra-card-title">Active Exploits</span>
+            </div>
+            <button class="infra-btn infra-btn-ghost infra-btn-sm" @click="$store.kaliStore.setTab('exploits')">
+              View All
+            </button>
+          </div>
+          <div class="infra-card-body">
+            <template x-for="exploit in ($store.kaliStore.activeExploits || []).slice(0, 4)" :key="exploit.id">
+              <div class="kali-exploit-row">
+                <div class="kali-exploit-info">
+                  <span class="material-symbols-outlined">flash_on</span>
+                  <div>
+                    <div class="kali-exploit-name" x-text="exploit.name">MS17-010</div>
+                    <div class="kali-exploit-target" x-text="exploit.target">192.168.1.10</div>
+                  </div>
+                </div>
+                <span class="infra-badge"
+                      :class="{
+                        'kali-severity-critical': exploit.severityClass === 'danger' || exploit.severity === 'Critical',
+                        'kali-severity-high':     exploit.severityClass === 'warning' || exploit.severity === 'High',
+                        'kali-severity-medium':   exploit.severityClass === 'info' || exploit.severity === 'Medium',
+                        'kali-severity-low':      exploit.severity === 'Low'
+                      }"
+                      x-text="exploit.severity">Critical</span>
+              </div>
+            </template>
+            <div x-show="!($store.kaliStore.activeExploits || []).length">
+              <div class="infra-empty" style="padding: 24px;">
+                <span class="material-symbols-outlined">bolt</span>
+                <div class="infra-empty-title" style="font-size:13px;">No active exploits</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════
+         TAB: TARGETS
+         ══════════════════════════════════════════════════════════ -->
+    <template x-if="$store.kaliStore.activeTab === 'targets'">
+      <div>
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-primary);">devices</span>
+              <span class="infra-card-title">Target Inventory</span>
+            </div>
+            <div class="infra-flex-center infra-gap-sm">
+              <div class="infra-search">
+                <span class="material-symbols-outlined">search</span>
+                <input type="text" placeholder="Search targets..." x-model="$store.kaliStore.targetSearch">
+              </div>
+              <button class="infra-btn infra-btn-primary infra-btn-sm" @click="$store.kaliStore.addTarget()">
+                <span class="material-symbols-outlined">add</span>
+                Add Target
+              </button>
+            </div>
+          </div>
+          <div class="infra-card-body" style="padding:0;">
+            <div class="infra-table-wrap" style="border:none; border-radius:0;">
+              <table class="infra-table">
+                <thead>
+                  <tr>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Open Ports</th>
+                    <th>Last Scan</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="target in $store.kaliStore.filteredTargets || []" :key="target.id">
+                    <tr>
+                      <td>
+                        <div class="infra-flex-center infra-gap-sm">
+                          <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-text-muted);">computer</span>
+                          <div>
+                            <div style="font-weight:500; color: var(--pt-text-heading); font-size:13px;" x-text="target.host">192.168.1.1</div>
+                            <div style="font-size:11px; color: var(--pt-text-muted);" x-text="target.os || 'Unknown OS'">Linux</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="infra-badge"
+                              :class="{
+                                'infra-badge-info':    target.status === 'scanning',
+                                'infra-badge-danger':  target.status === 'compromised',
+                                'infra-badge-success': target.status === 'safe',
+                                'infra-badge-warning': target.status === 'pending'
+                              }"
+                              x-text="target.status" style="text-transform:capitalize;">Scanning</span>
+                      </td>
+                      <td>
+                        <span class="infra-mono" style="font-size:11px;" x-text="target.openPorts || target.ports || '-'">22, 80, 443</span>
+                      </td>
+                      <td>
+                        <span style="font-size:12px; color: var(--pt-text-muted);" x-text="target.lastScan || 'Never'">2 min ago</span>
+                      </td>
+                      <td>
+                        <div class="kali-actions">
+                          <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" @click="$store.kaliStore.scanTarget(target.id)" title="Scan">
+                            <span class="material-symbols-outlined">radar</span>
+                          </button>
+                          <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" @click="$store.kaliStore.exploitTarget(target.id)" title="Exploit">
+                            <span class="material-symbols-outlined">bolt</span>
+                          </button>
+                          <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" @click="$store.kaliStore.viewTarget(target.id)" title="Details">
+                            <span class="material-symbols-outlined">visibility</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                  <tr x-show="!($store.kaliStore.filteredTargets || []).length">
+                    <td colspan="5">
+                      <div class="infra-empty">
+                        <span class="material-symbols-outlined">devices_off</span>
+                        <div class="infra-empty-title">No Targets Found</div>
+                        <div class="infra-empty-text">Add a target to begin penetration testing</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════
+         TAB: EXPLOITS
+         ══════════════════════════════════════════════════════════ -->
+    <template x-if="$store.kaliStore.activeTab === 'exploits'">
+      <div>
+        <!-- Exploit Cards Grid -->
+        <div x-show="($store.kaliStore.exploits || []).length > 0" class="infra-card-grid">
+          <template x-for="exploit in $store.kaliStore.exploits || []" :key="exploit.id">
+            <div class="infra-card"
+                 :class="{
+                   'kali-exploit-card-border-critical': exploit.severity === 'Critical' || exploit.severityClass === 'danger',
+                   'kali-exploit-card-border-high':     exploit.severity === 'High' || exploit.severityClass === 'warning',
+                   'kali-exploit-card-border-medium':   exploit.severity === 'Medium' || exploit.severityClass === 'info',
+                   'kali-exploit-card-border-low':      exploit.severity === 'Low'
+                 }">
+              <div class="infra-card-header">
+                <div class="infra-flex-center infra-gap-sm">
+                  <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-warning);">flash_on</span>
+                  <span class="infra-card-title" x-text="exploit.name">Exploit Name</span>
+                </div>
+                <span class="infra-badge"
+                      :class="{
+                        'kali-severity-critical': exploit.severityClass === 'danger' || exploit.severity === 'Critical',
+                        'kali-severity-high':     exploit.severityClass === 'warning' || exploit.severity === 'High',
+                        'kali-severity-medium':   exploit.severityClass === 'info' || exploit.severity === 'Medium',
+                        'kali-severity-low':      exploit.severity === 'Low'
+                      }"
+                      x-text="exploit.severity">Critical</span>
+              </div>
+              <div class="infra-card-body">
+                <p style="font-size:12px; color: var(--pt-text-secondary); line-height:1.6; margin:0 0 8px 0;" x-text="exploit.description">Exploit description goes here...</p>
+                <div class="kali-meta-row">
+                  <div class="kali-meta-item">
+                    <span class="material-symbols-outlined">label</span>
+                    <span x-text="exploit.cve || 'N/A'">CVE-2023-1234</span>
+                  </div>
+                  <div class="kali-meta-item">
+                    <span class="material-symbols-outlined">devices</span>
+                    <span x-text="exploit.platform">Windows</span>
+                  </div>
+                  <div class="kali-meta-item">
+                    <span class="material-symbols-outlined">speed</span>
+                    <span x-text="exploit.successRate || '95%'">95%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="infra-card-footer">
+                <button class="infra-btn infra-btn-ghost infra-btn-sm" @click="$store.kaliStore.viewExploit(exploit.id)">
+                  <span class="material-symbols-outlined">info</span>
+                  Details
+                </button>
+                <button class="infra-btn infra-btn-primary infra-btn-sm" @click="$store.kaliStore.runExploit(exploit.id)">
+                  <span class="material-symbols-outlined">play_arrow</span>
+                  Launch
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Empty State -->
+        <div x-show="!($store.kaliStore.exploits || []).length">
+          <div class="infra-card">
+            <div class="infra-empty">
+              <span class="material-symbols-outlined">bolt</span>
+              <div class="infra-empty-title">No Exploits Available</div>
+              <div class="infra-empty-text">Scan targets to discover vulnerabilities and available exploits</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════
+         TAB: SESSIONS
+         ══════════════════════════════════════════════════════════ -->
+    <template x-if="$store.kaliStore.activeTab === 'sessions'">
+      <div>
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-success);">terminal</span>
+              <span class="infra-card-title">Active Sessions</span>
+            </div>
+            <button class="infra-btn infra-btn-primary infra-btn-sm" @click="$store.kaliStore.newSession()">
+              <span class="material-symbols-outlined">add</span>
+              New Session
+            </button>
+          </div>
+          <div class="infra-card-body" style="padding:0;">
+            <div class="infra-table-wrap" style="border:none; border-radius:0;">
+              <table class="infra-table">
+                <thead>
+                  <tr>
+                    <th>Session ID</th>
+                    <th>Type</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="session in $store.kaliStore.sessions || []" :key="session.id">
+                    <tr>
+                      <td>
+                        <span class="infra-mono" style="font-size:11px; color: var(--pt-primary);" x-text="session.id">sess-001</span>
+                      </td>
+                      <td x-text="session.type" style="font-size:12px;">Meterpreter</td>
+                      <td>
+                        <span class="infra-mono" style="font-size:12px;" x-text="session.target">192.168.1.10</span>
+                      </td>
+                      <td>
+                        <div class="infra-flex-center">
+                          <span class="kali-status-dot" :class="session.status === 'active' ? 'is-active' : 'is-offline'"></span>
+                          <span style="font-size:12px; text-transform:capitalize;" x-text="session.status">Active</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="kali-actions">
+                          <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" @click="$store.kaliStore.interactSession(session.id)" title="Interact">
+                            <span class="material-symbols-outlined">chat</span>
+                          </button>
+                          <button class="infra-btn infra-btn-danger infra-btn-icon infra-btn-sm" @click="$store.kaliStore.killSession(session.id)" title="Kill">
+                            <span class="material-symbols-outlined">close</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                  <tr x-show="!($store.kaliStore.sessions || []).length">
+                    <td colspan="5">
+                      <div class="infra-empty">
+                        <span class="material-symbols-outlined">terminal</span>
+                        <div class="infra-empty-title">No Active Sessions</div>
+                        <div class="infra-empty-text">Exploit a target to establish a session</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════
+         TAB: REPORTS
+         ══════════════════════════════════════════════════════════ -->
+    <template x-if="$store.kaliStore.activeTab === 'reports'">
+      <div>
+        <!-- Report Cards Grid -->
+        <div x-show="($store.kaliStore.reports || []).length > 0" class="infra-card-grid">
+          <template x-for="report in $store.kaliStore.reports || []" :key="report.id">
+            <div class="infra-card">
+              <div class="infra-card-header">
+                <div class="infra-flex-center infra-gap-sm">
+                  <span class="material-symbols-outlined" style="font-size:18px; color: var(--pt-accent);">description</span>
+                  <span class="infra-card-title" x-text="report.name">Report Name</span>
+                </div>
+              </div>
+              <div class="infra-card-body">
+                <div class="kali-meta-row">
+                  <div class="kali-meta-item">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <span x-text="report.date">2024-01-15</span>
+                  </div>
+                  <div class="kali-meta-item">
+                    <span class="material-symbols-outlined">devices</span>
+                    <span x-text="report.targets + ' targets'">5 targets</span>
+                  </div>
+                </div>
+                <div class="kali-report-counts">
+                  <div class="kali-rcount">
+                    <span class="kali-rcount-value kali-text-critical" x-text="report.critical">2</span>
+                    <span class="kali-rcount-label">Critical</span>
+                  </div>
+                  <div class="kali-rcount">
+                    <span class="kali-rcount-value kali-text-high" x-text="report.high">5</span>
+                    <span class="kali-rcount-label">High</span>
+                  </div>
+                  <div class="kali-rcount">
+                    <span class="kali-rcount-value kali-text-medium" x-text="report.medium">8</span>
+                    <span class="kali-rcount-label">Medium</span>
+                  </div>
+                </div>
+              </div>
+              <div class="infra-card-footer">
+                <button class="infra-btn infra-btn-ghost infra-btn-sm" @click="$store.kaliStore.viewReport(report.id)">
+                  <span class="material-symbols-outlined">visibility</span>
+                  View
+                </button>
+                <button class="infra-btn infra-btn-sm" @click="$store.kaliStore.downloadReport(report.id)">
+                  <span class="material-symbols-outlined">download</span>
+                  Download
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Empty State -->
+        <div x-show="!($store.kaliStore.reports || []).length">
+          <div class="infra-card">
+            <div class="infra-empty">
+              <span class="material-symbols-outlined">description</span>
+              <div class="infra-empty-title">No Reports</div>
+              <div class="infra-empty-text">Generate a report from scan results</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+  </div><!-- /infra-content -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       ERROR TOAST
+       ══════════════════════════════════════════════════════════ -->
+  <template x-if="$store.kaliStore.error">
+    <div class="infra-toast infra-toast-error">
+      <span class="material-symbols-outlined">error</span>
+      <span x-text="$store.kaliStore.error">Error message</span>
+      <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" @click="$store.kaliStore.error = null" style="margin-left:4px;">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+  </template>
+
+  <!-- Theme Customizer -->
+
+</div>

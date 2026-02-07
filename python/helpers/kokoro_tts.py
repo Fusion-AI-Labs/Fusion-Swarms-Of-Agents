@@ -265,6 +265,26 @@ async def _synthesize_sentences(sentences: list[str]):
     except Exception as e:
         PrintStyle.error(f"Error in Kokoro TTS synthesis: {e}")
         raise    
+def is_available() -> bool:
+    """Check if Kokoro TTS is available (model loaded or loadable)."""
+    if _pipeline is not None:
+        return True
+    if _load_failed:
+        return False
+    # Check if the kokoro package is importable
+    try:
+        import kokoro  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def synthesize_bytes(text: str, voice: str = None, speed: float = None) -> bytes:
+    """Synchronous: synthesize text and return raw WAV bytes (not base64)."""
+    audio_b64 = asyncio.run(synthesize_sentences([text]))
+    return base64.b64decode(audio_b64)
+
+
 def speak(text):
     """Synchronous wrapper for speaking text (used by TextToSpeech class)"""
     return asyncio.run(synthesize_sentences([text]))

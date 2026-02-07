@@ -1,0 +1,578 @@
+<html>
+<head>
+    <script type="module">
+        import { store as projectsStore } from "/components/projects/projects-store.js";
+        import { store as chatsStore } from "/components/sidebar/chats/chats-store.js";
+    </script>
+</head>
+<body>
+<div x-data="{
+    open: false,
+    modalOpen: false,
+    modalProvider: null,
+    modalLoading: false,
+    modalData: null,
+    providers: [],
+    loadingProviders: false,
+
+    async loadProviders() {
+        if (this.providers.length > 0) return;
+        this.loadingProviders = true;
+        try {
+            const resp = await fetch('/api/providers/list');
+            const data = await resp.json();
+            this.providers = data.providers || [];
+        } catch(e) { console.error('Provider list error:', e); }
+        this.loadingProviders = false;
+    },
+
+    async openUsageModal(provider) {
+        this.modalProvider = provider;
+        this.modalOpen = true;
+        this.modalLoading = true;
+        this.modalData = null;
+        this.open = false;
+        try {
+            const resp = await fetch('/api/providers/usage/' + provider.id);
+            this.modalData = await resp.json();
+        } catch(e) {
+            this.modalData = { usage: { status: 'error', error: e.message } };
+        }
+        this.modalLoading = false;
+    },
+
+    async refreshUsage() {
+        if (!this.modalProvider) return;
+        this.modalLoading = true;
+        try {
+            const resp = await fetch('/api/providers/usage/' + this.modalProvider.id + '?refresh=true');
+            this.modalData = await resp.json();
+        } catch(e) {}
+        this.modalLoading = false;
+    },
+
+    formatBalance(val) {
+        if (val === null || val === undefined) return '—';
+        const n = parseFloat(val);
+        return isNaN(n) ? val : '$' + n.toFixed(2);
+    }
+}" @click.outside="open = false" @keydown.escape.window="open = false; modalOpen = false" class="dropdown provider-selector-container">
+
+    <!-- Dropdown Trigger Button -->
+    <button @click="open = !open; if(open) loadProviders()" type="button" class="button provider-dropdown-button">
+        <span class="material-symbols-outlined" style="font-size:16px; color:#00BFFF">hub</span>
+        <span>Providers</span>
+        <span class="material-symbols-outlined" style="font-size:18px">arrow_drop_down</span>
+    </button>
+
+    <!-- Dropdown Menu -->
+    <div x-show="open" class="dropdown-menu provider-dropdown-menu" style="display:none;" x-transition>
+        <div class="provider-dropdown-header">
+            <span class="material-symbols-outlined" style="font-size:14px">hub</span>
+            API Providers & Usage
+        </div>
+
+        <div x-show="loadingProviders" class="provider-loading-msg">Loading providers...</div>
+
+        <template x-for="p in providers" :key="p.id">
+            <button type="button" @click="openUsageModal(p)" class="dropdown-item provider-dropdown-item">
+                <span class="provider-dot" :style="`background: ${p.color}`"></span>
+                <span class="provider-item-name" x-text="p.name"></span>
+                <span class="provider-key-badge" :class="p.has_key ? 'key-active' : 'key-missing'"
+                      x-text="p.has_key ? 'Active' : 'No Key'"></span>
+            </button>
+        </template>
+
+        <!-- Separator + Project link -->
+        <div class="dropdown-separator" style="margin-top:0.25rem"></div>
+        <template x-if="$store.projects">
+            <button type="button" @click="$store.projects.openProjectsModal(); open = false;" class="dropdown-item">
+                <span class="material-symbols-outlined" style="font-size:16px">snippet_folder</span>
+                <span>Projects...</span>
+            </button>
+        </template>
+    </div>
+
+    <!-- ===== USAGE MODAL OVERLAY ===== -->
+    <div x-show="modalOpen" x-transition.opacity class="provider-modal-backdrop" @click.self="modalOpen = false" style="display:none;">
+        <div class="provider-modal" @click.stop>
+            <!-- Modal Header -->
+            <div class="provider-modal-header" :style="`border-bottom: 2px solid ${modalProvider?.color || '#333'}`">
+                <div class="provider-modal-title">
+                    <span class="provider-dot-lg" :style="`background: ${modalProvider?.color || '#999'}`"></span>
+                    <span x-text="modalProvider?.name || 'Provider'"></span>
+                </div>
+                <div class="provider-modal-actions">
+                    <button class="provider-modal-btn" @click="refreshUsage()" :disabled="modalLoading" title="Refresh">
+                        <span class="material-symbols-outlined" :class="modalLoading ? 'spinning' : ''" style="font-size:18px">refresh</span>
+                    </button>
+                    <a x-show="modalProvider?.dashboard_url" :href="modalProvider?.dashboard_url" target="_blank" class="provider-modal-btn" title="Open Dashboard">
+                        <span class="material-symbols-outlined" style="font-size:18px">open_in_new</span>
+                    </a>
+                    <button class="provider-modal-btn" @click="modalOpen = false" title="Close">
+                        <span class="material-symbols-outlined" style="font-size:18px">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="provider-modal-body">
+                <!-- Loading -->
+                <div x-show="modalLoading" class="provider-modal-loading">
+                    <span class="material-symbols-outlined spinning" style="font-size:24px; color:#00BFFF">progress_activity</span>
+                    <span>Fetching usage data...</span>
+                </div>
+
+                <!-- Content -->
+                <template x-if="modalData && !modalLoading">
+                    <div class="provider-usage-content">
+                        <!-- Key Status -->
+                        <div class="usage-row">
+                            <span class="usage-label">API Key</span>
+                            <span class="usage-value">
+                                <span class="provider-key-badge" :class="modalData?.has_key ? 'key-active' : 'key-missing'"
+                                      x-text="modalData?.has_key ? 'Active' : 'Missing'"></span>
+                                <code x-show="modalData?.key_preview" x-text="modalData?.key_preview"
+                                      style="font-size:0.75rem; color:#666; margin-left:0.5rem"></code>
+                            </span>
+                        </div>
+
+                        <!-- Models -->
+                        <div class="usage-row">
+                            <span class="usage-label">Models</span>
+                            <span class="usage-value usage-models">
+                                <template x-for="m in (modalData?.models || [])" :key="m">
+                                    <span class="model-chip" x-text="m"></span>
+                                </template>
+                            </span>
+                        </div>
+
+                        <!-- DeepSeek-specific balance -->
+                        <template x-if="modalData?.usage?.total_balance !== undefined">
+                            <div class="usage-balance-section">
+                                <h4 class="usage-section-title">Account Balance</h4>
+                                <div class="usage-balance-grid">
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="'$' + parseFloat(modalData.usage.total_balance || 0).toFixed(2)"></div>
+                                        <div class="balance-label">Total Balance</div>
+                                    </div>
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="'$' + parseFloat(modalData.usage.topped_up_balance || 0).toFixed(2)"></div>
+                                        <div class="balance-label">Topped Up</div>
+                                    </div>
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="'$' + parseFloat(modalData.usage.granted_balance || 0).toFixed(2)"></div>
+                                        <div class="balance-label">Granted</div>
+                                    </div>
+                                </div>
+                                <div class="usage-row" x-show="modalData?.usage?.is_available !== undefined">
+                                    <span class="usage-label">Available</span>
+                                    <span class="usage-value" :style="modalData.usage.is_available ? 'color:#2ecc71' : 'color:#e74c3c'"
+                                          x-text="modalData.usage.is_available ? 'Yes' : 'No'"></span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- OpenRouter-specific -->
+                        <template x-if="modalData?.usage?.usage !== undefined && modalProvider?.id === 'openrouter'">
+                            <div class="usage-balance-section">
+                                <h4 class="usage-section-title">Credits</h4>
+                                <div class="usage-balance-grid">
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="'$' + parseFloat(modalData.usage.usage || 0).toFixed(4)"></div>
+                                        <div class="balance-label">Used</div>
+                                    </div>
+                                    <div class="balance-card" x-show="modalData.usage.limit">
+                                        <div class="balance-amount" x-text="'$' + parseFloat(modalData.usage.limit || 0).toFixed(2)"></div>
+                                        <div class="balance-label">Limit</div>
+                                    </div>
+                                </div>
+                                <div class="usage-row" x-show="modalData.usage.is_free_tier !== undefined">
+                                    <span class="usage-label">Tier</span>
+                                    <span class="usage-value" x-text="modalData.usage.is_free_tier ? 'Free' : 'Paid'"></span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Ollama-specific -->
+                        <template x-if="modalData?.usage?.total_models !== undefined">
+                            <div class="usage-balance-section">
+                                <h4 class="usage-section-title">Ollama Models</h4>
+                                <div class="usage-balance-grid">
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="modalData.usage.total_models"></div>
+                                        <div class="balance-label">Total Models</div>
+                                    </div>
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="modalData.usage.local_models"></div>
+                                        <div class="balance-label">Local</div>
+                                    </div>
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="modalData.usage.cloud_models"></div>
+                                        <div class="balance-label">Cloud</div>
+                                    </div>
+                                    <div class="balance-card">
+                                        <div class="balance-amount" x-text="modalData.usage.total_size_gb + ' GB'"></div>
+                                        <div class="balance-label">Disk Size</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Generic key validation -->
+                        <template x-if="modalData?.usage?.key_valid !== undefined && !modalData?.usage?.total_balance">
+                            <div class="usage-balance-section">
+                                <h4 class="usage-section-title">Status</h4>
+                                <div class="usage-row">
+                                    <span class="usage-label">Key Valid</span>
+                                    <span class="usage-value" :style="modalData.usage.key_valid ? 'color:#2ecc71' : 'color:#e74c3c'"
+                                          x-text="modalData.usage.key_valid ? 'Yes' : 'No'"></span>
+                                </div>
+                                <div class="usage-row" x-show="modalData?.usage?.models_available">
+                                    <span class="usage-label">Models Available</span>
+                                    <span class="usage-value" x-text="modalData.usage.models_available"></span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Note / fallback message -->
+                        <div x-show="modalData?.usage?.note" class="usage-note">
+                            <span class="material-symbols-outlined" style="font-size:14px">info</span>
+                            <span x-text="modalData?.usage?.note"></span>
+                        </div>
+
+                        <!-- Error -->
+                        <div x-show="modalData?.usage?.status === 'error'" class="usage-error">
+                            <span class="material-symbols-outlined" style="font-size:14px">error</span>
+                            <span x-text="modalData?.usage?.error || 'Unknown error'"></span>
+                        </div>
+
+                        <!-- Dashboard link -->
+                        <div x-show="modalProvider?.dashboard_url" class="usage-dashboard-link">
+                            <a :href="modalProvider?.dashboard_url" target="_blank" class="btn-dashboard">
+                                <span class="material-symbols-outlined" style="font-size:16px">open_in_new</span>
+                                Open Full Dashboard
+                            </a>
+                        </div>
+
+                        <!-- Fetched timestamp -->
+                        <div class="usage-timestamp" x-show="modalData?.fetched_at">
+                            Updated: <span x-text="new Date((modalData?.fetched_at || 0) * 1000).toLocaleTimeString()"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+
+<style>
+/* Provider Selector Dropdown */
+.provider-selector-container { position: relative; }
+
+.provider-dropdown-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+    border: 1px solid rgba(0,191,255,0.2);
+    border-radius: 6px;
+    background: rgba(0,191,255,0.06);
+    color: #ccc;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.provider-dropdown-button:hover {
+    background: rgba(0,191,255,0.12);
+    border-color: rgba(0,191,255,0.35);
+    color: #fff;
+}
+
+.provider-dropdown-menu {
+    min-width: 240px !important;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.provider-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-secondary, #999);
+}
+
+.provider-dropdown-item {
+    display: flex !important;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.provider-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.provider-dot-lg {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.provider-item-name {
+    flex: 1;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.provider-key-badge {
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+.key-active {
+    background: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.3);
+}
+.key-missing {
+    background: rgba(231, 76, 60, 0.1);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.2);
+}
+
+.provider-loading-msg {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    color: #999;
+    font-style: italic;
+}
+
+/* Modal Overlay */
+.provider-modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(4px);
+}
+
+.provider-modal {
+    background: var(--color-bg-primary, #1a1a2e);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    width: 520px;
+    max-width: 92vw;
+    max-height: 80vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.provider-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 2px solid #333;
+}
+
+.provider-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.provider-modal-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.provider-modal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    background: transparent;
+    color: #999;
+    cursor: pointer;
+    text-decoration: none;
+}
+.provider-modal-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+.provider-modal-body {
+    padding: 1.25rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.provider-modal-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 2rem;
+    color: #999;
+    font-size: 0.9rem;
+}
+
+/* Usage Content */
+.provider-usage-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.usage-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.usage-label {
+    font-size: 0.82rem;
+    color: var(--color-text-secondary, #999);
+    font-weight: 500;
+}
+
+.usage-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.usage-models {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.model-chip {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    background: rgba(0,191,255,0.08);
+    border: 1px solid rgba(0,191,255,0.15);
+    border-radius: 12px;
+    color: #00BFFF;
+    font-family: monospace;
+}
+
+/* Balance Section */
+.usage-balance-section {
+    margin: 0.5rem 0;
+}
+
+.usage-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-secondary, #999);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.usage-balance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0.5rem;
+}
+
+.balance-card {
+    padding: 0.8rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.balance-amount {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #00BFFF;
+}
+
+.balance-label {
+    font-size: 0.7rem;
+    color: var(--color-text-secondary, #999);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-top: 0.2rem;
+}
+
+.usage-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.6rem 0.8rem;
+    background: rgba(0,191,255,0.06);
+    border: 1px solid rgba(0,191,255,0.12);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #999;
+}
+
+.usage-error {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.8rem;
+    background: rgba(231,76,60,0.08);
+    border: 1px solid rgba(231,76,60,0.15);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #e74c3c;
+}
+
+.usage-dashboard-link {
+    padding-top: 0.5rem;
+}
+
+.btn-dashboard {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 8px 16px;
+    background: rgba(0,191,255,0.1);
+    border: 1px solid rgba(0,191,255,0.25);
+    border-radius: 8px;
+    color: #00BFFF;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+.btn-dashboard:hover { background: rgba(0,191,255,0.2); }
+
+.usage-timestamp {
+    font-size: 0.72rem;
+    color: var(--color-text-secondary, #666);
+    text-align: right;
+    padding-top: 0.4rem;
+}
+
+.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</html>

@@ -1,0 +1,48 @@
+{
+  "current_token": {
+    "token_id": "fresh_token_20260206",
+    "granted_at": 1770508800.0,
+    "max_uses": 3,
+    "uses_remaining": 3,
+    "revoked": false,
+    "revoked_at": 0.0,
+    "granted_to": "",
+    "audit": [
+      {
+        "action": "granted",
+        "reason": "Fresh token granted after server crash — all agents can use",
+        "at": 1770508800.0
+      }
+    ]
+  },
+  "history": [
+    {
+      "token_id": "2b541e3221dbae6a",
+      "granted_at": 1770418172.2787936,
+      "max_uses": 3,
+      "uses_remaining": 3,
+      "revoked": true,
+      "revoked_at": 1770418172.3483298,
+      "granted_to": "",
+      "audit": [
+        {
+          "action": "revoked",
+          "reason": "test revoke",
+          "at": 1770418172.348334
+        }
+      ]
+    }
+  ],
+  "denied_log": [
+    {
+      "command": "echo '=== RESTARTING SERVER WITH NEW API ROUTES ===' && pkill -f 'run_ui.py' 2>/dev/null",
+      "reason": "token revoked by user",
+      "agent_type": "o_agent",
+      "at": 1770420416.6087143
+    }
+  ],
+  "server_pid": 0,
+  "pending_requests": [],
+  "request_history": [],
+  "last_request_times": {}
+}

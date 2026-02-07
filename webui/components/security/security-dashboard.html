@@ -1,824 +1,887 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Security &amp; Audit</title>
-  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <script type="module">
-    import { store as securityStore } from "/components/security/security-store.js";
-    import { store as dashNav } from "/js/dashboard-nav-store.js";
-  </script>
-</head>
-<body>
-  <div class="dp-app" x-data="{ fontSize: 'm' }" x-init="$store.securityStore.init()">
-    
-    <!-- Header -->
-    <header class="dp-header">
-      <div class="dp-header-left">
-        <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">security</span>
-        <h1 class="dp-header-title">Security &amp; Audit</h1>
+<script type="module">
+  import { store as securityStore } from "/components/security/security-store.js";
+  import { store as dashNav } from "/js/dashboard-nav-store.js";
+</script>
+
+<div class="infra-page" data-page-theme="security" x-init="$store.securityStore?.init()">
+
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="infra-header">
+    <div class="infra-header-left">
+      <div class="infra-header-icon">
+        <span class="material-symbols-outlined">shield</span>
       </div>
-      <div class="dp-header-right">
-        <button class="dp-btn dp-btn-secondary">
-          <span class="material-symbols-outlined">settings</span>
-          Security Settings
-        </button>
-      </div>
-    </header>
-
-    <!-- Content -->
-    <div class="dp-content">
-      
-      <!-- Stats Grid -->
-      <div class="dp-stats-grid">
-        <!-- Security Score -->
-        <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.15); color: var(--dp-text-accent);">
-            <span class="material-symbols-outlined">verified_user</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Security Score</div>
-            <div class="dp-stat-value" x-text="$store.securityStore.securityScore || '94'">94</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
-              +3% this week
-            </div>
-          </div>
-        </div>
-
-        <!-- Active Rules -->
-        <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.15); color: var(--dp-text-success);">
-            <span class="material-symbols-outlined">gavel</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Active Rules</div>
-            <div class="dp-stat-value" x-text="$store.securityStore.activeRulesCount || '12'">12</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">check_circle</span>
-              All active
-            </div>
-          </div>
-        </div>
-
-        <!-- Blocked Today -->
-        <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(248, 81, 73, 0.15); color: var(--dp-text-danger);">
-            <span class="material-symbols-outlined">block</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Blocked Today</div>
-            <div class="dp-stat-value" x-text="$store.securityStore.blockedToday || '23'">23</div>
-            <div class="dp-stat-change negative">
-              <span class="material-symbols-outlined" style="font-size: 12px;">trending_up</span>
-              +5 from yesterday
-            </div>
-          </div>
-        </div>
-
-        <!-- Audit Entries -->
-        <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.15); color: var(--dp-text-warning);">
-            <span class="material-symbols-outlined">history</span>
-          </div>
-          <div class="dp-stat-content">
-            <div class="dp-stat-label">Audit Entries</div>
-            <div class="dp-stat-value" x-text="$store.securityStore.auditCount || '1,247'">1,247</div>
-            <div class="dp-stat-change positive">
-              <span class="material-symbols-outlined" style="font-size: 12px;">schedule</span>
-              Last 24h
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Security Score Gauge Section -->
-      <div class="dp-card dp-mb-4">
-        <div class="dp-card-header">
-          <div class="dp-card-title">
-            <span class="material-symbols-outlined">analytics</span>
-            Security Posture
-          </div>
-          <span class="dp-badge dp-badge-success">Healthy</span>
-        </div>
-        <div class="dp-card-body">
-          <div style="display: flex; align-items: center; gap: var(--dp-space-6);">
-            <!-- Circular Gauge -->
-            <div style="position: relative; width: 120px; height: 120px; flex-shrink: 0;">
-              <svg viewBox="0 0 120 120" style="transform: rotate(-90deg);">
-                <circle cx="60" cy="60" r="54" fill="none" stroke="var(--dp-border-default)" stroke-width="8"/>
-                <circle cx="60" cy="60" r="54" fill="none" stroke="var(--dp-accent-success)" stroke-width="8"
-                  stroke-dasharray="339.292" stroke-dashoffset="20.357"
-                  stroke-linecap="round" style="transition: stroke-dashoffset 0.5s ease;"/>
-              </svg>
-              <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
-                <div style="font-size: var(--dp-font-2xl); font-weight: 600; color: #ffffff;" x-text="$store.securityStore.securityScore || '94'">94</div>
-                <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">/100</div>
-              </div>
-            </div>
-            <div style="flex: 1;">
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--dp-space-4);">
-                <div>
-                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase; margin-bottom: var(--dp-space-1);">Authentication</div>
-                  <div style="font-size: var(--dp-font-md); font-weight: 600; color: var(--dp-text-success);">100%</div>
-                </div>
-                <div>
-                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase; margin-bottom: var(--dp-space-1);">Encryption</div>
-                  <div style="font-size: var(--dp-font-md); font-weight: 600; color: var(--dp-text-success);">100%</div>
-                </div>
-                <div>
-                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase; margin-bottom: var(--dp-space-1);">Rate Limits</div>
-                  <div style="font-size: var(--dp-font-md); font-weight: 600; color: var(--dp-text-warning);">85%</div>
-                </div>
-                <div>
-                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase; margin-bottom: var(--dp-space-1);">API Keys</div>
-                  <div style="font-size: var(--dp-font-md); font-weight: 600; color: var(--dp-text-success);">98%</div>
-                </div>
-                <div>
-                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase; margin-bottom: var(--dp-space-1);">Content Filter</div>
-                  <div style="font-size: var(--dp-font-md); font-weight: 600; color: var(--dp-text-success);">92%</div>
-                </div>
-                <div>
-                  <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted); text-transform: uppercase; margin-bottom: var(--dp-space-1);">Audit Log</div>
-                  <div style="font-size: var(--dp-font-md); font-weight: 600; color: var(--dp-text-success);">100%</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tabs -->
-      <div class="dp-tabs">
-        <button class="dp-tab" 
-          :class="{ 'active': $store.securityStore.activeTab === 'overview' }"
-          @click="$store.securityStore.setTab('overview')">
-          <span class="material-symbols-outlined">dashboard</span>
-          Overview
-        </button>
-        <button class="dp-tab" 
-          :class="{ 'active': $store.securityStore.activeTab === 'rules' }"
-          @click="$store.securityStore.setTab('rules')">
-          <span class="material-symbols-outlined">rule</span>
-          Rules
-        </button>
-        <button class="dp-tab" 
-          :class="{ 'active': $store.securityStore.activeTab === 'audit' }"
-          @click="$store.securityStore.setTab('audit')">
-          <span class="material-symbols-outlined">list_alt</span>
-          Audit Log
-        </button>
-        <button class="dp-tab" 
-          :class="{ 'active': $store.securityStore.activeTab === 'apikeys' }"
-          @click="$store.securityStore.setTab('apikeys')">
-          <span class="material-symbols-outlined">vpn_key</span>
-          API Keys
-        </button>
-      </div>
-
-      <!-- Tab Content -->
       <div>
-        <!-- Overview Tab -->
-        <template x-if="$store.securityStore.activeTab === 'overview'">
-          <div>
-            <!-- Security Rules Summary -->
-            <div class="dp-card dp-mb-4">
-              <div class="dp-card-header">
-                <div class="dp-card-title">
-                  <span class="material-symbols-outlined">shield</span>
-                  Active Security Rules
-                </div>
-                <button class="dp-btn dp-btn-sm dp-btn-ghost">
-                  <span class="material-symbols-outlined">add</span>
-                  Add Rule
-                </button>
-              </div>
-              <div style="padding: 0;">
-                <div class="dp-table-container" style="border: none; max-height: none;">
-                  <table class="dp-table">
-                    <thead>
-                      <tr>
-                        <th>Rule</th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Last Triggered</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">password</span>
-                            <div>
-                              <div style="font-weight: 500;">Strong Password Policy</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Requires 12+ chars, mixed case</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-info">Auth</span></td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">Always active</td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">speed</span>
-                            <div>
-                              <div style="font-weight: 500;">Rate Limiting</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">1000 req/min per IP</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-warning">Traffic</span></td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">2 min ago</td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">block</span>
-                            <div>
-                              <div style="font-weight: 500;">IP Blocklist</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Known malicious IPs</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-danger">Block</span></td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">5 min ago</td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">bug_report</span>
-                            <div>
-                              <div style="font-weight: 500;">SQL Injection Guard</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Pattern detection</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-info">Input</span></td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">1 hour ago</td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">fingerprint</span>
-                            <div>
-                              <div style="font-weight: 500;">PII Detection</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Personal data protection</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-success">Privacy</span></td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">30 min ago</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+        <div class="infra-header-title">Security &amp; Audit</div>
+        <div class="infra-header-subtitle">Real-time threat monitoring, rule enforcement &amp; audit trail</div>
+      </div>
+    </div>
+    <div class="infra-header-right">
+      <div class="infra-search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" placeholder="Search security events..." />
+      </div>
+      <button class="infra-btn" @click="$store.securityStore.refresh()">
+        <span class="material-symbols-outlined">refresh</span>
+        Refresh
+      </button>
+      <button class="infra-btn infra-btn-primary">
+        <span class="material-symbols-outlined">settings</span>
+        Settings
+      </button>
+    </div>
+  </header>
 
-            <!-- Recent Audit Events -->
-            <div class="dp-card">
-              <div class="dp-card-header">
-                <div class="dp-card-title">
-                  <span class="material-symbols-outlined">history</span>
-                  Recent Audit Events
-                </div>
-                <button class="dp-btn dp-btn-sm dp-btn-ghost" @click="$store.securityStore.setTab('audit')">
-                  View All
-                  <span class="material-symbols-outlined">arrow_forward</span>
-                </button>
-              </div>
-              <div style="padding: 0;">
-                <div class="dp-table-container" style="border: none; max-height: none;">
-                  <table class="dp-table">
-                    <thead>
-                      <tr>
-                        <th>Time</th>
-                        <th>Event</th>
-                        <th>Source</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">14:32:15</td>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-danger);">error</span>
-                            <span>Unauthorized Access Attempt</span>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">192.168.1.45</td>
-                        <td><span class="dp-badge dp-badge-danger">Blocked</span></td>
-                      </tr>
-                      <tr>
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">14:28:42</td>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">warning</span>
-                            <span>Rate Limit Approaching</span>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">/v1/chat</td>
-                        <td><span class="dp-badge dp-badge-warning">Warning</span></td>
-                      </tr>
-                      <tr>
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">14:15:00</td>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-success);">check_circle</span>
-                            <span>API Key Generated</span>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">admin@system</td>
-                        <td><span class="dp-badge dp-badge-success">Success</span></td>
-                      </tr>
-                      <tr>
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">14:00:23</td>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-success);">check_circle</span>
-                            <span>Content Scan Completed</span>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">Moderation</td>
-                        <td><span class="dp-badge dp-badge-success">Passed</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
+  <!-- ── Content ─────────────────────────────────────────── -->
+  <div class="infra-content">
 
-        <!-- Rules Tab -->
-        <template x-if="$store.securityStore.activeTab === 'rules'">
-          <div>
-            <div class="dp-card">
-              <div class="dp-card-header">
-                <div class="dp-card-title">
-                  <span class="material-symbols-outlined">gavel</span>
-                  Security Rules Configuration
-                </div>
-                <div style="display: flex; gap: var(--dp-space-2);">
-                  <button class="dp-btn dp-btn-secondary dp-btn-sm">
-                    <span class="material-symbols-outlined">filter_list</span>
-                    Filter
-                  </button>
-                  <button class="dp-btn dp-btn-primary dp-btn-sm">
-                    <span class="material-symbols-outlined">add</span>
-                    New Rule
-                  </button>
-                </div>
-              </div>
-              <div style="padding: 0;">
-                <div class="dp-table-container" style="border: none; max-height: none;">
-                  <table class="dp-table">
-                    <thead>
-                      <tr>
-                        <th>Rule Name</th>
-                        <th>Type</th>
-                        <th>Description</th>
-                        <th>Status</th>
-                        <th>Triggered</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <template x-for="rule in $store.securityStore.rules || []" :key="rule.id">
-                        <tr>
-                          <td>
-                            <div style="font-weight: 500;" x-text="rule.name"></div>
-                          </td>
-                          <td><span class="dp-badge" :class="'dp-badge-' + (rule.typeColor || 'default')" x-text="rule.type"></span></td>
-                          <td style="color: var(--dp-text-muted); max-width: 300px;" x-text="rule.description"></td>
-                          <td>
-                            <div class="dp-toggle" :class="{ 'active': rule.enabled }" @click="$store.securityStore.toggleRule(rule.id)">
-                              <div class="dp-toggle-thumb"></div>
-                            </div>
-                          </td>
-                          <td style="color: var(--dp-text-muted);" x-text="rule.triggerCount?.toLocaleString() || '0'"></td>
-                          <td>
-                            <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                              <span class="material-symbols-outlined">edit</span>
-                            </button>
-                            <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                              <span class="material-symbols-outlined">more_vert</span>
-                            </button>
-                          </td>
-                        </tr>
-                      </template>
-                      <!-- Demo Rules -->
-                      <tr x-show="!$store.securityStore.rules?.length">
-                        <td>
-                          <div style="font-weight: 500;">Strong Password Policy</div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-info">Auth</span></td>
-                        <td style="color: var(--dp-text-muted);">Requires 12+ characters with mixed case, numbers and symbols</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">Always</td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">edit</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">more_vert</span>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr x-show="!$store.securityStore.rules?.length">
-                        <td>
-                          <div style="font-weight: 500;">Rate Limiting</div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-warning">Traffic</span></td>
-                        <td style="color: var(--dp-text-muted);">Limits requests to 1000 per minute per IP address</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">1,245</td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">edit</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">more_vert</span>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr x-show="!$store.securityStore.rules?.length">
-                        <td>
-                          <div style="font-weight: 500;">IP Blocklist</div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-danger">Block</span></td>
-                        <td style="color: var(--dp-text-muted);">Blocks known malicious IP addresses and botnets</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">23</td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">edit</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">more_vert</span>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr x-show="!$store.securityStore.rules?.length">
-                        <td>
-                          <div style="font-weight: 500;">SQL Injection Guard</div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-info">Input</span></td>
-                        <td style="color: var(--dp-text-muted);">Detects and blocks SQL injection patterns in requests</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">8</td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">edit</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">more_vert</span>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr x-show="!$store.securityStore.rules?.length">
-                        <td>
-                          <div style="font-weight: 500;">PII Detection</div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-success">Privacy</span></td>
-                        <td style="color: var(--dp-text-muted);">Scans for and masks personally identifiable information</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">156</td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">edit</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">more_vert</span>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr x-show="!$store.securityStore.rules?.length">
-                        <td>
-                          <div style="font-weight: 500;">Prompt Injection Guard</div>
-                        </td>
-                        <td><span class="dp-badge dp-badge-danger">AI Safety</span></td>
-                        <td style="color: var(--dp-text-muted);">Blocks attempts to manipulate AI through prompt injection</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td style="color: var(--dp-text-muted);">3</td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">edit</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">more_vert</span>
-                          </button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+    <!-- ── Stats Grid ──────────────────────────────────────── -->
+    <div class="infra-stats">
+      <!-- Security Score -->
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-primary">
+          <span class="material-symbols-outlined">verified_user</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Security Score</div>
+          <div class="infra-stat-value" x-text="($store.securityStore.securityScore || '94') + '%'">94%</div>
+          <div class="infra-stat-hint is-positive">
+            <span class="material-symbols-outlined">trending_up</span>
+            +3% this week
           </div>
-        </template>
-
-        <!-- Audit Log Tab -->
-        <template x-if="$store.securityStore.activeTab === 'audit'">
-          <div>
-            <div class="dp-card">
-              <div class="dp-card-header">
-                <div class="dp-card-title">
-                  <span class="material-symbols-outlined">list_alt</span>
-                  Audit Log
-                </div>
-                <div style="display: flex; gap: var(--dp-space-2);">
-                  <span class="dp-badge dp-badge-success">LIVE</span>
-                  <button class="dp-btn dp-btn-secondary dp-btn-sm" @click="$store.securityStore.clearAudit()">
-                    <span class="material-symbols-outlined">delete_sweep</span>
-                    Clear
-                  </button>
-                </div>
-              </div>
-              <div style="padding: 0;">
-                <div class="dp-table-container" style="border: none; max-height: 500px;">
-                  <table class="dp-table">
-                    <thead>
-                      <tr>
-                        <th>Time</th>
-                        <th>Severity</th>
-                        <th>Event</th>
-                        <th>Source</th>
-                        <th>Details</th>
-                        <th>Result</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <template x-for="entry in $store.securityStore.auditLog" :key="entry.id || entry.timestamp">
-                        <tr>
-                          <td style="white-space: nowrap; color: var(--dp-text-muted);">
-                            <div x-text="entry.timestamp ? entry.timestamp.substring(11, 19) : '--:--:--'"></div>
-                            <div style="font-size: var(--dp-font-xs);" x-text="entry.timestamp ? entry.timestamp.substring(0, 10) : ''"></div>
-                          </td>
-                          <td>
-                            <span class="material-symbols-outlined" 
-                              :style="'color: var(--dp-text-' + (entry.severity === 'critical' ? 'danger' : (entry.severity === 'warning' ? 'warning' : 'success')) + ');'"
-                              x-text="entry.severity === 'critical' ? 'error' : (entry.severity === 'warning' ? 'warning' : 'info')"></span>
-                          </td>
-                          <td>
-                            <div style="font-weight: 500;" x-text="entry.action || entry.event || 'Event'"></div>
-                          </td>
-                          <td style="color: var(--dp-text-muted);" x-text="entry.source || 'System'"></td>
-                          <td style="color: var(--dp-text-muted); max-width: 300px;" x-text="entry.details || entry.message || ''"></td>
-                          <td>
-                            <span class="dp-badge" 
-                              :class="'dp-badge-' + (entry.result === 'blocked' ? 'danger' : (entry.severity === 'critical' ? 'danger' : 'success'))"
-                              x-text="entry.result || entry.severity || 'OK'"></span>
-                          </td>
-                        </tr>
-                      </template>
-                      <!-- Demo Audit Entries -->
-                      <tr x-show="$store.securityStore.auditLog.length === 0">
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">
-                          <div>14:32:15</div>
-                          <div style="font-size: var(--dp-font-xs);">2024-01-15</div>
-                        </td>
-                        <td><span class="material-symbols-outlined" style="color: var(--dp-text-danger);">error</span></td>
-                        <td><div style="font-weight: 500;">Unauthorized Access Attempt</div></td>
-                        <td style="color: var(--dp-text-muted);">SecurityGuard</td>
-                        <td style="color: var(--dp-text-muted);">Blocked login attempt from IP 192.168.1.45 - Invalid credentials</td>
-                        <td><span class="dp-badge dp-badge-danger">BLOCKED</span></td>
-                      </tr>
-                      <tr x-show="$store.securityStore.auditLog.length === 0">
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">
-                          <div>14:28:42</div>
-                          <div style="font-size: var(--dp-font-xs);">2024-01-15</div>
-                        </td>
-                        <td><span class="material-symbols-outlined" style="color: var(--dp-text-warning);">warning</span></td>
-                        <td><div style="font-weight: 500;">Rate Limit Approaching</div></td>
-                        <td style="color: var(--dp-text-muted);">RateLimiter</td>
-                        <td style="color: var(--dp-text-muted);">API endpoint /v1/chat nearing 85% capacity threshold</td>
-                        <td><span class="dp-badge dp-badge-warning">WARNING</span></td>
-                      </tr>
-                      <tr x-show="$store.securityStore.auditLog.length === 0">
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">
-                          <div>14:15:00</div>
-                          <div style="font-size: var(--dp-font-xs);">2024-01-15</div>
-                        </td>
-                        <td><span class="material-symbols-outlined" style="color: var(--dp-text-success);">info</span></td>
-                        <td><div style="font-weight: 500;">API Key Generated</div></td>
-                        <td style="color: var(--dp-text-muted);">System</td>
-                        <td style="color: var(--dp-text-muted);">New API key created for user: admin@system</td>
-                        <td><span class="dp-badge dp-badge-success">SUCCESS</span></td>
-                      </tr>
-                      <tr x-show="$store.securityStore.auditLog.length === 0">
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">
-                          <div>14:00:23</div>
-                          <div style="font-size: var(--dp-font-xs);">2024-01-15</div>
-                        </td>
-                        <td><span class="material-symbols-outlined" style="color: var(--dp-text-success);">check_circle</span></td>
-                        <td><div style="font-weight: 500;">Content Scan Completed</div></td>
-                        <td style="color: var(--dp-text-muted);">Moderation</td>
-                        <td style="color: var(--dp-text-muted);">Scanned 1,247 messages - No violations detected</td>
-                        <td><span class="dp-badge dp-badge-success">PASSED</span></td>
-                      </tr>
-                      <tr x-show="$store.securityStore.auditLog.length === 0">
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">
-                          <div>13:45:10</div>
-                          <div style="font-size: var(--dp-font-xs);">2024-01-15</div>
-                        </td>
-                        <td><span class="material-symbols-outlined" style="color: var(--dp-text-success);">info</span></td>
-                        <td><div style="font-weight: 500;">User Login</div></td>
-                        <td style="color: var(--dp-text-muted);">AuthService</td>
-                        <td style="color: var(--dp-text-muted);">Successful login for user: operator@system</td>
-                        <td><span class="dp-badge dp-badge-success">SUCCESS</span></td>
-                      </tr>
-                      <tr x-show="$store.securityStore.auditLog.length === 0">
-                        <td style="white-space: nowrap; color: var(--dp-text-muted);">
-                          <div>13:30:05</div>
-                          <div style="font-size: var(--dp-font-xs);">2024-01-15</div>
-                        </td>
-                        <td><span class="material-symbols-outlined" style="color: var(--dp-text-danger);">error</span></td>
-                        <td><div style="font-weight: 500;">SQL Injection Attempt</div></td>
-                        <td style="color: var(--dp-text-muted);">WAF</td>
-                        <td style="color: var(--dp-text-muted);">Blocked SQL injection pattern in POST /api/query</td>
-                        <td><span class="dp-badge dp-badge-danger">BLOCKED</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
-
-        <!-- API Keys Tab -->
-        <template x-if="$store.securityStore.activeTab === 'apikeys'">
-          <div>
-            <div class="dp-card">
-              <div class="dp-card-header">
-                <div class="dp-card-title">
-                  <span class="material-symbols-outlined">vpn_key</span>
-                  API Keys
-                </div>
-                <button class="dp-btn dp-btn-primary dp-btn-sm">
-                  <span class="material-symbols-outlined">add</span>
-                  Generate Key
-                </button>
-              </div>
-              <div style="padding: 0;">
-                <div class="dp-table-container" style="border: none; max-height: none;">
-                  <table class="dp-table">
-                    <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Key Preview</th>
-                        <th>Created</th>
-                        <th>Last Used</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">key</span>
-                            <div>
-                              <div style="font-weight: 500;">Production API Key</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Full access</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><code style="font-family: monospace; background: var(--dp-bg-elevated); padding: 2px 6px; border-radius: 4px; font-size: var(--dp-font-xs);">sk_live_...7a3f</code></td>
-                        <td style="color: var(--dp-text-muted);">2024-01-10</td>
-                        <td style="color: var(--dp-text-muted);">2 min ago</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">content_copy</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">delete</span>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">key</span>
-                            <div>
-                              <div style="font-weight: 500;">Development Key</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Read-only</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><code style="font-family: monospace; background: var(--dp-bg-elevated); padding: 2px 6px; border-radius: 4px; font-size: var(--dp-font-xs);">sk_dev_...9b2c</code></td>
-                        <td style="color: var(--dp-text-muted);">2024-01-08</td>
-                        <td style="color: var(--dp-text-muted);">1 hour ago</td>
-                        <td>
-                          <div class="dp-toggle active" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">content_copy</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">delete</span>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <div style="display: flex; align-items: center; gap: var(--dp-space-2);">
-                            <span class="material-symbols-outlined" style="color: var(--dp-text-muted);">key</span>
-                            <div>
-                              <div style="font-weight: 500;">Testing Key</div>
-                              <div style="font-size: var(--dp-font-xs); color: var(--dp-text-muted);">Limited access</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td><code style="font-family: monospace; background: var(--dp-bg-elevated); padding: 2px 6px; border-radius: 4px; font-size: var(--dp-font-xs);">sk_test_...4d8e</code></td>
-                        <td style="color: var(--dp-text-muted);">2024-01-05</td>
-                        <td style="color: var(--dp-text-muted);">3 days ago</td>
-                        <td>
-                          <div class="dp-toggle" @click="$event.currentTarget.classList.toggle('active')">
-                            <div class="dp-toggle-thumb"></div>
-                          </div>
-                        </td>
-                        <td>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">content_copy</span>
-                          </button>
-                          <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm">
-                            <span class="material-symbols-outlined">delete</span>
-                          </button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
+        </div>
       </div>
 
+      <!-- Active Rules -->
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-success">
+          <span class="material-symbols-outlined">gavel</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Active Rules</div>
+          <div class="infra-stat-value" x-text="$store.securityStore.activeRulesCount || '12'">12</div>
+          <div class="infra-stat-hint is-positive">
+            <span class="material-symbols-outlined">check_circle</span>
+            All enforced
+          </div>
+        </div>
+      </div>
+
+      <!-- Blocked Today -->
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-error">
+          <span class="material-symbols-outlined">block</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Blocked Today</div>
+          <div class="infra-stat-value" x-text="$store.securityStore.blockedToday || '23'">23</div>
+          <div class="infra-stat-hint is-negative">
+            <span class="material-symbols-outlined">trending_up</span>
+            +5 from yesterday
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Entries -->
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-warning">
+          <span class="material-symbols-outlined">history</span>
+        </div>
+        <div>
+          <div class="infra-stat-label">Audit Entries</div>
+          <div class="infra-stat-value" x-text="$store.securityStore.auditCount || '1,247'">1,247</div>
+          <div class="infra-stat-hint">
+            <span class="material-symbols-outlined">schedule</span>
+            Last 24h
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-</body>
-</html>
+
+    <!-- ── Tabs ────────────────────────────────────────────── -->
+    <div class="infra-tabs">
+      <button class="infra-tab"
+        :class="{ 'active': $store.securityStore.activeTab === 'overview' }"
+        @click="$store.securityStore.setTab('overview')">
+        <span class="material-symbols-outlined">dashboard</span>
+        Overview
+      </button>
+      <button class="infra-tab"
+        :class="{ 'active': $store.securityStore.activeTab === 'rules' }"
+        @click="$store.securityStore.setTab('rules')">
+        <span class="material-symbols-outlined">rule</span>
+        Rules
+      </button>
+      <button class="infra-tab"
+        :class="{ 'active': $store.securityStore.activeTab === 'audit' }"
+        @click="$store.securityStore.setTab('audit')">
+        <span class="material-symbols-outlined">list_alt</span>
+        Audit Log
+      </button>
+      <button class="infra-tab"
+        :class="{ 'active': $store.securityStore.activeTab === 'apikeys' }"
+        @click="$store.securityStore.setTab('apikeys')">
+        <span class="material-symbols-outlined">vpn_key</span>
+        API Keys
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+         Overview Tab
+         ══════════════════════════════════════════════════════ -->
+    <template x-if="$store.securityStore.activeTab === 'overview'">
+      <div class="infra-flex" x-data="{ /* overview local */ }">
+
+        <!-- Two-column layout: Gauge left, subsystems right -->
+        <div class="infra-card-grid">
+
+          <!-- ── SVG Circular Gauge Card ─────────────────────── -->
+          <div class="infra-card">
+            <div class="infra-card-header">
+              <div class="infra-flex-center infra-gap-sm">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="infra-card-title">Security Posture</span>
+              </div>
+              <span class="infra-badge infra-badge-success">Healthy</span>
+            </div>
+            <div class="infra-card-body">
+              <div class="infra-flex-center infra-gap-lg" x-data="{ score: $store.securityStore.securityScore || 94 }">
+                <!-- SVG Gauge -->
+                <svg viewBox="0 0 140 140" width="140" height="140" class="infra-gauge-svg">
+                  <!-- Background track -->
+                  <circle cx="70" cy="70" r="58" fill="none"
+                    stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+                  <!-- Score arc (94% of 364.42 circumference) -->
+                  <circle cx="70" cy="70" r="58" fill="none"
+                    stroke="var(--pt-success)" stroke-width="10"
+                    stroke-dasharray="364.42"
+                    :stroke-dashoffset="364.42 - (364.42 * (score / 100))"
+                    stroke-linecap="round"
+                    transform="rotate(-90 70 70)"
+                    class="infra-gauge-arc"/>
+                  <!-- Glow filter -->
+                  <defs>
+                    <filter id="gauge-glow">
+                      <feGaussianBlur stdDeviation="3" result="blur"/>
+                      <feMerge>
+                        <feMergeNode in="blur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <!-- Glow arc (duplicate with filter) -->
+                  <circle cx="70" cy="70" r="58" fill="none"
+                    stroke="var(--pt-success)" stroke-width="10"
+                    stroke-dasharray="364.42"
+                    :stroke-dashoffset="364.42 - (364.42 * (score / 100))"
+                    stroke-linecap="round"
+                    transform="rotate(-90 70 70)"
+                    filter="url(#gauge-glow)"
+                    opacity="0.4"/>
+                  <!-- Center score text -->
+                  <text x="70" y="64" text-anchor="middle" fill="var(--pt-text-heading)"
+                    font-size="28" font-weight="700" font-family="Rubik, sans-serif"
+                    x-text="score">94</text>
+                  <text x="70" y="84" text-anchor="middle" fill="var(--pt-text-muted)"
+                    font-size="11" font-family="Rubik, sans-serif">/100</text>
+                </svg>
+
+                <!-- Subsystem scores beside gauge -->
+                <div class="infra-flex" x-data="{ /* no extra state */ }">
+                  <div class="infra-card-grid" x-data="{ subsystems: [
+                    { name: 'Authentication', score: '100%', status: 'ok' },
+                    { name: 'Encryption', score: '100%', status: 'ok' },
+                    { name: 'Rate Limits', score: '85%', status: 'warn' },
+                    { name: 'API Keys', score: '98%', status: 'ok' },
+                    { name: 'Content Filter', score: '92%', status: 'ok' },
+                    { name: 'Audit Log', score: '100%', status: 'ok' }
+                  ] }">
+                    <template x-for="sub in subsystems" :key="sub.name">
+                      <div class="infra-stat">
+                        <div>
+                          <div class="infra-stat-label" x-text="sub.name"></div>
+                          <div class="infra-stat-hint"
+                            :class="{ 'is-positive': sub.status === 'ok', 'is-negative': sub.status === 'warn' }"
+                            x-text="sub.score"></div>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Active Security Rules Summary ───────────────── -->
+          <div class="infra-card">
+            <div class="infra-card-header">
+              <div class="infra-flex-center infra-gap-sm">
+                <span class="material-symbols-outlined">shield</span>
+                <span class="infra-card-title">Active Security Rules</span>
+              </div>
+              <button class="infra-btn infra-btn-sm infra-btn-ghost">
+                <span class="material-symbols-outlined">add</span>
+                Add Rule
+              </button>
+            </div>
+            <div class="infra-table-wrap">
+              <table class="infra-table">
+                <thead>
+                  <tr>
+                    <th>Rule</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Last Triggered</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <span class="material-symbols-outlined">password</span>
+                        <div>
+                          <div class="infra-card-title">Strong Password Policy</div>
+                          <div class="infra-card-subtitle">Requires 12+ chars, mixed case</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-info">Auth</span></td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">Always active</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <span class="material-symbols-outlined">speed</span>
+                        <div>
+                          <div class="infra-card-title">Rate Limiting</div>
+                          <div class="infra-card-subtitle">1000 req/min per IP</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-warning">Traffic</span></td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">2 min ago</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <span class="material-symbols-outlined">block</span>
+                        <div>
+                          <div class="infra-card-title">IP Blocklist</div>
+                          <div class="infra-card-subtitle">Known malicious IPs</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-danger">Block</span></td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">5 min ago</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <span class="material-symbols-outlined">bug_report</span>
+                        <div>
+                          <div class="infra-card-title">SQL Injection Guard</div>
+                          <div class="infra-card-subtitle">Pattern detection</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-info">Input</span></td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">1 hour ago</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <span class="material-symbols-outlined">fingerprint</span>
+                        <div>
+                          <div class="infra-card-title">PII Detection</div>
+                          <div class="infra-card-subtitle">Personal data protection</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-success">Privacy</span></td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">30 min ago</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Recent Audit Events (Overview) ──────────────── -->
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined">history</span>
+              <span class="infra-card-title">Recent Audit Events</span>
+            </div>
+            <button class="infra-btn infra-btn-sm infra-btn-ghost" @click="$store.securityStore.setTab('audit')">
+              View All
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+          </div>
+          <div class="infra-table-wrap">
+            <table class="infra-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Event</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="infra-mono">14:32:15</td>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <span class="infra-stat-icon is-error"><span class="material-symbols-outlined">error</span></span>
+                      <span>Unauthorized Access Attempt</span>
+                    </div>
+                  </td>
+                  <td>192.168.1.45</td>
+                  <td><span class="infra-badge infra-badge-danger">Blocked</span></td>
+                </tr>
+                <tr>
+                  <td class="infra-mono">14:28:42</td>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <span class="infra-stat-icon is-warning"><span class="material-symbols-outlined">warning</span></span>
+                      <span>Rate Limit Approaching</span>
+                    </div>
+                  </td>
+                  <td>/v1/chat</td>
+                  <td><span class="infra-badge infra-badge-warning">Warning</span></td>
+                </tr>
+                <tr>
+                  <td class="infra-mono">14:15:00</td>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <span class="infra-stat-icon is-success"><span class="material-symbols-outlined">check_circle</span></span>
+                      <span>API Key Generated</span>
+                    </div>
+                  </td>
+                  <td>admin@system</td>
+                  <td><span class="infra-badge infra-badge-success">Success</span></td>
+                </tr>
+                <tr>
+                  <td class="infra-mono">14:00:23</td>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <span class="infra-stat-icon is-success"><span class="material-symbols-outlined">check_circle</span></span>
+                      <span>Content Scan Completed</span>
+                    </div>
+                  </td>
+                  <td>Moderation</td>
+                  <td><span class="infra-badge infra-badge-success">Passed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════
+         Rules Tab
+         ══════════════════════════════════════════════════════ -->
+    <template x-if="$store.securityStore.activeTab === 'rules'">
+      <div>
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined">gavel</span>
+              <span class="infra-card-title">Security Rules Configuration</span>
+            </div>
+            <div class="infra-flex-center infra-gap-sm">
+              <button class="infra-btn infra-btn-sm">
+                <span class="material-symbols-outlined">filter_list</span>
+                Filter
+              </button>
+              <button class="infra-btn infra-btn-sm infra-btn-primary">
+                <span class="material-symbols-outlined">add</span>
+                New Rule
+              </button>
+            </div>
+          </div>
+          <div class="infra-table-wrap">
+            <table class="infra-table">
+              <thead>
+                <tr>
+                  <th>Rule Name</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th>Triggered</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Dynamic rules from store -->
+                <template x-for="rule in $store.securityStore.rules || []" :key="rule.id">
+                  <tr>
+                    <td>
+                      <div class="infra-card-title" x-text="rule.name"></div>
+                    </td>
+                    <td>
+                      <span class="infra-badge"
+                        :class="'infra-badge-' + (rule.typeColor || 'default')"
+                        x-text="rule.type"></span>
+                    </td>
+                    <td x-text="rule.description"></td>
+                    <td>
+                      <button class="infra-toggle"
+                        :class="{ 'active': rule.enabled }"
+                        @click="$store.securityStore.toggleRule(rule.id)"></button>
+                    </td>
+                    <td class="infra-mono" x-text="rule.triggerCount?.toLocaleString() || '0'"></td>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+
+                <!-- Demo/fallback rules (shown when store has no rules) -->
+                <template x-if="!$store.securityStore.rules?.length">
+                  <tr>
+                    <td>
+                      <div class="infra-card-title">Strong Password Policy</div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-info">Auth</span></td>
+                    <td>Requires 12+ characters with mixed case, numbers and symbols</td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">Always</td>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <template x-if="!$store.securityStore.rules?.length">
+                  <tr>
+                    <td>
+                      <div class="infra-card-title">Rate Limiting</div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-warning">Traffic</span></td>
+                    <td>Limits requests to 1000 per minute per IP address</td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">1,245</td>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <template x-if="!$store.securityStore.rules?.length">
+                  <tr>
+                    <td>
+                      <div class="infra-card-title">IP Blocklist</div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-danger">Block</span></td>
+                    <td>Blocks known malicious IP addresses and botnets</td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">23</td>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <template x-if="!$store.securityStore.rules?.length">
+                  <tr>
+                    <td>
+                      <div class="infra-card-title">SQL Injection Guard</div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-info">Input</span></td>
+                    <td>Detects and blocks SQL injection patterns in requests</td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">8</td>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <template x-if="!$store.securityStore.rules?.length">
+                  <tr>
+                    <td>
+                      <div class="infra-card-title">PII Detection</div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-success">Privacy</span></td>
+                    <td>Scans for and masks personally identifiable information</td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">156</td>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <template x-if="!$store.securityStore.rules?.length">
+                  <tr>
+                    <td>
+                      <div class="infra-card-title">Prompt Injection Guard</div>
+                    </td>
+                    <td><span class="infra-badge infra-badge-danger">AI Safety</span></td>
+                    <td>Blocks attempts to manipulate AI through prompt injection</td>
+                    <td>
+                      <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                    </td>
+                    <td class="infra-mono">3</td>
+                    <td>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm">
+                          <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════
+         Audit Log Tab
+         ══════════════════════════════════════════════════════ -->
+    <template x-if="$store.securityStore.activeTab === 'audit'">
+      <div>
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined">list_alt</span>
+              <span class="infra-card-title">Audit Log</span>
+            </div>
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="infra-badge infra-badge-success">LIVE</span>
+              <button class="infra-btn infra-btn-sm infra-btn-danger" @click="$store.securityStore.clearAudit()">
+                <span class="material-symbols-outlined">delete_sweep</span>
+                Clear
+              </button>
+            </div>
+          </div>
+          <div class="infra-table-wrap">
+            <table class="infra-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Severity</th>
+                  <th>Event</th>
+                  <th>Source</th>
+                  <th>Details</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Dynamic audit entries from store -->
+                <template x-for="entry in $store.securityStore.auditLog" :key="entry.id || entry.timestamp">
+                  <tr>
+                    <td class="infra-mono">
+                      <div x-text="entry.timestamp ? entry.timestamp.substring(11, 19) : '--:--:--'"></div>
+                      <div class="infra-card-subtitle" x-text="entry.timestamp ? entry.timestamp.substring(0, 10) : ''"></div>
+                    </td>
+                    <td>
+                      <span class="infra-stat-icon"
+                        :class="{ 'is-error': entry.severity === 'critical', 'is-warning': entry.severity === 'warning', 'is-success': entry.severity !== 'critical' && entry.severity !== 'warning' }">
+                        <span class="material-symbols-outlined"
+                          x-text="entry.severity === 'critical' ? 'error' : (entry.severity === 'warning' ? 'warning' : 'info')"></span>
+                      </span>
+                    </td>
+                    <td>
+                      <div class="infra-card-title" x-text="entry.action || entry.event || 'Event'"></div>
+                    </td>
+                    <td x-text="entry.source || 'System'"></td>
+                    <td x-text="entry.details || entry.message || ''"></td>
+                    <td>
+                      <span class="infra-badge"
+                        :class="'infra-badge-' + (entry.result === 'blocked' ? 'danger' : (entry.severity === 'critical' ? 'danger' : 'success'))"
+                        x-text="entry.result || entry.severity || 'OK'"></span>
+                    </td>
+                  </tr>
+                </template>
+
+                <!-- Demo audit entries (shown when store is empty) -->
+                <template x-if="$store.securityStore.auditLog.length === 0">
+                  <tr>
+                    <td class="infra-mono">
+                      <div>14:32:15</div>
+                      <div class="infra-card-subtitle">2024-01-15</div>
+                    </td>
+                    <td><span class="infra-stat-icon is-error"><span class="material-symbols-outlined">error</span></span></td>
+                    <td><div class="infra-card-title">Unauthorized Access Attempt</div></td>
+                    <td>SecurityGuard</td>
+                    <td>Blocked login attempt from IP 192.168.1.45 - Invalid credentials</td>
+                    <td><span class="infra-badge infra-badge-danger">BLOCKED</span></td>
+                  </tr>
+                </template>
+                <template x-if="$store.securityStore.auditLog.length === 0">
+                  <tr>
+                    <td class="infra-mono">
+                      <div>14:28:42</div>
+                      <div class="infra-card-subtitle">2024-01-15</div>
+                    </td>
+                    <td><span class="infra-stat-icon is-warning"><span class="material-symbols-outlined">warning</span></span></td>
+                    <td><div class="infra-card-title">Rate Limit Approaching</div></td>
+                    <td>RateLimiter</td>
+                    <td>API endpoint /v1/chat nearing 85% capacity threshold</td>
+                    <td><span class="infra-badge infra-badge-warning">WARNING</span></td>
+                  </tr>
+                </template>
+                <template x-if="$store.securityStore.auditLog.length === 0">
+                  <tr>
+                    <td class="infra-mono">
+                      <div>14:15:00</div>
+                      <div class="infra-card-subtitle">2024-01-15</div>
+                    </td>
+                    <td><span class="infra-stat-icon is-success"><span class="material-symbols-outlined">info</span></span></td>
+                    <td><div class="infra-card-title">API Key Generated</div></td>
+                    <td>System</td>
+                    <td>New API key created for user: admin@system</td>
+                    <td><span class="infra-badge infra-badge-success">SUCCESS</span></td>
+                  </tr>
+                </template>
+                <template x-if="$store.securityStore.auditLog.length === 0">
+                  <tr>
+                    <td class="infra-mono">
+                      <div>14:00:23</div>
+                      <div class="infra-card-subtitle">2024-01-15</div>
+                    </td>
+                    <td><span class="infra-stat-icon is-success"><span class="material-symbols-outlined">check_circle</span></span></td>
+                    <td><div class="infra-card-title">Content Scan Completed</div></td>
+                    <td>Moderation</td>
+                    <td>Scanned 1,247 messages - No violations detected</td>
+                    <td><span class="infra-badge infra-badge-success">PASSED</span></td>
+                  </tr>
+                </template>
+                <template x-if="$store.securityStore.auditLog.length === 0">
+                  <tr>
+                    <td class="infra-mono">
+                      <div>13:45:10</div>
+                      <div class="infra-card-subtitle">2024-01-15</div>
+                    </td>
+                    <td><span class="infra-stat-icon is-success"><span class="material-symbols-outlined">info</span></span></td>
+                    <td><div class="infra-card-title">User Login</div></td>
+                    <td>AuthService</td>
+                    <td>Successful login for user: operator@system</td>
+                    <td><span class="infra-badge infra-badge-success">SUCCESS</span></td>
+                  </tr>
+                </template>
+                <template x-if="$store.securityStore.auditLog.length === 0">
+                  <tr>
+                    <td class="infra-mono">
+                      <div>13:30:05</div>
+                      <div class="infra-card-subtitle">2024-01-15</div>
+                    </td>
+                    <td><span class="infra-stat-icon is-error"><span class="material-symbols-outlined">error</span></span></td>
+                    <td><div class="infra-card-title">SQL Injection Attempt</div></td>
+                    <td>WAF</td>
+                    <td>Blocked SQL injection pattern in POST /api/query</td>
+                    <td><span class="infra-badge infra-badge-danger">BLOCKED</span></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════
+         API Keys Tab
+         ══════════════════════════════════════════════════════ -->
+    <template x-if="$store.securityStore.activeTab === 'apikeys'">
+      <div>
+        <div class="infra-card">
+          <div class="infra-card-header">
+            <div class="infra-flex-center infra-gap-sm">
+              <span class="material-symbols-outlined">vpn_key</span>
+              <span class="infra-card-title">API Keys</span>
+            </div>
+            <button class="infra-btn infra-btn-sm infra-btn-primary">
+              <span class="material-symbols-outlined">add</span>
+              Generate Key
+            </button>
+          </div>
+          <div class="infra-table-wrap">
+            <table class="infra-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Key Preview</th>
+                  <th>Created</th>
+                  <th>Last Used</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <span class="material-symbols-outlined">key</span>
+                      <div>
+                        <div class="infra-card-title">Production API Key</div>
+                        <div class="infra-card-subtitle">Full access</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="infra-mono">sk_live_...7a3f</code></td>
+                  <td>2024-01-10</td>
+                  <td>2 min ago</td>
+                  <td>
+                    <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                  </td>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" title="Copy key">
+                        <span class="material-symbols-outlined">content_copy</span>
+                      </button>
+                      <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" title="Delete key">
+                        <span class="material-symbols-outlined">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <span class="material-symbols-outlined">key</span>
+                      <div>
+                        <div class="infra-card-title">Development Key</div>
+                        <div class="infra-card-subtitle">Read-only</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="infra-mono">sk_dev_...9b2c</code></td>
+                  <td>2024-01-08</td>
+                  <td>1 hour ago</td>
+                  <td>
+                    <button class="infra-toggle active" @click="$event.currentTarget.classList.toggle('active')"></button>
+                  </td>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" title="Copy key">
+                        <span class="material-symbols-outlined">content_copy</span>
+                      </button>
+                      <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" title="Delete key">
+                        <span class="material-symbols-outlined">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <span class="material-symbols-outlined">key</span>
+                      <div>
+                        <div class="infra-card-title">Testing Key</div>
+                        <div class="infra-card-subtitle">Limited access</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="infra-mono">sk_test_...4d8e</code></td>
+                  <td>2024-01-05</td>
+                  <td>3 days ago</td>
+                  <td>
+                    <button class="infra-toggle" @click="$event.currentTarget.classList.toggle('active')"></button>
+                  </td>
+                  <td>
+                    <div class="infra-flex-center infra-gap-sm">
+                      <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" title="Copy key">
+                        <span class="material-symbols-outlined">content_copy</span>
+                      </button>
+                      <button class="infra-btn infra-btn-ghost infra-btn-icon infra-btn-sm" title="Delete key">
+                        <span class="material-symbols-outlined">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </template>
+
+  </div><!-- /infra-content -->
+
+  <!-- ── Error Toast ───────────────────────────────────────── -->
+  <template x-if="$store.securityStore.error">
+    <div class="infra-toast infra-toast-error"
+         @click="$store.securityStore.error = null">
+      <span class="material-symbols-outlined">error</span>
+      <span x-text="$store.securityStore.error"></span>
+      <span class="material-symbols-outlined">close</span>
+    </div>
+  </template>
+
+  <!-- ── Theme Customizer ──────────────────────────────────── -->
+
+</div>

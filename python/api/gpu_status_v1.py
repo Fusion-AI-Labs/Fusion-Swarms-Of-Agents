@@ -77,3 +77,13 @@ def register_gpu_status_routes(app: Flask):
         if not data:
             return jsonify({"ok": False, "name": "GPU", "error": "nvidia-smi unavailable"})
         return jsonify(data)
+
+    @app.route("/api/gpu/live", methods=["GET"])
+    def gpu_live():
+        """Get real-time GPU metrics (alias for /api/gpu/status).
+        Provides a proper API endpoint so callers don't rely on static files.
+        """
+        data = _query_gpu()
+        if not data:
+            return jsonify({"ok": False, "name": "GPU", "error": "nvidia-smi unavailable"})
+        return jsonify(data)

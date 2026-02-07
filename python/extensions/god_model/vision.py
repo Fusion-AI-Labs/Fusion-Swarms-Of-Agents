@@ -21,10 +21,10 @@ class VisionBrowser:
                 'nav': '<nav' in html.lower()
             },
             'issues': self._issues(html),
-            'links': list(set(re.findall(r'href=["']([^"']+)["']', html))),
+            'links': list(set(re.findall(r"""href=["']([^"']+)["']""", html))),
             'resources': {
-                'css': re.findall(r'href=["']([^"']+\.css)["']', html),
-                'js': re.findall(r'src=["']([^"']+\.js)["']', html)
+                'css': re.findall(r"""href=["']([^"']+\.css)["']""", html),
+                'js': re.findall(r"""src=["']([^"']+\.js)["']""", html)
             }
         }
         self.snaps[path] = snap
@@ -41,7 +41,8 @@ class VisionBrowser:
         lines = [f"SNAPSHOT: {snap['path']}", f"Size: {snap['size']} bytes", "", "STRUCTURE:"]
         for k, v in snap['structure'].items():
             lines.append(f"  {k}: {'✓' if v else '✗'}")
-        lines.extend(["", "ISSUES:", *(f"  ⚠ {i}" for i in snap['issues']) or ["  ✓ None"], "", f"Links: {len(snap['links'])}", f"CSS: {len(snap['resources']['css'])}", f"JS: {len(snap['resources']['js'])}"])
+        issue_lines = [f"  ⚠ {i}" for i in snap['issues']] or ["  ✓ None"]
+        lines.extend(["", "ISSUES:", *issue_lines, "", f"Links: {len(snap['links'])}", f"CSS: {len(snap['resources']['css'])}", f"JS: {len(snap['resources']['js'])}"])
         return "\n".join(lines)
 
 _browser = None

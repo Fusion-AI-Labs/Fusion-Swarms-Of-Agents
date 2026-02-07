@@ -10,18 +10,31 @@ from python.helpers.notification import NotificationManager, NotificationType, N
 # Suppress FutureWarning from torch.load
 warnings.filterwarnings("ignore", category=FutureWarning)
 
-# Try faster-whisper first (CTranslate2, ~4x faster), fall back to standard whisper
-_use_faster_whisper = False
-try:
-    from faster_whisper import WhisperModel as FasterWhisperModel
-    _use_faster_whisper = True
-    PrintStyle.standard("faster-whisper available — using CTranslate2 engine (4x faster)")
-except ImportError:
-    FasterWhisperModel = None
+# Whisper/faster-whisper imports are DEFERRED to avoid loading torch/MKL at
+# module import time. torch + MKL causes SIGSEGV when accessed from multiple
+# Python threads (werkzeug + DeferredTask). Loaded lazily on first use.
+_use_faster_whisper = None  # None = not yet checked
+FasterWhisperModel = None
+whisper = None  # type: ignore
+
+def _ensure_whisper_loaded():
+    """Lazy-load whisper libraries on first actual use."""
+    global _use_faster_whisper, FasterWhisperModel, whisper
+    if _use_faster_whisper is not None:
+        return  # Already loaded (or attempted)
+    _use_faster_whisper = False
     try:
-        import whisper  # type: ignore
+        from faster_whisper import WhisperModel as _FWM
+        FasterWhisperModel = _FWM
+        _use_faster_whisper = True
+        PrintStyle.standard("faster-whisper available — using CTranslate2 engine (4x faster)")
     except ImportError:
-        whisper = None
+        FasterWhisperModel = None
+        try:
+            import whisper as _w  # type: ignore
+            whisper = _w
+        except ImportError:
+            whisper = None
 
 _model = None
 _model_name = ""
@@ -37,6 +50,9 @@ async def preload(model_name: str):
 
 async def _preload(model_name: str):
     global _model, _model_name, is_updating_model
+
+    # Lazy-load whisper libraries (loads torch/MKL — safe in background thread)
+    _ensure_whisper_loaded()
 
     while is_updating_model:
         await asyncio.sleep(0.1)

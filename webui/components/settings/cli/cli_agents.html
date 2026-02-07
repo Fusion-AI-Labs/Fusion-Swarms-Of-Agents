@@ -1,6 +1,40 @@
-<div x-data="{ dispatchProvider: 'anthropic', dispatchTask: '', dispatching: false }" class="cli-agents-section">
-  <h3 class="cli-section-title">CLI Agents</h3>
-  <p class="cli-section-desc">View active CLI agents, dispatch new agents, and review execution history.</p>
+<div x-data="{ dispatchProvider: 'openai', dispatchTask: '', dispatching: false, expandedResult: null }" class="cli-agents-section"
+     x-init="setInterval(() => { $store.cliStore.fetchAgents(); $store.cliStore.fetchDispatchStatus(); $store.cliStore.fetchDispatchHistory(); }, 5000)">
+  <h3 class="cli-section-title">CLI Agents & Dispatch</h3>
+
+  <!-- Dispatch Status Dashboard -->
+  <div class="dispatch-dashboard">
+    <div class="dash-stat">
+      <span class="dash-label">Active Dispatches</span>
+      <span class="dash-value" :class="$store.cliStore.dispatchStatus?.active_dispatches > 0 ? 'active-pulse' : ''"
+            x-text="$store.cliStore.dispatchStatus?.active_dispatches || 0"></span>
+    </div>
+    <div class="dash-stat">
+      <span class="dash-label">Total Completed</span>
+      <span class="dash-value" x-text="$store.cliStore.dispatchStatus?.total_dispatches || 0"></span>
+    </div>
+    <div class="dash-stat">
+      <span class="dash-label">Budget</span>
+      <span class="dash-value" :class="$store.cliStore.dispatchStatus?.budget_ok ? '' : 'budget-warn'"
+            x-text="'$' + ($store.cliStore.dispatchStatus?.hourly_cost || 0).toFixed(2) + ' / $' + ($store.cliStore.dispatchStatus?.hourly_cost_limit || 1).toFixed(2)"></span>
+    </div>
+    <div class="dash-stat">
+      <span class="dash-label">Fix Cooldown</span>
+      <span class="dash-value" x-text="($store.cliStore.dispatchStatus?.fix_cooldown_remaining || 0) > 0 ? Math.ceil($store.cliStore.dispatchStatus.fix_cooldown_remaining) + 's' : 'Ready'"></span>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+    <button class="btn btn-dispatch" style="font-size:0.8rem;padding:4px 12px"
+            @click="$store.cliStore.injectTestProblem().then(r => { if(r.success) { setTimeout(() => { $store.cliStore.fetchDispatchStatus(); $store.cliStore.fetchAgents(); }, 12000); } })">
+      Inject Test Problem
+    </button>
+    <button class="btn-refresh-sm" style="padding:4px 8px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;font-size:0.8rem;color:#999"
+            @click="$store.cliStore.fetchAgents(); $store.cliStore.fetchDispatchStatus(); $store.cliStore.fetchDispatchHistory()">
+      Refresh All
+    </button>
+  </div>
 
   <!-- Manual Dispatch -->
   <div class="cli-dispatch-form">
@@ -8,7 +42,7 @@
     <div class="dispatch-row">
       <select x-model="dispatchProvider" class="dispatch-select">
         <template x-for="p in $store.cliStore.providers.filter(p => p.available)" :key="p.provider">
-          <option :value="p.provider" x-text="p.provider + ' (' + p.model + ')'"></option>
+          <option :value="p.provider" x-text="p.provider + ' (' + (p.default_model || p.model || '') + ')'"></option>
         </template>
       </select>
       <input type="text" x-model="dispatchTask" placeholder="Describe the task..."
@@ -29,7 +63,7 @@
     <template x-for="agent in ($store.cliStore.agents?.active || [])" :key="agent.id">
       <div class="agent-card agent-active">
         <div class="agent-header">
-          <span class="material-symbols-outlined">smart_toy</span>
+          <span class="material-symbols-outlined spinning" style="font-size:16px;color:#2ecc71">progress_activity</span>
           <span class="agent-id" x-text="agent.id"></span>
           <span class="agent-status status-running" x-text="agent.status"></span>
         </div>
@@ -42,18 +76,34 @@
     </template>
   </div>
 
-  <!-- Agent History -->
-  <div class="cli-agents-history">
-    <h4>Recent History (<span x-text="$store.cliStore.agents?.history?.length || 0"></span>)</h4>
-    <div x-show="!$store.cliStore.agents?.history?.length" class="cli-empty">No history yet.</div>
+  <!-- Dispatch History with LLM Results -->
+  <div class="cli-dispatch-history">
+    <h4>Dispatch History (<span x-text="$store.cliStore.dispatchHistory?.length || 0"></span>)
+      <button class="btn-refresh-sm" @click="$store.cliStore.fetchDispatchHistory()" title="Refresh">
+        <span class="material-symbols-outlined" style="font-size:14px">refresh</span>
+      </button>
+    </h4>
+    <div x-show="!$store.cliStore.dispatchHistory?.length" class="cli-empty">No dispatch history yet. Use the form above to dispatch an agent.</div>
     <div class="history-list">
-      <template x-for="agent in ($store.cliStore.agents?.history || []).slice(-20).reverse()" :key="agent.id">
-        <div class="agent-card agent-completed">
-          <div class="agent-header">
-            <span class="agent-id" x-text="agent.id"></span>
-            <span class="agent-status status-completed" x-text="agent.status"></span>
+      <template x-for="entry in ($store.cliStore.dispatchHistory || [])" :key="entry.id">
+        <div class="agent-card" :class="entry.success ? 'dispatch-success' : 'dispatch-failed'">
+          <div class="agent-header" @click="expandedResult = (expandedResult === entry.id ? null : entry.id)" style="cursor:pointer">
+            <span class="material-symbols-outlined" style="font-size:16px" x-text="entry.success ? 'check_circle' : 'error'"
+                  :style="'color:' + (entry.success ? '#2ecc71' : '#e74c3c')"></span>
+            <span class="agent-id" x-text="entry.id"></span>
+            <span class="dispatch-provider-badge" x-text="entry.provider_used || entry.provider"></span>
+            <span class="agent-status" :class="entry.success ? 'status-completed' : 'status-failed'" x-text="entry.status"></span>
+            <span class="material-symbols-outlined expand-icon" x-text="expandedResult === entry.id ? 'expand_less' : 'expand_more'" style="font-size:18px;margin-left:auto;color:#666"></span>
           </div>
-          <div class="agent-detail" x-text="agent.task"></div>
+          <div class="agent-detail" x-text="entry.task"></div>
+          <div class="dispatch-timing">
+            <span x-text="'Duration: ' + ((entry.completed && entry.started) ? ((entry.completed - entry.started).toFixed(1) + 's') : '—')"></span>
+            <span x-text="'Completed: ' + $store.cliStore.formatTime(entry.completed)"></span>
+          </div>
+          <!-- Expandable LLM Result -->
+          <div x-show="expandedResult === entry.id" x-transition class="dispatch-result-box">
+            <div class="dispatch-result-content" x-html="(entry.result || 'No result').replace(/\n/g, '<br>')"></div>
+          </div>
         </div>
       </template>
     </div>
@@ -62,8 +112,18 @@
 
 <style>
 .cli-agents-section { display: flex; flex-direction: column; gap: 1rem; }
-.cli-agents-section h4 { margin: 0.5rem 0 0.25rem; font-size: 0.9rem; color: var(--color-text-secondary, #999); }
+.cli-agents-section h4 { margin: 0.5rem 0 0.25rem; font-size: 0.9rem; color: var(--color-text-secondary, #999); display: flex; align-items: center; gap: 0.5rem; }
 
+/* Dashboard stats row */
+.dispatch-dashboard { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.dash-stat { flex: 1; min-width: 120px; padding: 0.6rem 0.8rem; background: rgba(0,191,255,0.05); border: 1px solid rgba(0,191,255,0.12); border-radius: 8px; text-align: center; }
+.dash-label { display: block; font-size: 0.7rem; color: var(--color-text-secondary, #888); text-transform: uppercase; letter-spacing: 0.5px; }
+.dash-value { display: block; font-size: 1.1rem; font-weight: 700; color: #00BFFF; margin-top: 2px; }
+.dash-value.active-pulse { color: #2ecc71; animation: pulse-glow 1.5s ease-in-out infinite; }
+.dash-value.budget-warn { color: #e74c3c; }
+@keyframes pulse-glow { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* Dispatch form */
 .cli-dispatch-form { padding: 1rem; background: rgba(0,191,255,0.05); border: 1px solid rgba(0,191,255,0.15); border-radius: 8px; }
 .dispatch-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .dispatch-select { flex: 0 0 auto; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.2); color: inherit; font-size: 0.85rem; }
@@ -72,17 +132,30 @@
 .btn-dispatch:hover { background: rgba(0,191,255,0.2); }
 .btn-dispatch:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* Agent cards */
 .agent-card { padding: 0.75rem; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; margin-bottom: 0.5rem; }
 .agent-card.agent-active { border-color: rgba(46,204,113,0.3); background: rgba(46,204,113,0.05); }
-.agent-card.agent-completed { border-color: rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); }
+.agent-card.dispatch-success { border-color: rgba(46,204,113,0.2); background: rgba(46,204,113,0.03); }
+.agent-card.dispatch-failed { border-color: rgba(231,76,60,0.2); background: rgba(231,76,60,0.03); }
 .agent-header { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
 .agent-id { font-weight: 600; font-family: monospace; font-size: 0.8rem; }
-.agent-status { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-left: auto; }
+.agent-status { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
 .status-running { background: rgba(46,204,113,0.2); color: #2ecc71; }
 .status-completed { background: rgba(149,165,166,0.2); color: #95a5a6; }
+.status-failed { background: rgba(231,76,60,0.2); color: #e74c3c; }
 .agent-detail { font-size: 0.85rem; margin-top: 0.25rem; color: var(--color-text-secondary, #ccc); }
-.agent-meta { font-size: 0.75rem; margin-top: 0.25rem; color: var(--color-text-secondary, #999); display: flex; gap: 1rem; }
+.agent-meta, .dispatch-timing { font-size: 0.75rem; margin-top: 0.25rem; color: var(--color-text-secondary, #999); display: flex; gap: 1rem; }
+.dispatch-provider-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; background: rgba(0,191,255,0.15); color: #00BFFF; font-family: monospace; }
+
+/* Expandable result box */
+.dispatch-result-box { margin-top: 0.5rem; padding: 0.75rem; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 6px; max-height: 400px; overflow-y: auto; }
+.dispatch-result-content { font-size: 0.82rem; line-height: 1.5; color: var(--color-text-primary, #ddd); white-space: pre-wrap; word-break: break-word; }
 
 .cli-empty { font-size: 0.85rem; color: var(--color-text-secondary, #666); font-style: italic; padding: 0.5rem 0; }
-.history-list { max-height: 300px; overflow-y: auto; }
+.history-list { max-height: 500px; overflow-y: auto; }
+.btn-refresh-sm { background: none; border: none; color: var(--color-text-secondary, #888); cursor: pointer; padding: 2px; border-radius: 4px; }
+.btn-refresh-sm:hover { color: #00BFFF; background: rgba(0,191,255,0.1); }
+.expand-icon { cursor: pointer; }
+.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 </style>

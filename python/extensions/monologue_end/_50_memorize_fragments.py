@@ -18,23 +18,61 @@ class MemorizeMemories(Extension):
         if not set["memory_memorize_enabled"]:
             return
 
-        db = await Memory.get(self.agent)
-
         # show full util message
         log_item = self.agent.context.log.log(
             type="util",
             heading="Memorizing new information...",
         )
 
-        # memorize in background
-        task = asyncio.create_task(self.memorize(loop_data, log_item))
+        # memorize in background — fire and forget, don't block next response
+        task = asyncio.create_task(self._memorize_safe(loop_data, log_item))
         return task
+
+    async def _memorize_safe(self, loop_data: LoopData, log_item: LogItem):
+        """Wrapper that catches all exceptions to prevent blocking."""
+        try:
+            await asyncio.wait_for(
+                self.memorize(loop_data, log_item),
+                timeout=15.0,  # hard cap on memorization time
+            )
+        except asyncio.TimeoutError:
+            log_item.update(heading="Memorization timed out (15s limit)")
+        except Exception as e:
+            log_item.update(heading=f"Memorization error: {str(e)[:80]}")
 
     async def memorize(self, loop_data: LoopData, log_item: LogItem, **kwargs):
 
         set = settings.get_settings()
 
         db = await Memory.get(self.agent)
+
+        # Also save to Rust unlimited memory if available
+        from python.extensions.message_loop_prompts_after._50_recall_memories import (
+            _check_rust_available, _save_to_rust_memory, _RUST_API_BASE
+        )
+
+        async def _save_structured_observation(session_id, text, obs_type="discovery", title="", concepts=None):
+            """Save a structured observation to Rust memory via POST /api/memory/observations."""
+            try:
+                import aiohttp
+                payload = {
+                    "session_id": session_id or "manual_fragments",
+                    "project": "fusion-swarms",
+                    "type": obs_type,
+                    "title": title[:120] if title else None,
+                    "text": text,
+                }
+                if concepts:
+                    payload["concepts"] = concepts
+                async with aiohttp.ClientSession(
+                    timeout=aiohttp.ClientTimeout(total=2)
+                ) as session:
+                    async with session.post(
+                        f"{_RUST_API_BASE}/api/memory/observations", json=payload
+                    ) as resp:
+                        return resp.status == 200
+            except Exception:
+                return False
 
         # get system message and chat history for util llm
         system = self.agent.read_prompt("memory.memories_sum.sys.md")
@@ -167,17 +205,39 @@ class MemorizeMemories(Extension):
 
                 # remove previous fragments too similiar to this one
                 if set["memory_memorize_replace_threshold"] > 0:
-                    rem += await db.delete_documents_by_query(
-                        query=txt,
-                        threshold=set["memory_memorize_replace_threshold"],
-                        filter=f"area=='{Memory.Area.FRAGMENTS.value}'",
-                    )
+                    try:
+                        rem += await asyncio.wait_for(
+                            db.delete_documents_by_query(
+                                query=txt,
+                                threshold=set["memory_memorize_replace_threshold"],
+                                filter=f"area=='{Memory.Area.FRAGMENTS.value}'",
+                            ),
+                            timeout=5.0,
+                        )
+                    except (asyncio.TimeoutError, Exception):
+                        pass  # don't let FAISS delete block memorization
                     if rem:
                         rem_txt = "\n\n".join(Memory.format_docs_plain(rem))
                         log_item.update(replaced=rem_txt)
 
-                # insert new memory
-                await db.insert_text(text=txt, metadata={"area": Memory.Area.FRAGMENTS.value})
+                # insert new memory into FAISS
+                try:
+                    await asyncio.wait_for(
+                        db.insert_text(text=txt, metadata={"area": Memory.Area.FRAGMENTS.value}),
+                        timeout=5.0,
+                    )
+                except (asyncio.TimeoutError, Exception):
+                    pass  # don't let FAISS insert block memorization
+
+                # Also save to Rust unlimited memory as structured observation (fire-and-forget)
+                if await _check_rust_available():
+                    session_id = self.agent.get_data("_rust_session_id") or ""
+                    asyncio.create_task(_save_structured_observation(
+                        session_id=session_id,
+                        text=txt,
+                        obs_type="discovery",
+                        title=txt[:80] if txt else "Memory fragment",
+                    ))
 
                 log_item.update(
                     result=f"{len(memories)} entries memorized.",

@@ -35,13 +35,11 @@ const model = {
     if (this.isVisible && !wasVisible) {
       this.refreshBanners();
     }
-    // Stop splash animation when welcome screen hides (saves ~12 req/s)
-    if (!this.isVisible && wasVisible) {
-      const logoEl = document.querySelector('[x-init*="animateLogo"]');
-      if (logoEl && logoEl._animInterval) {
-        clearInterval(logoEl._animInterval);
-        logoEl._animInterval = null;
-      }
+    // Pause/resume logo video when welcome screen hides/shows
+    const logoVideo = document.querySelector('.welcome-logo-container video');
+    if (logoVideo) {
+      if (!this.isVisible && wasVisible) logoVideo.pause();
+      if (this.isVisible && !wasVisible) logoVideo.play().catch(() => {});
     }
   },
 
@@ -98,7 +96,7 @@ const model = {
   mergeBanners(frontendBanners, backendBanners) {
     const dismissed = this.getDismissedBannerIds();
     const bannerMap = new Map();
-    
+
     for (const banner of frontendBanners) {
       if (banner.id && !dismissed.has(banner.id)) {
         bannerMap.set(banner.id, banner);
@@ -109,7 +107,7 @@ const model = {
         bannerMap.set(banner.id, banner);
       }
     }
-    
+
     return Array.from(bannerMap.values()).sort((a, b) => (b.priority || 0) - (a.priority || 0));
   },
 
@@ -119,7 +117,7 @@ const model = {
     if (now - this.lastBannerRefresh < 1000) return;
     this.lastBannerRefresh = now;
     this.bannersLoading = true;
-    
+
     try {
       const frontendContext = this.buildFrontendContext();
       const frontendBanners = this.runFrontendBannerChecks();
@@ -139,19 +137,19 @@ const model = {
 
   /**
    * Dismiss a banner by ID.
-   * 
+   *
    * Usage:
    *   dismissBanner('banner-id')         - Temporary dismiss (sessionStorage, cleared on browser close)
    *   dismissBanner('banner-id', true)   - Permanent dismiss (localStorage, persists across sessions)
-   * 
+   *
    * Dismissed banners are filtered out in mergeBanners() and won't appear until storage is cleared.
-   * 
+   *
    * @param {string} bannerId - The unique ID of the banner to dismiss
    * @param {boolean} permanent - If true, store in localStorage; if false, store in sessionStorage
    */
   dismissBanner(bannerId, permanent = false) {
     this.banners = this.banners.filter(b => b.id !== bannerId);
-    
+
     const storage = permanent ? localStorage : sessionStorage;
     const dismissed = JSON.parse(storage.getItem('dismissed_banners') || '[]');
     if (!dismissed.includes(bannerId)) {
@@ -204,25 +202,6 @@ const model = {
         window.open("https://github.com/SquareandCompass/Fusion-Swarms-Of-Agents", "_blank");
         break;
     }
-  },
-
-  animateLogo(el) {
-    const totalFrames = 145;
-    let currentFrame = 0;
-    const frameInterval = 83; // ~12fps instead of 24fps — halves server load
-
-    if (el._animInterval) clearInterval(el._animInterval);
-
-    el._animInterval = setInterval(() => {
-        // Stop animation entirely when welcome screen is hidden
-        if (!this.isVisible) {
-          clearInterval(el._animInterval);
-          el._animInterval = null;
-          return;
-        }
-        el.src = '/splash_images/seq_0_' + currentFrame + '.png';
-        currentFrame = (currentFrame + 1) % totalFrames;
-    }, frameInterval);
   },
 };
 

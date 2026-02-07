@@ -1,0 +1,67 @@
+<!-- GenUI Dashboard Page — gallery of dashboards + active dashboard view -->
+<div x-data="{
+  dashboards: [],
+  loading: false,
+  async loadDashboards() {
+    this.loading = true;
+    try {
+      const resp = await fetch('/api/genui/dashboards');
+      const data = await resp.json();
+      this.dashboards = data.dashboards || [];
+    } catch(e) { console.error('Failed to load dashboards:', e); }
+    this.loading = false;
+  }
+}" x-init="
+  import('/components/genui/genui-store.js');
+  loadDashboards();
+" class="genui-page">
+
+  <div class="genui-page-header">
+    <h2><span class="material-symbols-outlined">auto_awesome</span> Fusion GenUI</h2>
+    <p class="genui-subtitle">AI-Generated Interactive Dashboards</p>
+  </div>
+
+  <!-- Active Dashboard -->
+  <template x-if="$store.genUiStore && $store.genUiStore.hasDashboard">
+    <div class="genui-active-section">
+      <div class="genui-active-header">
+        <h3 x-text="$store.genUiStore.activeDashboard?.title || 'Dashboard'"></h3>
+        <div class="genui-active-meta">
+          <span class="genui-meta-chip" x-text="$store.genUiStore.activeDashboard?.layout_strategy?.replace(/_/g,' ') || ''"></span>
+          <span class="genui-meta-chip" x-text="$store.genUiStore.surfaceCount + ' components'"></span>
+          <span class="genui-meta-chip" x-text="$store.genUiStore.uniqueTypes.length + ' types'"></span>
+        </div>
+        <button class="genui-btn genui-btn-secondary" @click="$store.genUiStore.clear()">Clear</button>
+      </div>
+      <x-component path="genui/a2ui-renderer.html"></x-component>
+    </div>
+  </template>
+
+  <!-- Dashboard Gallery -->
+  <div class="genui-gallery-section" x-show="dashboards.length > 0">
+    <h3>Saved Dashboards</h3>
+    <div class="genui-dashboard-gallery">
+      <template x-for="dash in dashboards" :key="dash.id">
+        <div class="genui-dashboard-card" @click="
+          fetch('/api/genui/export/' + dash.id).then(r=>r.json()).then(d=>{
+            if(d.id) $store.genUiStore.setDashboard(d);
+          });
+        ">
+          <div class="genui-card-title" x-text="dash.title"></div>
+          <div class="genui-card-body">
+            <span x-text="dash.surface_count + ' components'"></span>
+            <span x-text="dash.layout_strategy?.replace(/_/g,' ')"></span>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="genui-empty-state" x-show="!loading && dashboards.length === 0 && (!$store.genUiStore || !$store.genUiStore.hasDashboard)">
+    <span class="material-symbols-outlined" style="font-size:64px;opacity:0.2">auto_awesome</span>
+    <h3 style="opacity:0.5">No Dashboards Yet</h3>
+    <p style="opacity:0.4">Ask the agent to create a dashboard from any content, report, or data.</p>
+    <p style="opacity:0.3;font-size:0.85rem">Try: "Create a dashboard from this report" or use the genui_dashboard tool</p>
+  </div>
+</div>

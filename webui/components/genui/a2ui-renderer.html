@@ -1,0 +1,26 @@
+<!-- GenUI A2UI Renderer — renders dashboard zones and surfaces -->
+<div x-data x-init="
+  // Import the store module
+  import('/components/genui/genui-store.js');
+">
+  <template x-if="$store.genUiStore && $store.genUiStore.hasDashboard">
+    <div class="genui-dashboard" :style="$store.genUiStore.gridTemplate">
+      <template x-for="zone in ['hero','metrics','insights','content','media','resources','tags']" :key="zone">
+        <div class="genui-zone" :class="'zone-' + zone"
+             x-show="($store.genUiStore.zones[zone] || []).length > 0">
+          <template x-for="surface in ($store.genUiStore.zones[zone] || [])" :key="surface.id">
+            <div class="genui-surface" :data-type="surface.component_type" :data-zone="zone"
+                 x-html="$store.genUiStore.renderComponent(surface)">
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+  </template>
+  <template x-if="!$store.genUiStore || !$store.genUiStore.hasDashboard">
+    <div class="genui-empty-state">
+      <span class="material-symbols-outlined" style="font-size:48px;opacity:0.3">dashboard</span>
+      <p style="opacity:0.5">No dashboard active. Ask the agent to generate one.</p>
+    </div>
+  </template>
+</div>

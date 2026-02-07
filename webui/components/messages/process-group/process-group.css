@@ -272,27 +272,54 @@
   margin-left: var(--spacing-xs);
 }
 
-/* Metrics row */
+/* Metrics row — 2x size with per-metric colors */
 .process-group-header .group-metrics {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
   margin-left: auto;
-  font-size: 0.65rem;
+  font-size: 1.3rem;
   font-family: var(--font-family-code);
   color: var(--color-text);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .process-group-header .group-metrics .material-symbols-outlined {
-  font-size: 0.75rem;
-  opacity: 0.7;
+  font-size: 1.5rem;
+  opacity: 1;
 }
 
 .process-group-header .group-metrics span[class^="metric-"] {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+}
+
+/* Start Time — sky blue (clock / temporal) */
+.process-group-header .group-metrics .metric-time {
+  color: #00bfff;
+}
+.process-group-header .group-metrics .metric-time .material-symbols-outlined {
+  color: #00bfff;
+  filter: drop-shadow(0 0 3px rgba(0,191,255,0.5));
+}
+
+/* Steps — amber/orange (footsteps / progress) */
+.process-group-header .group-metrics .metric-steps {
+  color: #ffb020;
+}
+.process-group-header .group-metrics .metric-steps .material-symbols-outlined {
+  color: #ffb020;
+  filter: drop-shadow(0 0 3px rgba(255,176,32,0.5));
+}
+
+/* Duration — green (timer / completion) */
+.process-group-header .group-metrics .metric-duration {
+  color: #00e060;
+}
+.process-group-header .group-metrics .metric-duration .material-symbols-outlined {
+  color: #00e060;
+  filter: drop-shadow(0 0 3px rgba(0,224,96,0.5));
 }
 
 /* Legacy timestamp/duration (for backwards compatibility) */
@@ -488,7 +515,7 @@
 }
 
 .process-step.step-expanded > .process-step-detail > .process-step-detail-content {
-  max-height: 300px;
+  max-height: 800px;
   overflow-y: auto;
 }
 
@@ -500,7 +527,7 @@
   background-color: transparent;
   font-size: 0.7rem;
   line-height: 1.5;
-  max-height: 300px;
+  max-height: 800px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
   scroll-behavior: smooth;
@@ -552,6 +579,40 @@
   white-space: pre-wrap;
   font-size: 0.75rem;
   line-height: 1.5;
+}
+
+/* Rich markdown KVP values — full-width, proper block rendering */
+.process-step-detail-content .step-kvp-value-rich {
+  grid-column: 1 / -1;
+  white-space: normal;
+  opacity: 1;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  padding: 4px 0;
+}
+
+.process-step-detail-content .step-kvp-value-rich pre {
+  margin: 6px 0;
+  border-radius: 6px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.process-step-detail-content .step-kvp-value-rich p {
+  margin: 4px 0;
+}
+
+.process-step-detail-content .step-kvp-value-rich ul,
+.process-step-detail-content .step-kvp-value-rich ol {
+  margin: 4px 0;
+  padding-left: 1.5em;
+}
+
+.process-step-detail-content .step-kvp-value-rich code:not(pre code) {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.78rem;
 }
 
 /* Thoughts styling - single icon with plain text */
@@ -620,6 +681,21 @@
   font-family: var(--font-family-code);
 }
 
+/* Code block tool arg values — span full width of the grid */
+.process-step-detail-content .tool-arg-code-block {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  opacity: 1;
+}
+
+.process-step-detail-content .tool-arg-code-block .tool-args-code {
+  max-height: 70vh;
+  overflow-y: auto;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
 /* Light mode tool args - transparent like dark mode */
 .light-mode .process-step-detail-content .step-tool-args {
   background: transparent;
@@ -659,7 +735,7 @@
   border-radius: 4px 4px 0 0;
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 200px;
+  max-height: 500px;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -677,7 +753,7 @@
   color: #c9d1d9;
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 200px;
+  max-height: 500px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch; /* smooth scrolling on iOS */
   scroll-behavior: smooth;
@@ -833,9 +909,98 @@
   display: none;
 }
 
-/* JSON pre content - default hidden */
+/* JSON pre content - default hidden (replaced by structured rendering) */
 .process-step-detail-content pre.msg-json {
   display: none;
+}
+
+/* ── Structured JSON Content (formatted agent output) ── */
+.step-structured-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.step-headline-badge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #00BFFF;
+  padding: 4px 10px;
+  background: rgba(0,191,255,0.08);
+  border-left: 3px solid #00BFFF;
+  border-radius: 0 4px 4px 0;
+}
+
+.step-tool-call {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tool-call-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e67e22;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tool-args-code {
+  margin: 0;
+  padding: 0.5rem 0.75rem !important;
+  font-size: 0.78rem !important;
+  line-height: 1.4;
+  border-radius: 6px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.step-tool-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tool-result-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #2ecc71;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-tool-result .terminal-output {
+  display: block;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  border-radius: 6px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.3);
+  color: #ccc;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.step-tool-result .terminal-stderr {
+  color: #e74c3c;
+  border-left: 3px solid #e74c3c;
+}
+
+.msg-json-formatted {
+  margin: 0;
+  padding: 0.5rem 0.75rem !important;
+  font-size: 0.78rem !important;
+  line-height: 1.4;
+  border-radius: 6px;
+  max-height: 600px;
+  overflow-y: auto;
 }
 
 /* Nested Process Steps (Subordinate Agents) */
@@ -887,6 +1052,53 @@
 .process-step-detail-content .step-response-content ol {
   margin: 0.5em 0;
   padding-left: 1.5em;
+}
+
+.process-step-detail-content .step-response-content h1,
+.process-step-detail-content .step-response-content h2,
+.process-step-detail-content .step-response-content h3 {
+  margin: 0.8em 0 0.3em 0;
+  color: var(--color-primary, #3b82f6);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.process-step-detail-content .step-response-content h1 { font-size: 0.95rem; }
+.process-step-detail-content .step-response-content h2 { font-size: 0.88rem; }
+
+.process-step-detail-content .step-response-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5em 0;
+  font-size: 0.72rem;
+}
+.process-step-detail-content .step-response-content th,
+.process-step-detail-content .step-response-content td {
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+.process-step-detail-content .step-response-content th {
+  background: rgba(255, 255, 255, 0.05);
+  font-weight: 600;
+  color: var(--color-primary, #3b82f6);
+}
+.process-step-detail-content .step-response-content tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+.process-step-detail-content .step-response-content hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 0.6em 0;
+}
+.process-step-detail-content .step-response-content code:not(pre code) {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-family: var(--font-family-code);
+}
+.process-step-detail-content .step-response-content strong {
+  color: #e2e8f0;
 }
 
 /* Warning/error content in process steps */

@@ -30,7 +30,7 @@
                 </button>
 
                 <button class="text-button" @click="confirmClick($event, () => $store.chats.resetChat())"
-                    :disabled="!$store.chats.selected">
+                    :disabled="!$store.chats.selected && !window.getContext?.()">
                     <span class="material-symbols-outlined">delete_sweep</span>
                     <p>Clear Chat</p>
                 </button>

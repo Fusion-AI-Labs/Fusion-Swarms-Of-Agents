@@ -26,13 +26,98 @@ function getTextContent(element,html=false) {
 
 
 // Create and add action buttons to element
-export function addActionButtonsToElement(element) {
+export function addActionButtonsToElement(element, { isAgent = false } = {}) {
   // Skip if buttons already exist
   if (element.querySelector(".action-buttons")) return;
 
   // Create container with same styling as original
   const container = document.createElement("div");
   container.className = "action-buttons";
+
+  // Refresh button — only for agent messages, placed first (left of copy)
+  if (isAgent) {
+    const refreshBtn = document.createElement("button");
+    refreshBtn.className = "action-button refresh-action";
+    refreshBtn.setAttribute("aria-label", "Refresh message");
+    refreshBtn.innerHTML =
+      '<span class="material-symbols-outlined">refresh</span>';
+
+    refreshBtn.onclick = async (e) => {
+      e.stopPropagation();
+      if (parseFloat(window.getComputedStyle(container).opacity) < 0.5) return;
+
+      const icon = refreshBtn.querySelector(".material-symbols-outlined");
+
+      try {
+        // Find the last user message text to resend
+        const chatHistory = document.getElementById("chat-history");
+        let lastUserText = "";
+        if (chatHistory) {
+          const userMsgs = chatHistory.querySelectorAll(".message-user .message-text");
+          if (userMsgs.length > 0) {
+            const lastUserMsg = userMsgs[userMsgs.length - 1];
+            lastUserText = lastUserMsg.innerText?.trim() || "";
+          }
+        }
+
+        if (!lastUserText) {
+          icon.textContent = "error";
+          refreshBtn.classList.add("error");
+          setTimeout(() => {
+            icon.textContent = "refresh";
+            refreshBtn.classList.remove("error");
+          }, 2000);
+          return;
+        }
+
+        // Visual feedback — spinning
+        icon.textContent = "sync";
+        refreshBtn.classList.add("refreshing");
+
+        // Resend the last user message to regenerate
+        const context = globalThis.getContext?.();
+        if (context && globalThis.sendJsonData) {
+          // Reset chat first, then send the message again
+          await globalThis.sendJsonData("/chat_reset", { context });
+          // Increment reset counter
+          if (typeof globalThis.resetCounter === "number") {
+            globalThis.resetCounter++;
+          }
+          // Clear DOM
+          const chatHistoryEl = document.getElementById("chat-history");
+          if (chatHistoryEl) chatHistoryEl.innerHTML = "";
+
+          // Resend the message
+          const api = await import("/js/api.js");
+          await api.fetchApi("/message_async", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: lastUserText, context }),
+          });
+        }
+
+        // Success feedback
+        icon.textContent = "check";
+        refreshBtn.classList.remove("refreshing");
+        refreshBtn.classList.add("success");
+        setTimeout(() => {
+          icon.textContent = "refresh";
+          refreshBtn.classList.remove("success");
+        }, 2000);
+      } catch (err) {
+        console.error("Refresh failed:", err);
+        icon.textContent = "error";
+        refreshBtn.classList.remove("refreshing");
+        refreshBtn.classList.add("error");
+        setTimeout(() => {
+          icon.textContent = "refresh";
+          refreshBtn.classList.remove("error");
+        }, 2000);
+      }
+    };
+
+    container.appendChild(refreshBtn);
+  }
 
   // Copy button - matches original design
   const copyBtn = document.createElement("button");

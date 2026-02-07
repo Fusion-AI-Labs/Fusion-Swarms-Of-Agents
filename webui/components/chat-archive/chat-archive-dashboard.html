@@ -1,144 +1,117 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chat Archive - Fusion Swarms</title>
-  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-</head>
-<body>
+<link rel="stylesheet" href="/css/infra-pages.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+<script type="module" src="/components/chat-archive/chat-archive-store.js"></script>
 
-<div class="dp-app" x-data x-init="$store.chatArchiveStore.init()">
+<div class="infra-page" data-page-theme="chatarchive" x-data x-init="$store.chatArchiveStore?.init()">
 
-  <!-- Header -->
-  <header class="dp-header">
-    <div class="dp-header-left">
-      <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">inventory_2</span>
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="infra-header">
+    <div class="infra-header-left">
+      <div class="infra-header-icon">
+        <span class="material-symbols-outlined">inventory_2</span>
+      </div>
       <div>
-        <div class="dp-header-title">Chat Archive</div>
-        <div class="dp-header-subtitle">Manage your conversation history</div>
+        <div class="infra-header-title">Chat Archive</div>
+        <div class="infra-header-subtitle">Browse, search, and manage your conversation history</div>
       </div>
     </div>
-    <div class="dp-header-right">
-      <button class="dp-btn dp-btn-primary">
-        <span class="material-symbols-outlined">download</span>
-        Export All
+    <div class="infra-header-right">
+      <div class="infra-search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" placeholder="Search archived chats..."
+               x-model="$store.chatArchiveStore.searchQuery"
+               @keyup.enter="$store.chatArchiveStore.doSearch()">
+      </div>
+      <button class="infra-btn" @click="$store.chatArchiveStore?.refresh()" title="Refresh">
+        <span class="material-symbols-outlined">refresh</span>
       </button>
     </div>
   </header>
 
-  <!-- Content -->
-  <div class="dp-content">
+  <!-- ── Content ─────────────────────────────────────────── -->
+  <div class="infra-content">
 
     <!-- Stats Grid -->
-    <div class="dp-stats-grid">
-      <div class="dp-stat-card">
-        <div class="dp-stat-icon">
+    <div class="infra-stats">
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-primary">
           <span class="material-symbols-outlined">archive</span>
         </div>
-        <div class="dp-stat-content">
-          <div class="dp-stat-label">Archived Chats</div>
-          <div class="dp-stat-value" x-text="$store.chatArchiveStore.stats.archive_count || 0"></div>
+        <div>
+          <div class="infra-stat-label">Archived Chats</div>
+          <div class="infra-stat-value" x-text="$store.chatArchiveStore.stats.archive_count || 0"></div>
         </div>
       </div>
-      <div class="dp-stat-card">
-        <div class="dp-stat-icon">
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-accent">
           <span class="material-symbols-outlined">storage</span>
         </div>
-        <div class="dp-stat-content">
-          <div class="dp-stat-label">Storage Used</div>
-          <div class="dp-stat-value" x-text="$store.chatArchiveStore.formatSize($store.chatArchiveStore.stats.archive_size_bytes || 0)"></div>
+        <div>
+          <div class="infra-stat-label">Storage Used</div>
+          <div class="infra-stat-value" x-text="$store.chatArchiveStore.formatSize($store.chatArchiveStore.stats.archive_size_bytes || 0)"></div>
         </div>
       </div>
-      <div class="dp-stat-card">
-        <div class="dp-stat-icon">
-          <span class="material-symbols-outlined">search</span>
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-success">
+          <span class="material-symbols-outlined">manage_search</span>
         </div>
-        <div class="dp-stat-content">
-          <div class="dp-stat-label">Searchable</div>
-          <div class="dp-stat-value" x-text="$store.chatArchiveStore.stats.searchable_count || 0"></div>
+        <div>
+          <div class="infra-stat-label">Searchable</div>
+          <div class="infra-stat-value" x-text="$store.chatArchiveStore.stats.searchable_count || 0"></div>
         </div>
       </div>
-      <div class="dp-stat-card">
-        <div class="dp-stat-icon">
+      <div class="infra-stat">
+        <div class="infra-stat-icon is-info">
           <span class="material-symbols-outlined">schedule</span>
         </div>
-        <div class="dp-stat-content">
-          <div class="dp-stat-label">Last Archived</div>
-          <div class="dp-stat-value" x-text="$store.chatArchiveStore.stats.last_archived || 'Never'"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Search Bar with Date Filters -->
-    <div class="dp-card dp-mb-4">
-      <div class="dp-card-body">
-        <div class="dp-flex dp-gap-3 dp-items-center" style="flex-wrap: wrap;">
-          <div class="dp-flex dp-items-center dp-gap-2" style="flex: 1; min-width: 250px;">
-            <span class="material-symbols-outlined dp-text-muted">search</span>
-            <input type="text" class="dp-input" placeholder="Search archived chats..."
-                   x-model="$store.chatArchiveStore.searchQuery"
-                   @keyup.enter="$store.chatArchiveStore.doSearch()">
-          </div>
-          <div class="dp-flex dp-gap-2 dp-items-center">
-            <input type="date" class="dp-input" x-model="$store.chatArchiveStore.dateFrom" style="width: 140px;">
-            <span class="dp-text-muted">to</span>
-            <input type="date" class="dp-input" x-model="$store.chatArchiveStore.dateTo" style="width: 140px;">
-          </div>
-          <button class="dp-btn dp-btn-secondary" @click="$store.chatArchiveStore.doSearch()">
-            <span class="material-symbols-outlined">search</span>
-            Search
-          </button>
+        <div>
+          <div class="infra-stat-label">Last Archived</div>
+          <div class="infra-stat-value" x-text="$store.chatArchiveStore.stats.last_archived || 'Never'"></div>
         </div>
       </div>
     </div>
 
     <!-- Tabs -->
-    <div class="dp-tabs">
-      <button class="dp-tab" :class="{'active': $store.chatArchiveStore.activeTab === 'chats'}"
+    <div class="infra-tabs">
+      <button class="infra-tab" :class="{ 'active': $store.chatArchiveStore.activeTab === 'chats' }"
               @click="$store.chatArchiveStore.switchTab('chats')">
         <span class="material-symbols-outlined">chat</span>
         Chats
       </button>
-      <button class="dp-tab" :class="{'active': $store.chatArchiveStore.activeTab === 'search'}"
+      <button class="infra-tab" :class="{ 'active': $store.chatArchiveStore.activeTab === 'search' }"
               @click="$store.chatArchiveStore.switchTab('search')">
         <span class="material-symbols-outlined">search</span>
         Search
       </button>
-      <button class="dp-tab" :class="{'active': $store.chatArchiveStore.activeTab === 'export'}"
+      <button class="infra-tab" :class="{ 'active': $store.chatArchiveStore.activeTab === 'export' }"
               @click="$store.chatArchiveStore.switchTab('export')">
         <span class="material-symbols-outlined">download</span>
         Export
       </button>
-      <button class="dp-tab" :class="{'active': $store.chatArchiveStore.activeTab === 'settings'}"
+      <button class="infra-tab" :class="{ 'active': $store.chatArchiveStore.activeTab === 'settings' }"
               @click="$store.chatArchiveStore.switchTab('settings')">
         <span class="material-symbols-outlined">settings</span>
         Settings
       </button>
     </div>
 
-    <!-- Chats Tab Content -->
+    <!-- ── Chats Tab ───────────────────────────────────────── -->
     <template x-if="$store.chatArchiveStore.activeTab === 'chats'">
       <div>
-        <!-- Loading State -->
+        <!-- Loading -->
         <template x-if="$store.chatArchiveStore.loading">
-          <div class="dp-empty">
-            <div class="dp-empty-icon">
-              <span class="material-symbols-outlined dp-spinner">progress_activity</span>
-            </div>
-            <div class="dp-empty-title">Loading archives...</div>
+          <div class="infra-loading">
+            <span class="material-symbols-outlined infra-spin">progress_activity</span>
+            <div class="infra-loading-text">Loading archives...</div>
           </div>
         </template>
 
-        <!-- Empty State -->
+        <!-- Empty -->
         <template x-if="!$store.chatArchiveStore.loading && $store.chatArchiveStore.items.length === 0">
-          <div class="dp-empty">
-            <div class="dp-empty-icon">
-              <span class="material-symbols-outlined">inventory_2</span>
-            </div>
-            <div class="dp-empty-title">No Archived Chats</div>
-            <div class="dp-empty-desc">
+          <div class="infra-empty">
+            <span class="material-symbols-outlined">inventory_2</span>
+            <div class="infra-empty-title">No Archived Chats</div>
+            <div class="infra-empty-text">
               Deleted chats will be automatically archived and appear here for 30 days before permanent deletion.
             </div>
           </div>
@@ -146,8 +119,8 @@
 
         <!-- Archive Table -->
         <template x-if="!$store.chatArchiveStore.loading && $store.chatArchiveStore.items.length > 0">
-          <div class="dp-table-container">
-            <table class="dp-table">
+          <div class="infra-table-wrap">
+            <table class="infra-table">
               <thead>
                 <tr>
                   <th>Chat</th>
@@ -162,33 +135,36 @@
                 <template x-for="item in $store.chatArchiveStore.items" :key="item.ctxid">
                   <tr>
                     <td>
-                      <div class="dp-flex dp-items-center dp-gap-2">
-                        <span class="material-symbols-outlined dp-text-muted">chat_bubble</span>
-                        <span class="dp-text-primary" x-text="item.name || 'Untitled Chat'"></span>
+                      <div class="infra-flex-center infra-gap-sm">
+                        <span class="material-symbols-outlined">chat_bubble</span>
+                        <span x-text="item.name || 'Untitled Chat'"></span>
                       </div>
                     </td>
-                    <td x-text="$store.chatArchiveStore.formatDate(item.archived_at)"></td>
-                    <td x-text="(item.message_count || 0) + ' messages'"></td>
-                    <td x-text="$store.chatArchiveStore.formatSize(item.size_bytes)"></td>
+                    <td class="infra-mono" x-text="$store.chatArchiveStore.formatDate(item.archived_at)"></td>
+                    <td x-text="(item.message_count || 0) + ' msgs'"></td>
+                    <td class="infra-mono" x-text="$store.chatArchiveStore.formatSize(item.size_bytes)"></td>
                     <td>
-                      <div class="dp-flex dp-gap-2" style="flex-wrap: wrap;">
+                      <div class="infra-flex infra-gap-sm">
                         <template x-for="tag in (item.tags || [])" :key="tag">
-                          <span class="dp-badge dp-badge-info" x-text="tag"></span>
+                          <span class="infra-badge infra-badge-info" x-text="tag"></span>
                         </template>
                         <template x-if="!item.tags || item.tags.length === 0">
-                          <span class="dp-badge dp-badge-default">archive</span>
+                          <span class="infra-badge infra-badge-default">archive</span>
                         </template>
                       </div>
                     </td>
                     <td>
-                      <div class="dp-flex dp-gap-2">
-                        <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.chatArchiveStore.viewChat(item.ctxid)" title="View">
+                      <div class="infra-flex infra-gap-sm">
+                        <button class="infra-btn infra-btn-ghost infra-btn-sm"
+                                @click="$store.chatArchiveStore.viewChat(item.ctxid)" title="View">
                           <span class="material-symbols-outlined">visibility</span>
                         </button>
-                        <button class="dp-btn dp-btn-ghost dp-btn-sm" @click="$store.chatArchiveStore.exportChat(item.ctxid)" title="Export">
+                        <button class="infra-btn infra-btn-ghost infra-btn-sm"
+                                @click="$store.chatArchiveStore.exportChat(item.ctxid)" title="Export">
                           <span class="material-symbols-outlined">download</span>
                         </button>
-                        <button class="dp-btn dp-btn-ghost dp-btn-sm dp-text-danger" @click="$store.chatArchiveStore.deleteChat(item.ctxid)" title="Delete">
+                        <button class="infra-btn infra-btn-danger infra-btn-sm"
+                                @click="$store.chatArchiveStore.deleteChat(item.ctxid)" title="Delete">
                           <span class="material-symbols-outlined">delete</span>
                         </button>
                       </div>
@@ -202,49 +178,78 @@
       </div>
     </template>
 
-    <!-- Search Tab Content -->
+    <!-- ── Search Tab ──────────────────────────────────────── -->
     <template x-if="$store.chatArchiveStore.activeTab === 'search'">
-      <div class="dp-card">
-        <div class="dp-card-body">
-          <div class="dp-empty">
-            <div class="dp-empty-icon">
+      <div class="infra-card">
+        <div class="infra-card-header">
+          <div class="infra-card-title">Advanced Search</div>
+        </div>
+        <div class="infra-card-body">
+          <div class="infra-flex infra-gap-md" x-data="{ wrap: true }">
+            <div class="infra-flex infra-gap-sm infra-flex-center">
+              <label class="infra-label">From</label>
+              <input type="date" class="infra-input" x-model="$store.chatArchiveStore.dateFrom">
+            </div>
+            <div class="infra-flex infra-gap-sm infra-flex-center">
+              <label class="infra-label">To</label>
+              <input type="date" class="infra-input" x-model="$store.chatArchiveStore.dateTo">
+            </div>
+            <button class="infra-btn infra-btn-primary" @click="$store.chatArchiveStore.doSearch()">
               <span class="material-symbols-outlined">search</span>
-            </div>
-            <div class="dp-empty-title">Advanced Search</div>
-            <div class="dp-empty-desc">
-              Use the search bar above to find archived chats by title, content, or date range.
-            </div>
+              Search
+            </button>
           </div>
+        </div>
+        <div class="infra-card-footer">
+          <div class="infra-empty-text">Use the search bar in the header and date filters above to find archived chats by title, content, or date range.</div>
         </div>
       </div>
     </template>
 
-    <!-- Export Tab Content -->
+    <!-- ── Export Tab ──────────────────────────────────────── -->
     <template x-if="$store.chatArchiveStore.activeTab === 'export'">
-      <div class="dp-card">
-        <div class="dp-card-header">
-          <div class="dp-card-title">
+      <div class="infra-card">
+        <div class="infra-card-header">
+          <div class="infra-card-title">
             <span class="material-symbols-outlined">download</span>
             Export Options
           </div>
         </div>
-        <div class="dp-card-body">
-          <div class="dp-grid dp-grid-2">
-            <div class="dp-card">
-              <div class="dp-card-body">
-                <h4 class="dp-text-primary dp-mb-2">Export Selected</h4>
-                <p class="dp-text-secondary dp-mb-3">Export specific chats to JSON, Markdown, or PDF format.</p>
-                <button class="dp-btn dp-btn-secondary">
+        <div class="infra-card-body">
+          <div class="infra-card-grid">
+            <div class="infra-card">
+              <div class="infra-card-body">
+                <div class="infra-flex-center infra-gap-md">
+                  <div class="infra-card-icon is-primary">
+                    <span class="material-symbols-outlined">check_box</span>
+                  </div>
+                  <div>
+                    <div class="infra-card-title">Export Selected</div>
+                    <div class="infra-card-subtitle">Export specific chats to JSON, Markdown, or PDF format.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="infra-card-footer">
+                <button class="infra-btn">
                   <span class="material-symbols-outlined">check_box</span>
                   Select Chats to Export
                 </button>
               </div>
             </div>
-            <div class="dp-card">
-              <div class="dp-card-body">
-                <h4 class="dp-text-primary dp-mb-2">Export All</h4>
-                <p class="dp-text-secondary dp-mb-3">Download a complete backup of all archived chats.</p>
-                <button class="dp-btn dp-btn-primary">
+            <div class="infra-card">
+              <div class="infra-card-body">
+                <div class="infra-flex-center infra-gap-md">
+                  <div class="infra-card-icon is-accent">
+                    <span class="material-symbols-outlined">cloud_download</span>
+                  </div>
+                  <div>
+                    <div class="infra-card-title">Export All</div>
+                    <div class="infra-card-subtitle">Download a complete backup of all archived chats.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="infra-card-footer">
+                <button class="infra-btn infra-btn-primary">
                   <span class="material-symbols-outlined">download</span>
                   Export All Archives
                 </button>
@@ -255,46 +260,54 @@
       </div>
     </template>
 
-    <!-- Settings Tab Content -->
+    <!-- ── Settings Tab ────────────────────────────────────── -->
     <template x-if="$store.chatArchiveStore.activeTab === 'settings'">
-      <div class="dp-card">
-        <div class="dp-card-header">
-          <div class="dp-card-title">
+      <div class="infra-card">
+        <div class="infra-card-header">
+          <div class="infra-card-title">
             <span class="material-symbols-outlined">settings</span>
             Archive Settings
           </div>
         </div>
-        <div class="dp-card-body">
-          <div class="dp-flex dp-flex-col dp-gap-4">
-            <div class="dp-flex dp-items-center dp-justify-between">
-              <div>
-                <div class="dp-text-primary">Auto-Archive Deleted Chats</div>
-                <div class="dp-text-secondary dp-text-sm">Automatically archive chats when deleted</div>
-              </div>
-              <div class="dp-toggle active">
-                <div class="dp-toggle-thumb"></div>
-              </div>
+        <div class="infra-card-body">
+          <!-- Auto-archive toggle -->
+          <div class="infra-flex-between">
+            <div>
+              <div class="infra-card-title">Auto-Archive Deleted Chats</div>
+              <div class="infra-card-subtitle">Automatically archive chats when deleted instead of permanent removal</div>
             </div>
-            <div class="dp-flex dp-items-center dp-justify-between">
-              <div>
-                <div class="dp-text-primary">Retention Period</div>
-                <div class="dp-text-secondary dp-text-sm">Days to keep archived chats before deletion</div>
-              </div>
-              <select class="dp-input" style="width: 100px;">
-                <option value="30">30 days</option>
-                <option value="60">60 days</option>
-                <option value="90">90 days</option>
-                <option value="never">Never</option>
-              </select>
+            <button class="infra-toggle active"></button>
+          </div>
+        </div>
+        <div class="infra-card-body">
+          <!-- Retention period -->
+          <div class="infra-flex-between">
+            <div>
+              <div class="infra-card-title">Retention Period</div>
+              <div class="infra-card-subtitle">Days to keep archived chats before permanent deletion</div>
             </div>
+            <select class="infra-input">
+              <option value="30">30 days</option>
+              <option value="60">60 days</option>
+              <option value="90">90 days</option>
+              <option value="never">Never</option>
+            </select>
           </div>
         </div>
       </div>
     </template>
 
   </div>
-</div>
 
-<script type="module" src="/components/chat-archive/chat-archive-store.js"></script>
-</body>
-</html>
+  <!-- ── Error Toast ───────────────────────────────────────── -->
+  <template x-if="$store.chatArchiveStore.error">
+    <div class="infra-toast infra-toast-error"
+         @click="$store.chatArchiveStore.error = null">
+      <span class="material-symbols-outlined">error</span>
+      <span x-text="$store.chatArchiveStore.error"></span>
+    </div>
+  </template>
+
+  <!-- Per-page theme customizer -->
+
+</div>

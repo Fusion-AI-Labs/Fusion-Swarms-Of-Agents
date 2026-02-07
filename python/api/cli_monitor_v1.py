@@ -15,13 +15,16 @@ def _get_daemon():
     if daemon:
         return daemon
     # Fallback: check agent 0 data (legacy path)
-    ctx = AgentContext.first()
-    if not ctx:
+    try:
+        ctx = AgentContext.first()
+        if not ctx:
+            return None
+        agent = getattr(ctx, "root_agent", None) or ctx.get_agent()
+        if not agent:
+            return None
+        return agent.get_data("_cli_monitor_daemon")
+    except Exception:
         return None
-    agent = ctx.root_agent
-    if not agent:
-        return None
-    return agent.get_data("_cli_monitor_daemon")
 
 
 def register_cli_monitor_routes(app: Flask):
@@ -89,6 +92,21 @@ def register_cli_monitor_routes(app: Flask):
         results = daemon.book.search(query) if query else []
         return jsonify({"results": results})
 
+    @app.route("/api/cli/book/cleanup", methods=["POST"])
+    def cli_book_cleanup():
+        """Bulk-resolve all stale open problems and purge noise entries."""
+        daemon = _get_daemon()
+        if not daemon:
+            return jsonify({"success": False, "error": "CLI Monitor not started"}), 200
+        count = daemon.book.bulk_resolve_stale(
+            "Bulk-resolved via API cleanup"
+        )
+        try:
+            daemon.book.regenerate_markdown()
+        except Exception:
+            pass
+        return jsonify({"success": True, "resolved": count, "open_problems": daemon.book.get_stats()["open_problems"]})
+
     @app.route("/api/cli/agents", methods=["GET"])
     def cli_agents():
         daemon = _get_daemon()
@@ -108,6 +126,47 @@ def register_cli_monitor_routes(app: Flask):
             return jsonify({"success": False, "error": "Task description required"}), 400
         result = daemon.dispatch_manual(provider, task)
         return jsonify({"success": True, **result})
+
+    @app.route("/api/cli/dispatch/status", methods=["GET"])
+    def cli_dispatch_status():
+        """Rate limit cooldowns, costs, and active dispatch info."""
+        daemon = _get_daemon()
+        if not daemon:
+            return jsonify({"error": "CLI Monitor not started"}), 200
+        return jsonify(daemon.get_dispatch_status())
+
+    @app.route("/api/cli/dispatch/history", methods=["GET"])
+    def cli_dispatch_history():
+        """Historical dispatch results with LLM outputs."""
+        daemon = _get_daemon()
+        if not daemon:
+            return jsonify({"history": []}), 200
+        limit = request.args.get("limit", 50, type=int)
+        return jsonify({"history": daemon.get_dispatch_history(limit)})
+
+    @app.route("/api/cli/dispatch/test", methods=["POST"])
+    def cli_dispatch_test():
+        """Inject a test problem to trigger auto-dispatch pipeline."""
+        daemon = _get_daemon()
+        if not daemon:
+            return jsonify({"success": False, "error": "CLI Monitor not started"}), 200
+        data = request.get_json(silent=True) or {}
+        problem_text = data.get("problem", "Test: Agent response latency exceeds 30 seconds — possible LiteLLM timeout or Ollama model swap bottleneck")
+        severity = data.get("severity", "high")
+        # Add as open problem in the book (pass as dict so severity is extracted)
+        pid = daemon.book.add_problem({"message": problem_text, "severity": severity}, context="manual_test_inject")
+        # Also queue an event so the daemon picks it up in next tick
+        import asyncio
+        try:
+            daemon.event_queue.put_nowait({
+                "type": "error",
+                "response": problem_text,
+                "direction": "out",
+                "tool_name": "test_inject",
+            })
+        except asyncio.QueueFull:
+            pass
+        return jsonify({"success": True, "problem_id": pid, "message": "Problem injected — daemon will auto-dispatch on next tick (~10s)"})
 
     @app.route("/api/cli/traffic", methods=["GET"])
     def cli_traffic():

@@ -322,18 +322,96 @@
   flex: 1 1 0%;
   min-height: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   overflow: hidden;
   background: linear-gradient(180deg,
     rgba(14, 16, 26, 0.8) 0%,
     rgba(10, 12, 20, 0.6) 100%);
 }
 
+/* ---- Tasks panel (left side of dashboard) ---- */
+.dash-tasks-panel {
+  width: 220px;
+  min-width: 180px;
+  min-height: 100px;
+  flex-shrink: 0;
+  display: flex !important;
+  flex-direction: column;
+  border-right: 1px solid var(--color-border, rgba(255,255,255,0.1));
+  background: rgba(0, 0, 0, 0.35);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.75rem 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(91, 138, 245, 0.25) transparent;
+}
+
+.dash-tasks-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary, #3b82f6);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border, rgba(255,255,255,0.1));
+  flex-shrink: 0;
+}
+
+.dash-tasks-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dash-tasks-panel::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.3);
+  border-radius: 4px;
+}
+
+/* Flatten x-component wrappers inside tasks panel */
+.dash-tasks-panel > x-component,
+.dash-tasks-panel > x-component > div,
+.dash-tasks-panel x-component > div[x-data],
+.dash-tasks-panel .tasks-list-root,
+.dash-tasks-panel .tasks-list-inner {
+  display: contents;
+}
+
+/* Bootstrap collapse inside tasks panel — always visible */
+.dash-tasks-panel .collapse {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.dash-tasks-panel .collapsing {
+  display: flex !important;
+  flex: 0 0 auto !important;
+}
+
+/* Hide the inner collapsible header (we have .dash-tasks-header instead) */
+.dash-tasks-panel .section-header-collapsible {
+  display: none !important;
+}
+
+/* ---- Page content (right side of dashboard) ---- */
+.dash-page-content {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 /* x-component chain must participate in flex */
-.dash-window-content > template + x-component,
-.dash-window-content > x-component,
-.dash-window-content > div,
-.dash-window-content > template + div {
+.dash-page-content > template + x-component,
+.dash-page-content > x-component,
+.dash-page-content > div,
+.dash-page-content > template + div {
   display: flex;
   flex-direction: column;
   flex: 1 1 0%;
@@ -341,13 +419,25 @@
   overflow: hidden;
 }
 
-.dash-window-content x-component > div,
-.dash-window-content x-component > div > div {
+.dash-page-content x-component > div,
+.dash-page-content x-component > div > div {
   display: flex;
   flex-direction: column;
   flex: 1 1 0%;
   min-height: 0;
   overflow: hidden;
+}
+
+/* Light mode tasks panel */
+.light-mode .dash-tasks-panel {
+  border-right-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Hide tasks panel on narrow dashboard windows */
+@media (max-width: 640px) {
+  .dash-tasks-panel {
+    display: none;
+  }
 }
 
 /* ===== Resize Handles ===== */

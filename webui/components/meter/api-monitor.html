@@ -1,0 +1,456 @@
+<!-- External API Monitor — SigNoz-style domain/endpoint monitoring -->
+<div class="apim-section" x-data="{
+  domains: [],
+  selectedDomain: null,
+  endpoints: [],
+  domainStats: null,
+  topErrors: [],
+  timeseries: [],
+  statusTs: [],
+  agentStatus: null,
+  loading: true,
+  search: '',
+  showLocal: true,
+  range: '24h',
+  granularity: 'hourly',
+  detailTab: 'endpoints',
+  chartMode: 'calls',
+
+  async init() {
+    await this.loadDomains();
+    await this.loadAgentStatus();
+    this.loading = false;
+  },
+
+  async loadDomains() {
+    try {
+      const resp = await (globalThis.fetchApi || fetch)(`/api/apimon/domains?range=${this.range}&search=${encodeURIComponent(this.search)}&show_local=${this.showLocal}`);
+      if (resp.ok) { const d = await resp.json(); this.domains = d.domains || []; }
+    } catch(e) { console.warn('apimon domains:', e); }
+  },
+
+  async selectDomain(domain) {
+    this.selectedDomain = domain;
+    this.detailTab = 'endpoints';
+    await Promise.all([this.loadEndpoints(), this.loadDomainStats(), this.loadTopErrors(), this.loadTimeseries(), this.loadStatusTs()]);
+  },
+
+  async loadEndpoints() {
+    if (!this.selectedDomain) return;
+    try {
+      const resp = await (globalThis.fetchApi || fetch)(`/api/apimon/domains/${encodeURIComponent(this.selectedDomain.domain)}/endpoints?range=${this.range}`);
+      if (resp.ok) { const d = await resp.json(); this.endpoints = d.endpoints || []; }
+    } catch(e) { console.warn('apimon endpoints:', e); }
+  },
+
+  async loadDomainStats(endpoint) {
+    if (!this.selectedDomain) return;
+    let url = `/api/apimon/domains/${encodeURIComponent(this.selectedDomain.domain)}/stats?range=${this.range}`;
+    if (endpoint) url += `&endpoint=${encodeURIComponent(endpoint)}`;
+    try {
+      const resp = await (globalThis.fetchApi || fetch)(url);
+      if (resp.ok) { const d = await resp.json(); this.domainStats = d.stats || null; }
+    } catch(e) { console.warn('apimon stats:', e); }
+  },
+
+  async loadTopErrors() {
+    if (!this.selectedDomain) return;
+    try {
+      const resp = await (globalThis.fetchApi || fetch)(`/api/apimon/domains/${encodeURIComponent(this.selectedDomain.domain)}/errors?range=${this.range}`);
+      if (resp.ok) { const d = await resp.json(); this.topErrors = d.errors || []; }
+    } catch(e) { console.warn('apimon errors:', e); }
+  },
+
+  async loadTimeseries(endpoint) {
+    if (!this.selectedDomain) return;
+    let url = `/api/apimon/domains/${encodeURIComponent(this.selectedDomain.domain)}/timeseries?range=${this.range}&granularity=${this.granularity}`;
+    if (endpoint) url += `&endpoint=${encodeURIComponent(endpoint)}`;
+    try {
+      const resp = await (globalThis.fetchApi || fetch)(url);
+      if (resp.ok) { const d = await resp.json(); this.timeseries = d.timeseries || []; }
+    } catch(e) { console.warn('apimon ts:', e); }
+  },
+
+  async loadStatusTs(endpoint) {
+    if (!this.selectedDomain) return;
+    let url = `/api/apimon/domains/${encodeURIComponent(this.selectedDomain.domain)}/status-codes?range=${this.range}&granularity=${this.granularity}`;
+    if (endpoint) url += `&endpoint=${encodeURIComponent(endpoint)}`;
+    try {
+      const resp = await (globalThis.fetchApi || fetch)(url);
+      if (resp.ok) { const d = await resp.json(); this.statusTs = d.timeseries || []; }
+    } catch(e) { console.warn('apimon status ts:', e); }
+  },
+
+  async loadAgentStatus() {
+    try {
+      const resp = await (globalThis.fetchApi || fetch)('/api/apimon/summary?range=' + this.range);
+      if (resp.ok) this.agentStatus = await resp.json();
+    } catch(e) { /* optional */ }
+  },
+
+  async onRangeChange() {
+    await this.loadDomains();
+    if (this.selectedDomain) {
+      await Promise.all([this.loadEndpoints(), this.loadDomainStats(), this.loadTopErrors(), this.loadTimeseries(), this.loadStatusTs()]);
+    }
+    await this.loadAgentStatus();
+  },
+
+  goBack() { this.selectedDomain = null; this.domainStats = null; this.endpoints = []; this.topErrors = []; this.timeseries = []; this.statusTs = []; },
+
+  statusDotClass(s) {
+    if (s === 'ok') return 'apim-status-ok';
+    if (s === 'warn') return 'apim-status-warn';
+    if (s === 'error') return 'apim-status-error';
+    return 'apim-status-unknown';
+  },
+
+  statusPillClass(code) {
+    if (code >= 500) return 'apim-status-5xx';
+    if (code >= 400) return 'apim-status-4xx';
+    if (code >= 300) return 'apim-status-3xx';
+    if (code >= 200) return 'apim-status-2xx';
+    return 'apim-status-err';
+  },
+
+  get tsMax() {
+    if (!this.timeseries.length) return 1;
+    if (this.chartMode === 'calls') return Math.max(...this.timeseries.map(r => r.calls), 1);
+    return Math.max(...this.timeseries.map(r => r.avg_latency_ms), 100);
+  },
+
+  shortBucket(b) {
+    try {
+      const d = new Date(b);
+      if (this.granularity === 'daily') return (d.getMonth()+1) + '/' + d.getDate();
+      return d.getHours() + ':00';
+    } catch { return b.slice(11,16); }
+  },
+}">
+
+  <!-- Loading -->
+  <template x-if="loading">
+    <div class="meter-loading">
+      <span class="material-symbols-outlined meter-spin">sync</span>
+      <span>Loading API monitor...</span>
+    </div>
+  </template>
+
+  <div x-show="!loading">
+
+    <!-- ==================== DOMAIN LIST VIEW ==================== -->
+    <div x-show="!selectedDomain">
+
+      <!-- Controls bar -->
+      <div class="meter-filter-bar" style="margin-bottom:0.75rem">
+        <div class="apim-search">
+          <span class="material-symbols-outlined">search</span>
+          <input type="text" x-model="search" @input.debounce.300ms="loadDomains()" placeholder="Search domains...">
+        </div>
+        <div class="meter-filter-group">
+          <label>Range</label>
+          <select x-model="range" @change="onRangeChange()" class="meter-select">
+            <option value="1h">1 Hour</option>
+            <option value="24h">24 Hours</option>
+            <option value="7d">7 Days</option>
+            <option value="30d">30 Days</option>
+          </select>
+        </div>
+        <label class="apim-toggle-label">
+          <input type="checkbox" x-model="showLocal" @change="loadDomains()">
+          <span>Show local</span>
+        </label>
+        <button class="meter-btn meter-btn-sm" @click="loadDomains(); loadAgentStatus()">
+          <span class="material-symbols-outlined" style="font-size:14px">refresh</span>
+        </button>
+      </div>
+
+      <!-- Quick summary -->
+      <template x-if="agentStatus">
+        <div class="meter-summary-grid" style="margin-bottom:1rem">
+          <div class="meter-card meter-stat-card">
+            <div class="meter-stat-icon" style="color:#3b82f6"><span class="material-symbols-outlined">dns</span></div>
+            <div class="meter-stat-value" x-text="agentStatus.total_domains"></div>
+            <div class="meter-stat-label">Domains</div>
+          </div>
+          <div class="meter-card meter-stat-card">
+            <div class="meter-stat-icon" style="color:#22c55e"><span class="material-symbols-outlined">sync_alt</span></div>
+            <div class="meter-stat-value" x-text="(agentStatus.total_calls || 0).toLocaleString()"></div>
+            <div class="meter-stat-label">Total Calls</div>
+          </div>
+          <div class="meter-card meter-stat-card">
+            <div class="meter-stat-icon" style="color:#ef4444"><span class="material-symbols-outlined">error</span></div>
+            <div class="meter-stat-value" x-text="(agentStatus.error_pct || 0).toFixed(1) + '%'"></div>
+            <div class="meter-stat-label">Error Rate</div>
+          </div>
+          <div class="meter-card meter-stat-card">
+            <div class="meter-stat-icon" style="color:#eab308"><span class="material-symbols-outlined">speed</span></div>
+            <div class="meter-stat-value" x-text="(agentStatus.avg_latency_ms||0) < 1000 ? Math.round(agentStatus.avg_latency_ms||0) + 'ms' : ((agentStatus.avg_latency_ms||0)/1000).toFixed(1) + 's'"></div>
+            <div class="meter-stat-label">Avg Latency</div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Domain table -->
+      <div class="meter-card">
+        <div class="meter-card-header">
+          <h3>External API Domains</h3>
+          <span class="meter-badge" x-text="domains.length + ' domains'"></span>
+        </div>
+        <div class="meter-table-wrap">
+          <table class="meter-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Domain</th>
+                <th>Endpoints</th>
+                <th>Last Used</th>
+                <th>Rate ops/s</th>
+                <th>Error %</th>
+                <th>Avg Latency</th>
+                <th>Calls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="d in domains" :key="d.domain">
+                <tr class="apim-domain-row meter-row-clickable" @click="selectDomain(d)">
+                  <td style="width:20px"><span class="apim-domain-dot" :class="statusDotClass(d.status)"></span></td>
+                  <td class="apim-domain-name">
+                    <span :style="`color: ${d.color}`" x-text="d.domain"></span>
+                  </td>
+                  <td><span class="apim-endpoint-count" x-text="d.endpoints_in_use"></span></td>
+                  <td x-text="d.last_used"></td>
+                  <td x-text="d.rate_ops_s.toFixed(2)"></td>
+                  <td :class="{'meter-text-red': d.error_pct > 5}" x-text="d.error_pct.toFixed(1) + '%'"></td>
+                  <td x-text="d.avg_latency_ms < 1000 ? Math.round(d.avg_latency_ms) + 'ms' : (d.avg_latency_ms/1000).toFixed(1) + 's'"></td>
+                  <td x-text="d.total_calls.toLocaleString()"></td>
+                </tr>
+              </template>
+              <template x-if="domains.length === 0">
+                <tr><td colspan="8" class="meter-empty">No API calls detected for selected range</td></tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== DOMAIN DETAIL VIEW ==================== -->
+    <div x-show="selectedDomain">
+
+      <!-- Header with back button -->
+      <div class="apim-detail-header">
+        <button class="apim-back-btn" @click="goBack()">
+          <span class="material-symbols-outlined" style="font-size:14px">arrow_back</span> Back
+        </button>
+        <span class="apim-domain-dot" :class="statusDotClass(selectedDomain?.status)"></span>
+        <span class="apim-domain-title" :style="`color: ${selectedDomain?.color}`" x-text="selectedDomain?.domain"></span>
+        <span class="meter-badge" x-text="selectedDomain?.provider"></span>
+      </div>
+
+      <!-- Stat boxes -->
+      <template x-if="domainStats">
+        <div class="apim-stats-row">
+          <div class="apim-stat-box">
+            <div class="apim-stat-val" x-text="domainStats.rate_ops_s.toFixed(2)"></div>
+            <div class="apim-stat-lbl">Rate ops/s</div>
+          </div>
+          <div class="apim-stat-box">
+            <div class="apim-stat-val" x-text="domainStats.avg_latency_ms < 1000 ? Math.round(domainStats.avg_latency_ms) + 'ms' : (domainStats.avg_latency_ms/1000).toFixed(1) + 's'"></div>
+            <div class="apim-stat-lbl">Avg Latency</div>
+          </div>
+          <div class="apim-stat-box">
+            <div class="apim-stat-val" :class="{'meter-text-red': domainStats.error_pct > 5}" x-text="domainStats.error_pct.toFixed(1) + '%'"></div>
+            <div class="apim-stat-lbl">Error %</div>
+          </div>
+          <div class="apim-stat-box">
+            <div class="apim-stat-val" x-text="(domainStats.total_calls || 0).toLocaleString()"></div>
+            <div class="apim-stat-lbl">Total Calls</div>
+          </div>
+          <div class="apim-stat-box">
+            <div class="apim-stat-val" x-text="domainStats.last_used || '-'"></div>
+            <div class="apim-stat-lbl">Last Used</div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Sub-tabs -->
+      <div class="apim-subtabs">
+        <button class="apim-subtab" :class="{'active': detailTab === 'endpoints'}" @click="detailTab = 'endpoints'">All Endpoints</button>
+        <button class="apim-subtab" :class="{'active': detailTab === 'stats'}" @click="detailTab = 'stats'; loadDomainStats(); loadTimeseries(); loadStatusTs()">Endpoint Stats</button>
+        <button class="apim-subtab" :class="{'active': detailTab === 'errors'}" @click="detailTab = 'errors'">
+          Top Errors
+          <template x-if="topErrors.length > 0">
+            <span class="meter-alert-badge" style="margin-left:4px" x-text="topErrors.length"></span>
+          </template>
+        </button>
+      </div>
+
+      <!-- All Endpoints Tab -->
+      <div x-show="detailTab === 'endpoints'">
+        <div class="meter-card">
+          <div class="meter-table-wrap">
+            <table class="meter-table">
+              <thead>
+                <tr>
+                  <th>Endpoint</th>
+                  <th>Calls</th>
+                  <th>Latency (ms)</th>
+                  <th>Last Used</th>
+                  <th>Error %</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="ep in endpoints" :key="ep.endpoint">
+                  <tr class="meter-row-clickable" @click="detailTab = 'stats'; loadDomainStats(ep.endpoint); loadTimeseries(ep.endpoint); loadStatusTs(ep.endpoint)">
+                    <td style="font-weight:600" x-text="ep.endpoint"></td>
+                    <td x-text="ep.num_calls.toLocaleString()"></td>
+                    <td x-text="ep.latency_ms < 1000 ? Math.round(ep.latency_ms) + 'ms' : (ep.latency_ms/1000).toFixed(1) + 's'"></td>
+                    <td x-text="ep.last_used"></td>
+                    <td :class="{'meter-text-red': ep.error_pct > 5}" x-text="ep.error_pct.toFixed(1) + '%'"></td>
+                  </tr>
+                </template>
+                <template x-if="endpoints.length === 0">
+                  <tr><td colspan="5" class="meter-empty">No endpoints found</td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Endpoint Stats Tab -->
+      <div x-show="detailTab === 'stats'">
+
+        <!-- Dependent Services -->
+        <template x-if="domainStats && domainStats.dependent_services && domainStats.dependent_services.length > 0">
+          <div class="meter-card">
+            <div class="meter-card-header"><h3>Dependent Services</h3></div>
+            <div class="meter-table-wrap">
+              <table class="meter-table">
+                <thead>
+                  <tr><th>Service</th><th>Calls</th><th>Avg Latency</th><th>Error %</th><th>Rate</th></tr>
+                </thead>
+                <tbody>
+                  <template x-for="svc in domainStats.dependent_services" :key="svc.service">
+                    <tr>
+                      <td class="apim-dep-service" x-text="svc.service"></td>
+                      <td x-text="svc.calls.toLocaleString()"></td>
+                      <td x-text="svc.avg_latency_ms < 1000 ? Math.round(svc.avg_latency_ms) + 'ms' : (svc.avg_latency_ms/1000).toFixed(1) + 's'"></td>
+                      <td :class="{'meter-text-red': svc.error_pct > 5}" x-text="svc.error_pct.toFixed(1) + '%'"></td>
+                      <td x-text="svc.rate_ops_s.toFixed(3) + ' ops/s'"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+
+        <!-- Call Response Status chart -->
+        <div class="meter-card apim-chart-card">
+          <div class="meter-card-header">
+            <h3>Call Response Status</h3>
+            <div class="meter-btn-group">
+              <button class="meter-btn meter-btn-sm" :class="{'meter-btn-primary': chartMode === 'calls'}" @click="chartMode = 'calls'">Calls</button>
+              <button class="meter-btn meter-btn-sm" :class="{'meter-btn-primary': chartMode === 'latency'}" @click="chartMode = 'latency'">Latency</button>
+            </div>
+          </div>
+          <div class="apim-line-chart">
+            <template x-for="(row, i) in statusTs" :key="i">
+              <div style="display:flex;flex-direction:column-reverse;align-items:stretch;flex:1;min-width:3px;max-width:12px;height:100%">
+                <template x-if="chartMode === 'calls'">
+                  <template x-for="sc in ['status_2xx','status_4xx','status_5xx']" :key="sc">
+                    <div class="apim-line-bar"
+                      :style="`height: ${(row[sc] / Math.max(...statusTs.map(r => r.calls), 1)) * 100}%; background: ${sc === 'status_2xx' ? '#22c55e' : sc === 'status_4xx' ? '#eab308' : '#ef4444'}`"
+                      :title="`${row.bucket}: ${sc}=${row[sc]}`">
+                    </div>
+                  </template>
+                </template>
+                <template x-if="chartMode === 'latency'">
+                  <div class="apim-line-bar" style="width:100%"
+                    :style="`height: ${(row.avg_latency_ms / Math.max(...statusTs.map(r => r.avg_latency_ms), 100)) * 100}%; background: #a855f7`"
+                    :title="`${row.bucket}: ${Math.round(row.avg_latency_ms)}ms`">
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Status Code Breakdown -->
+        <template x-if="domainStats && domainStats.status_codes">
+          <div class="meter-card">
+            <div class="meter-card-header"><h3>Status Code Breakdown</h3></div>
+            <div class="meter-table-wrap">
+              <table class="meter-table">
+                <thead>
+                  <tr><th>Status Code</th><th>Calls</th><th>Rate ops/s</th><th>P99 Latency</th></tr>
+                </thead>
+                <tbody>
+                  <template x-for="sc in domainStats.status_codes" :key="sc.code">
+                    <tr>
+                      <td><span class="apim-status-pill" :class="statusPillClass(sc.code)" x-text="sc.code"></span></td>
+                      <td x-text="sc.count.toLocaleString()"></td>
+                      <td x-text="sc.rate_ops_s.toFixed(3)"></td>
+                      <td x-text="sc.p99_latency_ms < 1000 ? Math.round(sc.p99_latency_ms) + 'ms' : (sc.p99_latency_ms/1000).toFixed(1) + 's'"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+
+        <!-- Rate Over Time -->
+        <div class="meter-card apim-chart-card">
+          <div class="apim-chart-title">Rate Over Time</div>
+          <div class="apim-line-chart">
+            <template x-for="(row, i) in timeseries" :key="i">
+              <div class="apim-line-bar" style="background: #eab308"
+                :style="`height: ${(row.rate_ops_s / Math.max(...timeseries.map(r => r.rate_ops_s), 0.01)) * 100}%`"
+                :title="`${row.bucket}: ${row.rate_ops_s.toFixed(3)} ops/s`">
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Latency Over Time -->
+        <div class="meter-card apim-chart-card">
+          <div class="apim-chart-title">P99 Latency Over Time</div>
+          <div class="apim-line-chart">
+            <template x-for="(row, i) in timeseries" :key="i">
+              <div class="apim-line-bar" style="background: #a855f7"
+                :style="`height: ${(row.p99_latency_ms / Math.max(...timeseries.map(r => r.p99_latency_ms), 100)) * 100}%`"
+                :title="`${row.bucket}: ${Math.round(row.p99_latency_ms)}ms`">
+              </div>
+            </template>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Top Errors Tab -->
+      <div x-show="detailTab === 'errors'">
+        <div class="meter-card">
+          <div class="meter-card-header"><h3>Top Errors</h3></div>
+          <template x-if="topErrors.length === 0">
+            <div class="meter-empty" style="padding:1rem">No errors detected for this domain</div>
+          </template>
+          <template x-for="err in topErrors" :key="err.endpoint + err.error_type">
+            <div class="apim-error-row">
+              <span class="apim-error-endpoint" x-text="err.endpoint"></span>
+              <span class="apim-status-pill" :class="statusPillClass(err.status_code)" x-text="err.status_code"></span>
+              <span class="apim-error-count" x-text="err.count + 'x'"></span>
+              <span class="apim-error-msg" x-text="err.error_type"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

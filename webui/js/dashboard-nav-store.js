@@ -12,7 +12,9 @@ const model = {
     providers:  { icon: "cloud",            label: "Providers",      group: "ai" },
     tiers:      { icon: "account_balance",  label: "Tiers & Budget", group: "ai" },
     prompts:    { icon: "description",      label: "Prompts",        group: "ai" },
-    evaluation: { icon: "analytics",        label: "Evaluation",     group: "ai" },
+    evaluation: { icon: "analytics",        label: "Evaluation",     group: "perf" },
+    meter:      { icon: "monitoring",       label: "Cost Meter",     group: "perf" },
+    performance:{ icon: "speed",            label: "Performance",    group: "perf" },
     imagegen:   { icon: "image",            label: "Image Gen",      group: "gen" },
     batch:      { icon: "batch_prediction", label: "Batch",          group: "gen" },
     training:   { icon: "model_training",   label: "Training",       group: "gen" },
@@ -27,17 +29,19 @@ const model = {
     memory:     { icon: "psychology",       label: "Memory",         group: "infra" },
     chatarchive:{ icon: "inventory_2",      label: "Chat Archive",   group: "infra" },
     uigen:      { icon: "palette",          label: "UI Gen",         group: "gen" },
+    genui:      { icon: "auto_awesome",    label: "GenUI",          group: "gen" },
     stitch:     { icon: "design_services",   label: "Stitch",         group: "auto" },
     swarms:     { icon: "hive",             label: "Swarms",         group: "auto" },
     settings:   { icon: "settings",         label: "Settings",       group: "infra" },
   },
 
   groups: {
-    core:  { label: "Core",           order: 0 },
-    ai:    { label: "AI & Models",    order: 1 },
-    gen:   { label: "Generation",     order: 2 },
-    auto:  { label: "Automation",     order: 3 },
-    infra: { label: "Infrastructure", order: 4 },
+    perf:  { label: "Performance",    order: 0 },
+    core:  { label: "Core",           order: 1 },
+    ai:    { label: "AI & Models",    order: 2 },
+    gen:   { label: "Generation",     order: 3 },
+    auto:  { label: "Automation",     order: 4 },
+    infra: { label: "Infrastructure", order: 5 },
   },
 
   init() {
@@ -93,8 +97,11 @@ const model = {
       memory:     "memory/memory-dashboard.html",
       chatarchive:"chat-archive/chat-archive-dashboard.html",
       uigen:      "ui-gen/ui-gen-dashboard.html",
+      genui:      "genui/genui-dashboard.html",
       stitch:     "stitch/stitch-dashboard.html",
       swarms:     "swarms/swarms-dashboard.html",
+      meter:      "meter/meter-explorer.html",
+      performance:"modals/performance/performance-dashboard.html",
       settings:   "settings/settings-dashboard.html",
     };
     return map[pageId] || null;

@@ -22,6 +22,7 @@ Type = Literal[
     "browser",
     "code_exe",
     "error",
+    "genui",
     "hint",
     "info",
     "progress",

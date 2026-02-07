@@ -100,19 +100,9 @@ const model = {
     };
   },
 
-  // Animate sidebar logo (identical logic to welcome screen)
-  animateSidebarLogo(el) {
-    const totalFrames = 145;
-    let currentFrame = 0;
-    const frameInterval = 41; // Match the slowed down speed
-    
-    if (el._animInterval) clearInterval(el._animInterval);
-    
-    el._animInterval = setInterval(() => {
-        el.src = '/splash_images/seq_0_' + currentFrame + '.png';
-        currentFrame = (currentFrame + 1) % totalFrames;
-    }, frameInterval);
-  },
+  // Sidebar logo is now a <video> element — no JS animation needed.
+  // Kept as no-op for backward compatibility if anything still calls it.
+  animateSidebarLogo(el) {},
 };
 
 export const store = createStore("sidebar", model);

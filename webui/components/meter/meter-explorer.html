@@ -1,0 +1,423 @@
+<html>
+
+<head>
+  <script type="module">
+    import { store as meterStore } from "/components/meter/meter-store.js";
+  </script>
+</head>
+
+<body>
+  <div class="meter-dashboard" x-data x-init="$store.meterStore.onActivated(); $store.meterStore.fetchTimeseries(); $store.meterStore.fetchBreakdown()" x-destroy="$store.meterStore.onDeactivated()">
+
+    <!-- Loading state -->
+    <template x-if="$store.meterStore.loading">
+      <div class="meter-loading">
+        <span class="material-symbols-outlined meter-spin">sync</span>
+        <span>Loading meter data...</span>
+      </div>
+    </template>
+
+    <!-- Error state -->
+    <template x-if="$store.meterStore.error && !$store.meterStore.loading">
+      <div class="meter-error">
+        <span class="material-symbols-outlined">error</span>
+        <span x-text="$store.meterStore.error"></span>
+        <button class="meter-btn meter-btn-sm" @click="$store.meterStore.refresh()">Retry</button>
+      </div>
+    </template>
+
+    <!-- Tab navigation -->
+    <div class="meter-tabs" x-show="!$store.meterStore.loading">
+      <button class="meter-tab" :class="{'active': $store.meterStore.activeTab === 'overview'}"
+        @click="$store.meterStore.activeTab = 'overview'">
+        <span class="material-symbols-outlined">monitoring</span>
+        <span>Overview</span>
+      </button>
+      <button class="meter-tab" :class="{'active': $store.meterStore.activeTab === 'explorer'}"
+        @click="$store.meterStore.activeTab = 'explorer'; $store.meterStore.fetchTimeseries(); $store.meterStore.fetchBreakdown()">
+        <span class="material-symbols-outlined">query_stats</span>
+        <span>Explorer</span>
+      </button>
+      <button class="meter-tab" :class="{'active': $store.meterStore.activeTab === 'alerts'}"
+        @click="$store.meterStore.activeTab = 'alerts'">
+        <span class="material-symbols-outlined">notifications_active</span>
+        <span>Alerts</span>
+        <template x-if="$store.meterStore.activeAlerts.length > 0">
+          <span class="meter-alert-badge" x-text="$store.meterStore.activeAlerts.length"></span>
+        </template>
+      </button>
+      <button class="meter-tab" :class="{'active': $store.meterStore.activeTab === 'apimon'}"
+        @click="$store.meterStore.activeTab = 'apimon'">
+        <span class="material-symbols-outlined">dns</span>
+        <span>API Monitor</span>
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <div x-show="$store.meterStore.activeTab === 'overview' && !$store.meterStore.loading" class="meter-section">
+
+      <!-- Budget Progress Bars -->
+      <div class="meter-card">
+        <div class="meter-card-header">
+          <h3>Budget</h3>
+          <template x-if="!$store.meterStore.editingBudget">
+            <button class="meter-btn meter-btn-sm" @click="$store.meterStore.startBudgetEdit()">
+              <span class="material-symbols-outlined" style="font-size:14px">edit</span> Edit
+            </button>
+          </template>
+        </div>
+
+        <!-- Budget edit form -->
+        <template x-if="$store.meterStore.editingBudget">
+          <div class="meter-budget-edit">
+            <div class="meter-input-row">
+              <label>Daily Limit ($)</label>
+              <input type="number" x-model="$store.meterStore.editDaily" min="0" step="1" class="meter-input">
+            </div>
+            <div class="meter-input-row">
+              <label>Monthly Limit ($)</label>
+              <input type="number" x-model="$store.meterStore.editMonthly" min="0" step="10" class="meter-input">
+            </div>
+            <div class="meter-btn-group">
+              <button class="meter-btn meter-btn-primary meter-btn-sm" @click="$store.meterStore.saveBudget()">Save</button>
+              <button class="meter-btn meter-btn-sm" @click="$store.meterStore.editingBudget = false">Cancel</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- Daily budget bar -->
+        <div class="meter-budget-row">
+          <div class="meter-budget-label">
+            <span>Daily</span>
+            <span x-text="$store.meterStore.formatCost($store.meterStore.budget.daily_spent) + ' / ' + $store.meterStore.formatCost($store.meterStore.budget.daily_limit)"></span>
+          </div>
+          <div class="meter-progress-bar">
+            <div class="meter-progress-fill" :style="`width: ${Math.min($store.meterStore.budget.daily_pct || 0, 100)}%; background: ${$store.meterStore.getBudgetColor($store.meterStore.budget.daily_pct || 0)}`"></div>
+          </div>
+          <div class="meter-budget-pct" :style="`color: ${$store.meterStore.getBudgetColor($store.meterStore.budget.daily_pct || 0)}`">
+            <span x-text="($store.meterStore.budget.daily_pct || 0).toFixed(1) + '%'"></span>
+          </div>
+        </div>
+
+        <!-- Monthly budget bar -->
+        <div class="meter-budget-row">
+          <div class="meter-budget-label">
+            <span>Monthly</span>
+            <span x-text="$store.meterStore.formatCost($store.meterStore.budget.monthly_spent) + ' / ' + $store.meterStore.formatCost($store.meterStore.budget.monthly_limit)"></span>
+          </div>
+          <div class="meter-progress-bar">
+            <div class="meter-progress-fill" :style="`width: ${Math.min($store.meterStore.budget.monthly_pct || 0, 100)}%; background: ${$store.meterStore.getBudgetColor($store.meterStore.budget.monthly_pct || 0)}`"></div>
+          </div>
+          <div class="meter-budget-pct" :style="`color: ${$store.meterStore.getBudgetColor($store.meterStore.budget.monthly_pct || 0)}`">
+            <span x-text="($store.meterStore.budget.monthly_pct || 0).toFixed(1) + '%'"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="meter-summary-grid">
+        <div class="meter-card meter-stat-card">
+          <div class="meter-stat-icon" style="color: #22c55e"><span class="material-symbols-outlined">payments</span></div>
+          <div class="meter-stat-value" x-text="$store.meterStore.formatCost($store.meterStore.summary.total_cost)"></div>
+          <div class="meter-stat-label">Total Cost</div>
+        </div>
+        <div class="meter-card meter-stat-card">
+          <div class="meter-stat-icon" style="color: #3b82f6"><span class="material-symbols-outlined">api</span></div>
+          <div class="meter-stat-value" x-text="($store.meterStore.summary.total_calls || 0).toLocaleString()"></div>
+          <div class="meter-stat-label">API Calls</div>
+        </div>
+        <div class="meter-card meter-stat-card">
+          <div class="meter-stat-icon" style="color: #a855f7"><span class="material-symbols-outlined">token</span></div>
+          <div class="meter-stat-value" x-text="$store.meterStore.formatTokens(($store.meterStore.summary.total_tokens_in || 0) + ($store.meterStore.summary.total_tokens_out || 0))"></div>
+          <div class="meter-stat-label">Total Tokens</div>
+        </div>
+        <div class="meter-card meter-stat-card">
+          <div class="meter-stat-icon" style="color: #eab308"><span class="material-symbols-outlined">speed</span></div>
+          <div class="meter-stat-value" x-text="($store.meterStore.summary.avg_latency_ms || 0) < 1000 ? Math.round($store.meterStore.summary.avg_latency_ms || 0) + 'ms' : (($store.meterStore.summary.avg_latency_ms || 0) / 1000).toFixed(1) + 's'"></div>
+          <div class="meter-stat-label">Avg Latency</div>
+        </div>
+      </div>
+
+      <!-- Range selector for overview -->
+      <div class="meter-range-bar">
+        <template x-for="r in ['1h','24h','7d','30d']" :key="r">
+          <button class="meter-btn meter-btn-sm" :class="{'meter-btn-primary': $store.meterStore.range === r}"
+            @click="$store.meterStore.range = r; $store.meterStore.onRangeChange()">
+            <span x-text="r"></span>
+          </button>
+        </template>
+      </div>
+
+      <!-- Provider Breakdown Table -->
+      <div class="meter-card">
+        <div class="meter-card-header">
+          <h3>Provider Breakdown</h3>
+        </div>
+        <div class="meter-table-wrap">
+          <table class="meter-table">
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Cost</th>
+                <th>Calls</th>
+                <th>Tokens</th>
+                <th>Share</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="item in $store.meterStore.breakdown" :key="item.name">
+                <tr>
+                  <td class="meter-provider-name" x-text="item.name"></td>
+                  <td x-text="$store.meterStore.formatCost(item.cost_usd)"></td>
+                  <td x-text="item.calls.toLocaleString()"></td>
+                  <td x-text="$store.meterStore.formatTokens(item.tokens_total)"></td>
+                  <td x-text="item.pct.toFixed(1) + '%'"></td>
+                  <td style="width:100px">
+                    <div class="meter-mini-bar">
+                      <div class="meter-mini-bar-fill" :style="`width: ${item.pct}%`"></div>
+                    </div>
+                  </td>
+                </tr>
+              </template>
+              <template x-if="$store.meterStore.breakdown.length === 0">
+                <tr><td colspan="6" class="meter-empty">No data for selected range</td></tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== TAB 2: EXPLORER ==================== -->
+    <div x-show="$store.meterStore.activeTab === 'explorer' && !$store.meterStore.loading" class="meter-section">
+
+      <!-- Filter bar -->
+      <div class="meter-filter-bar">
+        <div class="meter-filter-group">
+          <label>Range</label>
+          <select x-model="$store.meterStore.range" @change="$store.meterStore.onRangeChange()" class="meter-select">
+            <option value="1h">1 Hour</option>
+            <option value="24h">24 Hours</option>
+            <option value="7d">7 Days</option>
+            <option value="30d">30 Days</option>
+          </select>
+        </div>
+        <div class="meter-filter-group">
+          <label>Granularity</label>
+          <select x-model="$store.meterStore.granularity" @change="$store.meterStore.onFilterChange()" class="meter-select">
+            <option value="hourly">Hourly</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+        </div>
+        <div class="meter-filter-group">
+          <label>Group By</label>
+          <select x-model="$store.meterStore.groupBy" @change="$store.meterStore.onFilterChange()" class="meter-select">
+            <option value="provider">Provider</option>
+            <option value="model">Model</option>
+            <option value="task_type">Task Type</option>
+          </select>
+        </div>
+        <div class="meter-filter-group">
+          <label>Provider</label>
+          <select x-model="$store.meterStore.filterProvider" @change="$store.meterStore.onFilterChange()" class="meter-select">
+            <option value="">All</option>
+            <template x-for="p in $store.meterStore.providers" :key="p">
+              <option :value="p" x-text="p"></option>
+            </template>
+          </select>
+        </div>
+        <div class="meter-filter-group">
+          <label>Model</label>
+          <select x-model="$store.meterStore.filterModel" @change="$store.meterStore.onFilterChange()" class="meter-select">
+            <option value="">All</option>
+            <template x-for="m in $store.meterStore.models" :key="m">
+              <option :value="m" x-text="m"></option>
+            </template>
+          </select>
+        </div>
+        <button class="meter-btn meter-btn-sm" @click="$store.meterStore.exportCSV()" title="Export CSV">
+          <span class="material-symbols-outlined" style="font-size:14px">download</span> CSV
+        </button>
+      </div>
+
+      <!-- Time-series chart (CSS bar chart) -->
+      <div class="meter-card">
+        <div class="meter-card-header">
+          <h3>Cost Over Time</h3>
+        </div>
+        <div class="meter-chart" x-data="{
+          get maxCost() {
+            if (!$store.meterStore.timeseries.length) return 1;
+            return Math.max(...$store.meterStore.timeseries.map(r => r.cost_usd), 0.01);
+          },
+          get buckets() {
+            const map = {};
+            for (const row of $store.meterStore.timeseries) {
+              if (!map[row.bucket]) map[row.bucket] = [];
+              map[row.bucket].push(row);
+            }
+            return Object.entries(map).sort((a,b) => a[0].localeCompare(b[0]));
+          },
+          barColor(group) {
+            const colors = { anthropic:'#D4A574', openai:'#10A37F', deepseek:'#4A90D9', xai:'#1DA1F2', openrouter:'#FF9500', venice:'#FF6B6B', ollama:'#FFFFFF', moonshot:'#6C5CE7', zai:'#00D4AA' };
+            return colors[group] || '#8b5cf6';
+          },
+          shortBucket(b) {
+            try {
+              const d = new Date(b);
+              if ($store.meterStore.granularity === 'daily' || $store.meterStore.granularity === 'weekly')
+                return (d.getMonth()+1) + '/' + d.getDate();
+              return d.getHours() + ':00';
+            } catch { return b.slice(11,16); }
+          }
+        }">
+          <template x-if="buckets.length === 0">
+            <div class="meter-empty" style="padding:2rem">No data for selected filters</div>
+          </template>
+          <div class="meter-chart-bars" x-show="buckets.length > 0">
+            <template x-for="[bk, rows] in buckets" :key="bk">
+              <div class="meter-chart-col">
+                <div class="meter-chart-stack">
+                  <template x-for="row in rows" :key="row.bucket + (row[$store.meterStore.groupBy] || '')">
+                    <div class="meter-chart-bar"
+                      :style="`height: ${(row.cost_usd / maxCost) * 100}%; background: ${barColor(row[$store.meterStore.groupBy] || row.provider)}`"
+                      :title="`${row[$store.meterStore.groupBy] || row.provider}: $${row.cost_usd.toFixed(4)}`">
+                    </div>
+                  </template>
+                </div>
+                <div class="meter-chart-label" x-text="shortBucket(bk)"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data table -->
+      <div class="meter-card">
+        <div class="meter-card-header">
+          <h3>Time Series Data</h3>
+          <span class="meter-badge" x-text="$store.meterStore.timeseries.length + ' rows'"></span>
+        </div>
+        <div class="meter-table-wrap" style="max-height: 400px; overflow-y: auto">
+          <table class="meter-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th x-text="$store.meterStore.groupBy === 'provider' ? 'Provider' : ($store.meterStore.groupBy === 'model' ? 'Model' : 'Task Type')"></th>
+                <th>Calls</th>
+                <th>Tokens In</th>
+                <th>Tokens Out</th>
+                <th>Cost</th>
+                <th>Avg Latency</th>
+                <th>Errors</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(row, i) in $store.meterStore.timeseries" :key="i">
+                <tr>
+                  <td x-text="row.bucket.replace('T',' ').slice(0,16)"></td>
+                  <td x-text="row[$store.meterStore.groupBy] || row.provider || ''"></td>
+                  <td x-text="row.calls"></td>
+                  <td x-text="$store.meterStore.formatTokens(row.tokens_in)"></td>
+                  <td x-text="$store.meterStore.formatTokens(row.tokens_out)"></td>
+                  <td x-text="$store.meterStore.formatCost(row.cost_usd)"></td>
+                  <td x-text="row.avg_latency_ms < 1000 ? Math.round(row.avg_latency_ms) + 'ms' : (row.avg_latency_ms/1000).toFixed(1) + 's'"></td>
+                  <td :class="{'meter-text-red': row.errors > 0}" x-text="row.errors"></td>
+                </tr>
+              </template>
+              <template x-if="$store.meterStore.timeseries.length === 0">
+                <tr><td colspan="8" class="meter-empty">No data for selected filters</td></tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== TAB 3: ALERTS ==================== -->
+    <div x-show="$store.meterStore.activeTab === 'alerts' && !$store.meterStore.loading" class="meter-section">
+
+      <!-- Active alerts -->
+      <template x-if="$store.meterStore.activeAlerts.length > 0">
+        <div class="meter-card meter-card-warning">
+          <div class="meter-card-header">
+            <h3><span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle;color:#f97316">warning</span> Active Alerts</h3>
+          </div>
+          <template x-for="alert in $store.meterStore.activeAlerts" :key="alert.rule_id">
+            <div class="meter-active-alert">
+              <span class="meter-alert-name" x-text="alert.rule_name"></span>
+              <span class="meter-alert-detail">
+                <span x-text="alert.metric"></span>
+                <span x-text="alert.condition"></span>
+                <span x-text="alert.threshold"></span>
+                (<span x-text="alert.window"></span>)
+                &mdash; current: <strong x-text="typeof alert.current_value === 'number' ? (alert.current_value < 1 ? alert.current_value.toFixed(4) : alert.current_value.toFixed(2)) : alert.current_value"></strong>
+              </span>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- Alert rules list -->
+      <div class="meter-card">
+        <div class="meter-card-header">
+          <h3>Alert Rules</h3>
+          <button class="meter-btn meter-btn-primary meter-btn-sm" @click="$store.meterStore.newAlertRule()">
+            <span class="material-symbols-outlined" style="font-size:14px">add</span> New Rule
+          </button>
+        </div>
+        <template x-if="$store.meterStore.alertRules.length === 0">
+          <div class="meter-empty" style="padding:1rem">No alert rules configured. Click "New Rule" to create one.</div>
+        </template>
+        <template x-for="rule in $store.meterStore.alertRules" :key="rule.id">
+          <div class="meter-rule-row" :class="{'meter-rule-disabled': !rule.enabled}">
+            <div class="meter-rule-toggle">
+              <button class="meter-toggle" :class="{'meter-toggle-on': rule.enabled}" @click="$store.meterStore.toggleAlertRule(rule)">
+                <span class="meter-toggle-knob"></span>
+              </button>
+            </div>
+            <div class="meter-rule-info">
+              <div class="meter-rule-name" x-text="rule.name || rule.id"></div>
+              <div class="meter-rule-detail">
+                <span x-text="rule.metric"></span>
+                <span x-text="rule.condition"></span>
+                <span x-text="rule.threshold"></span>
+                &middot; <span x-text="rule.window"></span> window
+                <template x-if="rule.dimension && rule.dimension_value">
+                  <span> &middot; <span x-text="rule.dimension + '=' + rule.dimension_value"></span></span>
+                </template>
+                &middot; cooldown: <span x-text="rule.cooldown_minutes + 'min'"></span>
+              </div>
+            </div>
+            <div class="meter-rule-actions">
+              <button class="meter-btn meter-btn-sm" @click="$store.meterStore.editAlertRule(rule)" title="Edit">
+                <span class="material-symbols-outlined" style="font-size:14px">edit</span>
+              </button>
+              <button class="meter-btn meter-btn-sm meter-btn-danger" @click="$store.meterStore.deleteAlertRule(rule.id)" title="Delete">
+                <span class="material-symbols-outlined" style="font-size:14px">delete</span>
+              </button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Alert rule edit modal (inline) -->
+      <template x-if="$store.meterStore.editingAlert && $store.meterStore.editAlert">
+        <x-component path="meter/meter-alerts-config.html"></x-component>
+      </template>
+
+    </div>
+
+    <!-- ==================== TAB 4: API MONITOR ==================== -->
+    <div x-show="$store.meterStore.activeTab === 'apimon' && !$store.meterStore.loading" class="meter-section">
+      <x-component path="meter/api-monitor.html"></x-component>
+    </div>
+
+  </div>
+</body>
+
+</html>

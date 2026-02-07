@@ -1,0 +1,36 @@
+{
+  "budget": {
+    "daily_limit": 50.0,
+    "monthly_limit": 500.0,
+    "per_provider_limits": {}
+  },
+  "alert_rules": [
+    {
+      "id": "alert_001",
+      "name": "Daily spend 80%",
+      "metric": "cost_usd",
+      "condition": ">=",
+      "threshold": 40.0,
+      "window": "daily",
+      "dimension": null,
+      "dimension_value": null,
+      "enabled": true,
+      "last_triggered": null,
+      "cooldown_minutes": 60
+    },
+    {
+      "id": "alert_002",
+      "name": "Monthly spend 90%",
+      "metric": "cost_usd",
+      "condition": ">=",
+      "threshold": 450.0,
+      "window": "monthly",
+      "dimension": null,
+      "dimension_value": null,
+      "enabled": true,
+      "last_triggered": null,
+      "cooldown_minutes": 360
+    }
+  ],
+  "last_updated": 0.0
+}

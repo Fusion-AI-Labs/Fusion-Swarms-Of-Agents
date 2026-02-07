@@ -1,0 +1,10 @@
+{
+  "last_healthy": 1770452721.3574753,
+  "consecutive_failures": 0,
+  "restart_count": 5,
+  "last_restart": 1770452628.6092706,
+  "server_pid": 0,
+  "rollback_commit": null,
+  "last_known_good_commit": "88332d78a02d09ce9d2a5ddfb1f783c7e0780e93",
+  "status": "healthy"
+}

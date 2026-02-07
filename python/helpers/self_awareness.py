@@ -254,6 +254,23 @@ class SelfAwarenessEngine:
         if models:
             lines.append(f"- Models active: {', '.join(models[:5])}")
 
+        # GOD Agents swarm status
+        swarm = self.get_swarm_health()
+        if swarm.get("available"):
+            lines.append(f"- GOD Agents: {swarm['total_agents']} total, "
+                         f"{swarm['active']} active, {swarm['stuck']} stuck, "
+                         f"{swarm['error']} errors, health={swarm['health_score']:.0f}/100")
+            if swarm["interventions"] > 0:
+                lines.append(f"  * {swarm['interventions']} interventions, "
+                             f"{swarm['auto_fixes']} auto-fixes")
+
+        # CLI Monitor status
+        cli = self.get_cli_monitor_health()
+        if cli.get("available"):
+            lines.append(f"- CLI Monitor: {cli['active_agents']} active agents, "
+                         f"{cli['book_entries']} documented issues, "
+                         f"{cli['pending_todos']} pending TODOs")
+
         return "\n".join(lines)
 
     def generate_brief_context(self) -> str:
@@ -265,10 +282,15 @@ class SelfAwarenessEngine:
         if now - self._last_analysis_time < self._analysis_interval_s and self._cached_insights:
             sr = self._cached_insights.get("success_rate", 0)
             lat = self._cached_insights.get("avg_latency_ms", 0)
-            alerts_str = ""
+            parts = [f"Performance: {sr:.0%} success, {lat:.0f}ms avg"]
             if self._alerts:
-                alerts_str = f" Watch: {self._alerts[0].get('message', '')}"
-            return f"Your current performance: {sr:.0%} success, {lat:.0f}ms avg latency.{alerts_str}"
+                parts.append(f"Watch: {self._alerts[0].get('message', '')}")
+            # Include swarm health if available
+            swarm = self.get_swarm_health()
+            if swarm.get("available") and swarm.get("health_score", 100) < 70:
+                parts.append(f"Swarm health: {swarm['health_score']:.0f}/100 "
+                             f"({swarm.get('stuck', 0)} stuck, {swarm.get('error', 0)} errors)")
+            return " | ".join(parts)
         return ""
 
     # --- Memory Integration ---
@@ -290,6 +312,71 @@ class SelfAwarenessEngine:
         # Placeholder for memory search integration
         return []
 
+    # --- GOD Agents + CLI Monitor Integration ---
+
+    def get_swarm_health(self) -> Dict[str, Any]:
+        """Pull GOD Agents swarm health into self-awareness."""
+        try:
+            from agent import AgentContext
+            ctx = AgentContext.first()
+            if not ctx or not ctx.root_agent:
+                return {"available": False}
+            god_sup = ctx.root_agent.get_data("_god_agents_supervisor")
+            if not god_sup:
+                return {"available": False}
+            status = god_sup.get_status()
+            metrics = status.get("metrics", {})
+            return {
+                "available": True,
+                "total_agents": status.get("total_agents", 0),
+                "active": metrics.get("active", 0),
+                "stuck": metrics.get("stuck", 0),
+                "error": metrics.get("error", 0),
+                "health_score": metrics.get("health_score", 0),
+                "interventions": status.get("recent_interventions", 0),
+                "auto_fixes": status.get("recent_auto_fixes", 0),
+            }
+        except Exception as e:
+            logger.debug(f"Swarm health unavailable: {e}")
+            return {"available": False}
+
+    def get_cli_monitor_health(self) -> Dict[str, Any]:
+        """Pull CLI Monitor daemon status into self-awareness."""
+        try:
+            from python.cli_monitor.daemon import CLIMonitorDaemon
+            inst = CLIMonitorDaemon.get_instance()
+            if not inst or not inst.running:
+                return {"available": False}
+            status = inst.get_status()
+            return {
+                "available": True,
+                "running": True,
+                "active_agents": len(status.get("cli_agents", {})),
+                "book_entries": status.get("book_stats", {}).get("total_entries", 0),
+                "pending_todos": status.get("pending_todos", 0),
+                "dispatch_count": status.get("dispatch_history_count", 0),
+            }
+        except Exception as e:
+            logger.debug(f"CLI monitor health unavailable: {e}")
+            return {"available": False}
+
+    def get_anti_gaming_health(self) -> Dict[str, Any]:
+        """Pull anti-gaming system status into self-awareness."""
+        try:
+            from python.cli_monitor.daemon import CLIMonitorDaemon
+            inst = CLIMonitorDaemon.get_instance()
+            if not inst or not inst.running:
+                return {"available": False}
+            status = inst.get_status()
+            ag = status.get("anti_gaming", {})
+            return {
+                "available": True,
+                "enabled": ag.get("enabled", False),
+                "violations": ag.get("violations", 0),
+            }
+        except Exception:
+            return {"available": False}
+
     # --- Exposed to Dashboard ---
 
     def get_insights(self) -> Dict[str, Any]:
@@ -299,6 +386,9 @@ class SelfAwarenessEngine:
             "alerts": self._alerts[-10:],
             "auto_tune_history": self._auto_tune_history[-10:],
             "last_analysis": self._last_analysis_time,
+            "swarm_health": self.get_swarm_health(),
+            "cli_monitor": self.get_cli_monitor_health(),
+            "anti_gaming": self.get_anti_gaming_health(),
         }
 
     async def refresh(self) -> None:
@@ -329,11 +419,32 @@ class SelfAwarenessEngine:
                 for issue in m.get("issues", []):
                     self._recommendations.append(issue)
 
+            # Check swarm health and generate swarm alerts
+            swarm = self.get_swarm_health()
+            if swarm.get("available"):
+                if swarm.get("health_score", 100) < 50:
+                    self._alerts.append({
+                        "severity": "high",
+                        "message": f"GOD Agents swarm health critical: {swarm['health_score']:.0f}/100",
+                        "source": "god_agents",
+                    })
+                if swarm.get("stuck", 0) > 0:
+                    self._recommendations.append(
+                        f"GOD Agents: {swarm['stuck']} stuck agents need intervention"
+                    )
+
+            # Check CLI monitor for unresolved issues
+            cli = self.get_cli_monitor_health()
+            if cli.get("available") and cli.get("pending_todos", 0) > 5:
+                self._recommendations.append(
+                    f"CLI Monitor: {cli['pending_todos']} unresolved TODOs in the Book"
+                )
+
             # Run auto-tune
             await self.auto_tune()
 
             self._last_analysis_time = now
-            logger.debug("Self-awareness analysis complete")
+            logger.debug("Self-awareness analysis complete (with GOD+CLI integration)")
         except Exception as e:
             logger.error(f"Self-awareness refresh failed: {e}")
 

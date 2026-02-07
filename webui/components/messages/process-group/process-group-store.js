@@ -20,6 +20,7 @@ const DISPLAY_CODES = {
   'memory_load': 'MEM',
   'memory_forget': 'MEM',
   'memory_delete': 'MEM',
+  'genui_dashboard': 'GUI',
 
   // --- Step Types ---
   'agent': 'GEN',
@@ -49,16 +50,28 @@ const model = {
   // false = new groups start expanded so user sees live streaming activity
   defaultCollapsed: false,
 
+  // State version — bumped to 3 to clear old collapsed states
+  _stateVersion: 3,
+
   init() {
     try {
       // Load persisted state
       const stored = localStorage.getItem("processGroupState");
       if (stored) {
         const parsed = JSON.parse(stored);
-        this.expandedGroups = parsed.expandedGroups || {};
-        this.expandedSteps = parsed.expandedSteps || {};
+        // Version check: if old version, clear step expansion state (was collapsed-by-default)
+        if ((parsed._stateVersion || 1) < this._stateVersion) {
+          this.expandedGroups = {};
+          this.expandedSteps = {};
+          this._persist();
+        } else {
+          this.expandedGroups = parsed.expandedGroups || {};
+          this.expandedSteps = parsed.expandedSteps || {};
+        }
         // Always start expanded for live streaming visibility
         this.defaultCollapsed = false;
+        // Steps default to expanded so output is visible
+        this.defaultStepsExpanded = parsed.defaultStepsExpanded !== false;
       }
     } catch (e) {
       console.error("Failed to load process group state", e);
@@ -68,21 +81,20 @@ const model = {
   _persist() {
     try {
       localStorage.setItem("processGroupState", JSON.stringify({
+        _stateVersion: this._stateVersion,
         expandedGroups: this.expandedGroups,
         expandedSteps: this.expandedSteps,
-        defaultCollapsed: this.defaultCollapsed
+        defaultCollapsed: this.defaultCollapsed,
+        defaultStepsExpanded: this.defaultStepsExpanded
       }));
     } catch (e) {
       console.error("Failed to persist process group state", e);
     }
   },
 
-  // Check if a process group is expanded
+  // Check if a process group is expanded — always open by default
   isGroupExpanded(groupId) {
-    if (groupId in this.expandedGroups) {
-      return this.expandedGroups[groupId];
-    }
-    return !this.defaultCollapsed;
+    return true;
   },
 
   // Toggle process group expansion
@@ -104,10 +116,12 @@ const model = {
     this._persist();
   },
 
-  // Check if a step within a group is expanded
+  // Default step expansion: true = steps start expanded (content visible)
+  defaultStepsExpanded: true,
+
+  // Check if a step within a group is expanded — always open
   isStepExpanded(groupId, stepId) {
-    const key = `${groupId}:${stepId}`;
-    return this.expandedSteps[key] || false;
+    return true;
   },
 
   // Toggle step expansion
@@ -157,15 +171,15 @@ const model = {
       'warning': 'status-wrn',
       'error': 'status-err',
       'util': 'status-utl',
-      'done': 'status-end'
+      'done': 'status-end',
+      'genui': 'status-gen'
     };
     return colors[type] || 'status-gen';
   },
 
-  // Auto-collapse a completed group (called when process group finishes)
+  // Auto-collapse disabled — groups always stay open
   collapseCompleted(groupId) {
-    this.expandedGroups[groupId] = false;
-    this._persist();
+    // no-op: user wants groups always expanded
   },
 
   // Clear state for a specific context (when chat is reset)

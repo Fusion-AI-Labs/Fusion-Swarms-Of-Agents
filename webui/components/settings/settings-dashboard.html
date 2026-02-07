@@ -10,6 +10,7 @@
     import { store as settingsDashStore } from "/components/settings/settings-dash-store.js?v=3";
     import { store as dashNav } from "/js/dashboard-nav-store.js";
     import { store as speechProviders } from "/components/settings/speech/providers/provider-store.js";
+    import { store as providersStore } from "/components/providers/providers-store.js";
   </script>
 </head>
 <body>
@@ -93,15 +94,28 @@
           </div>
         </div>
         <div class="dp-stat-card">
-          <div class="dp-stat-icon" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa;">
-            <span class="material-symbols-outlined">speed</span>
+          <div class="dp-stat-icon" style="background: rgba(0, 255, 255, 0.15); color: #00ffff;">
+            <span class="material-symbols-outlined">all_inclusive</span>
           </div>
           <div class="dp-stat-content">
-            <div class="dp-stat-label">Cache Hit Rate</div>
-            <div class="dp-stat-value" x-text="($store.settingsDashStore?.cacheConfig?.stats?.hitRate || 0) + '%'">0%</div>
+            <div class="dp-stat-label">Memories</div>
+            <div class="dp-stat-value" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.totalObservations || 0">0</div>
+            <div class="dp-stat-change" :style="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.online ? 'color: var(--dp-text-success);' : 'color: var(--dp-text-muted);'">
+              <span class="material-symbols-outlined" style="font-size: 12px;">all_inclusive</span>
+              <span x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.online ? 'Unlimited Memory live' : ($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.available ? 'DB available' : 'Not initialized')"></span>
+            </div>
+          </div>
+        </div>
+        <div class="dp-stat-card">
+          <div class="dp-stat-icon" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">
+            <span class="material-symbols-outlined">cloud</span>
+          </div>
+          <div class="dp-stat-content">
+            <div class="dp-stat-label">Providers</div>
+            <div class="dp-stat-value" x-text="$store.providersStore?.onlineCount || 0">0</div>
             <div class="dp-stat-change" style="color: var(--dp-text-muted);">
-              <span class="material-symbols-outlined" style="font-size: 12px;">cached</span>
-              Response cache
+              <span class="material-symbols-outlined" style="font-size: 12px;">cloud_done</span>
+              Online with API keys
             </div>
           </div>
         </div>
@@ -134,12 +148,20 @@
           Cache
         </button>
         <button class="dp-tab" :class="{ 'active': activeCategory === 'vector' }" @click="activeCategory = 'vector'">
-          <span class="material-symbols-outlined">hub</span>
-          Vector DB
+          <span class="material-symbols-outlined">all_inclusive</span>
+          Memory
         </button>
         <button class="dp-tab" :class="{ 'active': activeCategory === 'speech' }" @click="activeCategory = 'speech'">
           <span class="material-symbols-outlined">record_voice_over</span>
           SPEECH
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeCategory === 'providers' }" @click="activeCategory = 'providers'; $store.providersStore?.init();">
+          <span class="material-symbols-outlined">cloud</span>
+          Providers
+        </button>
+        <button class="dp-tab" :class="{ 'active': activeCategory === 'mcp' }" @click="activeCategory = 'mcp'">
+          <span class="material-symbols-outlined">hub</span>
+          MCP Servers
         </button>
       </div>
 
@@ -297,8 +319,23 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
           <div>
             <div style="font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">Agent Skills</div>
-            <div style="font-size: 12px; color: var(--dp-text-muted); margin-top: 4px;">Manage available capabilities and tools</div>
+            <div style="font-size: 12px; color: var(--dp-text-muted); margin-top: 4px;">Manage available capabilities and tools — <span x-text="($store.settingsDashStore?.skills || []).length"></span> registered</div>
           </div>
+        </div>
+
+        <!-- Category Filter Bar -->
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+          <template x-for="cat in [{v:'all',label:'All',icon:'apps'},{v:'memory',label:'Memory',icon:'memory_alt'},{v:'browser',label:'Browser',icon:'language'},{v:'code',label:'Code',icon:'code'},{v:'agent',label:'Agent',icon:'smart_toy'},{v:'swarm',label:'Swarm',icon:'hub'},{v:'io',label:'I/O',icon:'input'}]" :key="cat.v">
+            <button class="dp-btn dp-btn-sm"
+              :class="($store.settingsDashStore?.skillCategoryFilter || 'all') === cat.v ? 'dp-btn-primary' : 'dp-btn-ghost'"
+              @click="$store.settingsDashStore.skillCategoryFilter = cat.v"
+              style="display: flex; align-items: center; gap: 4px; font-size: 12px; padding: 6px 12px;">
+              <span class="material-symbols-outlined" style="font-size: 16px;" x-text="cat.icon"></span>
+              <span x-text="cat.label"></span>
+              <span style="font-size: 10px; opacity: 0.7; margin-left: 2px;"
+                x-text="'(' + ($store.settingsDashStore?.skills || []).filter(s => cat.v === 'all' || s.category === cat.v).length + ')'"></span>
+            </button>
+          </template>
         </div>
 
         <!-- Loading -->
@@ -313,19 +350,22 @@
         <template x-if="!$store.settingsDashStore?.loading && ($store.settingsDashStore?.skills?.length || 0) === 0">
           <div class="dp-card" style="text-align: center; padding: 48px 24px;">
             <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">psychology</span>
-            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No skills configured</div>
-            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Skills will appear here when registered</div>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No skills found</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Skills are loaded from python/tools/ — check server logs</div>
           </div>
         </template>
 
         <!-- Skills Grid -->
         <div x-show="!$store.settingsDashStore?.loading && ($store.settingsDashStore?.skills?.length || 0) > 0" class="dp-content-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
-          <template x-for="(skill, idx) in ($store.settingsDashStore?.skills || []).filter(s => !searchQuery || (s.name || '').toLowerCase().includes(searchQuery.toLowerCase()) || (s.description || '').toLowerCase().includes(searchQuery.toLowerCase()))" :key="skill.name || idx">
+          <template x-for="(skill, idx) in ($store.settingsDashStore?.filteredSkills?.(searchQuery) || [])" :key="skill.name || idx">
             <div class="dp-card" :style="!skill.enabled ? 'opacity: 0.5;' : ''">
               <div class="dp-card-header">
                 <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
-                  <div style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(46, 160, 67, 0.15);">
-                    <span class="material-symbols-outlined" style="font-size: 20px; color: var(--dp-text-success);">extension</span>
+                  <div style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center;"
+                    :style="'background: ' + ({memory:'rgba(88,166,255,0.15)',browser:'rgba(210,153,34,0.15)',code:'rgba(46,160,67,0.15)',agent:'rgba(139,92,246,0.15)',swarm:'rgba(56,189,248,0.15)',io:'rgba(248,81,73,0.15)'}[skill.category] || 'rgba(46,160,67,0.15)')">
+                    <span class="material-symbols-outlined" style="font-size: 20px;"
+                      :style="'color: ' + ({memory:'var(--dp-text-accent)',browser:'var(--dp-text-warning)',code:'var(--dp-text-success)',agent:'#a78bfa',swarm:'#38bdf8',io:'var(--dp-text-danger)'}[skill.category] || 'var(--dp-text-success)')"
+                      x-text="skill.icon || 'extension'"></span>
                   </div>
                   <div style="flex: 1; min-width: 0;">
                     <div style="font-size: 13px; font-weight: 600; color: var(--dp-text-primary);" x-text="skill.displayName || skill.name || 'Unnamed'"></div>
@@ -340,7 +380,10 @@
                 <div style="font-size: 12px; color: var(--dp-text-muted); line-height: 1.5;" x-text="skill.description || 'No description available'"></div>
               </div>
               <div class="dp-card-footer">
-                <span class="dp-badge" :class="skill.status === 'stable' ? 'dp-badge-success' : (skill.status === 'experimental' ? 'dp-badge-warning' : 'dp-badge-info')" x-text="(skill.status || 'active').toUpperCase()"></span>
+                <span class="dp-badge"
+                  :class="{memory:'dp-badge-info',browser:'dp-badge-warning',code:'dp-badge-success',agent:'dp-badge-default',swarm:'dp-badge-info',io:'dp-badge-danger'}[skill.category] || 'dp-badge-default'"
+                  x-text="(skill.category || 'tool').toUpperCase()"></span>
+                <span class="dp-badge" :class="skill.status === 'stable' ? 'dp-badge-success' : (skill.status === 'experimental' ? 'dp-badge-warning' : 'dp-badge-info')" x-text="(skill.status || 'stable').toUpperCase()"></span>
               </div>
             </div>
           </template>
@@ -364,23 +407,22 @@
           </div>
         </template>
 
-        <!-- Empty State -->
-        <template x-if="!$store.settingsDashStore?.loading && ($store.settingsDashStore?.executionModes?.length || 0) === 0">
-          <div class="dp-card" style="text-align: center; padding: 48px 24px;">
-            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">tune</span>
-            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No execution modes configured</div>
-            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Modes will appear here when available</div>
-          </div>
-        </template>
-
-        <!-- Modes Grid -->
-        <div x-show="!$store.settingsDashStore?.loading && ($store.settingsDashStore?.executionModes?.length || 0) > 0" class="dp-content-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+        <!-- Mode Cards -->
+        <div x-show="!$store.settingsDashStore?.loading && ($store.settingsDashStore?.executionModes?.length || 0) > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px;">
           <template x-for="(mode, idx) in $store.settingsDashStore?.executionModes || []" :key="mode.name || idx">
-            <div class="dp-card" @click="$store.settingsDashStore?.setMode(mode.name)" style="cursor: pointer;" :style="mode.active ? 'border-color: var(--dp-text-accent); box-shadow: 0 0 0 1px var(--dp-text-accent);' : ''">
+            <div class="dp-card" @click="$store.settingsDashStore?.setMode(mode.name)" style="cursor: pointer; transition: all 0.2s;" :style="mode.active ? 'border-color: var(--dp-text-accent); box-shadow: 0 0 0 1px var(--dp-text-accent);' : ''">
               <div class="dp-card-header">
                 <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
-                  <span class="material-symbols-outlined" :style="mode.active ? 'color: var(--dp-text-accent);' : 'color: var(--dp-text-muted);'" x-text="mode.active ? 'radio_button_checked' : 'radio_button_unchecked'"></span>
-                  <div style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);" x-text="mode.displayName || mode.name || 'Mode'"></div>
+                  <div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;"
+                    :style="mode.active ? 'background: rgba(88,166,255,0.2);' : 'background: rgba(255,255,255,0.05);'">
+                    <span class="material-symbols-outlined" style="font-size: 22px;"
+                      :style="mode.active ? 'color: var(--dp-text-accent);' : 'color: var(--dp-text-muted);'"
+                      x-text="mode.icon || 'tune'"></span>
+                  </div>
+                  <div>
+                    <div style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);" x-text="mode.displayName || mode.name || 'Mode'"></div>
+                    <div style="font-size: 11px; color: var(--dp-text-muted);" x-text="(mode.timeout ? Math.round(mode.timeout/1000) + 's timeout' : '')"></div>
+                  </div>
                 </div>
                 <span class="dp-badge dp-badge-success" x-show="mode.active">Active</span>
               </div>
@@ -394,6 +436,111 @@
               </div>
             </div>
           </template>
+        </div>
+
+        <!-- Empty State (only if no modes at all) -->
+        <template x-if="!$store.settingsDashStore?.loading && ($store.settingsDashStore?.executionModes?.length || 0) === 0">
+          <div class="dp-card" style="text-align: center; padding: 48px 24px; margin-bottom: 24px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">tune</span>
+            <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No execution modes loaded</div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Modes are loaded from execution_modes.py</div>
+          </div>
+        </template>
+
+        <!-- Reasoning Effort -->
+        <div class="dp-card" style="margin-bottom: 16px;">
+          <div class="dp-card-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="material-symbols-outlined" style="color: #a78bfa;">neurology</span>
+              <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Reasoning Effort</span>
+            </div>
+            <span style="font-size: 11px; color: var(--dp-text-muted);">Controls depth of analysis per request</span>
+          </div>
+          <div class="dp-card-body" style="padding: 16px;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+              <template x-for="lvl in [{v:'low',icon:'speed',label:'Low',desc:'Simple tasks'},{v:'medium',icon:'psychology',label:'Medium',desc:'Balanced'},{v:'high',icon:'neurology',label:'High',desc:'Complex tasks'},{v:'max',icon:'rocket_launch',label:'Max',desc:'Deep reasoning'}]" :key="lvl.v">
+                <div style="padding: 14px 10px; border-radius: 10px; text-align: center; cursor: pointer; border: 1px solid var(--dp-border); transition: all 0.2s;"
+                  :style="$store.settingsDashStore?.modesConfig?.reasoningEffort === lvl.v ? 'border-color: #a78bfa; background: rgba(139,92,246,0.15);' : 'background: rgba(255,255,255,0.03);'"
+                  @click="$store.settingsDashStore?.setReasoningEffort(lvl.v)">
+                  <span class="material-symbols-outlined" style="font-size: 24px;" :style="$store.settingsDashStore?.modesConfig?.reasoningEffort === lvl.v ? 'color: #a78bfa;' : 'color: var(--dp-text-muted);'" x-text="lvl.icon"></span>
+                  <div style="font-size: 13px; font-weight: 600; color: var(--dp-text-primary); margin-top: 6px;" x-text="lvl.label"></div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted); margin-top: 2px;" x-text="lvl.desc"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Review Policy -->
+        <div class="dp-card" style="margin-bottom: 16px;">
+          <div class="dp-card-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="material-symbols-outlined" style="color: var(--dp-text-success);">fact_check</span>
+              <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Review Policy</span>
+            </div>
+            <span style="font-size: 11px; color: var(--dp-text-muted);">When should the agent auto-review its output?</span>
+          </div>
+          <div class="dp-card-body" style="padding: 16px;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+              <template x-for="pol in [{v:'never',label:'Never',desc:'No auto-review'},{v:'on_error',label:'On Error',desc:'Review on failures'},{v:'on_change',label:'On Change',desc:'Review file changes'},{v:'always',label:'Always',desc:'Review every output'}]" :key="pol.v">
+                <div style="padding: 14px 10px; border-radius: 10px; text-align: center; cursor: pointer; border: 1px solid var(--dp-border); transition: all 0.2s;"
+                  :style="$store.settingsDashStore?.modesConfig?.reviewPolicy === pol.v ? 'border-color: var(--dp-text-success); background: rgba(46,160,67,0.15);' : 'background: rgba(255,255,255,0.03);'"
+                  @click="$store.settingsDashStore?.setReviewPolicy(pol.v)">
+                  <div style="font-size: 13px; font-weight: 600; color: var(--dp-text-primary);" x-text="pol.label"></div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted); margin-top: 4px;" x-text="pol.desc"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeout Configuration (expandable) -->
+        <div class="dp-card" x-data="{ expanded: false }">
+          <div class="dp-card-header" style="cursor: pointer;" @click="expanded = !expanded">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">timer</span>
+              <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Timeout Configuration</span>
+            </div>
+            <span class="material-symbols-outlined" style="color: var(--dp-text-muted); transition: transform 0.2s;" :style="expanded ? 'transform: rotate(180deg);' : ''" >expand_more</span>
+          </div>
+          <div x-show="expanded" x-transition style="padding: 16px;">
+            <div style="margin-bottom: 16px;">
+              <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Default Timeout (ms)</label>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="number" class="dp-input" x-model.number="$store.settingsDashStore.modesConfig.timeoutConfig.default" style="flex: 1;">
+                <span style="font-size: 11px; color: var(--dp-text-muted); white-space: nowrap;" x-text="Math.round(($store.settingsDashStore?.modesConfig?.timeoutConfig?.default || 120000) / 1000) + 's'"></span>
+              </div>
+            </div>
+
+            <div style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary); margin-bottom: 8px;">Per-Tool Timeouts</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 16px;">
+              <template x-for="[tool, ms] in Object.entries($store.settingsDashStore?.modesConfig?.timeoutConfig?.toolTimeouts || {})" :key="tool">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted); min-width: 70px;" x-text="tool"></span>
+                  <input type="number" class="dp-input" style="flex: 1; font-size: 12px; padding: 4px 8px;" :value="ms"
+                    @change="$store.settingsDashStore.modesConfig.timeoutConfig.toolTimeouts[tool] = parseInt($event.target.value)">
+                  <span style="font-size: 10px; color: var(--dp-text-muted);" x-text="Math.round(ms / 1000) + 's'"></span>
+                </div>
+              </template>
+            </div>
+
+            <div style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary); margin-bottom: 8px;">Per-Mode Timeouts</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 16px;">
+              <template x-for="[mode, ms] in Object.entries($store.settingsDashStore?.modesConfig?.timeoutConfig?.modeTimeouts || {})" :key="mode">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted); min-width: 70px;" x-text="mode"></span>
+                  <input type="number" class="dp-input" style="flex: 1; font-size: 12px; padding: 4px 8px;" :value="ms"
+                    @change="$store.settingsDashStore.modesConfig.timeoutConfig.modeTimeouts[mode] = parseInt($event.target.value)">
+                  <span style="font-size: 10px; color: var(--dp-text-muted);" x-text="Math.round(ms / 1000) + 's'"></span>
+                </div>
+              </template>
+            </div>
+
+            <button class="dp-btn dp-btn-primary" @click="$store.settingsDashStore?.saveTimeouts($store.settingsDashStore?.modesConfig?.timeoutConfig)">
+              <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
+              Save Timeouts
+            </button>
+          </div>
         </div>
       </div>
 
@@ -577,89 +724,422 @@
         </div>
       </div>
 
-      <!-- ========== VECTOR DB TAB ========== -->
+      <!-- ========== MEMORY SYSTEM TAB (Vector DB + Unlimited Memory) ========== -->
       <div x-show="activeCategory === 'vector'" x-transition>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
           <div>
-            <div style="font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">Vector Database</div>
-            <div style="font-size: 12px; color: var(--dp-text-muted); margin-top: 4px;">Configure embeddings and vector search</div>
+            <div style="font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">Memory System</div>
+            <div style="font-size: 12px; color: var(--dp-text-muted); margin-top: 4px;">Unlimited Memory (Rust) + FAISS vector embeddings — self-aware, persistent, no limits</div>
           </div>
           <div style="display: flex; gap: 8px;">
             <button class="dp-btn dp-btn-ghost" @click="$store.settingsDashStore?.reindex()" :disabled="$store.settingsDashStore?.vectorConfig?.indexStatus === 'indexing'">
               <span class="material-symbols-outlined" style="font-size: 18px;" :class="$store.settingsDashStore?.vectorConfig?.indexStatus === 'indexing' ? 'dp-spin' : ''">sync</span>
-              Reindex
+              Reindex All
             </button>
-            <button class="dp-btn dp-btn-primary" @click="$store.settingsDashStore?.updateVector($store.settingsDashStore?.vectorConfig)">
+            <button class="dp-btn dp-btn-primary" @click="$store.settingsDashStore?.saveVectorConfig()">
               <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
               Save
             </button>
           </div>
         </div>
 
-        <!-- Vector Stats -->
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
-          <div class="dp-card" style="padding: 16px; text-align: center;">
-            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); margin-bottom: 6px;">Chunk Size</div>
-            <div style="font-size: 24px; font-weight: 700; color: var(--dp-text-accent);" x-text="$store.settingsDashStore?.vectorConfig?.chunkSize || 512"></div>
+        <!-- ═══ UNLIMITED MEMORY (Rust) — Primary System ═══ -->
+        <div class="dp-card" style="margin-bottom: 16px; border: 1px solid rgba(0, 255, 255, 0.15);">
+          <div class="dp-card-header" style="background: linear-gradient(135deg, rgba(0, 255, 255, 0.05) 0%, rgba(88, 166, 255, 0.05) 100%);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="material-symbols-outlined" style="color: #00ffff; font-size: 22px;">all_inclusive</span>
+              <div>
+                <span style="font-size: 15px; font-weight: 700; color: var(--dp-text-primary);">Unlimited Memory</span>
+                <span style="font-size: 10px; color: var(--dp-text-muted); margin-left: 8px;">Rust Core &bull; claude-mem port</span>
+              </div>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click.stop="$store.settingsDashStore.showInfo('unlimited')" title="What is Unlimited Memory?">
+                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">help</span>
+              </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="dp-badge" :class="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.online ? 'dp-badge-success' : ($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.available ? 'dp-badge-warning' : 'dp-badge-default')"
+                x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.online ? 'API LIVE' : ($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.available ? 'DB ONLY' : 'NOT INITIALIZED')"></span>
+            </div>
           </div>
-          <div class="dp-card" style="padding: 16px; text-align: center;">
-            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); margin-bottom: 6px;">Collections</div>
-            <div style="font-size: 24px; font-weight: 700; color: var(--dp-text-success);" x-text="($store.settingsDashStore?.vectorConfig?.collections || []).length"></div>
-          </div>
-          <div class="dp-card" style="padding: 16px; text-align: center;">
-            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); margin-bottom: 6px;">Index Status</div>
-            <div style="margin-top: 4px;">
-              <span class="dp-badge" :class="$store.settingsDashStore?.vectorConfig?.indexStatus === 'ready' ? 'dp-badge-success' : ($store.settingsDashStore?.vectorConfig?.indexStatus === 'indexing' ? 'dp-badge-warning' : 'dp-badge-default')" x-text="($store.settingsDashStore?.vectorConfig?.indexStatus || 'idle').toUpperCase()"></span>
+
+          <!-- Unlimited Memory Stats -->
+          <div class="dp-card-body" style="padding: 16px;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px;">
+              <div style="text-align: center; padding: 12px; background: var(--dp-bg-secondary); border-radius: 8px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); margin-bottom: 4px;">Observations</div>
+                <div style="font-size: 24px; font-weight: 700; color: #00ffff;" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.totalObservations || 0"></div>
+                <div style="font-size: 10px; color: var(--dp-text-muted); margin-top: 2px;">unlimited capacity</div>
+              </div>
+              <div style="text-align: center; padding: 12px; background: var(--dp-bg-secondary); border-radius: 8px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); margin-bottom: 4px;">Sessions</div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--dp-text-accent);" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.totalSessions || 0"></div>
+                <div style="font-size: 10px; color: var(--dp-text-success);" x-text="($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.activeSessions || 0) + ' active'"></div>
+              </div>
+              <div style="text-align: center; padding: 12px; background: var(--dp-bg-secondary); border-radius: 8px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); margin-bottom: 4px;">Summaries</div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--dp-text-warning);" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.totalSummaries || 0"></div>
+                <div style="font-size: 10px; color: var(--dp-text-muted);" x-text="($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.totalProjects || 0) + ' projects'"></div>
+              </div>
+              <div style="text-align: center; padding: 12px; background: var(--dp-bg-secondary); border-radius: 8px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); margin-bottom: 4px;">DB Size</div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--dp-text-success);" x-text="$store.settingsDashStore?.formatBytes?.($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.dbSizeBytes) || '0 B'"></div>
+                <div style="font-size: 10px; color: var(--dp-text-muted);">no limit</div>
+              </div>
+            </div>
+
+            <!-- Architecture info row -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px;">
+              <div style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--dp-bg-secondary); border-radius: 6px;">
+                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-accent);">storage</span>
+                <div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">Storage</div>
+                  <div style="font-size: 11px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.storageEngine || 'SQLite WAL'"></div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--dp-bg-secondary); border-radius: 6px;">
+                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-success);">search</span>
+                <div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">Search</div>
+                  <div style="font-size: 11px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.ftsAvailable ? 'FTS5 Active' : 'SQL Fallback'"></div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--dp-bg-secondary); border-radius: 6px;">
+                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-warning);">token</span>
+                <div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">Context Budget</div>
+                  <div style="font-size: 11px; font-weight: 600; color: var(--dp-text-primary);" x-text="($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.maxContextTokens || 4000) + ' tokens'"></div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--dp-bg-secondary); border-radius: 6px;">
+                <span class="material-symbols-outlined" style="font-size: 16px; color: #a78bfa;">api</span>
+                <div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">API Port</div>
+                  <div style="font-size: 11px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.apiPort || 37778"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Observation types bar -->
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;">
+              <span style="font-size: 10px; color: var(--dp-text-muted); text-transform: uppercase; letter-spacing: 0.05em; align-self: center; margin-right: 4px;">Types:</span>
+              <template x-for="(t, i) in ($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.observationTypes || [])" :key="i">
+                <span class="dp-badge dp-badge-default" style="font-size: 10px; padding: 2px 8px;" x-text="t"></span>
+              </template>
+            </div>
+
+            <!-- Recent Sessions -->
+            <template x-if="($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.recentSessions?.length || 0) > 0">
+              <div>
+                <div style="font-size: 11px; font-weight: 600; color: var(--dp-text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">Recent Sessions</div>
+                <template x-for="(sess, idx) in ($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.recentSessions || []).slice(0, 5)" :key="idx">
+                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--dp-border);">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="width: 6px; height: 6px; border-radius: 50%;" :style="sess.status === 'active' ? 'background: var(--dp-text-success);' : 'background: var(--dp-text-muted);'"></span>
+                      <span style="font-size: 12px; color: var(--dp-text-primary);" x-text="sess.project || 'unknown'"></span>
+                      <span style="font-size: 11px; color: var(--dp-text-muted);" x-text="sess.agent_name || ''"></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 11px; color: var(--dp-text-muted);" x-text="(sess.obs_count || 0) + ' obs'"></span>
+                      <span class="dp-badge" :class="sess.status === 'active' ? 'dp-badge-success' : 'dp-badge-default'" style="font-size: 9px;" x-text="sess.status"></span>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+
+            <!-- Timeline info -->
+            <div style="display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--dp-border);">
+              <div style="font-size: 11px; color: var(--dp-text-muted);">
+                <span>Oldest memory: </span>
+                <span style="color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.formatTimeAgo?.($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.oldestObservationEpoch) || 'none'"></span>
+              </div>
+              <div style="font-size: 11px; color: var(--dp-text-muted);">
+                <span>Latest: </span>
+                <span style="color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.formatTimeAgo?.($store.settingsDashStore?.vectorConfig?.unlimitedMemory?.newestObservationEpoch) || 'none'"></span>
+              </div>
+              <div style="font-size: 11px; color: var(--dp-text-muted);">
+                <span>Source: </span>
+                <span style="color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.unlimitedMemory?.source || 'none'"></span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Vector Config -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <!-- ═══ FAISS EMBEDDINGS — Secondary Layer ═══ -->
+        <div class="dp-card" style="margin-bottom: 16px; opacity: 0.85;">
+          <div class="dp-card-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">hub</span>
+              <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">FAISS Vector Embeddings</span>
+              <span style="font-size: 10px; color: var(--dp-text-muted);">secondary layer</span>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click.stop="$store.settingsDashStore.showInfo('faiss')" title="What is FAISS?">
+                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">help</span>
+              </button>
+            </div>
+          </div>
+          <div class="dp-card-body" style="padding: 14px 16px;">
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 10px;">
+              <div style="text-align: center;">
+                <div style="font-size: 10px; color: var(--dp-text-muted);">Vectors</div>
+                <div style="font-size: 18px; font-weight: 700; color: var(--dp-text-accent);" x-text="$store.settingsDashStore?.vectorConfig?.stats?.totalVectors || 0"></div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 10px; color: var(--dp-text-muted);">Size</div>
+                <div style="font-size: 18px; font-weight: 700; color: var(--dp-text-success);" x-text="($store.settingsDashStore?.vectorConfig?.stats?.totalSizeMb || 0) + ' MB'"></div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 10px; color: var(--dp-text-muted);">Model</div>
+                <div style="font-size: 11px; font-weight: 600; color: var(--dp-text-primary); margin-top: 4px;" x-text="($store.settingsDashStore?.vectorConfig?.embeddingModel || 'none').split('/').pop()"></div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 10px; color: var(--dp-text-muted);">Dim</div>
+                <div style="font-size: 18px; font-weight: 700; color: var(--dp-text-warning);" x-text="$store.settingsDashStore?.vectorConfig?.embeddingDimension || 384"></div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 10px; color: var(--dp-text-muted);">Index</div>
+                <div style="font-size: 11px; font-weight: 600; color: #a78bfa; margin-top: 4px;" x-text="$store.settingsDashStore?.vectorConfig?.indexType || 'IndexFlatIP'"></div>
+              </div>
+            </div>
+            <!-- Collections -->
+            <template x-if="($store.settingsDashStore?.vectorConfig?.collections?.length || 0) > 0">
+              <div style="border-top: 1px solid var(--dp-border); padding-top: 8px;">
+                <template x-for="(col, idx) in ($store.settingsDashStore?.vectorConfig?.collections || [])" :key="idx">
+                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 3px 0;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                      <span style="width: 5px; height: 5px; border-radius: 50%;" :style="col.status === 'active' ? 'background: var(--dp-text-success);' : 'background: var(--dp-text-muted);'"></span>
+                      <span style="font-size: 11px; color: var(--dp-text-primary);" x-text="col.name"></span>
+                    </div>
+                    <span style="font-size: 10px; color: var(--dp-text-muted);" x-text="(col.count || 0) + ' vec / ' + (col.sizeMb || 0) + ' MB'"></span>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- ═══ RECALL & MEMORIZATION CONTROLS ═══ -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <!-- Memory Recall Master Switch -->
           <div class="dp-card">
             <div class="dp-card-header">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">settings</span>
-                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Configuration</span>
+                <span class="material-symbols-outlined" style="color: var(--dp-text-accent);">search</span>
+                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Memory Recall</span>
+                <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click.stop="$store.settingsDashStore.showInfo('delayed')" title="Delayed Recall">
+                  <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">help</span>
+                </button>
+              </div>
+              <div class="dp-toggle" :class="{ 'active': $store.settingsDashStore?.vectorConfig?.recall?.enabled }" @click="$store.settingsDashStore.vectorConfig.recall.enabled = !$store.settingsDashStore.vectorConfig.recall.enabled">
+                <div class="dp-toggle-thumb"></div>
               </div>
             </div>
-            <div class="dp-card-body" style="padding: 16px;">
-              <div style="margin-bottom: 16px;">
-                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Embedding Model</label>
-                <input type="text" class="dp-input" x-model="$store.settingsDashStore.vectorConfig.embeddingModel" placeholder="e.g. text-embedding-3-small" style="width: 100%;">
+            <div class="dp-card-body" style="padding: 12px 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--dp-border);">
+                <div>
+                  <div style="font-size: 13px; color: var(--dp-text-primary);">Delayed Recall</div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">Non-blocking background search</div>
+                </div>
+                <div class="dp-toggle" :class="{ 'active': $store.settingsDashStore?.vectorConfig?.recall?.delayed }" @click="$store.settingsDashStore.vectorConfig.recall.delayed = !$store.settingsDashStore.vectorConfig.recall.delayed">
+                  <div class="dp-toggle-thumb"></div>
+                </div>
               </div>
-              <div style="margin-bottom: 16px;">
-                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Chunk Size</label>
-                <input type="number" class="dp-input" x-model.number="$store.settingsDashStore.vectorConfig.chunkSize" style="width: 100%;">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--dp-border);">
+                <div>
+                  <div style="font-size: 13px; color: var(--dp-text-primary);">Query Preparation</div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">Expand queries for better results</div>
+                </div>
+                <div class="dp-toggle" :class="{ 'active': $store.settingsDashStore?.vectorConfig?.recall?.queryPrep }" @click="$store.settingsDashStore.vectorConfig.recall.queryPrep = !$store.settingsDashStore.vectorConfig.recall.queryPrep">
+                  <div class="dp-toggle-thumb"></div>
+                </div>
               </div>
-              <div>
-                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Overlap</label>
-                <input type="number" class="dp-input" x-model.number="$store.settingsDashStore.vectorConfig.overlap" style="width: 100%;">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0;">
+                <div>
+                  <div style="font-size: 13px; color: var(--dp-text-primary);">Post-Filter (LLM)</div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">Expensive — adds an LLM call per search</div>
+                </div>
+                <div class="dp-toggle" :class="{ 'active': $store.settingsDashStore?.vectorConfig?.recall?.postFilter }" @click="$store.settingsDashStore.vectorConfig.recall.postFilter = !$store.settingsDashStore.vectorConfig.recall.postFilter">
+                  <div class="dp-toggle-thumb"></div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Collections -->
+          <!-- Memorization -->
           <div class="dp-card">
             <div class="dp-card-header">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="material-symbols-outlined" style="color: var(--dp-text-success);">folder</span>
-                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Collections</span>
+                <span class="material-symbols-outlined" style="color: var(--dp-text-success);">save</span>
+                <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Memorization</span>
+                <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click.stop="$store.settingsDashStore.showInfo('consolidation')" title="Consolidation explained">
+                  <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">help</span>
+                </button>
+              </div>
+              <div class="dp-toggle" :class="{ 'active': $store.settingsDashStore?.vectorConfig?.memorize?.enabled }" @click="$store.settingsDashStore.vectorConfig.memorize.enabled = !$store.settingsDashStore.vectorConfig.memorize.enabled">
+                <div class="dp-toggle-thumb"></div>
               </div>
             </div>
-            <div class="dp-card-body" style="padding: 8px 0; max-height: 260px; overflow-y: auto;">
-              <template x-if="($store.settingsDashStore?.vectorConfig?.collections?.length || 0) === 0">
-                <div style="text-align: center; padding: 24px; color: var(--dp-text-muted); font-size: 12px;">No collections found</div>
-              </template>
-              <template x-for="(col, idx) in ($store.settingsDashStore?.vectorConfig?.collections || [])" :key="idx">
-                <div style="padding: 10px 16px; border-bottom: 1px solid var(--dp-border); display: flex; align-items: center; justify-content: space-between;">
-                  <div>
-                    <div style="font-size: 13px; font-weight: 500; color: var(--dp-text-primary);" x-text="col.name || col"></div>
-                    <div style="font-size: 11px; color: var(--dp-text-muted);" x-text="(col.count || '?') + ' vectors'"></div>
-                  </div>
-                  <span class="dp-badge dp-badge-info" x-text="col.status || 'active'"></span>
+            <div class="dp-card-body" style="padding: 12px 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--dp-border);">
+                <div>
+                  <div style="font-size: 13px; color: var(--dp-text-primary);">Auto-Consolidation</div>
+                  <div style="font-size: 10px; color: var(--dp-text-muted);">Merge duplicate/similar memories</div>
                 </div>
-              </template>
+                <div class="dp-toggle" :class="{ 'active': $store.settingsDashStore?.vectorConfig?.memorize?.consolidation }" @click="$store.settingsDashStore.vectorConfig.memorize.consolidation = !$store.settingsDashStore.vectorConfig.memorize.consolidation">
+                  <div class="dp-toggle-thumb"></div>
+                </div>
+              </div>
+              <div style="padding: 10px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted);">Replace Threshold</span>
+                  <span style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.memorize?.replaceThreshold || 0.9"></span>
+                </div>
+                <input type="range" min="0.5" max="1.0" step="0.05" style="width: 100%; accent-color: var(--dp-text-success);"
+                  x-model.number="$store.settingsDashStore.vectorConfig.memorize.replaceThreshold">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--dp-text-muted);">
+                  <span>Merge more (0.5)</span><span>Exact only (1.0)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ PERFORMANCE TUNING ═══ -->
+        <div class="dp-card" style="margin-bottom: 16px;">
+          <div class="dp-card-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="material-symbols-outlined" style="color: var(--dp-text-warning);">tune</span>
+              <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Performance Tuning</span>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click.stop="$store.settingsDashStore.showInfo('perf')" title="Performance Tips">
+                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-muted);">help</span>
+              </button>
+            </div>
+          </div>
+          <div class="dp-card-body" style="padding: 16px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted);">Recall Interval</span>
+                  <span style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary);">every <span x-text="$store.settingsDashStore?.vectorConfig?.recall?.interval || 8"></span> iterations</span>
+                </div>
+                <input type="range" min="1" max="20" step="1" style="width: 100%; accent-color: var(--dp-text-accent);"
+                  x-model.number="$store.settingsDashStore.vectorConfig.recall.interval">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--dp-text-muted);">
+                  <span>More recall (1)</span><span>Faster (20)</span>
+                </div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted);">History Length (chars)</span>
+                  <span style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.recall?.historyLen || 5000"></span>
+                </div>
+                <input type="range" min="1000" max="10000" step="500" style="width: 100%; accent-color: var(--dp-text-accent);"
+                  x-model.number="$store.settingsDashStore.vectorConfig.recall.historyLen">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--dp-text-muted);">
+                  <span>Faster (1k)</span><span>More context (10k)</span>
+                </div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted);">Max Search Results</span>
+                  <span style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.recall?.maxSearch || 8"></span>
+                </div>
+                <input type="range" min="1" max="20" step="1" style="width: 100%; accent-color: var(--dp-text-accent);"
+                  x-model.number="$store.settingsDashStore.vectorConfig.recall.maxSearch">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--dp-text-muted);">
+                  <span>Fewer (1)</span><span>More (20)</span>
+                </div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted);">Max Final Results</span>
+                  <span style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.recall?.maxResult || 3"></span>
+                </div>
+                <input type="range" min="1" max="5" step="1" style="width: 100%; accent-color: var(--dp-text-accent);"
+                  x-model.number="$store.settingsDashStore.vectorConfig.recall.maxResult">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--dp-text-muted);">
+                  <span>1</span><span>5</span>
+                </div>
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 12px; color: var(--dp-text-muted);">Similarity Threshold</span>
+                  <span style="font-size: 12px; font-weight: 600; color: var(--dp-text-primary);" x-text="$store.settingsDashStore?.vectorConfig?.recall?.similarityThreshold || 0.4"></span>
+                </div>
+                <input type="range" min="0.1" max="0.9" step="0.05" style="width: 100%; accent-color: var(--dp-text-accent);"
+                  x-model.number="$store.settingsDashStore.vectorConfig.recall.similarityThreshold">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--dp-text-muted);">
+                  <span>More results, less relevant (0.1)</span><span>Fewer, more precise (0.9)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ INFO POPUP OVERLAY ═══ -->
+        <div x-show="$store.settingsDashStore?.infoPopup" x-transition
+          style="position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.50);"
+          @click.self="$store.settingsDashStore.hideInfo()">
+          <div class="dp-card" style="width: 520px; max-width: 90vw; max-height: 80vh; overflow-y: auto;">
+            <div class="dp-card-header">
+              <span style="font-size: 15px; font-weight: 600; color: var(--dp-text-primary);"
+                x-text="({unlimited:'Unlimited Memory System', faiss:'FAISS Vector Embeddings', delayed:'Delayed Recall', consolidation:'Memory Consolidation', perf:'Performance Tips'}[$store.settingsDashStore?.infoPopup] || 'Info')"></span>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="$store.settingsDashStore.hideInfo()">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div class="dp-card-body" style="padding: 20px; font-size: 13px; line-height: 1.7; color: var(--dp-text-secondary);">
+              <!-- Unlimited Memory -->
+              <div x-show="$store.settingsDashStore?.infoPopup === 'unlimited'">
+                <p><strong>Unlimited Memory</strong> is the primary persistent memory system for all agents. Ported from <em>claude-mem</em> and rewritten in Rust for zero-copy performance.</p>
+                <p style="margin-top: 10px;"><strong>Architecture:</strong></p>
+                <ul style="margin: 8px 0; padding-left: 20px;">
+                  <li><strong>SQLite + WAL mode</strong> — Write-Ahead Logging for concurrent read/write without locks</li>
+                  <li><strong>FTS5 Full-Text Search</strong> — Built-in full-text indexing with automatic sync triggers</li>
+                  <li><strong>Progressive disclosure</strong> — 3-layer search (index &rarr; timeline &rarr; full details) to minimize token cost</li>
+                  <li><strong>Context builder</strong> — Token-budgeted context injection into agent prompts</li>
+                  <li><strong>Sessions + Observations</strong> — Every agent conversation creates a session; decisions, discoveries, and changes are stored as observations</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>Self-awareness:</strong> This memory is what makes the software self-aware. Agents remember past decisions, learn from mistakes, and build on previous work across all sessions. There is <strong>no limit</strong> on memory capacity.</p>
+                <p style="margin-top: 10px;"><strong>Observation types:</strong> decision, bugfix, feature, refactor, discovery, change, memory, system</p>
+                <p style="margin-top: 10px;"><strong>Summaries:</strong> Each session gets a structured summary (request, investigated, learned, completed, next steps) for fast context retrieval.</p>
+              </div>
+              <!-- FAISS -->
+              <div x-show="$store.settingsDashStore?.infoPopup === 'faiss'">
+                <p><strong>FAISS</strong> (Facebook AI Similarity Search) is the secondary embedding layer for semantic vector search.</p>
+                <p style="margin-top: 10px;">Uses <strong>IndexFlatIP</strong> (Inner Product) with <strong>L2 normalization</strong> (cosine similarity). Text is converted into 384-dimensional vectors by <em>sentence-transformers/all-MiniLM-L6-v2</em>.</p>
+                <p style="margin-top: 10px;">FAISS handles fast semantic similarity search. The Unlimited Memory system handles structured storage, sessions, timelines, and summaries. Together they provide both semantic and structured memory.</p>
+              </div>
+              <!-- Delayed -->
+              <div x-show="$store.settingsDashStore?.infoPopup === 'delayed'">
+                <p><strong>Delayed Recall</strong> runs memory search in the background so the agent can respond immediately.</p>
+                <p style="margin-top: 10px;">When <strong>enabled</strong>: The agent responds while memory search runs in parallel. Results are injected into the next iteration.</p>
+                <p style="margin-top: 10px;">When <strong>disabled</strong>: Agent waits for memory search to complete. Slower but memories are available in the same response.</p>
+                <p style="margin-top: 10px; color: var(--dp-text-success);"><strong>Recommended:</strong> Keep enabled for faster responses.</p>
+              </div>
+              <!-- Consolidation -->
+              <div x-show="$store.settingsDashStore?.infoPopup === 'consolidation'">
+                <p><strong>Memory Consolidation</strong> prevents duplicate or near-duplicate memories from accumulating.</p>
+                <p style="margin-top: 10px;">When a new memory is saved:</p>
+                <ol style="margin: 10px 0; padding-left: 20px;">
+                  <li>System searches for similar existing memories</li>
+                  <li>If similarity exceeds the <strong>Replace Threshold</strong>, old memory is replaced</li>
+                  <li>If similarity is moderate, memories may be merged</li>
+                  <li>If dissimilar, stored separately</li>
+                </ol>
+                <p><strong>Replace Threshold 0.9</strong> = only near-identical replaced. Lower (0.5-0.7) = more aggressive merging.</p>
+              </div>
+              <!-- Performance -->
+              <div x-show="$store.settingsDashStore?.infoPopup === 'perf'">
+                <p><strong>Speed vs. Quality:</strong></p>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                  <li><strong>Recall Interval</strong> — Higher = fewer searches. 1 for maximum recall, 15-20 for speed.</li>
+                  <li><strong>History Length</strong> — Lower = faster query prep. 3000-5000 is optimal.</li>
+                  <li><strong>Max Search/Result</strong> — Fewer = less context. 8 search / 3 result is the sweet spot.</li>
+                  <li><strong>Post-Filter OFF</strong> — Saves a full LLM call per search.</li>
+                  <li><strong>Delayed Recall ON</strong> — Agent responds immediately.</li>
+                  <li><strong>Similarity 0.4</strong> — Good default. Lower if too few matches, higher if too many irrelevant.</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -882,6 +1362,317 @@
             </div>
           </div>
 
+        </div>
+      </div>
+
+      <!-- ========== PROVIDERS TAB ========== -->
+      <div x-show="activeCategory === 'providers'" x-transition>
+        <x-component path="settings/providers/provider-settings.html"></x-component>
+      </div>
+
+      <!-- ========== MCP SERVERS TAB ========== -->
+      <div x-show="activeCategory === 'mcp'" x-transition x-data="{
+        mcpServers: [],
+        mcpTools: [],
+        mcpLoading: true,
+        mcpError: null,
+        mcpAddDialog: false,
+        mcpNewServer: { name: '', command: '', args: '', env: '', transport: 'stdio' },
+        mcpSearchQuery: '',
+
+        async mcpRefresh() {
+          this.mcpLoading = true;
+          this.mcpError = null;
+          try {
+            const [srvR, toolR] = await Promise.allSettled([
+              (globalThis.fetchApi || fetch)('/api/mcp/servers'),
+              (globalThis.fetchApi || fetch)('/api/mcp/tools'),
+            ]);
+            if (srvR.status === 'fulfilled' && srvR.value.ok) {
+              const d = await srvR.value.json();
+              this.mcpServers = d.servers || d || [];
+            }
+            if (toolR.status === 'fulfilled' && toolR.value.ok) {
+              const d = await toolR.value.json();
+              this.mcpTools = d.tools || d || [];
+            }
+          } catch(e) { this.mcpError = e.message; }
+          this.mcpLoading = false;
+        },
+
+        async mcpPing(name) {
+          try {
+            await (globalThis.fetchApi || fetch)('/api/mcp/ping', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ server: name }),
+            });
+            await this.mcpRefresh();
+          } catch(e) { this.mcpError = e.message; }
+        },
+
+        async mcpRemove(name) {
+          if (!confirm('Remove MCP server \"' + name + '\"?')) return;
+          try {
+            await (globalThis.fetchApi || fetch)('/api/mcp/servers/' + encodeURIComponent(name), { method: 'DELETE' });
+            await this.mcpRefresh();
+          } catch(e) { this.mcpError = e.message; }
+        },
+
+        async mcpAdd() {
+          const s = this.mcpNewServer;
+          if (!s.name.trim()) return;
+          const config = {
+            name: s.name.trim(),
+            command: s.command.trim(),
+            args: s.args.trim() ? s.args.trim().split(/\s+/) : [],
+            env: {},
+            transport: s.transport || 'stdio',
+          };
+          if (s.env.trim()) {
+            s.env.trim().split('\\n').forEach(line => {
+              const [k, ...v] = line.split('=');
+              if (k && v.length) config.env[k.trim()] = v.join('=').trim();
+            });
+          }
+          try {
+            await (globalThis.fetchApi || fetch)('/api/mcp/servers', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(config),
+            });
+            this.mcpAddDialog = false;
+            this.mcpNewServer = { name: '', command: '', args: '', env: '', transport: 'stdio' };
+            await this.mcpRefresh();
+          } catch(e) { this.mcpError = e.message; }
+        },
+
+        mcpConnectedCount() {
+          return this.mcpServers.filter(s => s.status === 'connected' || s.status === 'online').length;
+        },
+
+        mcpFilteredTools() {
+          if (!this.mcpSearchQuery) return this.mcpTools;
+          const q = this.mcpSearchQuery.toLowerCase();
+          return this.mcpTools.filter(t =>
+            (t.name || '').toLowerCase().includes(q) ||
+            (t.description || '').toLowerCase().includes(q) ||
+            (t.server || '').toLowerCase().includes(q)
+          );
+        }
+      }" x-init="mcpRefresh()">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">MCP Servers</div>
+            <div style="font-size: 12px; color: var(--dp-text-muted); margin-top: 4px;">
+              Model Context Protocol — add and manage external tool servers
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="dp-btn dp-btn-ghost" @click="mcpRefresh()">
+              <span class="material-symbols-outlined" style="font-size: 18px;" :class="mcpLoading ? 'dp-spin' : ''">refresh</span>
+              Refresh
+            </button>
+            <button class="dp-btn dp-btn-primary" @click="mcpAddDialog = true">
+              <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+              Add Server
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+          <div class="dp-stat-card" style="flex: 1;">
+            <div class="dp-stat-icon" style="background: rgba(46, 160, 67, 0.2); color: var(--dp-text-success);">
+              <span class="material-symbols-outlined">dns</span>
+            </div>
+            <div class="dp-stat-content">
+              <div class="dp-stat-label">Connected</div>
+              <div class="dp-stat-value" x-text="mcpConnectedCount()">0</div>
+            </div>
+          </div>
+          <div class="dp-stat-card" style="flex: 1;">
+            <div class="dp-stat-icon" style="background: rgba(88, 166, 255, 0.2); color: var(--dp-text-accent);">
+              <span class="material-symbols-outlined">storage</span>
+            </div>
+            <div class="dp-stat-content">
+              <div class="dp-stat-label">Total Servers</div>
+              <div class="dp-stat-value" x-text="mcpServers.length">0</div>
+            </div>
+          </div>
+          <div class="dp-stat-card" style="flex: 1;">
+            <div class="dp-stat-icon" style="background: rgba(210, 153, 34, 0.2); color: var(--dp-text-warning);">
+              <span class="material-symbols-outlined">build</span>
+            </div>
+            <div class="dp-stat-content">
+              <div class="dp-stat-label">Tools</div>
+              <div class="dp-stat-value" x-text="mcpTools.length">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div x-show="mcpError" class="dp-card" style="border-color: var(--dp-text-danger); margin-bottom: 12px; padding: 12px;">
+          <div style="display: flex; align-items: center; gap: 8px; color: var(--dp-text-danger);">
+            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+            <span style="font-size: 13px;" x-text="mcpError"></span>
+            <button class="dp-btn dp-btn-ghost dp-btn-sm" style="margin-left: auto;" @click="mcpError = null">
+              <span class="material-symbols-outlined" style="font-size: 14px;">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <template x-if="mcpLoading && mcpServers.length === 0">
+          <div class="dp-card" style="text-align: center; padding: 40px;">
+            <span class="material-symbols-outlined dp-spin" style="font-size: 32px; color: var(--dp-text-accent);">progress_activity</span>
+            <div style="margin-top: 12px; color: var(--dp-text-muted);">Loading MCP servers...</div>
+          </div>
+        </template>
+
+        <!-- Servers list -->
+        <div x-show="!mcpLoading || mcpServers.length > 0">
+
+          <!-- Empty -->
+          <template x-if="mcpServers.length === 0 && !mcpLoading">
+            <div class="dp-card" style="text-align: center; padding: 48px 24px;">
+              <span class="material-symbols-outlined" style="font-size: 48px; color: var(--dp-text-muted); opacity: 0.5;">hub</span>
+              <div style="margin-top: 16px; font-size: 16px; font-weight: 600; color: var(--dp-text-primary);">No MCP servers configured</div>
+              <div style="margin-top: 8px; font-size: 13px; color: var(--dp-text-muted);">Add MCP servers to extend agent capabilities with external tools</div>
+              <button class="dp-btn dp-btn-primary" style="margin-top: 16px;" @click="mcpAddDialog = true">
+                <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                Add First Server
+              </button>
+            </div>
+          </template>
+
+          <!-- Server cards -->
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;">
+            <template x-for="srv in mcpServers" :key="srv.name || srv.id">
+              <div class="dp-card" style="padding: 14px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <!-- Status dot -->
+                  <div style="width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;"
+                    :style="(srv.status === 'connected' || srv.status === 'online')
+                      ? 'background: #2ea043; box-shadow: 0 0 6px #2ea043;'
+                      : (srv.status === 'error' ? 'background: #e40138; box-shadow: 0 0 4px rgba(228,1,56,.4);' : 'background: #555;')">
+                  </div>
+                  <!-- Info -->
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);" x-text="srv.name || srv.id || 'Unknown'"></span>
+                      <span class="dp-badge" :class="(srv.status === 'connected' || srv.status === 'online') ? 'dp-badge-success' : (srv.status === 'error' ? 'dp-badge-danger' : 'dp-badge-default')"
+                        x-text="srv.status || 'unknown'"></span>
+                      <span class="dp-badge dp-badge-default" x-text="srv.transport || 'stdio'" style="font-size: 10px;"></span>
+                    </div>
+                    <div style="font-size: 11px; color: var(--dp-text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                      x-text="srv.command || srv.endpoint || srv.url || 'No command configured'"></div>
+                    <div style="font-size: 11px; color: var(--dp-text-muted); margin-top: 2px;" x-show="srv.tools_count !== undefined">
+                      <span x-text="srv.tools_count || 0"></span> tools available
+                    </div>
+                  </div>
+                  <!-- Actions -->
+                  <div style="display: flex; gap: 4px; flex-shrink: 0;">
+                    <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" title="Ping" @click="mcpPing(srv.name || srv.id)">
+                      <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-accent);">sync</span>
+                    </button>
+                    <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" title="Remove" @click="mcpRemove(srv.name || srv.id)">
+                      <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-danger);">delete</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Tools section -->
+          <div style="margin-top: 20px;" x-show="mcpTools.length > 0">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div style="font-size: 14px; font-weight: 600; color: var(--dp-text-primary);">Available Tools</div>
+              <div style="position: relative;">
+                <span class="material-symbols-outlined" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--dp-text-muted); font-size: 16px;">search</span>
+                <input type="text" class="dp-input" placeholder="Filter tools..." x-model="mcpSearchQuery" style="padding-left: 30px; width: 180px; font-size: 12px;">
+              </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--dp-border);">
+                    <th style="padding: 8px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Tool</th>
+                    <th style="padding: 8px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Server</th>
+                    <th style="padding: 8px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dp-text-muted); font-weight: 600;">Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="tool in mcpFilteredTools()" :key="tool.name">
+                    <tr style="border-bottom: 1px solid var(--dp-border);">
+                      <td style="padding: 10px 12px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <span class="material-symbols-outlined" style="font-size: 16px; color: var(--dp-text-accent);">build</span>
+                          <span style="font-size: 13px; font-weight: 600; color: var(--dp-text-primary); font-family: var(--dp-font-mono);" x-text="tool.name"></span>
+                        </div>
+                      </td>
+                      <td style="padding: 10px 12px;">
+                        <span class="dp-badge dp-badge-default" style="font-size: 10px;" x-text="tool.server || 'unknown'"></span>
+                      </td>
+                      <td style="padding: 10px 12px;">
+                        <span style="font-size: 12px; color: var(--dp-text-muted);" x-text="(tool.description || 'No description').substring(0, 100)"></span>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Server Dialog -->
+        <div x-show="mcpAddDialog" x-transition style="position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.40);" @click.self="mcpAddDialog = false">
+          <div class="dp-card" style="width: 500px; max-width: 90vw;">
+            <div class="dp-card-header">
+              <span style="font-size: 15px; font-weight: 600; color: var(--dp-text-primary);">Add MCP Server</span>
+              <button class="dp-btn dp-btn-ghost dp-btn-icon dp-btn-sm" @click="mcpAddDialog = false">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div class="dp-card-body" style="padding: 16px;">
+              <div style="margin-bottom: 14px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Server Name *</label>
+                <input type="text" class="dp-input" x-model="mcpNewServer.name" placeholder="e.g. filesystem, github, brave-search" style="width: 100%;">
+              </div>
+              <div style="margin-bottom: 14px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Command *</label>
+                <input type="text" class="dp-input" x-model="mcpNewServer.command" placeholder="e.g. npx, uvx, node, python" style="width: 100%;">
+                <div style="font-size: 11px; color: var(--dp-text-muted); margin-top: 4px;">The executable to run the MCP server</div>
+              </div>
+              <div style="margin-bottom: 14px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Arguments</label>
+                <input type="text" class="dp-input" x-model="mcpNewServer.args" placeholder="e.g. -y @modelcontextprotocol/server-filesystem /home" style="width: 100%;">
+                <div style="font-size: 11px; color: var(--dp-text-muted); margin-top: 4px;">Space-separated arguments passed to the command</div>
+              </div>
+              <div style="margin-bottom: 14px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Transport</label>
+                <select class="dp-input" x-model="mcpNewServer.transport" style="width: 100%;">
+                  <option value="stdio">stdio (default)</option>
+                  <option value="sse">SSE (Server-Sent Events)</option>
+                  <option value="streamable-http">Streamable HTTP</option>
+                </select>
+              </div>
+              <div style="margin-bottom: 14px;">
+                <label style="font-size: 12px; color: var(--dp-text-muted); display: block; margin-bottom: 6px;">Environment Variables</label>
+                <textarea class="dp-input" x-model="mcpNewServer.env" rows="3" placeholder="KEY=value (one per line)&#10;GITHUB_TOKEN=ghp_abc123&#10;API_KEY=sk-xyz" style="width: 100%; resize: vertical; font-family: var(--dp-font-mono); font-size: 12px;"></textarea>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button class="dp-btn dp-btn-ghost" @click="mcpAddDialog = false">Cancel</button>
+                <button class="dp-btn dp-btn-primary" @click="mcpAdd()" :disabled="!mcpNewServer.name.trim()">
+                  <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                  Add Server
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

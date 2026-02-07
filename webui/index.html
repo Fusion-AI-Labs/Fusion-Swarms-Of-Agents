@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="index.css">
     <link rel="stylesheet" href="css/messages.css">
     <link rel="stylesheet" href="components/messages/action-buttons/simple-action-buttons.css">
-    <link rel="stylesheet" href="components/messages/process-group/process-group.css">
+    <link rel="stylesheet" href="components/messages/process-group/process-group.css?v=2">
     <link rel="stylesheet" href="css/toast.css">
     <link rel="stylesheet" href="css/settings.css">
     <link rel="stylesheet" href="css/modals.css">
@@ -27,6 +27,9 @@
     <link rel="stylesheet" href="css/chat-archive.css">
     <link rel="stylesheet" href="css/desktop-pro-theme.css">
     <link rel="stylesheet" href="css/live-preview.css">
+    <link rel="stylesheet" href="components/meter/meter-explorer.css">
+    <link rel="stylesheet" href="components/genui/a2ui-components.css">
+    <link rel="stylesheet" href="css/infra-pages.css">
 
     <!-- Flatpickr for datetime picker -->
     <link rel="stylesheet" href="vendor/flatpickr/flatpickr.min.css">
@@ -37,45 +40,53 @@
             if (window[name]) window[name](...args)
         }
 
-        // Global Grok TTS — standalone, no dependencies, proven working
+        // Global Grok TTS — single voice, stops previous audio before playing
+        globalThis._grokTTSAudio = null;
+        globalThis._grokTTSBusy = false;
         globalThis.playGrokTTS = async function(text) {
             if (!text || !text.trim()) return;
-            text = text.replace(/```[\s\S]*?```/g, 'See code attached.')
-                       .replace(/`([^`]*)`/g, '$1')
-                       .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
-                       .replace(/[*_#]+/g, '')
-                       .replace(/https?:\/\/[^\s]+/g, '')
-                       .trim();
-            if (!text) return;
-            if (text.length > 500) text = text.substring(0, 500) + '...';
-            console.log('%c[GrokTTS] Speaking: "' + text.substring(0, 60) + '..."', 'color: #f80; font-weight: bold');
+            // Prevent overlapping calls
+            if (globalThis._grokTTSBusy) return;
+            globalThis._grokTTSBusy = true;
             try {
+                text = text.replace(/```[\s\S]*?```/g, 'See code attached.')
+                           .replace(/`([^`]*)`/g, '$1')
+                           .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
+                           .replace(/[*_#]+/g, '')
+                           .replace(/https?:\/\/[^\s]+/g, '')
+                           .trim();
+                if (!text) { globalThis._grokTTSBusy = false; return; }
+                if (text.length > 500) text = text.substring(0, 500) + '...';
+                // Stop any currently playing audio
+                if (globalThis._grokTTSAudio) {
+                    try { globalThis._grokTTSAudio.pause(); globalThis._grokTTSAudio = null; } catch(_) {}
+                }
+                console.log('%c[GrokTTS] Speaking: "' + text.substring(0, 60) + '..."', 'color: #f80; font-weight: bold');
                 var resp = await fetch('/api/speech/providers/xai/synthesize/json', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ text: text, voice: 'Ara', format: 'wav' })
                 });
                 var data = await resp.json();
-                if (!data.success || !data.audio) { console.error('[GrokTTS] No audio:', data.error); return; }
-                console.log('[GrokTTS] Got ' + data.size_bytes + 'B in ' + data.latency_ms + 'ms');
+                if (!data.success || !data.audio) { console.error('[GrokTTS] No audio:', data.error); globalThis._grokTTSBusy = false; return; }
                 var bin = atob(data.audio);
                 var bytes = new Uint8Array(bin.length);
                 for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
                 var blob = new Blob([bytes], { type: 'audio/wav' });
                 var url = URL.createObjectURL(blob);
                 var audio = new Audio(url);
-                audio.onended = function() { URL.revokeObjectURL(url); };
-                audio.onerror = function() { URL.revokeObjectURL(url); };
+                globalThis._grokTTSAudio = audio;
+                audio.onended = function() { URL.revokeObjectURL(url); globalThis._grokTTSAudio = null; globalThis._grokTTSBusy = false; };
+                audio.onerror = function() { URL.revokeObjectURL(url); globalThis._grokTTSAudio = null; globalThis._grokTTSBusy = false; };
                 audio.play().catch(function(e) {
-                    // AbortError is harmless — audio still plays, Chrome just complains
                     if (e.name !== 'AbortError') console.error('[GrokTTS] Play error:', e);
+                    globalThis._grokTTSBusy = false;
                 });
-                console.log('%c[GrokTTS] >>> PLAYING <<<', 'color: #0f0; font-weight: bold; font-size: 14px');
-            } catch (e) { console.error('[GrokTTS] Error:', e); }
+            } catch (e) { console.error('[GrokTTS] Error:', e); globalThis._grokTTSBusy = false; }
         };
     </script>
 
-    <script type="module" src="index.js?v=7"></script>
+    <script type="module" src="/index.js"></script>
     <script type="module" src="js/dashboard-nav-store.js"></script>
     <script type="module" src="js/window-manager.js"></script>
     <script type="module" src="js/theme-customizer-store.js"></script>
@@ -234,6 +245,17 @@
 
                 <!-- Content area -->
                 <div class="dash-window-content">
+                    <!-- Tasks panel (left sidebar inside dashboard) -->
+                    <div class="dash-tasks-panel" x-data="{}" x-init="if ($store.sidebar) $store.sidebar.sectionStates.tasks = true">
+                        <div class="dash-tasks-header">
+                            <span class="material-symbols-outlined" style="font-size:16px;">task_alt</span>
+                            <span>Tasks</span>
+                        </div>
+                        <x-component path="sidebar/tasks/tasks-list.html"></x-component>
+                    </div>
+
+                    <!-- Page content (right) -->
+                    <div class="dash-page-content">
                     <!-- Core -->
                     <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'dashboard'">
                         <x-component path="dashboard/command-center.html"></x-component>
@@ -258,6 +280,12 @@
                     <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'evaluation'">
                         <x-component path="evaluation/eval-dashboard.html"></x-component>
                     </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'meter'">
+                        <x-component path="meter/meter-explorer.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'performance'">
+                        <x-component path="modals/performance/performance-dashboard.html"></x-component>
+                    </template>
 
                     <!-- Generation -->
                     <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'imagegen'">
@@ -271,6 +299,9 @@
                     </template>
                     <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'uigen'">
                         <x-component path="ui-gen/ui-gen-dashboard.html"></x-component>
+                    </template>
+                    <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'genui'">
+                        <x-component path="genui/genui-dashboard.html"></x-component>
                     </template>
 
                     <!-- Automation -->
@@ -315,6 +346,7 @@
                     <template x-if="$store.dashboardNav && $store.dashboardNav.activePage === 'settings'">
                         <x-component path="settings/settings-dashboard.html"></x-component>
                     </template>
+                    </div><!-- /.dash-page-content -->
                 </div>
             </div>
 
@@ -324,6 +356,9 @@
             </div>
             <!-- Message History (actual messages) -->
             <div id="chat-history" x-data x-show="(!$store.welcomeStore || !$store.welcomeStore.isVisible) && (!$store.dashboardNav || !$store.dashboardNav.isDashboardPage())"></div>
+
+            <!-- Per-Page Theme Customizer (global singleton) -->
+            <x-component path="genui/page-theme-customizer.html?v=2"></x-component>
 
             <!-- NEW: Toast Stack Component -->
             <div style="position: relative; height: 0;">

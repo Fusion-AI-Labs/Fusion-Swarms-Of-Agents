@@ -128,6 +128,8 @@ def register_provider_routes(app):
     @app.route("/api/providers/<name>/test", methods=["POST"])
     async def provider_test(name: str):
         """Test connection to a specific provider with a real call."""
+        import asyncio
+
         try:
             from python.mcp_hub.provider_mcp_bridge import (
                 list_all_providers,
@@ -140,7 +142,7 @@ def register_provider_routes(app):
                 return jsonify({
                     "provider": name,
                     "status": "error",
-                    "error": "No API key configured",
+                    "error": f"No API key configured for {name}. Add one in your .env file.",
                     "latency_ms": 0,
                 }), 200
 
@@ -154,19 +156,39 @@ def register_provider_routes(app):
                         default_model = models[0] if isinstance(models[0], str) else models[0].get("name", "")
                     break
 
+            # Fallback to known defaults per provider when no model discovered
             if not default_model:
-                # Try provider_call anyway — some providers have dynamic models
-                default_model = "test"
+                default_model = _DEFAULT_TEST_MODELS.get(name)
+
+            if not default_model:
+                return jsonify({
+                    "provider": name,
+                    "status": "error",
+                    "error": f"No models found for {name}. Check API key and provider configuration.",
+                    "latency_ms": 0,
+                }), 200
 
             t0 = time.time()
-            result = await provider_call(
-                provider_name=name,
-                model=default_model,
-                prompt="Respond with OK",
-                system="",
-                temperature=0,
-                max_tokens=5,
-            )
+            try:
+                result = await asyncio.wait_for(
+                    provider_call(
+                        provider_name=name,
+                        model=default_model,
+                        prompt="Respond with OK",
+                        system="",
+                        temperature=0,
+                        max_tokens=5,
+                    ),
+                    timeout=30.0,
+                )
+            except asyncio.TimeoutError:
+                latency = round((time.time() - t0) * 1000)
+                return jsonify({
+                    "provider": name,
+                    "status": "error",
+                    "error": f"Timeout after {latency}ms — provider did not respond within 30s",
+                    "latency_ms": latency,
+                })
             latency = round((time.time() - t0) * 1000)
 
             if result.get("error"):
@@ -175,6 +197,7 @@ def register_provider_routes(app):
                     "status": "error",
                     "error": result["error"],
                     "latency_ms": latency,
+                    "model_used": default_model,
                 })
 
             return jsonify({
@@ -422,6 +445,31 @@ def _iso_now() -> str:
     """Return current UTC time as ISO string."""
     from datetime import datetime, timezone
     return datetime.now(timezone.utc).isoformat()
+
+
+# Fallback test models when provider has no models discovered via API
+_DEFAULT_TEST_MODELS: Dict[str, str] = {
+    "openai": "gpt-4o-mini",
+    "anthropic": "claude-3-5-haiku-20241022",
+    "google": "gemini-2.0-flash",
+    "azure": "gpt-4o-mini",
+    "deepseek": "deepseek-chat",
+    "mistral": "mistral-small-latest",
+    "groq": "llama-3.1-8b-instant",
+    "cohere": "command-r",
+    "xai": "grok-2",
+    "openrouter": "openrouter/auto",
+    "perplexity": "sonar-small-online",
+    "together": "meta-llama/Llama-3-8b-chat-hf",
+    "cerebras": "llama3.1-8b",
+    "nvidia": "meta/llama-3.1-8b-instruct",
+    "sambanova": "Meta-Llama-3.1-8B-Instruct",
+    "ollama": "llama3.2",
+    "qwen": "qwen-turbo",
+    "venice": "llama-3.3-70b",
+    "databricks": "databricks-meta-llama-3-1-70b-instruct",
+    "meta": "llama3.2-3b",
+}
 
 
 _TIER_MAP = {

@@ -34,6 +34,11 @@ const model = {
       this.selectChat(lastSelectedChat);
       // this.selected = lastSelectedChat;
     }
+    // Sync selected with current context if not set (fallback)
+    if (!this.selected) {
+      const ctx = getContext();
+      if (ctx) this.setSelected(ctx);
+    }
   },
 
   // Update contexts from polling

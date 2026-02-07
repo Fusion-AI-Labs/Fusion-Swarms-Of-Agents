@@ -26,6 +26,26 @@
       <span class="lp-mode-chip" x-show="$store.livePreview.mode === 'docked'">DOCKED</span>
     </div>
     <div class="lp-titlebar-controls">
+      <!-- Copy content to clipboard -->
+      <button @click="$store.livePreview.copyContent()"
+              title="Copy content to clipboard"
+              class="lp-action-btn">
+        <span class="material-symbols-outlined" style="font-size:16px;">content_copy</span>
+      </button>
+      <!-- Download as file -->
+      <button @click="$store.livePreview.downloadContent()"
+              title="Download as file"
+              class="lp-action-btn">
+        <span class="material-symbols-outlined" style="font-size:16px;">download</span>
+      </button>
+      <!-- Upload / import file -->
+      <button @click="$refs.lpFileUpload.click()"
+              title="Upload file"
+              class="lp-action-btn">
+        <span class="material-symbols-outlined" style="font-size:16px;">upload</span>
+      </button>
+      <input type="file" x-ref="lpFileUpload" style="display:none;"
+             @change="$store.livePreview.uploadFile($event.target); $event.target.value='';">
       <!-- Detach to popup window -->
       <button class="lp-btn-detach"
               @click="$store.livePreview.detach()"

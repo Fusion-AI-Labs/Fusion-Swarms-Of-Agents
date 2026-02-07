@@ -176,6 +176,17 @@ class CodeExecution(Tool):
         return self.state
 
     async def execute_python_code(self, session: int, code: str, reset: bool = False):
+        # File Guard: block worker agents from writing protected files via Python
+        py_guard = self._check_file_guard_python(code)
+        if py_guard and py_guard["blocked"]:
+            denial_msg = f"[SYSTEM: {py_guard['reason']}]"
+            PrintStyle(font_color="#FF4444", bold=True).print(
+                f"[File Guard] BLOCKED python write: {code[:100]}"
+            )
+            self.log = self.get_log_object()
+            self.log.update(content=denial_msg)
+            return denial_msg
+
         escaped_code = shlex.quote(code)
         command = f"ipython -c {escaped_code}"
         prefix = "python> " + self.format_command_for_output(code) + "\n\n"
@@ -190,8 +201,69 @@ class CodeExecution(Tool):
     async def execute_terminal_command(
         self, session: int, command: str, reset: bool = False
     ):
+        # File Guard: block worker agents from modifying protected server files
+        file_guard_result = self._check_file_guard(command)
+        if file_guard_result and file_guard_result["blocked"]:
+            denial_msg = f"[SYSTEM: {file_guard_result['reason']}]"
+            PrintStyle(font_color="#FF4444", bold=True).print(
+                f"[File Guard] BLOCKED: {command[:100]}"
+            )
+            self.log = self.get_log_object()
+            self.log.update(content=denial_msg)
+            return denial_msg
+
+        # Server Guard: intercept commands that would kill the server
+        guard_result = self._check_server_guard(command)
+        if guard_result and not guard_result["allowed"]:
+            denial_msg = (
+                f"[SYSTEM: {guard_result['reason']}]\n\n"
+                f"Instead of killing the server process directly, you can:\n"
+                f"1. Use the /restart API endpoint: curl -X POST http://localhost:9009/restart\n"
+                f"2. Ask the user for a shutdown permission token via the Security tab\n"
+                f"3. If you have a valid token, the command will be allowed automatically"
+            )
+            PrintStyle(font_color="#FF4444", bold=True).print(
+                f"[Server Guard] BLOCKED: {command[:100]}"
+            )
+            self.log = self.get_log_object()
+            self.log.update(content=denial_msg)
+            return denial_msg
+
+        if guard_result and guard_result["allowed"] and guard_result["is_server_kill"]:
+            PrintStyle(font_color="#FFA500", bold=True).print(
+                f"[Server Guard] ALLOWED shutdown ({guard_result['uses_remaining']} uses left): {command[:100]}"
+            )
+
         prefix = ("bash>" if not runtime.is_windows() or self.agent.config.code_exec_ssh_enabled else "PS>") + self.format_command_for_output(command) + "\n\n"
         return await self.terminal_session(session, command, reset, prefix)
+
+    def _check_file_guard(self, command: str) -> dict | None:
+        """Check command against File Guard. Blocks worker agents from modifying protected files."""
+        try:
+            from python.helpers.file_guard import check_command
+            return check_command(command, agent=self.agent)
+        except Exception as e:
+            PrintStyle.warning(f"[File Guard] Check failed: {e}")
+            return None
+
+    def _check_file_guard_python(self, code: str) -> dict | None:
+        """Check Python code against File Guard."""
+        try:
+            from python.helpers.file_guard import check_python_code
+            return check_python_code(code, agent=self.agent)
+        except Exception as e:
+            PrintStyle.warning(f"[File Guard] Python check failed: {e}")
+            return None
+
+    def _check_server_guard(self, command: str) -> dict | None:
+        """Check command against Server Guard. Returns None if guard unavailable."""
+        try:
+            from python.cli_monitor.server_guard import ServerGuard
+            guard = ServerGuard.get()
+            return guard.check_command(command)
+        except Exception as e:
+            PrintStyle.warning(f"[Server Guard] Check failed: {e}")
+            return None
 
     async def terminal_session(
         self, session: int, command: str, reset: bool = False, prefix: str = "", timeouts: dict | None = None

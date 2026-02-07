@@ -52,8 +52,8 @@
                     <span class="material-symbols-outlined" style="font-size:18px;"
                           x-text="($store.livePreview && $store.livePreview.mode === 'detached') ? 'dock_to_left' : 'open_in_new'"></span>
                 </button>
-                <!-- Project Selector -->
-                <x-component path="projects/project-selector.html"></x-component>
+                <!-- Provider Usage + Project Selector -->
+                <x-component path="providers/provider-selector.html"></x-component>
                 <!-- Right Sidebar Toggle -->
                 <button class="right-sidebar-toggle"
                         @click="$store.rightSidebar && $store.rightSidebar.toggle()"

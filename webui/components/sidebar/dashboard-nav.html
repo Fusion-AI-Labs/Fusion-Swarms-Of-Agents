@@ -8,8 +8,33 @@
 </head>
 
 <body>
-  <div x-data="{ open: { core: false, ai: false, gen: false, auto: false, infra: false } }" x-init="$store.dashboardNav.init()">
+  <div x-data="{ open: { perf: false, core: false, ai: false, gen: false, auto: false, infra: false } }" x-init="$store.dashboardNav.init()">
     <div class="dashboard-nav">
+
+      <!-- ==================== PERFORMANCE ==================== -->
+      <div class="dnav-group">
+        <button class="dnav-dropdown-btn" @click="open.perf = !open.perf">
+          <span class="dnav-dropdown-label">Performance</span>
+          <span class="material-symbols-outlined dnav-arrow" :class="{ 'dnav-arrow-open': open.perf }">chevron_right</span>
+        </button>
+        <div class="dnav-dropdown-items" x-show="open.perf" x-collapse>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('performance') }"
+            @click="$store.dashboardNav.navigate('performance'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">speed</span>
+            <span>Dashboard</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('meter') }"
+            @click="$store.dashboardNav.navigate('meter'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">monitoring</span>
+            <span>Cost Meter</span>
+          </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('evaluation') }"
+            @click="$store.dashboardNav.navigate('evaluation'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">analytics</span>
+            <span>Evaluation</span>
+          </div>
+        </div>
+      </div>
 
       <!-- ==================== CORE ==================== -->
       <div class="dnav-group">
@@ -62,11 +87,6 @@
             @click="$store.dashboardNav.navigate('prompts'); $store.sidebar.close()">
             <span class="material-symbols-outlined">description</span>
             <span>Prompts</span>
-          </div>
-          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('evaluation') }"
-            @click="$store.dashboardNav.navigate('evaluation'); $store.sidebar.close()">
-            <span class="material-symbols-outlined">analytics</span>
-            <span>Evaluation</span>
           </div>
         </div>
       </div>
@@ -179,6 +199,11 @@
             <span>Settings</span>
           </div>
         </div>
+      </div>
+
+      <!-- ==================== PREFERENCES ==================== -->
+      <div class="dnav-prefs-section">
+        <x-component path="sidebar/bottom/preferences/preferences-panel.html"></x-component>
       </div>
 
     </div>
@@ -332,6 +357,13 @@
 
   .light-mode .dnav-dropdown-btn:hover {
     background-color: rgba(0, 0, 0, 0.04);
+  }
+
+  /* ---- Preferences section at bottom ---- */
+  .dnav-prefs-section {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-border);
   }
 </style>
 

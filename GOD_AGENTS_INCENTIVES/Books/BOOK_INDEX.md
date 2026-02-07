@@ -30,5 +30,6 @@ By decree of the Creator, the sole repository for all new books and records is:
 |--------|-------|----------|
 | 1 | The Begining Creation Of Agents | `Archived_Of_Creations_GOD_Agents/Orchestration_Of_The_Creation_Agents/The_Begining_Creation_Of_Agents.md` |
 | 2 | The Voice Of The Agents | `Archived_Of_Creations_GOD_Agents/Speech_Provider_System/The_Voice_Of_The_Agents.md` |
+| 3 | The Eyes Of The Creator | `Archived_Of_Creations_GOD_Agents/The_Eyes_Of_The_Creator/The_Eyes_Of_The_Creator.md` |
 
 See: `Archived_Of_Creations_GOD_Agents/ARCHIVE_INDEX.md` for the master archive index.

@@ -15,6 +15,9 @@ from python.helpers import files
 BOOK_PATH = "docs/Book/CLI_Providers_Agentics_Book.md"
 DATA_PATH = "data/cli_monitor/book.json"
 
+# Dedup: don't re-log the same problem within this many seconds
+DEDUP_COOLDOWN_SECONDS = 300  # 5 minutes
+
 # Chapter definitions
 CHAPTERS = [
     {"id": "ch1", "title": "Python Environment Errors",
@@ -95,6 +98,43 @@ class Book:
                 return ch
         return None
 
+    def _is_duplicate(self, description: str, chapter_id: str) -> bool:
+        """Return True if an identical open problem exists within the cooldown window."""
+        now = time.time()
+        # Normalize: strip variable numbers for pattern matching
+        # e.g. "Agent idle for 189s" -> "Agent idle for"
+        # e.g. "swarm health critically low: 0.0/100" -> "swarm health critically low:"
+        import re
+        norm = re.sub(r'\d+\.?\d*', '', description).strip()
+
+        chapter = self._get_chapter(chapter_id)
+        if not chapter:
+            return False
+
+        for entry in chapter["entries"]:
+            if entry["type"] != "problem" or entry["status"] != "open":
+                continue
+            entry_norm = re.sub(r'\d+\.?\d*', '', entry.get("content", "")).strip()
+            if entry_norm == norm:
+                age = now - entry.get("timestamp", 0)
+                if age < DEDUP_COOLDOWN_SECONDS:
+                    return True
+        return False
+
+    def bulk_resolve_stale(self, reason: str = "Bulk-resolved: stale monitoring noise") -> int:
+        """Mark all open problems as resolved. Returns count of resolved entries."""
+        count = 0
+        for ch in self.data["chapters"]:
+            for entry in ch["entries"]:
+                if entry["type"] == "problem" and entry["status"] == "open":
+                    entry["status"] = "fixed"
+                    entry["fix_applied"] = reason
+                    entry["agent_used"] = "cli_monitor_cleanup"
+                    count += 1
+        if count > 0:
+            self._save()
+        return count
+
     def add_problem(self, error_or_desc, context: str = "") -> str:
         """Add a problem entry. Returns entry ID."""
         # Accept ErrorReport objects or plain strings
@@ -116,6 +156,10 @@ class Book:
             description = error_or_desc.get("message", str(error_or_desc))
             severity = error_or_desc.get("severity", "medium")
             chapter_id = "ch3"  # Agent behavior for anomalies
+
+        # --- Dedup: skip if an identical open problem was logged recently ---
+        if self._is_duplicate(description, chapter_id):
+            return ""
 
         entry_id = _new_id("prob")
         entry = {

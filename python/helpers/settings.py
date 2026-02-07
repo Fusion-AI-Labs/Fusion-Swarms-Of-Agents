@@ -7,7 +7,10 @@ import subprocess
 from typing import Any, Literal, TypedDict, cast, TypeVar
 
 import models
-from python.helpers import runtime, whisper, defer, git
+from python.helpers import runtime, defer, git
+# whisper import is DEFERRED — importing it at module level loads
+# faster_whisper → CTranslate2 → torch → MKL, causing SIGSEGV in threads.
+# Import whisper lazily only where needed (_apply_settings).
 from . import files, dotenv
 from python.helpers.print_style import PrintStyle
 from python.helpers.providers import get_providers, FieldOption as ProvidersFO
@@ -615,8 +618,9 @@ def _apply_settings(previous: Settings | None):
                 except Exception:
                     pass  # emitter not critical
 
-        # reload whisper model if necessary
+        # reload whisper model if necessary (lazy import to avoid loading torch/MKL at startup)
         if not previous or _settings["stt_model_size"] != previous["stt_model_size"]:
+            from python.helpers import whisper
             task = defer.DeferredTask().start_task(
                 whisper.preload, _settings["stt_model_size"]
             )  # TODO overkill, replace with background task

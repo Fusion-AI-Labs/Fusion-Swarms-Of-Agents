@@ -327,6 +327,66 @@ function _registerStore() {
       if (this.mode === "detached") this._syncPopup();
     },
 
+    // ===================== Copy / Download / Upload =====================
+    copyContent() {
+      let text = "";
+      if (this.activeTab === "code" || this.activeTab === "diff") {
+        // Gather all code blocks
+        text = this.codeBlocks.map(b => {
+          const header = b.filename ? `// ${b.filename}` : "";
+          return header ? `${header}\n${b.code}` : b.code;
+        }).join("\n\n");
+      } else if (this.activeTab === "html") {
+        text = this.htmlContent;
+      } else {
+        text = this.codeBlocks.map(b => b.code).join("\n\n");
+      }
+      if (!text.trim()) {
+        text = this.markdownHtml ? this.markdownHtml.replace(/<[^>]+>/g, "") : "";
+      }
+      if (!text.trim()) return;
+      navigator.clipboard.writeText(text).then(() => {
+        console.log("[LivePreview] Content copied to clipboard");
+      }).catch(e => console.warn("[LivePreview] Copy failed:", e));
+    },
+
+    downloadContent() {
+      if (this.codeBlocks.length === 0) return;
+      // If single file, download it directly; if multiple, join them
+      const block = this.codeBlocks.length === 1 ? this.codeBlocks[0] : null;
+      const fname = block ? (block.filename || "download.txt") : "live-preview-export.txt";
+      const content = block
+        ? block.code
+        : this.codeBlocks.map(b => `// === ${b.filename || "untitled"} ===\n${b.code}`).join("\n\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    },
+
+    uploadFile(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        const lang = this._guessLangFromFilename(file.name) || this._guessLang(text);
+        this.codeBlocks.push({ lang, code: text, filename: file.name, _source: "upload" });
+        this._updateCodeStats();
+        this._ensureTab("code");
+        this.activeTab = "code";
+        if (!this.isOpen) this.open();
+        this.totalUpdates++;
+        if (this.mode === "detached") this._syncPopup();
+      };
+      reader.readAsText(file);
+    },
+
     clear() {
       this.markdownHtml = "";
       this.codeBlocks = [];

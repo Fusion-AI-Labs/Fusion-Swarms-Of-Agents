@@ -1,0 +1,434 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/js/page-theme-store.js";
+  </script>
+</head>
+<body>
+
+<!-- Per-Page Theme Customizer -->
+<div x-data="{ _importInput: null }">
+
+  <!-- FAB removed — theme toggle moved to right sidebar header -->
+
+  <!-- Transparent Overlay (click to close) -->
+  <div class="ptc-overlay"
+       :class="{ 'ptc-open': $store.pageTheme.isOpen }"
+       @click="$store.pageTheme.close()"></div>
+
+  <!-- Slide-out Panel -->
+  <div class="ptc-panel" :class="{ 'ptc-open': $store.pageTheme.isOpen }">
+
+    <!-- Header -->
+    <div class="ptc-header">
+      <div class="ptc-header-title">
+        <span class="material-symbols-outlined">palette</span>
+        <div>
+          <h3>Theme Customizer</h3>
+          <span class="ptc-page-label" x-text="$store.pageTheme.currentPage || 'Page'"></span>
+        </div>
+      </div>
+      <div class="ptc-header-actions">
+        <button class="ptc-icon-btn" @click="$store.pageTheme.exportTheme()" title="Export">
+          <span class="material-symbols-outlined">download</span>
+        </button>
+        <button class="ptc-icon-btn" @click="$refs.importFile.click()" title="Import">
+          <span class="material-symbols-outlined">upload</span>
+        </button>
+        <input type="file" accept=".json" x-ref="importFile" style="display:none"
+               @change="$store.pageTheme.importTheme($event.target.files[0]); $event.target.value=''">
+        <button class="ptc-icon-btn" @click="$store.pageTheme.close()" title="Close">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Presets Row -->
+    <div class="ptc-presets">
+      <template x-for="preset in $store.pageTheme.presets" :key="preset.id">
+        <button class="ptc-preset-btn"
+                :class="{ 'ptc-preset-active': $store.pageTheme.activePreset === preset.id }"
+                @click="$store.pageTheme.applyPreset(preset.id)">
+          <span class="material-symbols-outlined" x-text="preset.icon"></span>
+          <span x-text="preset.label"></span>
+        </button>
+      </template>
+    </div>
+
+    <!-- Section Tabs -->
+    <div class="ptc-section-tabs">
+      <template x-for="section in $store.pageTheme.sections" :key="section.id">
+        <button class="ptc-section-tab"
+                :class="{ 'ptc-tab-active': $store.pageTheme.activeSection === section.id }"
+                @click="$store.pageTheme.activeSection = section.id">
+          <span class="material-symbols-outlined" x-text="section.icon"></span>
+          <span x-text="section.label"></span>
+        </button>
+      </template>
+    </div>
+
+    <!-- Variable Editor -->
+    <div class="ptc-vars-scroll">
+      <template x-for="section in $store.pageTheme.sections" :key="section.id">
+        <div x-show="$store.pageTheme.activeSection === section.id" x-transition>
+          <template x-for="v in section.vars" :key="v.key">
+            <div class="ptc-var-row">
+              <div class="ptc-var-info">
+                <span class="ptc-var-label" x-text="v.label"></span>
+                <span class="ptc-var-key" x-text="v.key"></span>
+              </div>
+
+              <!-- Color input (default) -->
+              <template x-if="!v.type || v.type === 'color'">
+                <div class="ptc-color-input">
+                  <input type="color"
+                         :value="$store.pageTheme.getValue(v.key) || v.fallback"
+                         @input="$store.pageTheme.setValue(v.key, $event.target.value)">
+                  <input type="text" class="ptc-text-field"
+                         :value="$store.pageTheme.getValue(v.key) || v.fallback"
+                         @change="$store.pageTheme.setValue(v.key, $event.target.value)"
+                         spellcheck="false">
+                </div>
+              </template>
+
+              <!-- Text input -->
+              <template x-if="v.type === 'text'">
+                <div class="ptc-text-input">
+                  <input type="text" class="ptc-text-field ptc-text-wide"
+                         :value="$store.pageTheme.getValue(v.key) || v.fallback"
+                         @change="$store.pageTheme.setValue(v.key, $event.target.value)"
+                         spellcheck="false">
+                </div>
+              </template>
+
+              <!-- Range slider -->
+              <template x-if="v.type === 'range'">
+                <div class="ptc-range-input">
+                  <input type="range"
+                         :min="v.min" :max="v.max" :step="v.step"
+                         :value="parseFloat($store.pageTheme.getValue(v.key) || v.fallback)"
+                         @input="$store.pageTheme.setValue(v.key, $event.target.value + (v.unit || ''))">
+                  <span class="ptc-range-value"
+                        x-text="$store.pageTheme.getValue(v.key) || v.fallback"></span>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+
+    <!-- Footer -->
+    <div class="ptc-footer">
+      <button class="ptc-reset-btn" @click="$store.pageTheme.resetPage()">
+        <span class="material-symbols-outlined">restart_alt</span>
+        Reset to Defaults
+      </button>
+    </div>
+
+  </div><!-- end ptc-panel -->
+</div>
+
+<style>
+/* ── Per-Page Theme Customizer Styles ── */
+
+/* FAB removed — toggle moved to right sidebar header */
+.ptc-fab { display: none !important; }
+
+.ptc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: transparent;
+  pointer-events: none;
+  transition: background 0.3s ease;
+}
+.ptc-overlay.ptc-open {
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.ptc-panel {
+  position: fixed;
+  top: 0;
+  right: -440px;
+  z-index: 10000;
+  width: 420px;
+  max-width: 95vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border-left: 1px solid rgba(255,255,255,0.08);
+  box-shadow: -8px 0 40px rgba(0,0,0,0.4);
+  transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #e2e8f0;
+  font-family: 'Rubik', sans-serif;
+  font-size: 13px;
+}
+.ptc-panel.ptc-open {
+  right: 0;
+}
+
+/* Header */
+.ptc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: rgba(15, 23, 42, 0.5);
+}
+.ptc-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ptc-header-title .material-symbols-outlined {
+  font-size: 24px;
+  color: #8b5cf6;
+}
+.ptc-header-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+.ptc-page-label {
+  font-size: 11px;
+  color: #94a3b8;
+  text-transform: capitalize;
+}
+.ptc-header-actions {
+  display: flex;
+  gap: 4px;
+}
+.ptc-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.ptc-icon-btn:hover {
+  background: rgba(255,255,255,0.06);
+  color: #e2e8f0;
+}
+.ptc-icon-btn .material-symbols-outlined { font-size: 18px; }
+
+/* Presets */
+.ptc-presets {
+  display: flex;
+  gap: 6px;
+  padding: 12px 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.ptc-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  color: #94a3b8;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.ptc-preset-btn:hover {
+  background: rgba(255,255,255,0.06);
+  color: #e2e8f0;
+}
+.ptc-preset-btn .material-symbols-outlined { font-size: 14px; }
+.ptc-preset-active {
+  background: rgba(139,92,246,0.15) !important;
+  border-color: rgba(139,92,246,0.3) !important;
+  color: #c4b5fd !important;
+}
+
+/* Section Tabs */
+.ptc-section-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.ptc-section-tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.ptc-section-tab:hover {
+  background: rgba(255,255,255,0.04);
+  color: #94a3b8;
+}
+.ptc-section-tab .material-symbols-outlined { font-size: 16px; }
+.ptc-tab-active {
+  background: rgba(59,130,246,0.1) !important;
+  color: #93c5fd !important;
+}
+
+/* Variable Rows */
+.ptc-vars-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 20px;
+}
+.ptc-var-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.ptc-var-info {
+  flex: 1;
+  min-width: 0;
+}
+.ptc-var-label {
+  display: block;
+  font-size: 12px;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+.ptc-var-key {
+  display: block;
+  font-size: 10px;
+  color: #475569;
+  font-family: 'Roboto Mono', monospace;
+  margin-top: 1px;
+}
+
+/* Color Input */
+.ptc-color-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ptc-color-input input[type="color"] {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+  padding: 2px;
+}
+.ptc-text-field {
+  width: 100px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  background: rgba(15,23,42,0.6);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-family: 'Roboto Mono', monospace;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.ptc-text-field:focus {
+  border-color: rgba(59,130,246,0.4);
+}
+.ptc-text-wide { width: 160px; }
+
+/* Text Input */
+.ptc-text-input {
+  display: flex;
+}
+
+/* Range Input */
+.ptc-range-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ptc-range-input input[type="range"] {
+  width: 100px;
+  height: 4px;
+  -webkit-appearance: none;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  outline: none;
+}
+.ptc-range-input input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+.ptc-range-value {
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: 'Roboto Mono', monospace;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Footer */
+.ptc-footer {
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(15,23,42,0.5);
+}
+.ptc-reset-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 8px;
+  background: rgba(239,68,68,0.08);
+  color: #fca5a5;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  width: 100%;
+  justify-content: center;
+}
+.ptc-reset-btn:hover {
+  background: rgba(239,68,68,0.15);
+  border-color: rgba(239,68,68,0.3);
+}
+.ptc-reset-btn .material-symbols-outlined { font-size: 16px; }
+
+/* Scrollbar */
+.ptc-vars-scroll::-webkit-scrollbar { width: 4px; }
+.ptc-vars-scroll::-webkit-scrollbar-track { background: transparent; }
+.ptc-vars-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+}
+
+/* Responsive: smaller screens get full-width panel */
+@media (max-width: 500px) {
+  .ptc-panel { width: 100vw; right: -100vw; }
+  .ptc-panel.ptc-open { right: 0; }
+}
+</style>
+
+</body>
+</html>

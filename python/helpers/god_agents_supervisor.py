@@ -303,8 +303,8 @@ class GODAgentsSwarmSupervisor:
         else:
             intervention['success'] = False
             intervention['action'] = 'restart_agent'
-            # If intervention fails, consider restarting the agent
-            await self._restart_agent(agent)
+            # Agent restart DISABLED — stability mode
+            # await self._restart_agent(agent)
 
         self.intervention_history.append(intervention)
 
@@ -315,21 +315,13 @@ class GODAgentsSwarmSupervisor:
         )
 
     async def _restart_agent(self, agent: AgentStatus):
-        """Restart a stuck/failed agent."""
-        PrintStyle(font_color="red", bold=True).print(
-            f"RESTARTING AGENT: {agent.agent_name} (too many failures/stuck too long)"
+        """Restart a stuck/failed agent — DISABLED to prevent crash loops."""
+        PrintStyle(font_color="#888", padding=False).print(
+            f"[GOD Supervisor] Agent restart DISABLED for {agent.agent_name} (stability mode)"
         )
-
-        success = await asyncio.to_thread(
-            self._http_post, f"/agents/{agent.agent_id}/restart"
-        )
-        if success:
-            agent.status = 'active'
-            agent.last_activity = datetime.now()
-            agent.error_count = 0
-            PrintStyle(font_color="green").print(f"Agent {agent.agent_name} restarted successfully")
-        else:
-            PrintStyle().error(f"Failed to restart agent {agent.agent_name}")
+        # Reset error count so the supervisor doesn't keep trying
+        agent.error_count = 0
+        agent.last_activity = datetime.now()
 
     async def _monitor_tasks(self):
         """Monitor ongoing tasks across all agents."""

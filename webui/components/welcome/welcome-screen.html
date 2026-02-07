@@ -2,7 +2,7 @@
 
 <head>
     <script type="module">
-        import { store } from "/components/welcome/welcome-store.js?v=7";
+        import { store } from "/components/welcome/welcome-store.js?v=8";
     </script>
 </head>
 
@@ -10,10 +10,45 @@
     <div x-data x-show="$store.welcomeStore && $store.welcomeStore.isVisible">
         <template x-if="$store.welcomeStore">
             <div x-data="$store.welcomeStore" class="welcome-container">
-                <!-- Fusion Swarms Of Agents Logo -->
+                <!-- Fusion Swarms Of Agents Logo (Video) -->
+                <!--
+                    SPLASH LOGO ANIMATION — VIDEO-BASED (WebM VP9 + Alpha)
+
+                    WHY VIDEO INSTEAD OF IMAGE FRAMES:
+                      The original 145 PNG frames (47MB) were loaded individually via HTTP,
+                      generating ~12 req/s through Flask's single-threaded werkzeug server.
+                      This flooded the request queue and froze the entire UI.
+
+                      The video approach eliminates the problem entirely:
+                      - 1 file, 1 HTTP request (vs 145 requests)
+                      - 3.3MB lossy / 13MB lossless (vs 47MB PNGs)
+                      - Hardware-decoded by GPU (zero CPU/JS overhead)
+                      - Native <video> loop — no JavaScript animation code needed
+                      - WebM VP9 supports alpha transparency (same as PNG RGBA)
+
+                    HOW TO REPLACE THE LOGO:
+                      1. Create your new frames as PNGs (same dimensions, sequential naming)
+                      2. Convert with ffmpeg:
+                         Lossless: ffmpeg -y -framerate 12 -i frame_%d.png -c:v libvpx-vp9 -pix_fmt yuva420p -lossless 1 -auto-alt-ref 0 -an logo-animation.webm
+                         Lossy HQ: ffmpeg -y -framerate 12 -i frame_%d.png -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 2M -auto-alt-ref 0 -an logo-animation.webm
+                      3. Place the .webm file in: Video/Logo/logo-animation.webm
+                      4. The original PNG frames are preserved in: webui/splash_images/ (backup)
+                      5. Adjust -framerate to change animation speed (12 = current, 24 = smooth, 30 = cinematic)
+
+                    DEBUGGING:
+                      - If video doesn't play: check browser WebM VP9 support (all modern browsers support it)
+                      - If no transparency: ensure -pix_fmt yuva420p was used (the 'a' = alpha)
+                      - DevTools → Network: should show exactly 1 request for the .webm file
+                      - The poster attribute shows frame 0 PNG as fallback while video loads
+                      - playsinline is required for iOS autoplay
+                -->
                 <div class="welcome-logo-container">
-                    <img src="/splash_images/seq_0_0.png" alt="Fusion Swarms Of Agents Logo" class="welcome-logo"
-                        style="filter: none !important;" x-init="animateLogo($el)" />
+                    <video autoplay muted loop playsinline
+                           class="welcome-logo"
+                           style="filter: none !important;"
+                           poster="/splash_images/seq_0_0.png">
+                        <source src="/Video/Logo/logo-animation.webm" type="video/webm">
+                    </video>
                 </div>
 
                 <!-- Welcome Title -->

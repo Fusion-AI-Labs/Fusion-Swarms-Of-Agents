@@ -1,26 +1,8 @@
 from datetime import datetime
 from typing import Any, List, Sequence
-from langchain.storage import InMemoryByteStore, LocalFileStore
-from langchain.embeddings import CacheBackedEmbeddings
 from python.helpers import guids
 
-# from langchain_chroma import Chroma
-from langchain_community.vectorstores import FAISS
-
-# faiss needs to be patched for python 3.12 on arm #TODO remove once not needed
-from python.helpers import faiss_monkey_patch
-import faiss
-
-
-from langchain_community.docstore.in_memory import InMemoryDocstore
-from langchain_community.vectorstores.utils import (
-    DistanceStrategy,
-)
-from langchain_core.embeddings import Embeddings
-
 import os, json
-
-import numpy as np
 
 from python.helpers.print_style import PrintStyle
 from . import files
@@ -33,22 +15,58 @@ import models
 import logging
 from simpleeval import simple_eval
 
+# ── FAISS kill switch ─────────────────────────────────────────────────
+# When FAISS_DISABLED=1, we NEVER import faiss or MKL. All memory ops
+# return empty results. The Rust memory system handles search instead.
+_FAISS_DISABLED = os.environ.get("FAISS_DISABLED", "0") == "1"
+
+# Lazy imports — only loaded when FAISS is actually enabled
+_faiss_loaded = False
+
+def _ensure_faiss():
+    """Lazy-load FAISS and related libs. No-op if already loaded or disabled."""
+    global _faiss_loaded
+    if _faiss_loaded or _FAISS_DISABLED:
+        return
+    # These imports trigger MKL/OpenMP — must be deferred
+    from python.helpers import faiss_monkey_patch  # noqa: F401
+    import faiss  # noqa: F401
+    from langchain.storage import InMemoryByteStore, LocalFileStore  # noqa: F401
+    from langchain.embeddings import CacheBackedEmbeddings  # noqa: F401
+    from langchain_community.vectorstores import FAISS as _FAISS  # noqa: F401
+    from langchain_community.docstore.in_memory import InMemoryDocstore  # noqa: F401
+    from langchain_community.vectorstores.utils import DistanceStrategy  # noqa: F401
+    from langchain_core.embeddings import Embeddings  # noqa: F401
+    import numpy  # noqa: F401
+    _faiss_loaded = True
 
 # Raise the log level so WARNING messages aren't shown
 logging.getLogger("langchain_core.vectorstores.base").setLevel(logging.ERROR)
 
 
-class MyFaiss(FAISS):
-    # override aget_by_ids
-    def get_by_ids(self, ids: Sequence[str], /) -> List[Document]:
-        # return all self.docstore._dict[id] in ids
-        return [self.docstore._dict[id] for id in (ids if isinstance(ids, list) else [ids]) if id in self.docstore._dict]  # type: ignore
+# MyFaiss is defined dynamically — only when FAISS is enabled.
+# When disabled, Memory always returns a no-op dummy instance.
+MyFaiss = None  # Will be set by _ensure_faiss_classes() if enabled
 
-    async def aget_by_ids(self, ids: Sequence[str], /) -> List[Document]:
-        return self.get_by_ids(ids)
+def _ensure_faiss_classes():
+    """Define MyFaiss class (requires FAISS import). Called lazily."""
+    global MyFaiss
+    if MyFaiss is not None:
+        return
+    _ensure_faiss()
+    from langchain_community.vectorstores import FAISS as _FAISS
 
-    def get_all_docs(self):
-        return self.docstore._dict  # type: ignore
+    class _MyFaiss(_FAISS):
+        def get_by_ids(self, ids: Sequence[str], /) -> List[Document]:
+            return [self.docstore._dict[id] for id in (ids if isinstance(ids, list) else [ids]) if id in self.docstore._dict]  # type: ignore
+
+        async def aget_by_ids(self, ids: Sequence[str], /) -> List[Document]:
+            return self.get_by_ids(ids)
+
+        def get_all_docs(self):
+            return self.docstore._dict  # type: ignore
+
+    MyFaiss = _MyFaiss
 
 
 class Memory:
@@ -65,9 +83,13 @@ class Memory:
     async def get(agent: Agent):
         from python.helpers import settings
         set = settings.get_settings()
-        
+
         memory_subdir = get_agent_memory_subdir(agent)
-        
+
+        # FAISS disabled — always return dummy (Rust memory handles search)
+        if _FAISS_DISABLED:
+            return Memory(db=None, memory_subdir=memory_subdir)
+
         # If memory recall is disabled, return a dummy Memory instance with no index
         if not set["memory_recall_enabled"] and not set["memory_memorize_enabled"]:
             return Memory(db=None, memory_subdir=memory_subdir)
@@ -103,6 +125,10 @@ class Memory:
         log_item: LogItem | None = None,
         preload_knowledge: bool = True,
     ):
+        # FAISS disabled — always return dummy
+        if _FAISS_DISABLED:
+            return Memory(db=None, memory_subdir=memory_subdir)
+
         if not Memory.index.get(memory_subdir):
             import initialize
 
@@ -139,7 +165,19 @@ class Memory:
         model_config: models.ModelConfig,
         memory_subdir: str,
         in_memory=False,
-    ) -> tuple[MyFaiss, bool]:
+    ) -> tuple:
+        if _FAISS_DISABLED:
+            return None, False
+
+        # Lazy-load FAISS and related classes
+        _ensure_faiss_classes()
+        _ensure_faiss()
+        import faiss
+        import numpy as np
+        from langchain.storage import InMemoryByteStore, LocalFileStore
+        from langchain.embeddings import CacheBackedEmbeddings
+        from langchain_community.docstore.in_memory import InMemoryDocstore
+        from langchain_community.vectorstores.utils import DistanceStrategy
 
         PrintStyle.standard("Initializing VectorDB...")
 
@@ -258,6 +296,8 @@ class Memory:
     async def preload_knowledge(
         self, log_item: LogItem | None, kn_dirs: list[str], memory_subdir: str
     ):
+        if not self.db:
+            return
         if log_item:
             log_item.update(heading="Preloading knowledge...")
 
@@ -344,11 +384,15 @@ class Memory:
         return index
 
     def get_document_by_id(self, id: str) -> Document | None:
+        if not self.db:
+            return None
         return self.db.get_by_ids(id)[0]
 
     async def search_similarity_threshold(
         self, query: str, limit: int, threshold: float, filter: str = ""
     ):
+        if not self.db:
+            return []
         comparator = Memory._get_comparator(filter) if filter else None
 
         return await self.db.asearch(
@@ -362,88 +406,91 @@ class Memory:
     async def delete_documents_by_query(
         self, query: str, threshold: float, filter: str = ""
     ):
+        if not self.db:
+            return []
         k = 100
         tot = 0
         removed = []
 
         while True:
-            # Perform similarity search with score
             docs = await self.search_similarity_threshold(
                 query, limit=k, threshold=threshold, filter=filter
             )
             removed += docs
 
-            # Extract document IDs and filter based on score
-            # document_ids = [result[0].metadata["id"] for result in docs if result[1] < score_limit]
             document_ids = [result.metadata["id"] for result in docs]
 
-            # Delete documents with IDs over the threshold score
             if document_ids:
-                # fnd = self.db.get(where={"id": {"$in": document_ids}})
-                # if fnd["ids"]: self.db.delete(ids=fnd["ids"])
-                # tot += len(fnd["ids"])
                 await self.db.adelete(ids=document_ids)
                 tot += len(document_ids)
 
-            # If fewer than K document IDs, break the loop
             if len(document_ids) < k:
                 break
 
         if tot:
-            self._save_db()  # persist
+            self._save_db()
         return removed
 
     async def delete_documents_by_ids(self, ids: list[str]):
-        # aget_by_ids is not yet implemented in faiss, need to do a workaround
-        rem_docs = await self.db.aget_by_ids(
-            ids
-        )  # existing docs to remove (prevents error)
+        if not self.db:
+            return []
+        rem_docs = await self.db.aget_by_ids(ids)
         if rem_docs:
-            rem_ids = [doc.metadata["id"] for doc in rem_docs]  # ids to remove
+            rem_ids = [doc.metadata["id"] for doc in rem_docs]
             await self.db.adelete(ids=rem_ids)
 
         if rem_docs:
-            self._save_db()  # persist
+            self._save_db()
         return rem_docs
 
     async def insert_text(self, text, metadata: dict = {}):
+        if not self.db:
+            return ""
         doc = Document(text, metadata=metadata)
         ids = await self.insert_documents([doc])
         return ids[0]
 
     async def insert_documents(self, docs: list[Document]):
+        if not self.db:
+            return []
         ids = [self._generate_doc_id() for _ in range(len(docs))]
         timestamp = self.get_timestamp()
 
         if ids:
             for doc, id in zip(docs, ids):
-                doc.metadata["id"] = id  # add ids to documents metadata
-                doc.metadata["timestamp"] = timestamp  # add timestamp
+                doc.metadata["id"] = id
+                doc.metadata["timestamp"] = timestamp
                 if not doc.metadata.get("area", ""):
                     doc.metadata["area"] = Memory.Area.MAIN.value
 
             await self.db.aadd_documents(documents=docs, ids=ids)
-            self._save_db()  # persist
+            self._save_db()
         return ids
 
     async def update_documents(self, docs: list[Document]):
+        if not self.db:
+            return []
         ids = [doc.metadata["id"] for doc in docs]
-        await self.db.adelete(ids=ids)  # delete originals
-        ins = await self.db.aadd_documents(documents=docs, ids=ids)  # add updated
-        self._save_db()  # persist
+        await self.db.adelete(ids=ids)
+        ins = await self.db.aadd_documents(documents=docs, ids=ids)
+        self._save_db()
         return ins
 
     def _save_db(self):
+        if not self.db:
+            return
         Memory._save_db_file(self.db, self.memory_subdir)
 
     def _generate_doc_id(self):
         while True:
-            doc_id = guids.generate_id(10)  # random ID
-            if not self.db.get_by_ids(doc_id):  # check if exists
+            doc_id = guids.generate_id(10)
+            if not self.db or not self.db.get_by_ids(doc_id):
                 return doc_id
 
     @staticmethod
-    def _save_db_file(db: MyFaiss, memory_subdir: str):
+    def _save_db_file(db, memory_subdir: str):
+        if not db:
+            return
         abs_dir = abs_db_dir(memory_subdir)
         db.save_local(folder_path=abs_dir)
 
@@ -461,6 +508,7 @@ class Memory:
 
     @staticmethod
     def _score_normalizer(val: float) -> float:
+        import numpy as np
         res = 1 - 1 / (1 + np.exp(val))
         return res
 
@@ -487,6 +535,8 @@ class Memory:
     def get_timestamp():
         return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+
+from langchain_core.embeddings import Embeddings
 
 class NullEmbeddings(Embeddings):
     """Fallback embedding model that returns zero vectors if the real one fails to load."""
