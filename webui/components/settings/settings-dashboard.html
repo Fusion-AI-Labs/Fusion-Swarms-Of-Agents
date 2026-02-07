@@ -1166,7 +1166,7 @@
               const resp = await fetch('/api/speech/providers/xai/synthesize/json', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: this.testText, voice: 'Ara', format: 'wav' })
+                body: JSON.stringify({ text: this.testText, voice: Alpine.store('customSpeech')?.xai_voice || this.speechConfig?.xaiVoice || 'Ara', format: 'wav' })
               });
               const data = await resp.json();
               if (data.success && data.audio) {

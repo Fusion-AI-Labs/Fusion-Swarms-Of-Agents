@@ -119,7 +119,7 @@
                 fetch('/api/speech/providers/xai/synthesize/json', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ text: 'Hello! I am Grok, your AI voice assistant. The speech system is working.', voice: 'Ara', format: 'wav' })
+                  body: JSON.stringify({ text: 'Hello! I am Grok, your AI voice assistant. The speech system is working.', voice: (window.Alpine && window.Alpine.store('customSpeech')?.xai_voice) || 'Ara', format: 'wav' })
                 })
                 .then(r => r.json())
                 .then(data => {

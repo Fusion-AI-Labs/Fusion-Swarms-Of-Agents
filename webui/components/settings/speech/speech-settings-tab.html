@@ -31,7 +31,7 @@
       const resp = await fetch('/api/speech/providers/xai/synthesize/json', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: this.testText, voice: 'Ara', format: 'wav' })
+        body: JSON.stringify({ text: this.testText, voice: Alpine.store('customSpeech')?.xai_voice || $store.settingsDashStore?.speechConfig?.xaiVoice || 'Ara', format: 'wav' })
       });
       const data = await resp.json();
       if (data.success && data.audio) {
@@ -265,35 +265,40 @@
       <div class="dp-card-body" style="padding: 16px;">
         <div class="voice-grid">
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Ara' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Ara">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Ara"
+              @change="if ($store.customSpeech) $store.customSpeech.xai_voice = 'Ara'">
             <div class="voice-icon">👩</div>
             <div class="voice-name">Ara</div>
             <div class="voice-type">Female</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Rex' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Rex">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Rex"
+              @change="if ($store.customSpeech) $store.customSpeech.xai_voice = 'Rex'">
             <div class="voice-icon">👨</div>
             <div class="voice-name">Rex</div>
             <div class="voice-type">Male</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Sal' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Sal">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Sal"
+              @change="if ($store.customSpeech) $store.customSpeech.xai_voice = 'Sal'">
             <div class="voice-icon">🧑</div>
             <div class="voice-name">Sal</div>
             <div class="voice-type">Neutral</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Eve' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Eve">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Eve"
+              @change="if ($store.customSpeech) $store.customSpeech.xai_voice = 'Eve'">
             <div class="voice-icon">👩‍🦰</div>
             <div class="voice-name">Eve</div>
             <div class="voice-type">Female</div>
           </label>
-          
+
           <label class="voice-option" :class="{ active: $store.settingsDashStore.speechConfig.xaiVoice === 'Leo' }">
-            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Leo">
+            <input type="radio" x-model="$store.settingsDashStore.speechConfig.xaiVoice" value="Leo"
+              @change="if ($store.customSpeech) $store.customSpeech.xai_voice = 'Leo'">
             <div class="voice-icon">👨‍🦰</div>
             <div class="voice-name">Leo</div>
             <div class="voice-type">Male</div>
