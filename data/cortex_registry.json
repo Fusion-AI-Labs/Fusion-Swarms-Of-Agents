@@ -1,0 +1,32 @@
+{
+  "claude-sonnet-4-5": {
+    "model": "claude-sonnet-4-5",
+    "total_attempts": 8,
+    "successes": 8,
+    "translated": 0,
+    "failures": 0,
+    "format_compliance": 1.0,
+    "tier": "native",
+    "fewshot_style": "none"
+  },
+  "phi3:mini": {
+    "model": "phi3:mini",
+    "total_attempts": 12,
+    "successes": 6,
+    "translated": 0,
+    "failures": 6,
+    "format_compliance": 0.5,
+    "tier": "assisted",
+    "fewshot_style": "moderate"
+  },
+  "kimi-k2.5:cloud": {
+    "model": "kimi-k2.5:cloud",
+    "total_attempts": 11,
+    "successes": 11,
+    "translated": 0,
+    "failures": 0,
+    "format_compliance": 1.0,
+    "tier": "native",
+    "fewshot_style": "none"
+  }
+}
