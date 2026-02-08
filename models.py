@@ -1085,6 +1085,35 @@ def get_chat_model(
     )
 
 
+def get_model(config: ModelConfig) -> Any:
+    """
+    Return a chat or embedding model from a ModelConfig.
+
+    Parameters
+    ----------
+    config : ModelConfig
+        Model configuration with provider/name and type.
+
+    Returns
+    -------
+    Any
+        A configured chat or embedding model.
+    """
+    if config.type == ModelType.EMBEDDING:
+        return get_embedding_model(
+            provider=config.provider,
+            name=config.name,
+            model_config=config,
+            **config.build_kwargs(),
+        )
+    return get_chat_model(
+        provider=config.provider,
+        name=config.name,
+        model_config=config,
+        **config.build_kwargs(),
+    )
+
+
 def get_browser_model(
     provider: str, name: str, model_config: Optional[ModelConfig] = None, **kwargs: Any
 ) -> BrowserCompatibleChatWrapper:
