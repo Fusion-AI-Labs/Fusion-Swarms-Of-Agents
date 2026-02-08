@@ -25,7 +25,7 @@ class CortexMonitorExtension(Extension):
 
             model_name = self.agent.config.chat_model.name
             monitor = get_monitor()
-            monitor.record(model_name, outcome)
+            monitor.record(model_name, outcome, self.agent)
 
             # Clear the flag for the next iteration
             self.agent.set_data("_cortex_last_outcome", None)

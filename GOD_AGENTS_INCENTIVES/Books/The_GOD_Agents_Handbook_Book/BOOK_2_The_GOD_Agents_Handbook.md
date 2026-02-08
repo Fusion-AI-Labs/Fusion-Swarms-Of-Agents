@@ -122,7 +122,14 @@
   - 13.11 Verification and Testing
   - 13.12 Performance Characteristics
   - 13.13 GOD Agents Integration Strategy
-  - 13.14 Production Test Results
+  - 13.14 Component 6: Cortex Router
+  - 13.15 Component 7: Cost Tracker
+  - 13.16 Component 13: Provider Health Monitor
+  - 13.17 Component 14: Dashboard API
+  - 13.18 Extension Hooks
+  - 13.19 Phase 1 File Inventory (Updated)
+  - 13.20 Phase 1 Performance Characteristics
+  - 13.21 Production Test Results
 - [Appendix: Source Documents](#appendix-source-documents)
 
 ---
@@ -2687,6 +2694,7 @@ tracked from creation through completion, with status updates and blocking relat
 **Implementation Date:** 2026-02-07 (Evening)
 **Implemented By:** Claude Sonnet 4.5 (Assistant Supervisor, R4)
 **Status:** Complete - Production Ready
+**Last Updated:** 2026-02-08 (Phase 1 Complete)
 **Authority:** By decree of the Creator for the GOD Agents Network
 
 ---
@@ -2807,31 +2815,30 @@ User Message
 
 ```python
 class CapabilityProfile:
-    model_name: str
-    tier: str  # native | assisted | translated | hopeless
+    model: str
+    pyramid_id: Optional[str]
+    tier: str  # native | assisted | translated | hopeless | unknown
     format_compliance: float  # 0.0-1.0
-    fewshot_style: str  # none | minimal | standard | aggressive
+    fewshot_style: str  # none | light | moderate | heavy
     total_attempts: int
-    successful_calls: int
-    translated_rescues: int
-    failed_calls: int
+    successes: int
+    translated: int
+    failures: int
+    average_cost: float
+    recent_outcomes: List[str]
 ```
 
 **Tier Classification Logic:**
 
 ```python
 def _compute_tier(profile: CapabilityProfile) -> str:
-    if profile.total_attempts < 5:
-        return "unknown"  # Insufficient data
-
     if profile.format_compliance >= 0.85:
         return "native"
-    elif profile.format_compliance >= 0.40:
+    if profile.format_compliance >= 0.40:
         return "assisted"
-    elif profile.format_compliance >= 0.10:
+    if profile.format_compliance >= 0.10:
         return "translated"
-    else:
-        return "hopeless"
+    return "hopeless"
 ```
 
 **Heuristic Pre-Seeding:**
@@ -2839,8 +2846,8 @@ def _compute_tier(profile: CapabilityProfile) -> str:
 The registry pre-classifies known models by name patterns:
 
 - `claude*`, `gpt-4*`, `gpt-5*`, `gemini-3-*` → **native**
-- `phi*`, `llama*`, `granite*`, `deepseek*` → **translated**
 - `kimi*`, `ministral*`, `qwen*` → **assisted**
+- `phi*`, `llama*`, `granite*`, `deepseek*` → **translated**
 - Unknown models start as **unknown** tier
 
 **Persistence:**
@@ -3487,7 +3494,210 @@ Registry learns from 1M+ task completions:
 
 ---
 
-### 13.14 Production Test Results
+### 13.14 Component 6: Cortex Router
+
+**Purpose:** Central model selection engine.
+
+**Location:** `python/helpers/cortex/router.py`
+
+**Key Classes:**
+- `CortexRouter`: Main routing class
+- `ModelSelection`: Routing result
+- `RoutingContext`: Routing input
+
+**How it works:**
+1. Receives agent rank (R0-R5)
+2. Maps rank to tier (translated/assisted/native)
+3. Gets candidates from Registry
+4. Scores candidates by confidence
+5. Selects best model + fallback
+
+**Usage:**
+```python
+from python.helpers.cortex.router import CortexRouter, RoutingContext
+
+router = CortexRouter()
+context = RoutingContext(agent_rank=0)  # R0 agent
+selection = router.route(context)
+
+print(f"Selected: {selection.model_name}")
+print(f"Confidence: {selection.confidence}%")
+print(f"Fallback: {selection.fallback_model}")
+```
+
+**Performance:** Target <50ms p99 routing latency (see `tests/cortex/benchmark_router.py`).
+
+---
+
+### 13.15 Component 7: Cost Tracker
+
+**Purpose:** Real-time cost tracking and budget enforcement.
+
+**Location:** `python/helpers/cortex/cost_tracker.py`
+
+**Key Features:**
+- Token-level cost tracking
+- Budget alerts (90%, 100%)
+- Per-pyramid, per-rank, per-model aggregation
+- Lazy persistence to `data/cortex_costs.json`
+
+**Usage:**
+```python
+from python.helpers.cortex.cost_tracker import CostTracker
+
+tracker = CostTracker.get_instance()
+
+# Set budget
+tracker.set_pyramid_budget("prod_pyramid", 35.0)  # $35/day
+
+# Get costs
+cost_today = tracker.get_pyramid_cost("prod_pyramid", days=1)
+print(f"Spent today: ${cost_today:.2f}")
+```
+
+**Budget Alerts:**
+- ⚠️ WARNING at 90% of budget
+- 🚨 CRITICAL at 100% of budget
+
+---
+
+### 13.16 Component 13: Provider Health Monitor
+
+**Purpose:** Track provider API health and enable failover.
+
+**Location:** `python/helpers/cortex/provider_health.py`
+
+**Key Metrics:**
+- Latency (rolling average, p99)
+- Error rate (last 100 calls)
+- Health score (0-100)
+
+**Usage:**
+```python
+from python.helpers.cortex.provider_health import ProviderHealthMonitor
+
+monitor = ProviderHealthMonitor.get_instance()
+
+# Check if provider is healthy
+if monitor.is_healthy("ollama"):
+    pass
+
+# Get health score
+score = monitor.get_health_score("anthropic")
+print(f"Health: {score}/100")
+```
+
+---
+
+### 13.17 Component 14: Dashboard API
+
+**Purpose:** REST API for Cortex dashboards.
+
+**Location:** `python/api/cortex_dashboard_v1.py`
+
+**Authentication:**
+- Required when `AUTH_LOGIN` is configured.
+- Supports WebUI session cookies or API keys via `CORTEX_API_KEYS`.
+- API key headers: `Authorization: Bearer <key>` or `X-API-Key: <key>`.
+
+**Endpoints:**
+- `GET /v1/cortex/dashboard` - Overall health & stats
+- `GET /v1/cortex/pyramids` - Per-pyramid breakdown
+- `GET /v1/cortex/models` - Model leaderboard
+- `GET /v1/cortex/costs` - Cost breakdown
+
+**Example:**
+```bash
+# Get overall dashboard
+curl http://localhost:9009/v1/cortex/dashboard
+
+# Get pyramid stats
+curl "http://localhost:9009/v1/cortex/pyramids?page=1&per_page=10"
+
+# Get model leaderboard
+curl "http://localhost:9009/v1/cortex/models?sort_by=compliance"
+
+# Get cost breakdown by rank
+curl "http://localhost:9009/v1/cortex/costs?days=7&group_by=rank"
+
+# Filter by time range (ISO 8601)
+curl "http://localhost:9009/v1/cortex/costs?start=2026-02-01T00:00:00Z&end=2026-02-08T00:00:00Z&group_by=rank"
+```
+
+---
+
+### 13.18 Extension Hooks
+
+**Hook _67_: Router Selection**
+- **Location:** `python/extensions/message_loop_prompts_before/_67_cortex_router.py`
+- **Purpose:** Select model before each agent call
+- **Data stored:** `agent.data["cortex_selected_model"]`
+
+**Hook _69_: Budget Check**
+- **Location:** `python/extensions/before_main_llm_call/_69_cortex_cost_budget_check.py`
+- **Purpose:** Enforce cost budgets before LLM calls
+- **Alerts:** Logs warnings when budget thresholds are crossed
+- **Behavior:** Can optionally block calls or force cheaper model if budget exceeded
+
+---
+
+### 13.19 Phase 1 File Inventory (Updated)
+
+**New production files (6):**
+- `python/helpers/cortex/router.py`
+- `python/helpers/cortex/cost_tracker.py`
+- `python/helpers/cortex/provider_health.py`
+- `python/api/cortex_dashboard_v1.py`
+- `python/extensions/message_loop_prompts_before/_67_cortex_router.py`
+- `python/extensions/before_main_llm_call/_69_cortex_cost_budget_check.py`
+
+**New documentation (3):**
+- `docs/cortex/API_REFERENCE.md`
+- `docs/cortex/OPERATOR_GUIDE.md`
+- `docs/cortex/DEVELOPER_GUIDE.md`
+
+**New tests and benchmarks (10):**
+- `tests/cortex/test_router.py`
+- `tests/cortex/benchmark_router.py`
+- `tests/cortex/test_provider_health.py`
+- `tests/cortex/test_cost_tracker.py`
+- `tests/cortex/test_cost_tracking_integration.py`
+- `tests/cortex/test_dashboard_api.py`
+- `tests/cortex/test_extensions.py`
+- `tests/cortex/test_extension_performance.py`
+- `tests/cortex/test_registry_enhanced.py`
+- `tests/cortex/test_registry_integration.py`
+
+**Modified files (Phase 1 integrations):**
+- `python/helpers/cortex/registry.py`
+- `python/helpers/cortex/monitor.py`
+- `python/extensions/message_loop_end/_20_cortex_monitor.py`
+- `models.py`
+- `agent.py`
+
+**Auto-generated files:**
+- `data/cortex_registry.json` (registry persistence)
+- `data/cortex_costs.json` (cost tracker persistence)
+
+---
+
+### 13.20 Phase 1 Performance Characteristics
+
+**Router:**
+- Target latency: p99 <50ms
+- Benchmark: `tests/cortex/benchmark_router.py`
+
+**Cost Tracker:**
+- Target record latency: <5ms per call
+- Lazy persistence: max every 5 minutes
+
+**Extensions (_67_ + _69_):**
+- Performance guard: `tests/cortex/test_extension_performance.py` enforces p99 <5ms for the router hook
+- Budget hook is lightweight and expected to remain below this threshold
+
+---
+
+### 13.21 Production Test Results
 
 **Test Date:** 2026-02-07 (Evening)
 **Test Environment:** Fusion Swarms v3.2 with Cortex fully integrated
@@ -3637,4 +3847,3 @@ The Model Cortex system is verified as production-ready for GOD Agents pyramid i
 **End of Chapter 13**
 
 ---
-

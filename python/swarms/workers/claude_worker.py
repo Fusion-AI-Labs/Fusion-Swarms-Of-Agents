@@ -23,20 +23,26 @@ class ClaudeWorker:
 
         try:
             from python.helpers.call_llm import call_llm
-            import models as models_module
-
-            # Use the utility model for swarm work
+            from python.swarms.models import SwarmStep
+            from python.swarms.models import ModelType, ModelConfig
             from python.helpers import settings
             current_settings = settings.get_settings()
-
-            model_config = models_module.ModelConfig(
-                type=models_module.ModelType.CHAT,
+            
+            # Use the root models.py get_chat_model to avoid import conflicts
+            import models as root_models
+            
+            model_config = ModelConfig(
+                type=ModelType.CHAT,
                 provider=current_settings["util_model_provider"],
                 name=step.model or current_settings["util_model_name"],
                 api_base=current_settings["util_model_api_base"],
                 ctx_length=current_settings.get("util_model_ctx_length", 128000),
             )
-            model = models_module.get_model(model_config)
+            model = root_models.get_chat_model(
+                provider=current_settings["util_model_provider"],
+                name=step.model or current_settings["util_model_name"],
+                model_config=model_config
+            )
 
             response = await call_llm(
                 system=system,

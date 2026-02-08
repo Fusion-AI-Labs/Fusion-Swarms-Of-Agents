@@ -804,6 +804,7 @@ class Agent:
             rate_limiter_callback=(
                 self.rate_limiter_callback if not call_data["background"] else None
             ),
+            agent=self,
         )
 
         return response
@@ -828,6 +829,7 @@ class Agent:
             rate_limiter_callback=(
                 self.rate_limiter_callback if not background else None
             ),
+            agent=self,
         )
 
         return response, reasoning

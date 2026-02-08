@@ -8,7 +8,7 @@ via WebSocket for low-latency file operations and process management.
 import asyncio
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, UTC
 from typing import Any, Dict, Optional
 import websockets
 from websockets.exceptions import ConnectionClosed
@@ -67,7 +67,7 @@ class RustBridge:
             "id": str(uuid.uuid4()),
             "action": action,
             "payload": payload,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(UTC).isoformat().replace("+00:00", "Z")
         }
 
         try:

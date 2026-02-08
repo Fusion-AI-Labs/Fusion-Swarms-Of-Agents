@@ -25,6 +25,7 @@ from python.swarms.workers.gemini_worker import GeminiWorker
 from python.swarms.workers.ollama_worker import OllamaWorker
 from python.swarms.workers.opencode_worker import OpenCodeWorker
 from python.swarms.workers.provider_worker import ProviderWorker
+from python.helpers.swarm_activity_log import log_swarm_event
 
 logger = logging.getLogger("Swarm.Executor")
 
@@ -49,6 +50,7 @@ class SwarmExecutor:
             plan_id=plan.id,
             plan=plan,
         )
+        log_swarm_event(f"plan_start plan_id={plan.id} steps={len(plan.steps)} priority={plan.priority}")
         plan.status = PlanStatus.EXECUTING
         self._storage.save_plan(plan)
         self._storage.save_execution(execution)
@@ -117,6 +119,10 @@ class SwarmExecutor:
         self._storage.save_execution(execution)
         self._emit_update(execution)
 
+        log_swarm_event(
+            f"plan_finish plan_id={plan.id} status={execution.status.value} "
+            f"completed_steps={sum(1 for s in plan.steps if s.status == StepStatus.COMPLETED)}"
+        )
         return execution
 
     async def _execute_step(
@@ -131,6 +137,9 @@ class SwarmExecutor:
         step.started_at = datetime.now(timezone.utc).isoformat()
         execution.add_log("info", f"Running step {step.id}: {step.description[:60]}", step.id)
         self._emit_update(execution)
+        log_swarm_event(
+            f"step_start plan_id={execution.plan_id} step_id={step.id} worker={step.worker_type.value}"
+        )
 
         worker = self._workers.get(step.worker_type)
         if not worker:
@@ -169,6 +178,10 @@ class SwarmExecutor:
                 step.result = response
                 step.finished_at = datetime.now(timezone.utc).isoformat()
                 execution.add_log("info", f"Step {step.id} completed (attempt {attempt + 1})", step.id)
+                log_swarm_event(
+                    f"step_complete plan_id={execution.plan_id} step_id={step.id} "
+                    f"worker={step.worker_type.value} attempts={attempt + 1}"
+                )
                 return response
 
             last_error = error or "Empty response"
@@ -186,6 +199,10 @@ class SwarmExecutor:
         step.status = StepStatus.FAILED
         step.error = last_error
         step.finished_at = datetime.now(timezone.utc).isoformat()
+        log_swarm_event(
+            f"step_failed plan_id={execution.plan_id} step_id={step.id} "
+            f"worker={step.worker_type.value} error={last_error[:120]}"
+        )
         return ""
 
     def _deps_met(self, step: SwarmStep, all_steps: list) -> bool:

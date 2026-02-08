@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from enum import Enum
 import logging
@@ -13,6 +15,7 @@ from typing import (
     AsyncIterator,
     Tuple,
     TypedDict,
+    TYPE_CHECKING,
 )
 
 from litellm import completion, acompletion, embedding
@@ -44,6 +47,9 @@ from langchain.embeddings.base import Embeddings
 from langchain_core.embeddings import Embeddings
 from pydantic import ConfigDict
 
+if TYPE_CHECKING:
+    from agent import Agent
+
 class NullEmbeddings(Embeddings):
     """Fallback embedding model that returns zero vectors if the real one fails to load."""
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
@@ -64,6 +70,50 @@ def turn_off_logging():
     for name in logging.Logger.manager.loggerDict:
         if name.lower().startswith("litellm"):
             logging.getLogger(name).setLevel(logging.ERROR)
+
+
+def _extract_usage(payload: Any) -> dict | None:
+    usage = None
+    if payload is None:
+        return None
+    if isinstance(payload, dict):
+        usage = payload.get("usage")
+        if usage is None and "model_extra" in payload:
+            usage = payload.get("model_extra", {}).get("usage")
+    else:
+        usage = getattr(payload, "usage", None)
+
+    if not usage:
+        return None
+
+    if isinstance(usage, dict):
+        input_tokens = usage.get("prompt_tokens")
+        output_tokens = usage.get("completion_tokens")
+    else:
+        input_tokens = getattr(usage, "prompt_tokens", None)
+        output_tokens = getattr(usage, "completion_tokens", None)
+
+    if input_tokens is None or output_tokens is None:
+        return None
+
+    return {
+        "input_tokens": int(input_tokens),
+        "output_tokens": int(output_tokens),
+    }
+
+
+def _store_usage(agent: "Agent" | None, usage: dict | None, duration_ms: float):
+    if agent is None or not usage:
+        return
+    payload = {
+        "input_tokens": usage.get("input_tokens", 0),
+        "output_tokens": usage.get("output_tokens", 0),
+        "duration_ms": duration_ms,
+    }
+    try:
+        agent.set_data("last_llm_usage", payload)
+    except Exception:
+        pass
 
 
 # init
@@ -527,6 +577,7 @@ class LiteLLMChatWrapper(SimpleChatModel):
         rate_limiter_callback: (
             Callable[[str, str, int, int], Awaitable[bool]] | None
         ) = None,
+        agent: "Agent" | None = None,
         **kwargs: Any,
     ) -> Tuple[str, str]:
 
@@ -564,6 +615,7 @@ class LiteLLMChatWrapper(SimpleChatModel):
         attempt = 0
         while True:
             got_any_chunk = False
+            usage_payload: dict | None = None
             try:
                 # call model
                 _completion = await acompletion(
@@ -580,6 +632,7 @@ class LiteLLMChatWrapper(SimpleChatModel):
                         # parse chunk
                         parsed = _parse_chunk(chunk)
                         output = result.add_chunk(parsed)
+                        usage_payload = _extract_usage(chunk) or usage_payload
 
                         # collect reasoning delta and call callbacks
                         if output["reasoning_delta"]:
@@ -610,6 +663,7 @@ class LiteLLMChatWrapper(SimpleChatModel):
                 else:
                     parsed = _parse_chunk(_completion)
                     output = result.add_chunk(parsed)
+                    usage_payload = _extract_usage(_completion)
                     if limiter:
                         if output["response_delta"]:
                             limiter.add(output=approximate_tokens(output["response_delta"]))
@@ -637,6 +691,8 @@ class LiteLLMChatWrapper(SimpleChatModel):
                     ))
                 except Exception:
                     pass
+
+                _store_usage(agent, usage_payload, _latency)
 
                 return result.response, result.reasoning
 

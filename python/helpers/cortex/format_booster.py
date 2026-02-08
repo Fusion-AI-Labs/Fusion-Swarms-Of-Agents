@@ -5,6 +5,23 @@ the agent prompt before the LLM call.
 For native-tier models this returns nothing (zero overhead).
 For weaker models it returns 1-3 examples of the exact JSON format the
 agent loop expects.
+
+This module implements Phase 1 (Core Cortex Hardening) of the Cortex
+system. It provides tier-aware injection of tool call format examples
+to improve JSON compliance for weaker models.
+
+Attributes
+----------
+EXAMPLE_RESPONSE : str
+    Example JSON response for the "response" tool.
+EXAMPLE_CODE_EXECUTION : str
+    Example JSON response for the "code_execution" tool.
+EXAMPLE_DELEGATION : str
+    Example JSON response for the "call_subordinate" tool.
+FORMAT_REMINDER : str
+    Critical format reminder string for translated tier models.
+ALL_EXAMPLES : list[str]
+    List of all three example formats.
 """
 
 import logging
@@ -68,9 +85,22 @@ ALL_EXAMPLES = [EXAMPLE_RESPONSE, EXAMPLE_CODE_EXECUTION, EXAMPLE_DELEGATION]
 
 
 def build_fewshot_injection(agent: "Agent", iteration: int) -> str:
-    """Build the few-shot injection string based on the model's tier.
+    """
+    Build the few-shot injection string based on the model's tier.
 
     Returns empty string for native-tier models (zero overhead).
+
+    Parameters
+    ----------
+    agent : Agent
+        The agent instance containing configuration.
+    iteration : int
+        Current iteration count for tier-based logic.
+
+    Returns
+    -------
+    str
+        Few-shot injection string or empty string for native tier.
     """
     try:
         model_name = agent.config.chat_model.name
@@ -101,7 +131,19 @@ def build_fewshot_injection(agent: "Agent", iteration: int) -> str:
 
 
 def should_translate(agent: "Agent") -> bool:
-    """Check if the model needs translation assistance."""
+    """
+    Check if the model needs translation assistance.
+
+    Parameters
+    ----------
+    agent : Agent
+        The agent instance containing configuration.
+
+    Returns
+    -------
+    bool
+        True if model tier is translated or hopeless.
+    """
     try:
         model_name = agent.config.chat_model.name
         registry = get_registry()
@@ -112,8 +154,23 @@ def should_translate(agent: "Agent") -> bool:
 
 
 def _wrap(examples: list[str], include_reminder: bool = False) -> str:
+    """
+    Wrap examples into formatted injection string.
+
+    Parameters
+    ----------
+    examples : list[str]
+        List of example strings to include.
+    include_reminder : bool, optional
+        Whether to append FORMAT_REMINDER string.
+
+    Returns
+    -------
+    str
+        Formatted injection string with examples and optional reminder.
+    """
     parts = ["\n# Tool Call Format Examples\n"]
     parts.extend(examples)
     if include_reminder:
         parts.append(FORMAT_REMINDER)
-    return "\n\n".join(parts)
+    return 

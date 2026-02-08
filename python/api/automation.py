@@ -48,7 +48,7 @@ class AutomationAPI:
                 "meta": {
                     "version": "1.0",
                     "request_id": request_id,
-                    "sent_at": datetime.datetime.utcnow().isoformat() + "Z",
+                    "sent_at": datetime.datetime.now(datetime.UTC).isoformat().replace("+00:00", "Z"),
                     "actor": { "type": "service", "id": "dashboard-api" }
                 },
                 "job": {
@@ -119,7 +119,7 @@ class AutomationAPI:
                 "resume_url": data.get("resume_url"),
                 "ops": data.get("ops", []),
                 "status": "pending",
-                "created_at": datetime.datetime.utcnow().isoformat()
+                "created_at": datetime.datetime.now(datetime.UTC).isoformat()
             }
             
             _APPROVALS[approval_id] = approval_record
@@ -149,7 +149,7 @@ class AutomationAPI:
              return jsonify({"status": "error", "message": "Invalid decision"}), 400
              
         record["status"] = decision
-        record["decided_at"] = datetime.datetime.utcnow().isoformat()
+        record["decided_at"] = datetime.datetime.now(datetime.UTC).isoformat()
 
         self.logger.info(f"Approval {approval_id} decided: {decision}")
 

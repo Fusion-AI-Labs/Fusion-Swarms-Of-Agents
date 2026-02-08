@@ -11,6 +11,24 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 
+class ModelType(str, Enum):
+    """Model type enumeration."""
+    CHAT = "chat"
+    EMBEDDING = "embedding"
+    RERANK = "rerank"
+
+
+@dataclass
+class ModelConfig:
+    """Configuration for a language model."""
+    type: ModelType = ModelType.CHAT
+    provider: str = "openai"
+    name: str = ""
+    api_base: Optional[str] = None
+    ctx_length: int = 128000
+    temperature: float = 0.7
+
+
 class WorkerType(str, Enum):
     CLAUDE = "claude"
     OLLAMA = "ollama"
@@ -191,3 +209,105 @@ class SwarmExecution:
             started_at=data.get("started_at", datetime.now(timezone.utc).isoformat()),
             finished_at=data.get("finished_at"),
         )
+
+
+def get_model(config: ModelConfig) -> Any:
+    """Create a LangChain model instance from ModelConfig.
+    
+    Args:
+        config: ModelConfig with provider, name, and other settings.
+        
+    Returns:
+        A LangChain BaseChatModel or BaseLLM instance.
+        
+    Raises:
+        ValueError: If provider is unknown or model creation fails.
+    """
+    import os
+    
+    provider = config.provider.lower()
+    model_name = config.name
+    api_base = config.api_base
+    
+    try:
+        if provider == "openai":
+            from langchain_openai import ChatOpenAI
+            api_key = os.getenv("OPENAI_API_KEY")
+            return ChatOpenAI(
+                model=model_name,
+                api_key=api_key,
+                base_url=api_base,
+                timeout=60.0,
+            )
+        
+        elif provider == "anthropic":
+            from langchain_anthropic import ChatAnthropic
+            api_key = os.getenv("ANTHROPIC_API_KEY")
+            return ChatAnthropic(
+                model=model_name,
+                api_key=api_key,
+                timeout=60.0,
+            )
+        
+        elif provider == "google":
+            from langchain_google_genai import ChatGoogleGenerativeAI
+            api_key = os.getenv("GOOGLE_API_KEY")
+            return ChatGoogleGenerativeAI(
+                model=model_name,
+                api_key=api_key,
+                timeout=60.0,
+            )
+        
+        elif provider == "ollama":
+            from langchain_ollama import ChatOllama
+            return ChatOllama(
+                model=model_name,
+                base_url=api_base or "http://localhost:11434",
+                timeout=60.0,
+            )
+        
+        elif provider == "groq":
+            from langchain_groq import ChatGroq
+            api_key = os.getenv("GROQ_API_KEY")
+            return ChatGroq(
+                model=model_name,
+                api_key=api_key,
+                timeout=60.0,
+            )
+        
+        elif provider == "deepseek":
+            from langchain_openai import ChatOpenAI
+            api_key = os.getenv("DEEPSEEK_API_KEY")
+            return ChatOpenAI(
+                model=model_name,
+                api_key=api_key,
+                base_url=api_base or "https://api.deepseek.com/v1",
+                timeout=60.0,
+            )
+        
+        elif provider == "gemini":
+            from langchain_google_genai import ChatGoogleGenerativeAI
+            api_key = os.getenv("GOOGLE_API_KEY")
+            return ChatGoogleGenerativeAI(
+                model=model_name,
+                api_key=api_key,
+                timeout=60.0,
+            )
+        
+        else:
+            # Try generic OpenAI-compatible endpoint
+            from langchain_openai import ChatOpenAI
+            if not api_base:
+                raise ValueError(f"Provider '{provider}' requires api_base URL")
+            api_key = os.getenv(f"{provider.upper()}_API_KEY") or "dummy"
+            return ChatOpenAI(
+                model=model_name,
+                api_key=api_key,
+                base_url=api_base,
+                timeout=60.0,
+            )
+    
+    except ImportError as e:
+        raise ValueError(f"Provider '{provider}' not available: {e}") from e
+    except Exception as e:
+        raise ValueError(f"Failed to create model '{model_name}' for provider '{provider}': {e}") from e

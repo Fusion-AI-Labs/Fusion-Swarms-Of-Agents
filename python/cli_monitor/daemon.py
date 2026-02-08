@@ -178,6 +178,7 @@ class CLIMonitorDaemon:
                 if self._meter_check_counter % 6 == 3:  # offset from GOD agents check
                     await self._check_meter_alerts()
                     await self._check_api_health()
+                    self._sync_provider_health()
 
                 # 9. Check server health + guard status every 12th iteration (~2 min)
                 if self._meter_check_counter % 12 == 6:
@@ -644,6 +645,16 @@ class CLIMonitorDaemon:
                 )
         except Exception as e:
             PrintStyle().error(f"[CLI Monitor] API health check failed: {e}")
+
+    def _sync_provider_health(self):
+        """Sync provider health metrics into CLI Monitor (best-effort)."""
+        try:
+            from python.helpers.cortex.provider_health import ProviderHealthMonitor
+            monitor = ProviderHealthMonitor.get_instance()
+            monitor.sync_with_cli_monitor()
+        except Exception:
+            # Best-effort integration; never break CLI monitor loop
+            pass
 
     async def _check_server_guard(self):
         """Check server guard state — process pending requests, verify health."""

@@ -6,6 +6,8 @@ import asyncio
 import logging
 from typing import Any
 
+from python.helpers.swarm_activity_log import log_swarm_event
+
 logger = logging.getLogger("FusionAPI.Swarms")
 
 
@@ -38,6 +40,7 @@ def register_swarms_routes(app: Any):
         planner = SwarmPlanner()
         plan = await planner.create_plan(task=task, priority=priority, context=context)
         SwarmStorage.get_instance().save_plan(plan)
+        log_swarm_event(f"plan_created plan_id={plan.id} priority={plan.priority} task={plan.task[:80]}")
 
         return jsonify(plan.to_dict()), 201
 
@@ -69,6 +72,7 @@ def register_swarms_routes(app: Any):
         plan = storage.get_plan(plan_id)
         if not plan:
             return jsonify({"error": "Plan not found"}), 404
+        log_swarm_event(f"plan_execute_requested plan_id={plan.id} status={plan.status.value}")
 
         def on_update(data):
             try:
