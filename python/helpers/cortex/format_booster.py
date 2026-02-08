@@ -173,4 +173,4 @@ def _wrap(examples: list[str], include_reminder: bool = False) -> str:
     parts.extend(examples)
     if include_reminder:
         parts.append(FORMAT_REMINDER)
-    return 
+    return "\n\n".join(parts)
