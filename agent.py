@@ -865,8 +865,36 @@ class Agent:
             await asyncio.sleep(0.1)
 
     async def process_tools(self, msg: str):
-        # search for tool usage requests in agent message
-        tool_request = extract_tools.json_parse_dirty(msg)
+        # Cortex: check for externally injected tool call
+        injected = self.get_data("_cortex_injected_tool")
+        if injected and injected.get("tool_name"):
+            self.set_data("_cortex_injected_tool", None)
+            self.set_data("_cortex_last_outcome", "success")
+            PrintStyle(font_color="cyan", padding=True).print(
+                f"[Cortex] Executing injected tool: {injected['tool_name']}"
+            )
+            # Skip all parsing — use the injected tool call directly
+            tool_request = injected
+            # Jump to the tool_request processing (skip to line with "if tool_request is not None:")
+            # We set it here and let the normal flow handle it
+        else:
+            # search for tool usage requests in agent message
+            tool_request = extract_tools.json_parse_dirty(msg)
+
+        # Cortex Response Translator: if json_parse_dirty failed and model
+        # needs translation, try the utility model to rescue the tool call.
+        if tool_request is None and self.get_data("_cortex_needs_translation"):
+            try:
+                from python.helpers.cortex.response_translator import translate_response
+                translated = await translate_response(self, msg)
+                if translated and translated.get("tool_name"):
+                    tool_request = translated
+                    self.set_data("_cortex_last_outcome", "translated")
+                    PrintStyle(font_color="cyan", padding=True).print(
+                        f"[Cortex] Translated tool call: {translated['tool_name']}"
+                    )
+            except Exception:
+                pass  # Never break the agent loop
 
         # Fallback: Check if the model hallucinated python code block instead of JSON
         if tool_request is None and "```python" in msg:
@@ -916,6 +944,22 @@ class Agent:
         if tool_request is not None:
             raw_tool_name = tool_request.get("tool_name", "")  # Get the raw tool name
 
+            # Cortex: if tool_name is missing and model needs translation, try translator
+            if not raw_tool_name and self.get_data("_cortex_needs_translation"):
+                try:
+                    from python.helpers.cortex.response_translator import translate_response
+                    translated = await translate_response(self, msg)
+                    if translated and translated.get("tool_name"):
+                        tool_request = translated
+                        raw_tool_name = translated["tool_name"]
+                        tool_args = translated.get("tool_args", {})
+                        self.set_data("_cortex_last_outcome", "translated")
+                        PrintStyle(font_color="cyan", padding=True).print(
+                            f"[Cortex] Translated tool call: {raw_tool_name}"
+                        )
+                except Exception:
+                    pass  # Fall through to normal misformat handling
+
             # STRICT VALIDATION: If tool_name is missing/empty, treat as misformat
             if not raw_tool_name:
                 self.loop_data.misformat_retries += 1
@@ -938,6 +982,10 @@ class Agent:
 
             # Valid tool_name found — reset misformat counter
             self.loop_data.misformat_retries = 0
+
+            # Cortex: record success if not already recorded as translated
+            if not self.get_data("_cortex_last_outcome"):
+                self.set_data("_cortex_last_outcome", "success")
 
             tool_name = raw_tool_name  # Initialize tool_name with raw_tool_name
             tool_method = None  # Initialize tool_method
@@ -1041,6 +1089,9 @@ class Agent:
                     type="error", content=f"{self.agent_name}: {error_detail}"
                 )
         else:
+            # Cortex: record failure outcome
+            self.set_data("_cortex_last_outcome", "failure")
+
             # Check for retry limit
             self.loop_data.misformat_retries += 1
             if self.loop_data.misformat_retries >= 5:
