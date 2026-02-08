@@ -42,3 +42,20 @@ memory/embeddings/
 # OS
 .DS_Store
 Thumbs.db
+
+# Runtime data (database, memory, monitoring)
+data/memory/*.db-shm
+data/memory/*.db-wal
+memory/default/index.faiss
+memory/default/index.pkl
+data/cli_monitor/book.json
+docs/Book/CLI_Providers_Agentics_Book.md
+
+# Backup directories
+.backups/
+
+# Temporary test scripts
+test_cortex_*.py
+
+# Cortex registry (runtime data, tracked separately)
+# data/cortex_registry.json is already committed
