@@ -28,7 +28,7 @@ use tracing::{info, warn};
 pub use audio::{AudioConfig, AudioPipeline};
 pub use client::{MoshiClient, MoshiConfig};
 pub use mimi::{MimiCodec, MimiConfig};
-pub use models::{Persona, VoiceEmbedding};
+pub use models::{Persona, PersonaConfig, VoiceEmbedding};
 pub use stream::{StreamingState, StreamConfig};
 
 /// Global Personaplex service instance

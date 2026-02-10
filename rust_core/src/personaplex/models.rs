@@ -18,6 +18,27 @@ pub struct Persona {
     pub voice: Option<String>,
 }
 
+/// Configuration for persona/voice settings
+#[derive(Debug, Clone)]
+pub struct PersonaConfig {
+    /// Voice embedding to use
+    pub voice: Option<VoiceEmbedding>,
+    /// Persona description/prompt
+    pub persona_prompt: String,
+    /// Optional system prompt override
+    pub system_prompt: Option<String>,
+}
+
+impl Default for PersonaConfig {
+    fn default() -> Self {
+        Self {
+            voice: None,
+            persona_prompt: "You are a helpful AI assistant.".to_string(),
+            system_prompt: None,
+        }
+    }
+}
+
 impl Persona {
     /// Create a new persona
     pub fn new(name: impl Into<String>, prompt: impl Into<String>) -> Self {

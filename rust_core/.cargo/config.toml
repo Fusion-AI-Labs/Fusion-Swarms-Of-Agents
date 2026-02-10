@@ -1,0 +1,6 @@
+# Temporarily allow registry access for building Python bindings
+# Remove this when vendor directory is populated
+
+[net]
+git-fetch-with-cli = true
+offline = false

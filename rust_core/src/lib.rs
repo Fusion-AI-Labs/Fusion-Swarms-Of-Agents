@@ -13,6 +13,9 @@ pub mod memory;
 pub mod genui;
 pub mod personaplex;
 
+#[cfg(feature = "python")]
+pub mod python_bindings;
+
 // Domain modules
 pub mod creative;
 pub mod healthcare;
