@@ -1,6 +1,6 @@
 # Fusion Swarms CLI Monitor — Operations Book
 
-*Auto-generated at 2026-02-10 19:47:35 UTC*
+*Auto-generated at 2026-02-10 20:24:10 UTC*
 
 ## Table of Contents
 
@@ -3341,44 +3341,70 @@
 - **Fix**: Auto-resolved on daemon startup
 - **Agent**: cli_monitor_cleanup
 
-### [!] break_loop=True
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 18:42
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 18:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 120s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 18:52
+### [X] Agent idle for 120s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 18:52
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 421s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 18:57
+### [X] Agent idle for 421s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 18:57
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 722s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:02
+### [X] Agent idle for 722s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:02
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 1024s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:07
+### [X] Agent idle for 1024s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:07
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 1325s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:12
+### [X] Agent idle for 1325s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:12
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 1626s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:17
+### [X] Agent idle for 1626s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:17
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 1927s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:22
+### [X] Agent idle for 1927s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:22
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 2228s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:27
+### [X] Agent idle for 2228s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 2530s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:32
+### [X] Agent idle for 2530s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:32
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 2831s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:37
+### [X] Agent idle for 2831s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 3132s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:42
+### [X] Agent idle for 3132s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:42
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 3433s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:47
+### [X] Agent idle for 3433s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 19:47
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
 ## API & Network Issues {#ch4}
 
@@ -3424,8 +3450,10 @@
 - **Fix**: Auto-resolved on daemon startup
 - **Agent**: cli_monitor_cleanup
 
-### [!] timed out
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 18:48
+### [X] timed out
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-10 18:48
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
 ## Memory & Knowledge System {#ch5}
 
@@ -5687,4 +5715,4 @@
 - [x] Add model performance benchmarking — track response times and success rates per model per provider — Auto-acknowledged by CLI Monitor daemon
 
 ---
-*Book stats: 1148 entries, 1131 problems, 17 solutions, 14 open, 0 TODOs pending.*
+*Book stats: 1148 entries, 1131 problems, 17 solutions, 0 open, 0 TODOs pending.*

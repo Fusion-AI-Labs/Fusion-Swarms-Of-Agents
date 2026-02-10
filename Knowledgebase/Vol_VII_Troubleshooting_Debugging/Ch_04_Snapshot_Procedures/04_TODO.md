@@ -98,3 +98,28 @@ Suggested group order:
 Agent 0 is ready to proceed with whichever task the user prioritizes.
 All Master Directive requirements have been satisfied.
 
+---
+
+## 📎 ADENDUM [Version 1.4] - 2026-02-10
+**Agent:** KIMI_CODE_CLI  
+**Purpose:** Document completed fixes and next steps.  
+**Status:** Active
+
+### Completed Fixes
+
+1. **Alpine.js Sidebar Guards**
+   - Added null-safe optional chaining (`?.`) to `$store.sidebar` accesses
+   - Added early return guards in `x-effect` expressions
+   - Prevents crashes when store isn't registered yet
+
+2. **Diagnostic Endpoints**
+   - `/diag` - Lightweight diagnostic page for terminal-driven recovery
+   - `/client_diag` - Receives client error reports, writes to `logs/client_diag.log`
+
+### Next Steps (Awaiting User Confirmation)
+
+1. Test UI in browser at `http://localhost:9009/?safe=1`
+2. Monitor `logs/client_diag.log` for remaining errors
+3. Apply snapshot upgrades incrementally if UI is stable
+4. Continue troubleshooting any new error buckets
+

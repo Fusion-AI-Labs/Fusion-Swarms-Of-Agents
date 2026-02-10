@@ -12,7 +12,7 @@ pub mod process;
 pub mod memory;
 pub mod genui;
 pub mod personaplex;
-pub mod extraction;
+pub mod extraction;  // HTML extraction with Ollama integration
 
 #[cfg(feature = "python")]
 pub mod python_bindings;

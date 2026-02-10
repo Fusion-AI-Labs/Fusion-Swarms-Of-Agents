@@ -210,3 +210,211 @@ Agent 0 awaits instruction on priority:
 2. Switch to UI freeze troubleshooting per Handoff_v16?
 3. Both? If so, in what order?
 
+
+## 2026-02-10 (Continued): Agent KIMI_CODE_CLI - UI Freeze Fixes
+
+**Agent:** KIMI_CODE_CLI  
+**Time:** 2026-02-10T12:30:00-05:00  
+**Status:** In Progress
+
+### Actions Taken
+
+#### 1. Fixed Alpine.js `$store.sidebar` Guards
+
+**Problem:** `tasks-list.html` and `preferences-panel.html` accessed `$store.sidebar` without null checks, causing crashes when the store isn't registered yet.
+
+**Files Modified:**
+- `webui/components/sidebar/tasks/tasks-list.html`
+  - Added optional chaining to `@click="$store.sidebar?.toggleSection('tasks')"`
+  - Added guard to `x-effect`: `$store.sidebar && !$store.sidebar.isSectionOpen('tasks')`
+  - Added early return in collapse effect: `if (!$store.sidebar) return;`
+
+- `webui/components/sidebar/bottom/preferences/preferences-panel.html`
+  - Added optional chaining to `@click="$store.sidebar?.toggleSection('preferences')"`
+  - Added guard to `x-effect`: `$store.sidebar && !$store.sidebar.isSectionOpen('preferences')`
+  - Added early return in collapse effect: `if (!$store.sidebar) return;`
+
+#### 2. Implemented `/client_diag` and `/diag` Endpoints
+
+**File Modified:**
+- `run_ui.py`
+  - Added `import datetime` and `import json` imports
+  - Added `/client_diag` POST endpoint - receives client-side error reports and writes to `logs/client_diag.log`
+  - Added `/diag` GET endpoint - serves lightweight diagnostic page for terminal-driven recovery
+
+**Diagnostic Page Features:**
+- Displays server time and connection status
+- Captures client-side JavaScript errors via `window.onerror`
+- Posts error reports to `/client_diag` endpoint
+- Provides "Open Safe Mode" button (links to `/?safe=1`)
+- Provides "Reload" button
+
+#### 3. Server Restart
+
+- Killed previous server process
+- Started new server with fixes on port 9009
+- Verified `/diag` endpoint is accessible and returning HTML
+
+### Verification
+
+```bash
+# Test /diag endpoint
+curl -s http://localhost:9009/diag | head -5
+# Returns: <!DOCTYPE html>...
+
+# Test /client_diag endpoint
+curl -s -X POST http://localhost:9009/client_diag \
+  -H "Content-Type: application/json" \
+  -d '{"url":"test","errors":[{"msg":"test error"}]}'
+# Returns: {"status": "ok"}
+```
+
+### Next Steps
+
+1. Test UI in browser using safe mode (`/?safe=1`)
+2. Monitor `logs/client_diag.log` for any remaining errors
+3. If stable, begin applying snapshot upgrades incrementally
+4. Document any new errors found
+
+---
+
+---
+
+## 📎 ADENDUM [Version 1.4] - 2026-02-10
+**Agent:** Agent 0 (Fusion Swarms Supervisor)  
+**Purpose:** Continue UI freeze troubleshooting + NVIDIA Personaplex integration (doing ALL OF THE ABOVE per user directive)  
+**Status:** Active
+
+### UI Freeze Troubleshooting Progress
+
+1. ✅ Verified server running on port 9009
+2. ✅ Confirmed /diag page accessible
+3. ✅ Confirmed /?safe=1 accessible
+4. ✅ Applied sidebar-store.js imports to prevent Alpine race condition:
+   - webui/components/sidebar/tasks/tasks-list.html
+   - webui/components/sidebar/bottom/preferences/preferences-panel.html
+5. ✅ Committed fixes (commit a61b642)
+
+### Personaplex Integration Progress
+
+1. ✅ Verified API endpoints working:
+   - GET /api/speech/providers (lists nvidia_personaplex in both TTS and STT)
+2. ✅ Provider configuration loading from environment
+3. 🔄 Next: Build Rust extension module and test end-to-end
+
+### Server Status
+- Process: running (PID varies)
+- Port: 9009
+- APIs: responding correctly
+- Rust Core: running on port 37778
+
+
+## 2026-02-10 (Continued): Fix Duplicate sidebar-store.js Imports
+
+**Agent:** KIMI_CODE_CLI  
+**Time:** 2026-02-10T14:58:00-05:00  
+**Status:** Complete
+
+### Problem Identified
+
+User reported browser console errors:
+```
+Failed to resolve module specifier "/components/sidebar/sidebar-store.js". 
+Invalid relative url or base scheme isn't hierarchical.
+```
+
+### Root Cause
+
+Multiple child components were importing `sidebar-store.js`:
+- `left-sidebar.html` ✅ (parent - correct)
+- `dashboard-nav.html` ✅ (parent - correct)
+- `tasks-list.html` ❌ (duplicate)
+- `preferences-panel.html` ❌ (duplicate)
+
+### Files Modified
+
+1. **webui/components/sidebar/tasks/tasks-list.html**
+   - Removed: `import "/components/sidebar/sidebar-store.js";`
+   - Added comment noting parent loads it
+
+2. **webui/components/sidebar/bottom/preferences/preferences-panel.html**
+   - Removed: `import "/components/sidebar/sidebar-store.js";`
+   - Added comment noting parent loads it
+
+### Backup Created
+
+```bash
+.backups/20260210_sidebar_fix/
+├── preferences-panel.html
+└── tasks-list.html
+```
+
+### Verification Required
+
+User needs to hard-refresh browser and check console for remaining errors.
+
+---
+
+## 2026-02-10: Fusion HTML Extractor Frontend Integration
+
+**Agent:** KIMI_CODE_CLI  
+**Time:** 2026-02-10T15:15:00-05:00  
+**Status:** Complete
+
+### Summary
+
+Completed the Schemetron-branded Fusion HTML Extractor integration with frontend demo and API endpoint.
+
+### Backend Changes
+
+**File: `run_ui.py`**
+
+1. **Added `/api/extract/html` endpoint (POST)**
+   - Accepts: `{html, schema, clean, model}`
+   - Returns: `{success, cleaned_html, config, lengths}`
+   - Uses Rust `HtmlExtractor.clean_html()` via PyO3
+
+2. **Added `/html-extractor-demo` page**
+   - Interactive demo with 4 sections:
+     - Provider Config viewer
+     - HTML Cleaning Test
+     - Schema Editor
+     - Extraction Demo
+   - Real-time API calls to backend
+   - Dark theme UI matching Fusion Swarms
+
+### Test Results
+
+```bash
+# API Test
+curl -X POST http://localhost:9009/api/extract/html \
+  -d '{"html": "<script>alert(1)</script><h1>Test</h1>", "clean": true}'
+
+# Response:
+{
+    "success": true,
+    "cleaned_html": "<html><body><h1>Test</h1></body></html>",
+    "original_length": 64,
+    "cleaned_length": 39,
+    "config": {
+        "name": "fusion_html_extractor",
+        "default_model": "qwen3-coder:latest",
+        "context_window": 128000
+    }
+}
+```
+
+### Access URLs
+
+- **Demo Page:** http://localhost:9009/html-extractor-demo
+- **API Endpoint:** http://localhost:9009/api/extract/html
+
+### Documentation
+
+- Created: `docs/HTML_EXTRACTOR_FRONTEND_DEMO.md`
+
+### Backups
+
+- `run_ui.py` → `.backups/20260210_api_integration/`
+
+---

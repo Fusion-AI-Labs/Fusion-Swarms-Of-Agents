@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Fusion Swarms Of Agents</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css"></style>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --fusion-blue: #1E3A5F;
+    --fusion-gold: #C9A227;
+    --fusion-dark: #1A1A2E;
+    --fusion-accent: #4A90D9;
+    --section-color: #16213E;
+    --subsection-color: #0F3460;
+    --code-bg: #F5F5F5;
+    --code-border: #DDDDE4;
+    --table-header: #1E3A5F;
+    --table-stripe: #F0F4F8;
+    --link-color: #2563EB;
+    --text-color: #2D3748;
+    --text-muted: #718096;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @page {
+    size: A4;
+    margin: 1in;
+    @top-left { content: "FUSION SWARMS OF AGENTS"; font-size: 8pt; color: var(--fusion-blue); }
+    @top-right { content: "v3.2 — Technical Overview"; font-size: 8pt; color: var(--fusion-blue); }
+    @bottom-center { content: counter(page); font-size: 9pt; color: var(--fusion-blue); }
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.6;
+    color: var(--text-color);
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* ─── Title Page ─── */
+  .title-page {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+    text-align: center;
+    padding: 60px 40px;
+  }
+
+  .title-page .gold-rule {
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--fusion-gold), transparent);
+    margin: 20px 0;
+  }
+
+  .title-page h1 {
+    font-size: 48pt;
+    font-weight: 700;
+    color: var(--fusion-dark);
+    letter-spacing: 4px;
+    margin-top: 40px;
+    line-height: 1.1;
+  }
+
+  .title-page .subtitle {
+    font-size: 24pt;
+    font-weight: 300;
+    color: var(--section-color);
+    margin-top: 8px;
+    letter-spacing: 6px;
+  }
+
+  .title-page .tagline {
+    font-size: 14pt;
+    font-weight: 500;
+    color: var(--fusion-accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-top: 30px;
+  }
+
+  .title-page .version {
+    font-size: 11pt;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .title-page .gold-divider {
+    width: 40%;
+    height: 1px;
+    background: var(--fusion-gold);
+    margin: 40px auto;
+  }
+
+  .stats-table {
+    border-collapse: collapse;
+    margin: 0 auto;
+    font-size: 11pt;
+  }
+
+  .stats-table td {
+    padding: 6px 16px;
+    text-align: left;
+  }
+
+  .stats-table td:first-child {
+    font-weight: 700;
+    color: var(--fusion-accent);
+    text-align: right;
+    font-size: 14pt;
+  }
+
+  .title-page .author {
+    font-size: 14pt;
+    font-weight: 500;
+    color: var(--section-color);
+    margin-top: 50px;
+  }
+
+  .title-page .date {
+    font-size: 10pt;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* ─── Section Headings ─── */
+  h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    color: var(--section-color);
+    margin-top: 40px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--fusion-gold);
+    page-break-after: avoid;
+  }
+
+  h2 {
+    font-size: 16pt;
+    font-weight: 600;
+    color: var(--subsection-color);
+    margin-top: 28px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+  }
+
+  h3 {
+    font-size: 12pt;
+    font-weight: 600;
+    color: var(--fusion-accent);
+    margin-top: 20px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+
+  h4 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+
+  /* ─── Content ─── */
+  p { margin-bottom: 10px; }
+
+  a { color: var(--link-color); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 600; }
+
+  hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--code-border), transparent);
+    margin: 30px 0;
+  }
+
+  /* ─── Tables ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+
+  thead th {
+    background: var(--table-header);
+    color: white;
+    font-weight: 600;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  tbody tr:nth-child(even) { background: var(--table-stripe); }
+
+  tbody td {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--code-border);
+  }
+
+  /* ─── Code ─── */
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 9pt;
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--code-border);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    overflow-x: auto;
+    margin: 12px 0;
+    page-break-inside: avoid;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+
+  /* ─── Lists ─── */
+  ul, ol {
+    margin: 8px 0 8px 24px;
+  }
+
+  li {
+    margin-bottom: 4px;
+  }
+
+  li > ul, li > ol {
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+
+  /* ─── Blockquote ─── */
+  blockquote {
+    border-left: 3px solid var(--fusion-gold);
+    padding: 8px 16px;
+    margin: 12px 0;
+    background: #FFFDF5;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  /* ─── Print ─── */
+  @media print {
+    body { padding: 0; max-width: none; }
+    .title-page { min-height: 100vh; }
+    h1 { page-break-before: auto; }
+  }
+</style>
+</head>
+<body>
+<!-- Title Page -->
+<div class="title-page">
+  <div class="gold-rule"></div>
+
+
+<header id="title-block-header">
+<h1 class="title">Fusion Swarms Of Agents</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#overview" id="toc-overview"><span class="toc-section-number">1</span> Overview</a>
+<ul>
+<li><a href="#at-a-glance" id="toc-at-a-glance"><span class="toc-section-number">1.1</span> At a Glance</a></li>
+</ul></li>
+<li><a href="#features" id="toc-features"><span class="toc-section-number">2</span> Features</a>
+<ul>
+<li><a href="#multi-agent-orchestration" id="toc-multi-agent-orchestration"><span class="toc-section-number">2.1</span> 🤖 Multi-Agent
+Orchestration</a></li>
+<li><a href="#memory-knowledge-rag" id="toc-memory-knowledge-rag"><span class="toc-section-number">2.2</span> 🧠 Memory &amp; Knowledge
+(RAG)</a></li>
+<li><a href="#voice-speech-30-providers" id="toc-voice-speech-30-providers"><span class="toc-section-number">2.3</span> 🔊 Voice &amp; Speech (30
+Providers)</a></li>
+<li><a href="#self-healing-infrastructure" id="toc-self-healing-infrastructure"><span class="toc-section-number">2.4</span> 🛡️ Self-Healing
+Infrastructure</a></li>
+<li><a href="#genui-dynamic-ui-generation" id="toc-genui-dynamic-ui-generation"><span class="toc-section-number">2.5</span> 🎨 GenUI — Dynamic UI
+Generation</a></li>
+<li><a href="#security" id="toc-security"><span class="toc-section-number">2.6</span> 🔒 Security</a></li>
+<li><a href="#god-agents-network" id="toc-god-agents-network"><span class="toc-section-number">2.7</span> 🏗️ GOD Agents Network</a></li>
+</ul></li>
+<li><a href="#architecture" id="toc-architecture"><span class="toc-section-number">3</span> Architecture</a>
+<ul>
+<li><a href="#service-ports" id="toc-service-ports"><span class="toc-section-number">3.1</span> Service Ports</a></li>
+</ul></li>
+<li><a href="#quick-start" id="toc-quick-start"><span class="toc-section-number">4</span> Quick Start</a>
+<ul>
+<li><a href="#prerequisites" id="toc-prerequisites"><span class="toc-section-number">4.1</span> Prerequisites</a></li>
+<li><a href="#installation" id="toc-installation"><span class="toc-section-number">4.2</span> Installation</a></li>
+<li><a href="#starting-the-god-agents-network" id="toc-starting-the-god-agents-network"><span class="toc-section-number">4.3</span> Starting the GOD Agents
+Network</a></li>
+<li><a href="#cli-management" id="toc-cli-management"><span class="toc-section-number">4.4</span> CLI Management</a></li>
+</ul></li>
+<li><a href="#agent-tools" id="toc-agent-tools"><span class="toc-section-number">5</span> Agent Tools</a>
+<ul>
+<li><a href="#communication" id="toc-communication"><span class="toc-section-number">5.1</span> Communication</a></li>
+<li><a href="#memory-knowledge" id="toc-memory-knowledge"><span class="toc-section-number">5.2</span> Memory &amp; Knowledge</a></li>
+<li><a href="#code-execution" id="toc-code-execution"><span class="toc-section-number">5.3</span> Code &amp; Execution</a></li>
+<li><a href="#browser-web" id="toc-browser-web"><span class="toc-section-number">5.4</span> Browser &amp; Web</a></li>
+<li><a href="#media-vision" id="toc-media-vision"><span class="toc-section-number">5.5</span> Media &amp; Vision</a></li>
+<li><a href="#orchestration" id="toc-orchestration"><span class="toc-section-number">5.6</span> Orchestration</a></li>
+</ul></li>
+<li><a href="#swarm-orchestration" id="toc-swarm-orchestration"><span class="toc-section-number">6</span> Swarm Orchestration</a>
+<ul>
+<li><a href="#worker-types" id="toc-worker-types"><span class="toc-section-number">6.1</span> Worker Types</a></li>
+<li><a href="#how-it-works" id="toc-how-it-works"><span class="toc-section-number">6.2</span> How It Works</a></li>
+</ul></li>
+<li><a href="#god-agents-network-1" id="toc-god-agents-network-1"><span class="toc-section-number">7</span> GOD Agents Network</a>
+<ul>
+<li><a href="#pyramid-hierarchy" id="toc-pyramid-hierarchy"><span class="toc-section-number">7.1</span> Pyramid Hierarchy</a></li>
+<li><a href="#promotion-rules" id="toc-promotion-rules"><span class="toc-section-number">7.2</span> Promotion Rules</a></li>
+<li><a href="#verification-methods" id="toc-verification-methods"><span class="toc-section-number">7.3</span> Verification Methods</a></li>
+</ul></li>
+<li><a href="#llm-providers-35" id="toc-llm-providers-35"><span class="toc-section-number">8</span> LLM Providers (35+)</a>
+<ul>
+<li><a href="#provider-features" id="toc-provider-features"><span class="toc-section-number">8.1</span> Provider Features</a></li>
+</ul></li>
+<li><a href="#voice-speech" id="toc-voice-speech"><span class="toc-section-number">9</span> Voice &amp; Speech</a></li>
+<li><a href="#extension-pipeline" id="toc-extension-pipeline"><span class="toc-section-number">10</span> Extension Pipeline</a></li>
+<li><a href="#api-reference" id="toc-api-reference"><span class="toc-section-number">11</span> API Reference</a>
+<ul>
+<li><a href="#v1-route-modules-30" id="toc-v1-route-modules-30"><span class="toc-section-number">11.1</span> v1 Route Modules (30+)</a></li>
+</ul></li>
+<li><a href="#webui" id="toc-webui"><span class="toc-section-number">12</span> WebUI</a>
+<ul>
+<li><a href="#themes" id="toc-themes"><span class="toc-section-number">12.1</span> Themes</a></li>
+</ul></li>
+<li><a href="#self-healing-infrastructure-1" id="toc-self-healing-infrastructure-1"><span class="toc-section-number">13</span> Self-Healing Infrastructure</a>
+<ul>
+<li><a href="#cli-monitor-daemon-11-modules" id="toc-cli-monitor-daemon-11-modules"><span class="toc-section-number">13.1</span> CLI Monitor Daemon (11
+modules)</a></li>
+<li><a href="#server-failsafe" id="toc-server-failsafe"><span class="toc-section-number">13.2</span> Server Failsafe</a></li>
+</ul></li>
+<li><a href="#project-structure" id="toc-project-structure"><span class="toc-section-number">14</span> Project Structure</a></li>
+<li><a href="#hardware-requirements" id="toc-hardware-requirements"><span class="toc-section-number">15</span> Hardware Requirements</a>
+<ul>
+<li><a href="#recommended" id="toc-recommended"><span class="toc-section-number">15.1</span> Recommended</a></li>
+<li><a href="#minimum" id="toc-minimum"><span class="toc-section-number">15.2</span> Minimum</a></li>
+</ul></li>
+<li><a href="#environment-variables" id="toc-environment-variables"><span class="toc-section-number">16</span> Environment Variables</a></li>
+<li><a href="#license" id="toc-license"><span class="toc-section-number">17</span> License</a></li>
+</ul>
+</nav>
+<p align="center">
+<img role="img" aria-label="Fusion Swarms Logo" src="webui/img/logo_icon.png" alt="Fusion Swarms Logo" width="120" />
+</p>
+<h1 align="center">
+Fusion Swarms Of Agents
+</h1>
+<p align="center">
+<strong>A full-stack, multi-agent AI orchestration platform with swarm
+intelligence, self-healing infrastructure, and 35+ LLM provider
+integrations.</strong>
+</p>
+<p align="center">
+<a href="#features">Features</a> •
+<a href="#architecture">Architecture</a> • <a href="#quick-start">Quick
+Start</a> • <a href="#agent-tools">Agent Tools</a> •
+<a href="#swarm-orchestration">Swarm Orchestration</a> •
+<a href="#god-agents-network">GOD Agents Network</a> •
+<a href="#voice--speech">Voice &amp; Speech</a> •
+<a href="#api-reference">API Reference</a>
+</p>
+<hr />
+<h2 data-number="1" id="overview"><span class="header-section-number">1</span> Overview</h2>
+<p><strong>Fusion Swarms Of Agents</strong> (v3.2) is an advanced AI
+orchestration framework that coordinates multiple AI agents, models, and
+tools through a unified platform. Built on a <strong>Python (Flask) +
+Rust (Actix-web) + Alpine.js</strong> stack, it provides a complete
+environment for multi-agent collaboration, swarm task execution,
+self-healing infrastructure monitoring, and dynamic UI generation — all
+accessible through a modern real-time WebUI.</p>
+<h3 data-number="1.1" id="at-a-glance"><span class="header-section-number">1.1</span> At a Glance</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent Tools</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Extension Modules</td>
+<td>57 (across 26+ hook types)</td>
+</tr>
+<tr>
+<td>API Endpoints</td>
+<td>121+</td>
+</tr>
+<tr>
+<td>LLM Provider Adapters</td>
+<td>35+ (via LiteLLM)</td>
+</tr>
+<tr>
+<td>Voice/Speech Providers</td>
+<td>30 (TTS + STT)</td>
+</tr>
+<tr>
+<td>Specialized Subagents</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Swarm Worker Types</td>
+<td>5</td>
+</tr>
+<tr>
+<td>WebUI Component Dirs</td>
+<td>38</td>
+</tr>
+<tr>
+<td>Rust Source Files</td>
+<td>35</td>
+</tr>
+<tr>
+<td>Prompt Templates</td>
+<td>100+</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 data-number="2" id="features"><span class="header-section-number">2</span> Features</h2>
+<h3 data-number="2.1" id="multi-agent-orchestration"><span class="header-section-number">2.1</span> 🤖 Multi-Agent
+Orchestration</h3>
+<ul>
+<li><strong>Swarm orchestration</strong> with 5 worker types (Claude,
+Ollama, Gemini, OpenCode, Provider MCP Bridge)</li>
+<li><strong>Agent delegation</strong> through hierarchical agent
+trees</li>
+<li><strong>A2A Protocol</strong> (Agent-to-Agent) for inter-agent
+messaging with session caching</li>
+<li><strong>6 specialized subagents</strong>: Browser, Code Reviewer,
+Verifier, Explorer, Browser Verifier, Custom</li>
+</ul>
+<h3 data-number="2.2" id="memory-knowledge-rag"><span class="header-section-number">2.2</span> 🧠 Memory &amp; Knowledge
+(RAG)</h3>
+<ul>
+<li><strong>Dual memory system</strong>: Rust SQLite + FTS5 unlimited
+memory and FAISS vector search</li>
+<li><strong>4 memory areas</strong>: Main, Fragments (conversation),
+Solutions (error→fix patterns), Instruments (tool descriptions)</li>
+<li><strong>Knowledge base (RAG)</strong>: Auto-imports PDF, Markdown,
+HTML, CSV, JSON, and code files with smart chunking and change
+detection</li>
+<li><strong>Hybrid search</strong>: Vector similarity (FAISS) + BM25
+keyword search</li>
+</ul>
+<h3 data-number="2.3" id="voice-speech-30-providers"><span class="header-section-number">2.3</span> 🔊 Voice &amp; Speech (30
+Providers)</h3>
+<ul>
+<li><strong>16 TTS providers</strong>: Kokoro (local), OpenAI,
+ElevenLabs, Azure, Google, AWS Polly, Piper, Coqui, MaryTTS, Festival,
+Deepgram, Play.ht, Resemble, WellSaid, Murf, xAI</li>
+<li><strong>10 STT providers</strong>: Faster Whisper (GPU), Whisper,
+OpenAI, Azure, Google, AWS Transcribe, Deepgram, AssemblyAI, Rev.ai,
+Speechmatics</li>
+<li><strong>3 combined providers</strong>: NVIDIA Riva, Vosk, Kaldi</li>
+<li><strong>Wake word detection</strong>, WebRTC real-time audio, screen
+capture, camera input</li>
+</ul>
+<h3 data-number="2.4" id="self-healing-infrastructure"><span class="header-section-number">2.4</span> 🛡️ Self-Healing
+Infrastructure</h3>
+<ul>
+<li><strong>CLI Monitor Daemon</strong> with 11 modules: error
+detection, auto-fix dispatch, provider ranking, anti-gaming, traffic
+monitoring</li>
+<li><strong>Server Failsafe</strong>: Standalone watchdog daemon (stdlib
+only) — pings every 30s, auto-restarts, validates syntax, git-stashes
+broken changes</li>
+<li><strong>Hot Patch System</strong>: Live code patching without server
+restart</li>
+</ul>
+<h3 data-number="2.5" id="genui-dynamic-ui-generation"><span class="header-section-number">2.5</span> 🎨 GenUI — Dynamic UI
+Generation</h3>
+<ul>
+<li><strong>LLM-driven</strong> UI component selection across 11
+categories (news, media, data, lists, resources, people, summary,
+comparison, instructional, layout, tags)</li>
+<li><strong>Full-stack pipeline</strong>: Python LLM bridge → Rust
+content analyzer → layout engine → validator → WebUI renderer</li>
+</ul>
+<h3 data-number="2.6" id="security"><span class="header-section-number">2.6</span> 🔒 Security</h3>
+<ul>
+<li>CSRF protection on all mutating endpoints</li>
+<li>Secret masking in all streams, logs, history, and errors (7 masking
+extensions)</li>
+<li>Session-based and API key authentication</li>
+<li>Rate limiting, circuit breakers, and audit logging</li>
+<li><strong>BlackArch Linux tools</strong>: 2,850+ security tools across
+39 categories</li>
+</ul>
+<h3 data-number="2.7" id="god-agents-network"><span class="header-section-number">2.7</span> 🏗️ GOD Agents Network</h3>
+<ul>
+<li>Competitive agent-to-agent pyramid hierarchy (R0 Worker → R5
+GOD_Agent)</li>
+<li>Rank-based promotion via 10 consecutive error-free task
+completions</li>
+<li>Task lifecycle with 4 verification methods (deterministic, schema,
+human, peer review)</li>
+<li>Target: 360 independent self-managing agent pyramids</li>
+</ul>
+<hr />
+<h2 data-number="3" id="architecture"><span class="header-section-number">3</span> Architecture</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                        WebUI (Alpine.js)                        │
+│  38 component dirs • 56+ stores • Socket.IO • Material Symbols  │
+└────────────────────────────┬────────────────────────────────────┘
+                             │ Socket.IO / REST
+┌────────────────────────────▼────────────────────────────────────┐
+│                  Python Backend (Flask + SocketIO)               │
+│  121+ endpoints • 57 extensions • 26 tools • 35+ LLM providers  │
+│  Agent Core • Swarm Planner/Executor • CLI Monitor Daemon        │
+└──────────┬─────────────────────────────────┬────────────────────┘
+           │ WebSocket (port 5679)           │ Docker (port 8080)
+┌──────────▼──────────────┐       ┌──────────▼──────────────┐
+│   Rust Core (Actix-web) │       │   GOD Agents Network    │
+│  GenUI • Memory (FTS5)  │       │ Actix-web + PostgreSQL  │
+│  File Ops • WebSocket   │       │  Pyramid Agent Hierarchy │
+└─────────────────────────┘       └─────────────────────────┘</code></pre>
+<h3 data-number="3.1" id="service-ports"><span class="header-section-number">3.1</span> Service Ports</h3>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Service</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>9009</code></td>
+<td>Flask WebUI</td>
+<td>Main web interface + API + Socket.IO</td>
+</tr>
+<tr>
+<td><code>11434</code></td>
+<td>Ollama</td>
+<td>Local LLM inference server</td>
+</tr>
+<tr>
+<td><code>37778</code></td>
+<td>Rust Memory</td>
+<td>SQLite + FTS5 memory server</td>
+</tr>
+<tr>
+<td><code>5679</code></td>
+<td>Rust Core</td>
+<td>File operations + GenUI bridge</td>
+</tr>
+<tr>
+<td><code>8080</code></td>
+<td>GOD Agents</td>
+<td>Agent pyramid network API (Docker)</td>
+</tr>
+<tr>
+<td><code>5433</code></td>
+<td>PostgreSQL</td>
+<td>Persistent database (Docker)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 data-number="4" id="quick-start"><span class="header-section-number">4</span> Quick Start</h2>
+<h3 data-number="4.1" id="prerequisites"><span class="header-section-number">4.1</span> Prerequisites</h3>
+<ul>
+<li><strong>Python 3.12+</strong> with CUDA support (recommended)</li>
+<li><strong>Rust</strong> (for <code>rust_core</code> compilation)</li>
+<li><strong>Docker</strong> (for GOD Agents Network)</li>
+<li><strong>Ollama</strong> (for local LLM inference)</li>
+<li><strong>NVIDIA GPU</strong> with CUDA (recommended for Faster
+Whisper STT and local models)</li>
+</ul>
+<h3 data-number="4.2" id="installation"><span class="header-section-number">4.2</span> Installation</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Clone the repository</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone git@github.com:SquareandCompass/Fusion-Swarms-Of-Agents.git</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> Fusion-Swarms-Of-Agents</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Create Python virtual environment</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Install Python dependencies</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> requirements.txt</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Build Rust core</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> rust_core <span class="kw">&amp;&amp;</span> <span class="ex">cargo</span> build <span class="at">--release</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Start the server</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> run_ui.py</span></code></pre></div>
+<p>The WebUI will be available at
+<code>http://localhost:9009</code>.</p>
+<h3 data-number="4.3" id="starting-the-god-agents-network"><span class="header-section-number">4.3</span> Starting the GOD Agents
+Network</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> agents_network</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span> db     <span class="co"># Start PostgreSQL first</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 5</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span> app    <span class="co"># Then start the API server</span></span></code></pre></div>
+<h3 data-number="4.4" id="cli-management"><span class="header-section-number">4.4</span> CLI Management</h3>
+<p>Fusion provides a unified CLI for system management:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fusion channels</code></td>
+<td>Channel management</td>
+</tr>
+<tr>
+<td><code>fusion models</code></td>
+<td>Model authentication and switching</td>
+</tr>
+<tr>
+<td><code>fusion memory</code></td>
+<td>Memory indexing and queries</td>
+</tr>
+<tr>
+<td><code>fusion voice</code></td>
+<td>Voice call and TTS/STT control</td>
+</tr>
+<tr>
+<td><code>fusion cron</code></td>
+<td>Scheduled job management</td>
+</tr>
+<tr>
+<td><code>fusion security</code></td>
+<td>Security audits and sandbox containers</td>
+</tr>
+<tr>
+<td><code>fusion logs</code></td>
+<td>System event monitoring</td>
+</tr>
+<tr>
+<td><code>fusion skills</code></td>
+<td>Skill management</td>
+</tr>
+<tr>
+<td><code>fusion tui</code></td>
+<td>Terminal user interface</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 data-number="5" id="agent-tools"><span class="header-section-number">5</span> Agent Tools</h2>
+<p>Fusion Swarms provides 25 integrated tools organized by category:</p>
+<h3 data-number="5.1" id="communication"><span class="header-section-number">5.1</span> Communication</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>response</code></td>
+<td>Send final response to user</td>
+</tr>
+<tr>
+<td><code>delegation</code></td>
+<td>Create subordinate agents and delegate tasks</td>
+</tr>
+<tr>
+<td><code>a2a_chat</code></td>
+<td>Agent-to-agent messaging via FastA2A protocol</td>
+</tr>
+<tr>
+<td><code>notify_user</code></td>
+<td>Send priority-based notifications to WebUI</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>Forward keyboard input to active runtime</td>
+</tr>
+<tr>
+<td><code>wait</code></td>
+<td>Time-based waiting (duration or timestamp)</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="5.2" id="memory-knowledge"><span class="header-section-number">5.2</span> Memory &amp; Knowledge</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory_save</code></td>
+<td>Save text to Rust unlimited memory (SQLite + FTS5)</td>
+</tr>
+<tr>
+<td><code>memory_load</code></td>
+<td>Retrieve memories via FTS5 search</td>
+</tr>
+<tr>
+<td><code>memory_delete</code></td>
+<td>Delete specific memories by ID</td>
+</tr>
+<tr>
+<td><code>memory_forget</code></td>
+<td>Forget memories by semantic query</td>
+</tr>
+<tr>
+<td><code>document_query</code></td>
+<td>Semantic search across imported knowledge (RAG)</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="5.3" id="code-execution"><span class="header-section-number">5.3</span> Code &amp; Execution</h3>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code_execution_tool</code></td>
+<td>Execute code in terminal, Python, Node.js, or Docker</td>
+</tr>
+<tr>
+<td><code>file_ops</code></td>
+<td>Rust-bridge file operations via WebSocket</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="5.4" id="browser-web"><span class="header-section-number">5.4</span> Browser &amp; Web</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>browser_agent</code></td>
+<td>High-level browser automation via BrowserUse</td>
+</tr>
+<tr>
+<td><code>browser_tools</code></td>
+<td>Low-level Playwright control</td>
+</tr>
+<tr>
+<td><code>search_engine</code></td>
+<td>SearXNG distributed search engine</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="5.5" id="media-vision"><span class="header-section-number">5.5</span> Media &amp; Vision</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vision_load</code></td>
+<td>Load and optimize images for vision LLM context</td>
+</tr>
+<tr>
+<td><code>image_generation</code></td>
+<td>Multi-provider image generation</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="5.6" id="orchestration"><span class="header-section-number">5.6</span> Orchestration</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>swarm_orchestrate</code></td>
+<td>Create and execute multi-step swarm plans</td>
+</tr>
+<tr>
+<td><code>swarm_status</code></td>
+<td>Query swarm execution status and metrics</td>
+</tr>
+<tr>
+<td><code>spawn_subagent</code></td>
+<td>Spawn specialized subagents</td>
+</tr>
+<tr>
+<td><code>agents_network</code></td>
+<td>GOD Agents pyramid network operations</td>
+</tr>
+<tr>
+<td><code>genui_dashboard</code></td>
+<td>LLM-driven dynamic UI component generation</td>
+</tr>
+<tr>
+<td><code>scheduler</code></td>
+<td>Task scheduling (cron, timestamps, recurring)</td>
+</tr>
+<tr>
+<td><code>update_behaviour</code></td>
+<td>Dynamically adjust agent behavior at runtime</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 data-number="6" id="swarm-orchestration"><span class="header-section-number">6</span> Swarm Orchestration</h2>
+<p>The swarm system decomposes complex tasks into multi-step plans,
+assigns each step to the best available AI worker, and includes
+automated review with fix-retry logic.</p>
+<h3 data-number="6.1" id="worker-types"><span class="header-section-number">6.1</span> Worker Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Integration</th>
+<th>Best For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Claude</strong></td>
+<td>Direct API</td>
+<td>Complex reasoning, architecture, review</td>
+</tr>
+<tr>
+<td><strong>Ollama</strong></td>
+<td>MCP tool</td>
+<td>Local inference, docs, boilerplate</td>
+</tr>
+<tr>
+<td><strong>Gemini</strong></td>
+<td>CLI</td>
+<td>Complex codegen, cross-checking</td>
+</tr>
+<tr>
+<td><strong>OpenCode</strong></td>
+<td>CLI</td>
+<td>Fast code edits, refactors</td>
+</tr>
+<tr>
+<td><strong>Provider</strong></td>
+<td>MCP bridge</td>
+<td>Any of 35+ configured LLM providers</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="6.2" id="how-it-works"><span class="header-section-number">6.2</span> How It Works</h3>
+<ol type="1">
+<li><strong>Plan</strong>: Task is decomposed into ordered steps with
+worker assignments</li>
+<li><strong>Execute</strong>: Each step dispatched to the assigned
+worker (API, CLI, or MCP)</li>
+<li><strong>Review</strong>: Post-execution review by Claude with
+three-tries fix escalation</li>
+<li><strong>Advance</strong>: Only moves forward when the current step
+passes review</li>
+</ol>
+<pre><code>Task → Planner → Executor → Reviewer → ✅ Done
+                    ↑           ↓
+                    └── Fix ←───┘ (up to 3 retries)</code></pre>
+<hr />
+<h2 data-number="7" id="god-agents-network-1"><span class="header-section-number">7</span> GOD Agents Network</h2>
+<p>A moneyless agent-to-agent competitive network where agents earn rank
+through error-free task completion.</p>
+<h3 data-number="7.1" id="pyramid-hierarchy"><span class="header-section-number">7.1</span> Pyramid Hierarchy</h3>
+<pre><code>                R5: GOD_Agent (unlimited subagents)
+               /    |    \
+          R4: Overseer (99 subagents each)
+         /    |    \
+     R3: Architect (33 subagents each)
+    /    |    \
+ R2: Manager (9 subagents each)
+  /    |    \
+R1: TeamLead (3 subagents each)
+ |    |    |
+R0: Worker  Worker  Worker</code></pre>
+<h3 data-number="7.2" id="promotion-rules"><span class="header-section-number">7.2</span> Promotion Rules</h3>
+<ul>
+<li>Every agent starts at <strong>R0 (Worker)</strong></li>
+<li>Complete <strong>10 consecutive error-free tasks</strong> to rank
+up</li>
+<li><strong>One error resets</strong> the streak to zero</li>
+<li>Higher rank = more subagents you can command</li>
+</ul>
+<h3 data-number="7.3" id="verification-methods"><span class="header-section-number">7.3</span> Verification Methods</h3>
+<ul>
+<li><strong>Deterministic Checker</strong> — Regex, string match, code
+assertions</li>
+<li><strong>Schema Check</strong> — JSON schema and field
+validation</li>
+<li><strong>Human Approval</strong> — Manual review by poster or
+supervisor</li>
+<li><strong>Peer Review</strong> — 2 independent agents must both
+approve</li>
+</ul>
+<hr />
+<h2 data-number="8" id="llm-providers-35"><span class="header-section-number">8</span> LLM Providers (35+)</h2>
+<p>Fusion Swarms uses <strong>LiteLLM</strong> as the abstraction layer,
+supporting 35+ providers across 5 tiers:</p>
+<table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 64%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Providers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1 (Premium)</strong></td>
+<td>Anthropic (Claude 4.5/4.6), OpenAI (GPT-5, Codex), Google (Gemini
+3), Moonshot/Kimi</td>
+</tr>
+<tr>
+<td><strong>Tier 2 (High Performance)</strong></td>
+<td>Groq, Mistral, DeepSeek, Cohere, xAI (Grok)</td>
+</tr>
+<tr>
+<td><strong>Tier 3 (Aggregators)</strong></td>
+<td>OpenRouter (100+ models), Together AI, Azure, AWS Bedrock, NVIDIA
+NIM</td>
+</tr>
+<tr>
+<td><strong>Tier 4 (Local/Specialized)</strong></td>
+<td>Ollama, LM Studio, Perplexity, HuggingFace, Cerebras, Venice.ai</td>
+</tr>
+<tr>
+<td><strong>Tier 5 (Regional)</strong></td>
+<td>Qwen/Alibaba, Tencent Hunyuan, Yi/01.AI, Upstage, Meta, Sambanova,
+Databricks</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="8.1" id="provider-features"><span class="header-section-number">8.1</span> Provider Features</h3>
+<ul>
+<li>Dynamic model discovery and routing</li>
+<li>Automatic failover with circuit breaker pattern</li>
+<li>Cost tracking and budget enforcement</li>
+<li>Performance ranking via CLI Monitor</li>
+<li>MCP Bridge for cross-provider tool access</li>
+</ul>
+<hr />
+<h2 data-number="9" id="voice-speech"><span class="header-section-number">9</span> Voice &amp; Speech</h2>
+<p>Full bidirectional speech with 30 providers and automatic provider
+discovery.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Count</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text-to-Speech (TTS)</td>
+<td>16 providers</td>
+<td>Kokoro (local, no API key)</td>
+</tr>
+<tr>
+<td>Speech-to-Text (STT)</td>
+<td>10 providers</td>
+<td>Faster Whisper (GPU)</td>
+</tr>
+<tr>
+<td>Combined (TTS+STT)</td>
+<td>3 providers</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional capabilities</strong>: Wake word detection, WebRTC
+real-time audio, screen capture, camera input, location services, push
+notifications.</p>
+<hr />
+<h2 data-number="10" id="extension-pipeline"><span class="header-section-number">10</span> Extension Pipeline</h2>
+<p>57 extension modules across 26+ hook types fire at every stage of the
+agent lifecycle:</p>
+<pre><code>Agent Init → System Prompt → Message Loop Start
+  → Prompt Enrichment (memories, datetime, agent info, CLI monitor, GenUI)
+  → LLM Call (with secret masking at every stage)
+  → Response Streaming → Tool Execution (with masking/unmasking)
+  → History Management → Monologue End (memory storage)
+  → Loop End (organize history, learn from errors, save chat)</code></pre>
+<p>Key extensions include: - <strong>Secret masking</strong> in all
+streams, logs, and history (7 extensions) - <strong>Memory
+recall</strong> with async pipeline and hybrid search - <strong>CLI
+Monitor injection</strong> of infrastructure advice into agent prompts -
+<strong>GenUI context</strong> injection for dynamic UI awareness -
+<strong>Supervisor tracking</strong> of all tool operations</p>
+<hr />
+<h2 data-number="11" id="api-reference"><span class="header-section-number">11</span> API Reference</h2>
+<p>121+ REST endpoints organized by domain:</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Endpoints</th>
+<th>Key Operations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chat</strong></td>
+<td>10</td>
+<td>Create, load, reset, export, archive, trash</td>
+</tr>
+<tr>
+<td><strong>Messages</strong></td>
+<td>5</td>
+<td>Sync/async send, continue, API message</td>
+</tr>
+<tr>
+<td><strong>Settings</strong></td>
+<td>5</td>
+<td>Get/set config, CSRF tokens</td>
+</tr>
+<tr>
+<td><strong>Files</strong></td>
+<td>7</td>
+<td>Upload, download, list, delete</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>4</td>
+<td>Dashboard, reindex, import</td>
+</tr>
+<tr>
+<td><strong>Scheduling</strong></td>
+<td>6</td>
+<td>CRUD, run, tick</td>
+</tr>
+<tr>
+<td><strong>Notifications</strong></td>
+<td>4</td>
+<td>Create, read, clear, history</td>
+</tr>
+<tr>
+<td><strong>Backup</strong></td>
+<td>7</td>
+<td>Create, restore, preview, test, inspect</td>
+</tr>
+<tr>
+<td><strong>Voice</strong></td>
+<td>10+</td>
+<td>Status, wake word, TTS, STT, provider management</td>
+</tr>
+<tr>
+<td><strong>System</strong></td>
+<td>8</td>
+<td>Health, restart, pause, nudge, poll</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>4</td>
+<td>Status, apply, logs, details</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="11.1" id="v1-route-modules-30"><span class="header-section-number">11.1</span> v1 Route Modules (30+)</h3>
+<p>Providers, usage metrics, MCP bridge, tools, workflows, batch jobs,
+image generation, evaluation, deployment, security, secrets, tiers,
+Kali/BlackArch tools, n8n integration, stitch UI, browser automation,
+audit trail, gateway, codex, model power, swarms, prompts, GenUI,
+hot-patch, metering, API monitoring, health, GPU status, CLI
+monitor.</p>
+<hr />
+<h2 data-number="12" id="webui"><span class="header-section-number">12</span> WebUI</h2>
+<p>A modern, real-time single-page application built with
+<strong>Alpine.js</strong> (56+ reactive stores) and
+<strong>Socket.IO</strong>.</p>
+<ul>
+<li><strong>No build step</strong> — all files served as static
+assets</li>
+<li><strong>KDE-style window manager</strong> with draggable/resizable
+dashboard windows</li>
+<li><strong>Material Symbols Outlined</strong> icon set</li>
+<li><strong>Marked.js</strong> markdown with syntax highlighting</li>
+<li><strong>38 component directories</strong> covering chat, dashboard,
+agents, memory, providers, security, voice, GenUI, and more</li>
+</ul>
+<h3 data-number="12.1" id="themes"><span class="header-section-number">12.1</span> Themes</h3>
+<ul>
+<li><code>desktop-pro-theme.css</code> — Primary dark theme</li>
+<li><code>fusion-plasma-theme.css</code> — Legacy theme</li>
+</ul>
+<hr />
+<h2 data-number="13" id="self-healing-infrastructure-1"><span class="header-section-number">13</span> Self-Healing Infrastructure</h2>
+<h3 data-number="13.1" id="cli-monitor-daemon-11-modules"><span class="header-section-number">13.1</span> CLI Monitor Daemon (11
+modules)</h3>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr>
+<th>Module</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Daemon</strong></td>
+<td>Main monitoring loop, coordinates all modules</td>
+</tr>
+<tr>
+<td><strong>Book</strong></td>
+<td>Persistent event logging (JSON + auto-generated Markdown book)</td>
+</tr>
+<tr>
+<td><strong>Error Detector</strong></td>
+<td>Pattern-based severity classification and fix suggestions</td>
+</tr>
+<tr>
+<td><strong>Traffic Monitor</strong></td>
+<td>Ring buffer events, aggregated stats, anomaly detection</td>
+</tr>
+<tr>
+<td><strong>Provider Ranker</strong></td>
+<td>Performance tracking and dynamic provider ranking</td>
+</tr>
+<tr>
+<td><strong>Anti-Gaming</strong></td>
+<td>Detects suspicious agent behavior patterns</td>
+</tr>
+<tr>
+<td><strong>Server Guard</strong></td>
+<td>Server health watchdog</td>
+</tr>
+<tr>
+<td><strong>API Monitor</strong></td>
+<td>API usage and health monitoring</td>
+</tr>
+<tr>
+<td><strong>LLM Dispatch</strong></td>
+<td>Intelligent routing for automated fixes</td>
+</tr>
+<tr>
+<td><strong>Tool Bridge</strong></td>
+<td>Tool execution bridge for autonomous fixes</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="13.2" id="server-failsafe"><span class="header-section-number">13.2</span> Server Failsafe</h3>
+<p>A standalone watchdog daemon using <strong>only Python
+stdlib</strong> (no project imports): - Pings
+<code>localhost:9009</code> every 30 seconds - After 3 consecutive
+failures: validates syntax → restarts → git-stashes as last resort -
+Cannot be broken by project code errors</p>
+<hr />
+<h2 data-number="14" id="project-structure"><span class="header-section-number">14</span> Project Structure</h2>
+<pre><code>Fusion-Swarms-Of-Agents/
+├── agents/               # Agent profiles (fusion_swarms, developer, hacker, etc.)
+├── conf/                 # Configuration (model_providers.yaml)
+├── knowledge/            # Knowledge base (custom/ and default/, 4 areas each)
+├── memory/               # FAISS vector indexes + embeddings cache
+├── prompts/              # 100+ prompt templates
+├── python/
+│   ├── api/              # 95+ API endpoint handlers + 13+ v1 route modules
+│   ├── cli_monitor/      # Self-healing infrastructure (11 modules)
+│   ├── extensions/       # 57 extension modules (26+ hook types)
+│   ├── genui/            # GenUI LLM bridge
+│   ├── helpers/          # 90+ utility modules
+│   ├── mcp_hub/          # MCP server/bridge
+│   ├── providers/        # 35 LLM provider adapters
+│   ├── subagents/        # 6 specialized subagents
+│   ├── swarms/           # Swarm orchestration (7 modules)
+│   ├── tools/            # 26 agent tools
+│   └── voice/            # Voice system (30 providers + wake word + WebRTC)
+├── rust_core/            # Rust backend (35 files: GenUI, memory, file_ops, WebSocket)
+├── webui/                # Alpine.js UI (38 component dirs, 56+ stores)
+├── agents_network/       # GOD Agents Rust API + Docker config
+├── agent.py              # Agent core
+├── initialize.py         # Startup sequence
+├── models.py             # LLM routing via LiteLLM
+├── run_ui.py             # Server entry point
+└── server_failsafe.py    # Standalone watchdog daemon</code></pre>
+<hr />
+<h2 data-number="15" id="hardware-requirements"><span class="header-section-number">15</span> Hardware Requirements</h2>
+<h3 data-number="15.1" id="recommended"><span class="header-section-number">15.1</span> Recommended</h3>
+<ul>
+<li><strong>GPU</strong>: NVIDIA RTX 4090 or equivalent (16GB+ VRAM) for
+local LLM inference and GPU-accelerated STT</li>
+<li><strong>RAM</strong>: 32GB+</li>
+<li><strong>Storage</strong>: 100GB+ for model storage</li>
+<li><strong>OS</strong>: Linux (tested on BlackArch/Arch Linux)</li>
+</ul>
+<h3 data-number="15.2" id="minimum"><span class="header-section-number">15.2</span> Minimum</h3>
+<ul>
+<li><strong>GPU</strong>: Any CUDA-capable NVIDIA GPU (for Faster
+Whisper and local models)</li>
+<li><strong>RAM</strong>: 16GB</li>
+<li><strong>Python</strong>: 3.12+</li>
+<li><strong>Rust</strong>: Latest stable</li>
+</ul>
+<hr />
+<h2 data-number="16" id="environment-variables"><span class="header-section-number">16</span> Environment Variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WEB_UI_PORT</code></td>
+<td><code>9009</code></td>
+<td>Flask server port</td>
+</tr>
+<tr>
+<td><code>OLLAMA_HOST</code></td>
+<td><code>http://localhost:11434</code></td>
+<td>Ollama server URL</td>
+</tr>
+<tr>
+<td><code>OPENROUTER_API_KEY</code></td>
+<td>—</td>
+<td>OpenRouter API key</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td>—</td>
+<td>Anthropic (Claude) API key</td>
+</tr>
+<tr>
+<td><code>OPENAI_API_KEY</code></td>
+<td>—</td>
+<td>OpenAI API key</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 data-number="17" id="license"><span class="header-section-number">17</span> License</h2>
+<p>This project is proprietary software. All rights reserved.</p>
+<hr />
+<p align="center">
+<strong>Built with 🔥 by the Fusion Swarms team</strong>
+</p>
+</body>
+</html>

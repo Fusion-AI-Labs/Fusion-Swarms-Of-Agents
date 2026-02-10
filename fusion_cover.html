@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fusion Swarms Of Agents — Technical Overview</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --fusion-blue: #1E3A5F;
+    --fusion-gold: #C9A227;
+    --fusion-dark: #1A1A2E;
+    --fusion-accent: #4A90D9;
+    --section-color: #16213E;
+    --subsection-color: #0F3460;
+    --code-bg: #F5F5F5;
+    --code-border: #DDDDE4;
+    --table-header: #1E3A5F;
+    --table-stripe: #F0F4F8;
+    --link-color: #2563EB;
+    --text-color: #2D3748;
+    --text-muted: #718096;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @page {
+    size: A4;
+    margin: 1in;
+    @top-left { content: "FUSION SWARMS OF AGENTS"; font-size: 8pt; color: var(--fusion-blue); }
+    @top-right { content: "v3.2 — Technical Overview"; font-size: 8pt; color: var(--fusion-blue); }
+    @bottom-center { content: counter(page); font-size: 9pt; color: var(--fusion-blue); }
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.6;
+    color: var(--text-color);
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* ─── Title Page ─── */
+  .title-page {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+    text-align: center;
+    padding: 60px 40px;
+  }
+
+  .title-page .gold-rule {
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--fusion-gold), transparent);
+    margin: 20px 0;
+  }
+
+  .title-page h1 {
+    font-size: 48pt;
+    font-weight: 700;
+    color: var(--fusion-dark);
+    letter-spacing: 4px;
+    margin-top: 40px;
+    line-height: 1.1;
+  }
+
+  .title-page .subtitle {
+    font-size: 24pt;
+    font-weight: 300;
+    color: var(--section-color);
+    margin-top: 8px;
+    letter-spacing: 6px;
+  }
+
+  .title-page .tagline {
+    font-size: 14pt;
+    font-weight: 500;
+    color: var(--fusion-accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-top: 30px;
+  }
+
+  .title-page .version {
+    font-size: 11pt;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  .title-page .gold-divider {
+    width: 40%;
+    height: 1px;
+    background: var(--fusion-gold);
+    margin: 40px auto;
+  }
+
+  .stats-table {
+    border-collapse: collapse;
+    margin: 0 auto;
+    font-size: 11pt;
+  }
+
+  .stats-table td {
+    padding: 6px 16px;
+    text-align: left;
+  }
+
+  .stats-table td:first-child {
+    font-weight: 700;
+    color: var(--fusion-accent);
+    text-align: right;
+    font-size: 14pt;
+  }
+
+  .title-page .author {
+    font-size: 14pt;
+    font-weight: 500;
+    color: var(--section-color);
+    margin-top: 50px;
+  }
+
+  .title-page .date {
+    font-size: 10pt;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* ─── Section Headings ─── */
+  h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    color: var(--section-color);
+    margin-top: 40px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--fusion-gold);
+    page-break-after: avoid;
+  }
+
+  h2 {
+    font-size: 16pt;
+    font-weight: 600;
+    color: var(--subsection-color);
+    margin-top: 28px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+  }
+
+  h3 {
+    font-size: 12pt;
+    font-weight: 600;
+    color: var(--fusion-accent);
+    margin-top: 20px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+
+  h4 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+
+  /* ─── Content ─── */
+  p { margin-bottom: 10px; }
+
+  a { color: var(--link-color); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 600; }
+
+  hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--code-border), transparent);
+    margin: 30px 0;
+  }
+
+  /* ─── Tables ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+
+  thead th {
+    background: var(--table-header);
+    color: white;
+    font-weight: 600;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  tbody tr:nth-child(even) { background: var(--table-stripe); }
+
+  tbody td {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--code-border);
+  }
+
+  /* ─── Code ─── */
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 9pt;
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--code-border);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    overflow-x: auto;
+    margin: 12px 0;
+    page-break-inside: avoid;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 8.5pt;
+    line-height: 1.5;
+  }
+
+  /* ─── Lists ─── */
+  ul, ol {
+    margin: 8px 0 8px 24px;
+  }
+
+  li {
+    margin-bottom: 4px;
+  }
+
+  li > ul, li > ol {
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+
+  /* ─── Blockquote ─── */
+  blockquote {
+    border-left: 3px solid var(--fusion-gold);
+    padding: 8px 16px;
+    margin: 12px 0;
+    background: #FFFDF5;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  /* ─── Print ─── */
+  @media print {
+    body { padding: 0; max-width: none; }
+    .title-page { min-height: 100vh; }
+    h1 { page-break-before: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Title Page -->
+<div class="title-page">
+  <div class="gold-rule"></div>
+
+  <h1 style="border: none; margin-top: 50px; font-size: 48pt;">FUSION SWARMS</h1>
+  <div class="subtitle">OF AGENTS</div>
+
+  <div class="tagline">Multi-Agent AI Orchestration Platform</div>
+  <div class="version">Version 3.2 — Technical Overview</div>
+
+  <div class="gold-divider"></div>
+
+  <table class="stats-table">
+    <tr><td>25</td><td>Agent Tools</td></tr>
+    <tr><td>35+</td><td>LLM Provider Integrations</td></tr>
+    <tr><td>30</td><td>Voice & Speech Providers</td></tr>
+    <tr><td>121+</td><td>REST API Endpoints</td></tr>
+    <tr><td>57</td><td>Extension Pipeline Modules</td></tr>
+    <tr><td>38</td><td>WebUI Component Directories</td></tr>
+    <tr><td>5</td><td>Swarm Worker Types</td></tr>
+  </table>
+
+  <div class="gold-divider"></div>
+
+  <div class="author">SquareandCompass</div>
+  <div class="date">February 10, 2026</div>
+
+  <div class="gold-rule" style="margin-top: 60px;"></div>
+</div>
+
+</body>
+</html>

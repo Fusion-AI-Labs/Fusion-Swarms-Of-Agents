@@ -8030,156 +8030,156 @@
           "type": "problem",
           "content": "break_loop=True",
           "timestamp": 1770748940.0974333,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "agent_behavior:break_loop.*True:",
           "raw_text": "Response(message='## \ud83d\udd0d Fusion God Particle Model \u2014 Not Found in Memory\\n\\nI searched my memory system for **\"Fusion God Particle Model\"** (correcting the typo from \"Partical\") and found **no existing records**.\\n\\n### What I Know That Might Be Related:\\n\\n**GOD Agents Network** \u2014 A competitive pyramid where agents rank from R0 (Worker) to R5 (GOD_Agent) by completing 10 consecutive error-free tasks. This is a \"god particle\" system in the sense of fundamental agent building blocks.\\n\\n**Fusion Sw",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_67ec4995",
           "type": "problem",
           "content": "Agent idle for 120s",
           "timestamp": 1770749542.6861722,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_ea3f17b1",
           "type": "problem",
           "content": "Agent idle for 421s",
           "timestamp": 1770749843.8606458,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_ee91d59c",
           "type": "problem",
           "content": "Agent idle for 722s",
           "timestamp": 1770750145.0085797,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_c38ecb72",
           "type": "problem",
           "content": "Agent idle for 1024s",
           "timestamp": 1770750446.221501,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_631d9a0a",
           "type": "problem",
           "content": "Agent idle for 1325s",
           "timestamp": 1770750747.375999,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_78abecea",
           "type": "problem",
           "content": "Agent idle for 1626s",
           "timestamp": 1770751048.686784,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_fb982949",
           "type": "problem",
           "content": "Agent idle for 1927s",
           "timestamp": 1770751349.8026085,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_eb96a014",
           "type": "problem",
           "content": "Agent idle for 2228s",
           "timestamp": 1770751650.9442427,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_250116b0",
           "type": "problem",
           "content": "Agent idle for 2530s",
           "timestamp": 1770751952.3518574,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_9554cfb1",
           "type": "problem",
           "content": "Agent idle for 2831s",
           "timestamp": 1770752253.5372272,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_6113d5a8",
           "type": "problem",
           "content": "Agent idle for 3132s",
           "timestamp": 1770752554.68312,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_5c9ede35",
           "type": "problem",
           "content": "Agent idle for 3433s",
           "timestamp": 1770752855.833885,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         }
       ]
     },
@@ -8299,12 +8299,12 @@
           "type": "problem",
           "content": "timed out",
           "timestamp": 1770749331.73063,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "api_network:(?:timeout|timed? ?out|ReadTimeout):",
           "raw_text": "Response(message='Error: Command timed out after 30000ms', break_loop=False, additional=None)",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         }
       ]
     },
@@ -13863,7 +13863,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770752855.8338866,
+    "last_updated": 1770752998.16753,
     "version": 3
   }
 }

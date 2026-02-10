@@ -1,5 +1,7 @@
 import asyncio
 from datetime import timedelta
+import datetime
+import json
 import os
 import sys
 import secrets
@@ -42,7 +44,7 @@ print("[DIAG] faulthandler enabled → /tmp/server_crash_traceback.txt", flush=T
 # import eventlet
 # eventlet.monkey_patch()
 
-from flask import Flask, request, Response, session, redirect, url_for, render_template_string
+from flask import Flask, request, Response, session, redirect, url_for, render_template_string, jsonify
 from werkzeug.wrappers.response import Response as BaseResponse
 import initialize
 from python.helpers import files, git, mcp_server, fasta2a_server
@@ -383,6 +385,225 @@ def handle_exception(e):
         mimetype="text/plain",
     )
 
+# HTML Extractor API endpoint
+@webapp.route("/api/extract/html", methods=["POST"])
+def extract_html():
+    """Extract structured data from HTML using Fusion HTML Extractor + Ollama LLM"""
+    import asyncio
+    try:
+        from fusion_core import HtmlExtractor
+        
+        data = request.get_json() or {}
+        html = data.get("html", "")
+        schema = data.get("schema", "{}")
+        model = data.get("model", None)
+        
+        if not html:
+            return jsonify({"error": "No HTML provided"}), 400
+        
+        # Clean HTML first (optional but recommended)
+        clean_html = HtmlExtractor.clean_html(html) if data.get("clean", True) else html
+        
+        # Get provider config
+        config = HtmlExtractor.get_provider_config()
+        
+        # If no schema provided or just testing, return cleaning results
+        if not schema or schema == "{}" or data.get("mode") == "clean":
+            return jsonify({
+                "success": True,
+                "mode": "clean",
+                "cleaned_html": clean_html[:2000] + "..." if len(clean_html) > 2000 else clean_html,
+                "original_length": len(html),
+                "cleaned_length": len(clean_html),
+                "config": config
+            }), 200
+        
+        # Perform real extraction with Ollama
+        async def do_extraction():
+            extractor = HtmlExtractor(model)
+            return await extractor.extract(clean_html, schema)
+        
+        # Run async extraction
+        try:
+            loop = asyncio.get_event_loop()
+            result = loop.run_until_complete(do_extraction())
+            
+            return jsonify({
+                "success": True,
+                "mode": "extract",
+                "data": result,
+                "cleaned_length": len(clean_html),
+                "config": config
+            }), 200
+        except Exception as e:
+            return jsonify({
+                "success": False,
+                "error": str(e),
+                "note": "Make sure Ollama is running and model is available"
+            }), 500
+        
+    except ImportError as e:
+        return jsonify({"error": f"Fusion Core not available: {str(e)}"}), 503
+    except Exception as e:
+        logging.getLogger("html_extractor").error("Extraction failed: %s", e)
+        return jsonify({"error": str(e)}), 500
+
+# HTML Extractor Demo Page
+@webapp.route("/html-extractor-demo", methods=["GET"])
+async def html_extractor_demo():
+    """Demo page for Fusion HTML Extractor"""
+    html = '''<!DOCTYPE html>
+<html>
+<head>
+    <title>Fusion HTML Extractor - Demo</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f0f0f; color: #e0e0e0; padding: 20px; max-width: 1200px; margin: 0 auto; }
+        h1 { color: #00ff88; border-bottom: 2px solid #00ff88; padding-bottom: 10px; }
+        h2 { color: #00ccff; margin-top: 30px; }
+        .section { background: #1a1a1a; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333; }
+        textarea { width: 100%; height: 150px; background: #0a0a0a; color: #0f0; border: 1px solid #333; padding: 10px; font-family: monospace; font-size: 12px; resize: vertical; }
+        button { background: #00ff88; color: #000; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 4px; margin: 10px 5px; }
+        button:hover { background: #00cc66; }
+        pre { background: #0a0a0a; padding: 15px; border-radius: 4px; overflow-x: auto; border: 1px solid #333; font-size: 12px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .status.success { background: #004411; color: #0f0; border: 1px solid #0f0; }
+        .status.error { background: #440011; color: #f55; border: 1px solid #f55; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        label { display: block; margin: 10px 0 5px; color: #888; }
+        .info { color: #888; font-size: 14px; }
+        code { background: #333; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Fusion HTML Extractor Demo</h1>
+    <p class="info">Powered by Rust + PyO3 | Ollama Integration | Schema-Guided Extraction</p>
+    
+    <div class="section">
+        <h2>Step 1: Provider Config</h2>
+        <button onclick="loadConfig()">Load Config</button>
+        <pre id="config-output">Click "Load Config" to see provider settings...</pre>
+    </div>
+    
+    <div class="section">
+        <h2>Step 2: HTML Cleaning Test</h2>
+        <label>Input HTML:</label>
+        <textarea id="html-input"><html>
+<head>
+    <script>alert("malicious")</script>
+    <style>body{color:red}</style>
+</head>
+<body>
+    <h1>Article Title</h1>
+    <p>By John Doe | Published: 2024-01-15</p>
+    <div class="content">
+        <p>This is the main article content with <b>bold text</b> and <a href="#">links</a>.</p>
+        <script>console.log("tracking")</script>
+    </div>
+</body>
+</html></textarea>
+        <button onclick="cleanHTML()">Clean HTML</button>
+        <div id="clean-status"></div>
+        <pre id="clean-output">Cleaned HTML will appear here...</pre>
+    </div>
+    
+    <div class="section">
+        <h2>Step 3: Extraction Schema</h2>
+        <label>JSON Schema (defines what to extract):</label>
+        <textarea id="schema-input">{
+  "type": "object",
+  "properties": {
+    "title": {"type": "string"},
+    "author": {"type": "string"},
+    "date": {"type": "string"},
+    "content": {"type": "string"}
+  }
+}</textarea>
+    </div>
+    
+    <div class="section">
+        <h2>Step 4: Extract Data</h2>
+        <button onclick="extractData()">Extract Structured Data</button>
+        <div id="extract-status"></div>
+        <pre id="extract-output">Extraction results will appear here...</pre>
+    </div>
+    
+    <script>
+        async function loadConfig() {
+            const output = document.getElementById("config-output");
+            output.textContent = "Loading...";
+            try {
+                const response = await fetch("/api/extract/html", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({html: "", get_config: true})
+                });
+                const data = await response.json();
+                output.textContent = JSON.stringify(data.config || data, null, 2);
+            } catch (e) {
+                output.textContent = "Error: " + e.message;
+            }
+        }
+        
+        async function cleanHTML() {
+            const html = document.getElementById("html-input").value;
+            const status = document.getElementById("clean-status");
+            const output = document.getElementById("clean-output");
+            
+            status.innerHTML = "<div class=\'status\'>Processing...</div>";
+            
+            try {
+                const response = await fetch("/api/extract/html", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({html: html, clean: true, schema: "{}"})
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    status.innerHTML = `<div class="status success">✓ Cleaned: ${data.original_length} → ${data.cleaned_length} chars</div>`;
+                    output.textContent = data.cleaned_html;
+                } else {
+                    status.innerHTML = `<div class="status error">✗ Error: ${data.error}</div>`;
+                }
+            } catch (e) {
+                status.innerHTML = `<div class="status error">✗ Error: ${e.message}</div>`;
+            }
+        }
+        
+        async function extractData() {
+            const html = document.getElementById("html-input").value;
+            const schema = document.getElementById("schema-input").value;
+            const status = document.getElementById("extract-status");
+            const output = document.getElementById("extract-output");
+            
+            status.innerHTML = "<div class=\'status\'>Connecting to Ollama LLM... This may take 10-30 seconds...</div>";
+            output.textContent = "Waiting for LLM response...";
+            
+            try {
+                const response = await fetch("/api/extract/html", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({html: html, schema: schema, clean: true})
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    status.innerHTML = `<div class="status success">✓ Extraction Complete!</div>`;
+                    output.textContent = JSON.stringify(data.data, null, 2);
+                } else {
+                    status.innerHTML = `<div class="status error">✗ Error: ${data.error}</div>`;
+                    output.textContent = JSON.stringify(data, null, 2);
+                }
+            } catch (e) {
+                status.innerHTML = `<div class="status error">✗ Error: ${e.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>'''
+    return html
+
 # handle default address, load index
 @webapp.route("/", methods=["GET"])
 @requires_auth
@@ -402,6 +623,96 @@ async def serve_index():
         version_time=gitinfo["commit_time"]
     )
     return index
+
+# Client-side diagnostic error logging endpoint
+@webapp.route("/client_diag", methods=["POST"])
+def client_diag():
+    """Receive client-side error reports and write to logs/client_diag.log"""
+    try:
+        data = request.get_json() or {}
+        timestamp = datetime.datetime.now().isoformat()
+        log_entry = {
+            "timestamp": timestamp,
+            "url": data.get("url", "unknown"),
+            "user_agent": data.get("user_agent", "unknown"),
+            "errors": data.get("errors", []),
+            "logs": data.get("logs", [])
+        }
+        
+        # Write to client_diag.log
+        log_path = get_abs_path("logs/client_diag.log")
+        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+        with open(log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(log_entry) + "\n")
+        
+        return jsonify({"status": "ok"}), 200
+    except Exception as e:
+        logging.getLogger("client_diag").error("Failed to log client diag: %s", e)
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+# Lightweight diagnostics page (safe mode)
+@webapp.route("/diag", methods=["GET"])
+async def serve_diag():
+    """Serve a lightweight diagnostic page"""
+    html = '''<!DOCTYPE html>
+<html>
+<head>
+    <title>Fusion Swarms - Diagnostics</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: monospace; background: #1a1a1a; color: #0f0; padding: 20px; }
+        h1 { color: #0f0; }
+        .status { margin: 10px 0; padding: 10px; background: #222; border-left: 4px solid #0f0; }
+        .error { border-left-color: #f00; color: #f00; }
+        button { background: #333; color: #0f0; border: 1px solid #0f0; padding: 10px; cursor: pointer; }
+        button:hover { background: #0f0; color: #000; }
+        pre { background: #222; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Fusion Swarms Diagnostics</h1>
+    <div class="status">Server Time: <span id="time"></span></div>
+    <div class="status">Status: <span id="status">Checking...</span></div>
+    <div id="errors"></div>
+    <button onclick="location.href=\'/?safe=1\'">Open Safe Mode</button>
+    <button onclick="location.reload()">Reload</button>
+    <hr>
+    <h2>Client-Side Errors</h2>
+    <pre id="logs">Waiting for errors...</pre>
+    <script>
+        document.getElementById("time").textContent = new Date().toISOString();
+        
+        // Capture errors
+        const errors = [];
+        window.onerror = function(msg, url, line, col, err) {
+            errors.push({msg, url, line, col, time: new Date().toISOString()});
+            document.getElementById("status").textContent = "Errors Detected";
+            document.getElementById("status").className = "error";
+            document.getElementById("logs").textContent = JSON.stringify(errors, null, 2);
+            
+            // Send to server
+            fetch("/client_diag", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    url: location.href,
+                    user_agent: navigator.userAgent,
+                    errors: errors
+                })
+            }).catch(e => console.error("Failed to send diag:", e));
+        };
+        
+        // Check connection
+        fetch("/api/cli/agents").then(r => {
+            document.getElementById("status").textContent = r.ok ? "Connected" : "API Error";
+        }).catch(e => {
+            document.getElementById("status").textContent = "Disconnected: " + e.message;
+            document.getElementById("status").className = "error";
+        });
+    </script>
+</body>
+</html>'''
+    return html
 
 def _register_v1_routes(app):
     """Auto-discover and register all v1 API route modules.
