@@ -82,7 +82,7 @@
 - [ ] Create `python/voice/providers/nvidia_personaplex_provider.py`
 - [ ] Implement `BaseTTSProvider` interface
 - [ ] Implement `BaseSTTProvider` interface
-- [ ] Add `@register_tts` and `@register_stt` decorators
+- [x] Add `@register_tts` and `@register_stt` decorators
 - [ ] Define VOICE_EMBEDDINGS dictionary
 
 ### 3.2 Provider Methods
