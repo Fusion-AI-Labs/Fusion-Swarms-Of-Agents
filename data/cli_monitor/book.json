@@ -8144,6 +8144,42 @@
           "raw_text": "traffic_anomaly",
           "fix_applied": "",
           "agent_used": ""
+        },
+        {
+          "id": "prob_9554cfb1",
+          "type": "problem",
+          "content": "Agent idle for 2831s",
+          "timestamp": 1770752253.5372272,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_6113d5a8",
+          "type": "problem",
+          "content": "Agent idle for 3132s",
+          "timestamp": 1770752554.68312,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_5c9ede35",
+          "type": "problem",
+          "content": "Agent idle for 3433s",
+          "timestamp": 1770752855.833885,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
         }
       ]
     },
@@ -13827,7 +13863,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770751952.3518605,
+    "last_updated": 1770752855.8338866,
     "version": 3
   }
 }

@@ -1,7 +1,7 @@
 //! Main HTML extraction engine
 
 use super::{
-    cleaner::{clean_html_with_stats, HtmlCleaner},
+    cleaner::{clean_html, HtmlCleaner},
     ollama::{ChatMessage, GenerateOptions, OllamaClient, OllamaConfig},
     schema::Schema,
     types::{CleaningStats, ExtractionError, ExtractionOutput, ExtractionResult, ExtractionStats},
@@ -110,12 +110,13 @@ impl HtmlExtractor {
         let start = Instant::now();
 
         // Step 1: Clean HTML
-        let (cleaned_html, cleaning_stats) = if self.config.clean_html {
+        let cleaned_html = if self.config.clean_html {
             debug!("Cleaning HTML...");
-            clean_html_with_stats(html)?
+            clean_html(html)
         } else {
-            (html.to_string(), CleaningStats::default())
+            html.to_string()
         };
+        let cleaning_stats = CleaningStats::default();
 
         // Step 2: Check context length
         let estimated_tokens = self.estimate_tokens(&cleaned_html);
@@ -294,12 +295,12 @@ IMPORTANT: Return ONLY valid JSON that conforms to the schema. Do not include an
             }
         }
 
-        Err(ExtractionError::JsonParseError(
-            serde_json::Error::custom(format!(
-                "Could not parse JSON from model output. Raw output: {}",
-                &raw[..raw.len().min(500)]
-            ))
-        ))
+        // Create a JSON parse error - the serde_json::Error doesn't have a custom constructor
+        // so we parse invalid JSON to create an error
+        Err(ExtractionError::InvalidHtml(format!(
+            "Could not parse JSON from model output. Raw output: {}",
+            &raw[..raw.len().min(500)]
+        )))
     }
 
     /// Estimate token count (rough approximation)

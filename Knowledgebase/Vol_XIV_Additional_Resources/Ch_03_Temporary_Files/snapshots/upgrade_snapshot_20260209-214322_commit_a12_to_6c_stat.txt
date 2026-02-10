@@ -1,0 +1,32 @@
+ .vscode/settings.json                              |   4 +-
+ Archived_Of_Creations_GOD_Agents/ARCHIVE_INDEX.md  |  13 +-
+ .../The_Eyes_Of_The_Creator.md                     | 373 +++++++++++++++++-
+ .../Archive/requirements.txt                       |   4 +-
+ .../MEMORY_SYSTEM_ANALYSIS_COMPLETE.md             | 326 ++++++++++++++++
+ MEMORY_TODO_MASTER.md                              | 249 ++++++++++++
+ benchmark_neural_memory.py                         | 419 ++++++++++++++++++++
+ data/cli_monitor/book.json                         | 230 ++++++++++-
+ data/cortex_registry.json                          |  59 ++-
+ data/memory/fusion_memory.db-shm                   | Bin 32768 -> 32768 bytes
+ data/memory/fusion_memory.db-wal                   | Bin 4181832 -> 4181832 bytes
+ docs/Book/CLI_Providers_Agentics_Book.md           | 115 +++++-
+ memory/default/behaviour.md                        |   5 +
+ models.py                                          | 348 +++++++++++------
+ python/api/memory_manager_v1.py                    | 101 +++--
+ python/helpers/cortex/format_booster.py            |   2 +-
+ python/helpers/memory_daemon.py                    | 179 ++++-----
+ python/helpers/memory_manager.py                   | 324 ++++------------
+ python/helpers/neural_memory.py                    | 428 +++++++++++++++++++++
+ python/helpers/ollama_guard.py                     | 125 ++++++
+ python/mcp_hub/ollama_mcp_server.py                |  68 ++--
+ python/providers/ollama_adapter.py                 | 174 +++++----
+ python/tools/memory_load.py                        | 115 +++---
+ python/tools/memory_save.py                        | 105 ++---
+ quantum_demo.py                                    | 179 +++++++++
+ rust_core/data/memory/fusion_memory.db-shm         | Bin 0 -> 32768 bytes
+ rust_core/data/memory/fusion_memory.db-wal         | Bin 0 -> 4136512 bytes
+ rust_core/data/memory/settings.json                |  39 ++
+ test_memory_system.py                              | 158 ++++++++
+ .../settings/providers/provider-settings.html      |   2 +-
+ webui/css/messages.css                             | 273 ++++++++++++-
+ 31 files changed, 3676 insertions(+), 741 deletions(-)

@@ -29,7 +29,7 @@ pub mod ollama;
 pub mod schema;
 pub mod types;
 
-pub use cleaner::HtmlCleaner;
+pub use cleaner::{HtmlCleaner, clean_html};
 pub use extractor::{ExtractorConfig, HtmlExtractor};
 pub use ollama::{OllamaClient, OllamaConfig, OllamaModel};
 pub use schema::Schema;
@@ -99,7 +99,8 @@ pub async fn extract_from_html(
     schema: &Schema,
 ) -> Result<serde_json::Value, ExtractionError> {
     let extractor = HtmlExtractor::default();
-    extractor.extract(html, schema).await
+    let output = extractor.extract(html, schema).await?;
+    Ok(output.data)
 }
 
 #[cfg(test)]

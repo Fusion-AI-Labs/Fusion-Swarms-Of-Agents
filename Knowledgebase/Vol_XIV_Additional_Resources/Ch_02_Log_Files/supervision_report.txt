@@ -1,0 +1,34 @@
+Agent Supervision Report
+============================================================
+Generated: 2026-02-04T10:36:36.504994
+Runtime: 2475s
+
+Tool Calls: 6
+  - code_execution_tool: 4
+  - response: 1
+  - god_model_query: 1
+
+Delegations: 0
+Menu Violations: 58
+Errors: 542
+
+Recent Errors:
+  print(f'  ❌ Error: {e}')
+  print(f'  Error: {e}')
+  SyntaxError: unexpected character after line continuation character
+  [1m[38;2;133;193;233mCode: [0m[38;2;133;193;233mcd /run/media/blackarch/extradrive1_2/0_Backup_Of_All_Backups/Quantum_Computing/Fusion && echo '=== FIXING ERRORS WITH SIMPLE APPROACH ===' && echo && echo 'Fix 1: utils/validation.rs - simple sed fix' && sed -i "s/\"'\"/'/g" src/utils/validation.rs && echo '  Done' && echo && echo 'Fix 2: Checking security/mod.rs lines 50-65' && sed -n '50,65p' src/security/mod.rs && echo && echo 'Fix 3: Create fixed security sub-modules with correct return types' && echo '  (Will write complete corrected files)'[0m
+  [3m[38;2;179;255;217m/F[0m[3m[38;2;179;255;217musion[0m[3m[38;2;179;255;217m &&[0m[3m[38;2;179;255;217m echo[0m[3m[38;2;179;255;217m '[0m[3m[38;2;179;255;217m===[0m[3m[38;2;179;255;217m SIMPLE[0m[3m[38;2;179;255;217m ERROR[0m[3m[38;2;179;255;217m FIX[0m[3m[38;2;179;255;217mES[0m[3m[38;2;179;255;217m ===[0m[3m[38;2;179;255;217m'[0m[3m[38;2;179;255;217m &&[0m[3m[38;2;179;255;217m echo[0m[3m[38;2;179;255;217m '[0m[3m[38;2;179;255;217mTime[0m[3m[38;2;179;255;217m:[0m[3m[38;2;179;255;217m [0m[3m[38;2;179;255;217m202[0m[3m[38;2;179;255;217m6[0m[3m[38;2;179;255;217m-[0m[3m[38;2;179;255;217m02[0m[3m[38;2;179;255;217m-[0m[3m[38;2;179;255;217m04[0mINFO     [werkzeug] 127.0.0.1 - - [04/Feb/2026 15:12:35] "GET /splash_images/seq_0_106.png HTTP/1.1" 200 -
+  [1m[38;2;133;193;233mCode: [0m[38;2;133;193;233mcd /run/media/blackarch/extradrive1_2/0_Backup_Of_All_Backups/Quantum_Computing/Fusion && echo '=== SIMPLE ERROR FIXES ===' && echo 'Time: 2026-02-04 10:13' && echo && echo 'Fix 1: validation.rs - replace double quote single quote with single quote' && cat src/utils/validation.rs | head -10 && echo && printf '%s' 'pub fn sanitize_input(input: &str) -> String { input.replace(["<", ">", "\"", "'"], "") }' > /tmp/fix.txt && echo 'Fix prepared' && echo && echo 'Fix 2: Checking what Result type security expects' && grep -n 'SecurityResult\|-> Result' src/security/mod.rs | head -10[0m
+  AssertionError: write() before start_response
+  AssertionError: write() before start_response
+  AssertionError: write() before start_response
+  AssertionError: write() before start_response
+
+Menu Violations:
+  B) Compile system (cargo build)
+  C) Create deployment files (Docker, systemd)
+  D) Generate documentation
+  TASK 1 (Option B): Expand Phase 2 Modules
+  TASK 2 (Option C): Create Comprehensive Documentation
+
+GOD Agents: Not Used

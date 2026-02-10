@@ -1,12 +1,12 @@
 # Fusion Swarms CLI Monitor — Operations Book
 
-*Auto-generated at 2026-02-10 19:34:22 UTC*
+*Auto-generated at 2026-02-10 19:47:35 UTC*
 
 ## Table of Contents
 
 - [Python Environment Errors](#ch1) (7 entries)
 - [Docker & Infrastructure](#ch2) (4 entries)
-- [Agent Behavior & Performance](#ch3) (667 entries)
+- [Agent Behavior & Performance](#ch3) (670 entries)
 - [API & Network Issues](#ch4) (10 entries)
 - [Memory & Knowledge System](#ch5) (5 entries)
 - [UI & Frontend Issues](#ch6) (2 entries)
@@ -3371,6 +3371,15 @@
 ### [!] Agent idle for 2530s
 - **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:32
 
+### [!] Agent idle for 2831s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:37
+
+### [!] Agent idle for 3132s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:42
+
+### [!] Agent idle for 3433s
+- **Status**: open | **Severity**: medium | **Time**: 2026-02-10 19:47
+
 ## API & Network Issues {#ch4}
 
 *Connection errors, rate limits, auth failures, timeouts.*
@@ -5678,4 +5687,4 @@
 - [x] Add model performance benchmarking — track response times and success rates per model per provider — Auto-acknowledged by CLI Monitor daemon
 
 ---
-*Book stats: 1145 entries, 1128 problems, 17 solutions, 11 open, 0 TODOs pending.*
+*Book stats: 1148 entries, 1131 problems, 17 solutions, 14 open, 0 TODOs pending.*
