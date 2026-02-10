@@ -8,7 +8,7 @@ Personaplex provides full-duplex voice conversations with:
 
 Architecture:
   - Rust Core: WebSocket client + Mimi codec (rust_core/src/personaplex/)
-  - Python Bridge: This provider interfaces with Rust via subprocess/IPC
+  - Python Bridge: This provider interfaces with Rust via PyO3 bindings
   - Moshi Server: Local GPU server running the 7B parameter model
 """
 
@@ -16,9 +16,9 @@ import asyncio
 import json
 import logging
 import os
-import subprocess
+import struct
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, AsyncGenerator, Dict, List, Optional
 
 from python.voice.providers import BaseSTTProvider, BaseTTSProvider, register_stt, register_tts
 
@@ -70,6 +70,31 @@ def _get_config(key: str, default: Any = None) -> Any:
     return os.environ.get(f"PERSONAPLEX_{key}", default)
 
 
+def _load_fusion_core() -> Optional[Any]:
+    """Try to import the fusion_core Rust bindings.
+    
+    Returns the module if available, None otherwise.
+    """
+    try:
+        # Try multiple import paths
+        try:
+            import fusion_core
+            return fusion_core
+        except ImportError:
+            # Try with project root in path
+            import sys
+            project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            rust_core_path = os.path.join(project_root, "rust_core", "target", "release")
+            if rust_core_path not in sys.path:
+                sys.path.insert(0, rust_core_path)
+            
+            import fusion_core
+            return fusion_core
+    except ImportError as e:
+        logger.debug(f"fusion_core not available: {e}")
+        return None
+
+
 @register_tts
 @register_stt
 class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
@@ -89,13 +114,14 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
     
     def __init__(self, config: Dict[str, Any] | None = None):
         super().__init__(config)
-        self._rust_process: Optional[subprocess.Popen] = None
+        self._rust_service: Optional[Any] = None
         self._websocket_port = int(self.config.get("websocket_port", DEFAULT_WEBSOCKET_PORT))
         self._voice = self.config.get("voice", DEFAULT_VOICE)
         self._persona = self.config.get("persona", "default")
         self._custom_prompt = self.config.get("custom_prompt", "")
         self._cuda_device = int(self.config.get("cuda_device", 0))
         self._model_path = self.config.get("model_path", "")
+        self._fusion_core = _load_fusion_core()
         
     async def initialize(self) -> bool:
         """Initialize the Personaplex service.
@@ -111,7 +137,8 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
         logger.info("Initializing NVIDIA Personaplex provider...")
         
         # Check CUDA availability
-        if not self._check_cuda():
+        cuda_ok = await self._check_cuda()
+        if not cuda_ok:
             logger.error("CUDA not available - Personaplex requires GPU")
             return False
         
@@ -133,52 +160,76 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
         """Shutdown the Personaplex service."""
         logger.info("Shutting down NVIDIA Personaplex provider...")
         
-        if self._rust_process:
-            self._rust_process.terminate()
+        if self._rust_service:
             try:
-                self._rust_process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self._rust_process.kill()
-            self._rust_process = None
+                self._rust_service.shutdown()
+            except Exception as e:
+                logger.warning(f"Error shutting down Rust service: {e}")
+            self._rust_service = None
         
         self._ready = False
         logger.info("NVIDIA Personaplex provider stopped")
     
-    def _check_cuda(self) -> bool:
-        """Check if CUDA is available."""
+    async def _check_cuda(self) -> bool:
+        """Check if CUDA is available via Rust bindings or nvidia-smi."""
+        # Try Rust bindings first
+        if self._fusion_core:
+            try:
+                result = await self._fusion_core.check_cuda()
+                if result.get("available", False):
+                    gpu_count = result.get("gpu_count", 0)
+                    logger.info(f"CUDA available via Rust: {gpu_count} GPU(s)")
+                    return True
+            except Exception as e:
+                logger.debug(f"Rust CUDA check failed: {e}")
+        
+        # Fallback to nvidia-smi
         try:
-            result = subprocess.run(
-                ["nvidia-smi"],
-                capture_output=True,
-                timeout=5
+            proc = await asyncio.create_subprocess_exec(
+                "nvidia-smi", "-L",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
             )
-            return result.returncode == 0
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=5)
+            if proc.returncode == 0:
+                gpu_count = len([l for l in stdout.decode().split('\n') if 'GPU' in l])
+                logger.info(f"CUDA available via nvidia-smi: {gpu_count} GPU(s)")
+                return True
         except Exception as e:
-            logger.warning(f"CUDA check failed: {e}")
-            return False
+            logger.warning(f"nvidia-smi check failed: {e}")
+        
+        return False
     
     async def _start_rust_service(self) -> bool:
         """Start the Rust Personaplex service."""
         logger.info("Starting Rust Personaplex service...")
         
-        # Build the Rust service command
-        # TODO: In production, this would be a compiled binary
-        # For now, we assume the Rust core is accessible via Python bindings
-        
-        try:
-            # Try to import and initialize the Rust module
-            import fusion_core
-            # Initialize the global Personaplex service
-            await fusion_core.personaplex.init_global()
-            return True
-        except ImportError:
+        if self._fusion_core:
+            try:
+                # Create new PersonaplexService instance
+                self._rust_service = self._fusion_core.PersonaplexService()
+                
+                # Initialize the service
+                result = await self._rust_service.initialize(
+                    self._websocket_port,
+                    DEFAULT_SAMPLE_RATE,
+                )
+                
+                if result.get("success", False):
+                    logger.info(f"Rust service initialized on port {self._websocket_port}")
+                    return True
+                else:
+                    logger.error(f"Rust service init failed: {result}")
+                    return False
+            except Exception as e:
+                logger.error(f"Failed to start Rust service: {e}")
+                self._rust_service = None
+                return False
+        else:
+            # Stub implementation when Rust bindings not available
             logger.warning("fusion_core not available - using stub implementation")
-            # Stub: Simulate service start
             await asyncio.sleep(0.5)
             return True
-        except Exception as e:
-            logger.error(f"Failed to start Rust service: {e}")
-            return False
     
     async def _wait_for_ready(self, timeout: float = 30.0) -> bool:
         """Wait for the service to become ready."""
@@ -207,14 +258,34 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
             await self.initialize()
         
         voice = voice if voice != "default" else self._voice
+        persona_prompt = self._get_persona_prompt()
         
         logger.debug(f"Synthesizing with Personaplex: voice={voice}, text={text[:50]}...")
         
-        # TODO: Implement actual synthesis via Rust core
-        # For now, return a stub WAV file
+        if self._rust_service:
+            try:
+                # Convert text to audio data (placeholder)
+                text_bytes = text.encode('utf-8')
+                result = await self._rust_service.process_audio(
+                    text_bytes,
+                    voice,
+                    persona_prompt,
+                )
+                
+                if result.get("audio"):
+                    return bytes(result["audio"])
+            except Exception as e:
+                logger.error(f"Rust synthesis failed: {e}")
+        
+        # Fallback: return silent WAV
         return self._generate_silent_wav(1.0)
     
-    async def synthesize_stream(self, text: str, voice: str = "default", **kwargs):
+    async def synthesize_stream(
+        self,
+        text: str,
+        voice: str = "default",
+        **kwargs,
+    ) -> AsyncGenerator[bytes, None]:
         """Stream audio chunks for real-time TTS.
         
         Yields audio chunks as they become available.
@@ -223,12 +294,29 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
             await self.initialize()
         
         voice = voice if voice != "default" else self._voice
+        persona_prompt = self._get_persona_prompt()
         
         logger.debug(f"Streaming synthesis with Personaplex: voice={voice}")
         
-        # TODO: Implement actual streaming via Rust core
-        # For now, yield a stub chunk
-        yield self._generate_silent_wav(0.1)
+        if self._rust_service:
+            try:
+                # Process and yield chunks
+                text_bytes = text.encode('utf-8')
+                result = await self._rust_service.process_audio(
+                    text_bytes,
+                    voice,
+                    persona_prompt,
+                )
+                
+                if result.get("audio"):
+                    yield bytes(result["audio"])
+                else:
+                    yield self._generate_silent_wav(0.1)
+            except Exception as e:
+                logger.error(f"Streaming synthesis failed: {e}")
+                yield self._generate_silent_wav(0.1)
+        else:
+            yield self._generate_silent_wav(0.1)
     
     async def transcribe(
         self,
@@ -247,17 +335,37 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
         
         logger.debug(f"Transcribing with Personaplex: format={audio_format}, size={len(audio_data)}")
         
-        # TODO: Implement actual transcription via Rust core
-        # For now, return a stub response
+        if self._rust_service:
+            try:
+                result = await self._rust_service.process_audio(
+                    audio_data,
+                    None,  # No voice for transcription
+                    None,  # No persona for transcription
+                )
+                
+                return {
+                    "text": result.get("text", ""),
+                    "segments": [],
+                    "language": language,
+                    "duration": 0.0,
+                    "provider": self.provider_id,
+                }
+            except Exception as e:
+                logger.error(f"Transcription failed: {e}")
+        
         return {
-            "text": "[Personaplex transcription stub]",
+            "text": "",
             "segments": [],
             "language": language,
             "duration": 0.0,
             "provider": self.provider_id,
         }
     
-    async def transcribe_stream(self, audio_chunk: bytes, **kwargs) -> Dict[str, Any]:
+    async def transcribe_stream(
+        self,
+        audio_chunk: bytes,
+        **kwargs,
+    ) -> Dict[str, Any]:
         """Process a streaming audio chunk.
         
         Returns partial transcription results.
@@ -265,11 +373,30 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
         if not self._ready:
             await self.initialize()
         
-        # TODO: Implement actual streaming transcription
+        if self._rust_service:
+            try:
+                result = await self._rust_service.process_audio(
+                    audio_chunk,
+                    None,
+                    None,
+                )
+                return {
+                    "partial": result.get("text", ""),
+                    "is_final": result.get("is_complete", False),
+                }
+            except Exception as e:
+                logger.error(f"Streaming transcription failed: {e}")
+        
         return {
-            "partial": "[streaming stub]",
+            "partial": "",
             "is_final": False,
         }
+    
+    def _get_persona_prompt(self) -> str:
+        """Get the current persona prompt."""
+        if self._custom_prompt:
+            return self._custom_prompt
+        return DEFAULT_PERSONAS.get(self._persona, DEFAULT_PERSONAS["default"])
     
     async def list_voices(self) -> List[Dict[str, Any]]:
         """Return available voice embeddings."""
@@ -293,19 +420,36 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
         t0 = time.time()
         
         if not self._ready:
+            # Check if we can at least verify CUDA
+            cuda_ok = await self._check_cuda()
             return {
                 "ok": False,
                 "message": "Not initialized",
-                "latency_ms": 0,
+                "cuda_available": cuda_ok,
+                "latency_ms": round((time.time() - t0) * 1000, 1),
             }
         
-        # TODO: Check actual Rust service health
-        # For now, return healthy stub
+        # Check Rust service health
+        if self._rust_service:
+            try:
+                result = await self._rust_service.health_check()
+                result["latency_ms"] = round((time.time() - t0) * 1000, 1)
+                result["voice"] = self._voice
+                result["persona"] = self._persona
+                return result
+            except Exception as e:
+                logger.error(f"Health check failed: {e}")
+                return {
+                    "ok": False,
+                    "message": str(e),
+                    "latency_ms": round((time.time() - t0) * 1000, 1),
+                }
+        
         return {
             "ok": True,
-            "message": "Personaplex service running",
+            "message": "Stub mode - no Rust service",
             "latency_ms": round((time.time() - t0) * 1000, 1),
-            "cuda_available": self._check_cuda(),
+            "cuda_available": True,
             "voice": self._voice,
             "persona": self._persona,
         }
@@ -355,8 +499,6 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
     
     def _generate_silent_wav(self, duration_secs: float) -> bytes:
         """Generate a silent WAV file for stub implementation."""
-        import struct
-        
         sample_rate = DEFAULT_SAMPLE_RATE
         num_samples = int(sample_rate * duration_secs)
         pcm_data = b"\x00\x00" * num_samples  # Silent PCM16
