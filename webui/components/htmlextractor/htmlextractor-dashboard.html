@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Extractor</title>
+
+  <!-- Material Symbols Outlined -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+
+  <!-- Desktop Pro Theme CSS -->
+  <link rel="stylesheet" href="/css/desktop-pro-theme.css">
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <script type="module">
+    import { store as htmlExtractorStore } from "/components/htmlextractor/htmlextractor-store.js";
+    import { store as dashNav } from "/js/dashboard-nav-store.js";
+  </script>
+
+  <style>
+    [x-cloak] {
+      display: none !important;
+    }
+
+    .dp-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--dp-space-6);
+      padding-bottom: var(--dp-space-4);
+      border-bottom: 1px solid var(--dp-border-default);
+    }
+
+    .dp-page-title {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-3);
+    }
+
+    .dp-page-title h1 {
+      font-size: var(--dp-font-xl);
+      font-weight: 600;
+      color: var(--dp-text-primary);
+      margin: 0;
+    }
+
+    .dp-page-title .material-symbols-outlined {
+      font-size: 28px;
+      color: var(--dp-text-accent);
+    }
+
+    .dp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--dp-space-6);
+    }
+
+    @media (max-width: 1200px) {
+      .dp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dp-card {
+      background: var(--dp-bg-surface);
+      border: 1px solid var(--dp-border-default);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .dp-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--dp-space-4) var(--dp-space-5);
+      background: var(--dp-bg-elevated);
+      border-bottom: 1px solid var(--dp-border-default);
+    }
+
+    .dp-card-title {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-2);
+      font-size: var(--dp-font-sm);
+      font-weight: 600;
+      color: var(--dp-text-primary);
+    }
+
+    .dp-card-title .material-symbols-outlined {
+      font-size: 18px;
+      color: var(--dp-text-accent);
+    }
+
+    .dp-card-body {
+      padding: var(--dp-space-5);
+    }
+
+    .dp-form-group {
+      margin-bottom: var(--dp-space-4);
+    }
+
+    .dp-form-label {
+      display: block;
+      font-size: var(--dp-font-xs);
+      font-weight: 500;
+      color: var(--dp-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--dp-space-2);
+    }
+
+    .dp-textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: var(--dp-space-3);
+      background: var(--dp-bg-base);
+      border: 1px solid var(--dp-border-default);
+      border-radius: 8px;
+      color: var(--dp-text-primary);
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      transition: all var(--dp-transition-fast);
+    }
+
+    .dp-textarea:focus {
+      outline: none;
+      border-color: var(--dp-border-focus);
+      box-shadow: 0 0 0 2px var(--dp-accent-transparent);
+    }
+
+    .dp-textarea::placeholder {
+      color: var(--dp-text-muted);
+    }
+
+    .dp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--dp-space-2);
+      padding: var(--dp-space-2) var(--dp-space-4);
+      font-size: var(--dp-font-sm);
+      font-weight: 500;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all var(--dp-transition-fast);
+    }
+
+    .dp-btn-primary {
+      background: var(--dp-accent-primary);
+      color: white;
+    }
+
+    .dp-btn-primary:hover {
+      background: var(--dp-accent-hover);
+    }
+
+    .dp-btn-secondary {
+      background: var(--dp-bg-elevated);
+      color: var(--dp-text-secondary);
+      border: 1px solid var(--dp-border-default);
+    }
+
+    .dp-btn-secondary:hover {
+      background: var(--dp-bg-active);
+      color: var(--dp-text-primary);
+    }
+
+    .dp-btn .material-symbols-outlined {
+      font-size: 16px;
+    }
+
+    .dp-actions {
+      display: flex;
+      gap: var(--dp-space-3);
+      margin-top: var(--dp-space-4);
+    }
+
+    .dp-result {
+      background: var(--dp-bg-base);
+      border: 1px solid var(--dp-border-default);
+      border-radius: 8px;
+      padding: var(--dp-space-4);
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--dp-text-primary);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .dp-result-success {
+      border-color: var(--dp-success);
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .dp-result-error {
+      border-color: var(--dp-error);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .dp-status {
+      display: flex;
+      align-items: center;
+      gap: var(--dp-space-2);
+      padding: var(--dp-space-3) var(--dp-space-4);
+      border-radius: 6px;
+      font-size: var(--dp-font-sm);
+      margin-top: var(--dp-space-4);
+    }
+
+    .dp-status-success {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--dp-success);
+    }
+
+    .dp-status-error {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--dp-error);
+    }
+
+    .dp-status-loading {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--dp-info);
+    }
+
+    .dp-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--dp-space-3);
+      margin-bottom: var(--dp-space-4);
+    }
+
+    .dp-config-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--dp-space-1);
+    }
+
+    .dp-config-label {
+      font-size: var(--dp-font-xs);
+      color: var(--dp-text-muted);
+      text-transform: uppercase;
+    }
+
+    .dp-config-value {
+      font-size: var(--dp-font-sm);
+      color: var(--dp-text-primary);
+      font-weight: 500;
+    }
+
+    .dp-info-box {
+      background: var(--dp-bg-elevated);
+      border-left: 3px solid var(--dp-text-accent);
+      padding: var(--dp-space-4);
+      margin-bottom: var(--dp-space-4);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .dp-info-box p {
+      margin: 0;
+      font-size: var(--dp-font-sm);
+      color: var(--dp-text-secondary);
+      line-height: 1.5;
+    }
+
+    .dp-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div x-data="htmlextractorApp()" x-cloak class="dp-container">
+    <!-- Page Header -->
+    <div class="dp-page-header">
+      <div class="dp-page-title">
+        <span class="material-symbols-outlined">code</span>
+        <h1>HTML Extractor</h1>
+      </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="dp-info-box">
+      <p>
+        <strong>Fusion HTML Extractor</strong> uses local Ollama LLMs to extract structured data from HTML content.
+        Define a JSON schema to specify what fields to extract, and the AI will parse the HTML accordingly.
+      </p>
+    </div>
+
+    <!-- Config Display -->
+    <div class="dp-card" style="margin-bottom: var(--dp-space-6);">
+      <div class="dp-card-header">
+        <div class="dp-card-title">
+          <span class="material-symbols-outlined">settings</span>
+          Provider Configuration
+        </div>
+        <button class="dp-btn dp-btn-secondary" @click="loadConfig()">
+          <span class="material-symbols-outlined">refresh</span>
+          Refresh
+        </button>
+      </div>
+      <div class="dp-card-body">
+        <div class="dp-config-grid">
+          <div class="dp-config-item">
+            <span class="dp-config-label">Default Model</span>
+            <span class="dp-config-value" x-text="config.default_model || 'Loading...'"></span>
+          </div>
+          <div class="dp-config-item">
+            <span class="dp-config-label">Context Window</span>
+            <span class="dp-config-value" x-text="config.context_window ? config.context_window.toLocaleString() : 'Loading...'"></span>
+          </div>
+          <div class="dp-config-item">
+            <span class="dp-config-label">Max Tokens</span>
+            <span class="dp-config-value" x-text="config.recommended_max_tokens || 'Loading...'"></span>
+          </div>
+          <div class="dp-config-item">
+            <span class="dp-config-label">Temperature</span>
+            <span class="dp-config-value" x-text="config.recommended_temp !== undefined ? config.recommended_temp : 'Loading...'"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="dp-grid">
+      <!-- Input Section -->
+      <div class="dp-card">
+        <div class="dp-card-header">
+          <div class="dp-card-title">
+            <span class="material-symbols-outlined">edit</span>
+            Input
+          </div>
+        </div>
+        <div class="dp-card-body">
+          <div class="dp-form-group">
+            <label class="dp-form-label">HTML Content</label>
+            <textarea class="dp-textarea" x-model="htmlInput"
+              placeholder="Paste HTML content here..."></textarea>
+          </div>
+
+          <div class="dp-form-group">
+            <label class="dp-form-label">Extraction Schema (JSON)</label>
+            <textarea class="dp-textarea" x-model="schemaInput" style="min-height: 120px;"
+              placeholder='{"type": "object", "properties": {"title": {"type": "string"}, "author": {"type": "string"}}}'></textarea>
+          </div>
+
+          <div class="dp-actions">
+            <button class="dp-btn dp-btn-secondary" @click="cleanHTML()" :disabled="!htmlInput || loading">
+              <span class="material-symbols-outlined">cleaning_services</span>
+              Clean Only
+            </button>
+            <button class="dp-btn dp-btn-primary" @click="extractData()" :disabled="!htmlInput || !schemaInput || loading">
+              <span class="material-symbols-outlined" x-show="!loading">bolt</span>
+              <span class="dp-spinner" x-show="loading"></span>
+              <span x-text="loading ? 'Extracting...' : 'Extract Data'"></span>
+            </button>
+          </div>
+
+          <!-- Status Messages -->
+          <div x-show="status" :class="'dp-status dp-status-' + statusType" x-text="status"></div>
+        </div>
+      </div>
+
+      <!-- Output Section -->
+      <div class="dp-card">
+        <div class="dp-card-header">
+          <div class="dp-card-title">
+            <span class="material-symbols-outlined">output</span>
+            Output
+          </div>
+          <button class="dp-btn dp-btn-secondary" @click="copyResult()" x-show="result">
+            <span class="material-symbols-outlined">content_copy</span>
+            Copy
+          </button>
+        </div>
+        <div class="dp-card-body">
+          <div x-show="!result && !cleanedHtml" class="dp-result" style="color: var(--dp-text-muted);">
+            Results will appear here after extraction...
+          </div>
+
+          <div x-show="cleanedHtml && !result">
+            <div style="margin-bottom: var(--dp-space-2);">
+              <span class="dp-form-label">Cleaned HTML</span>
+            </div>
+            <div class="dp-result dp-result-success" x-text="cleanedHtml"></div>
+          </div>
+
+          <div x-show="result">
+            <div style="margin-bottom: var(--dp-space-2);">
+              <span class="dp-form-label">Extracted Data</span>
+            </div>
+            <div class="dp-result dp-result-success" x-text="result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function htmlextractorApp() {
+      return {
+        htmlInput: '',
+        schemaInput: '',
+        cleanedHtml: '',
+        result: '',
+        loading: false,
+        status: '',
+        statusType: '',
+        config: {},
+
+        init() {
+          this.loadConfig();
+        },
+
+        async loadConfig() {
+          try {
+            const response = await fetch('/api/extract/html', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ html: '', mode: 'clean' })
+            });
+            const data = await response.json();
+            if (data.success && data.config) {
+              this.config = data.config;
+            }
+          } catch (e) {
+            console.error('Failed to load config:', e);
+          }
+        },
+
+        async cleanHTML() {
+          if (!this.htmlInput.trim()) {
+            this.status = 'Please enter HTML content first';
+            this.statusType = 'error';
+            return;
+          }
+
+          this.loading = true;
+          this.status = 'Cleaning HTML...';
+          this.statusType = 'loading';
+          this.result = '';
+
+          try {
+            const response = await fetch('/api/extract/html', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                html: this.htmlInput,
+                schema: '{}',
+                clean: true,
+                mode: 'clean'
+              })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              this.cleanedHtml = data.cleaned_html;
+              this.status = `Cleaned: ${data.original_length} -> ${data.cleaned_length} characters`;
+              this.statusType = 'success';
+            } else {
+              this.status = 'Error: ' + (data.error || 'Unknown error');
+              this.statusType = 'error';
+            }
+          } catch (e) {
+            this.status = 'Error: ' + e.message;
+            this.statusType = 'error';
+          } finally {
+            this.loading = false;
+          }
+        },
+
+        async extractData() {
+          if (!this.htmlInput.trim()) {
+            this.status = 'Please enter HTML content first';
+            this.statusType = 'error';
+            return;
+          }
+
+          if (!this.schemaInput.trim()) {
+            this.status = 'Please enter a JSON schema first';
+            this.statusType = 'error';
+            return;
+          }
+
+          this.loading = true;
+          this.status = 'Connecting to Ollama LLM... (this may take 10-30 seconds)';
+          this.statusType = 'loading';
+          this.cleanedHtml = '';
+          this.result = '';
+
+          try {
+            const response = await fetch('/api/extract/html', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                html: this.htmlInput,
+                schema: this.schemaInput,
+                clean: true
+              })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              this.result = JSON.stringify(data.data, null, 2);
+              this.status = 'Extraction complete!';
+              this.statusType = 'success';
+            } else {
+              this.status = 'Error: ' + (data.error || 'Unknown error');
+              this.statusType = 'error';
+            }
+          } catch (e) {
+            this.status = 'Error: ' + e.message;
+            this.statusType = 'error';
+          } finally {
+            this.loading = false;
+          }
+        },
+
+        copyResult() {
+          if (this.result) {
+            navigator.clipboard.writeText(this.result);
+            const originalStatus = this.status;
+            const originalType = this.statusType;
+            this.status = 'Copied to clipboard!';
+            this.statusType = 'success';
+            setTimeout(() => {
+              this.status = originalStatus;
+              this.statusType = originalType;
+            }, 2000);
+          }
+        }
+      };
+    }
+  </script>
+</body>
+
+</html>

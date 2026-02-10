@@ -486,39 +486,25 @@ async def html_extractor_demo():
     </div>
     
     <div class="section">
-        <h2>Step 2: HTML Cleaning Test</h2>
-        <label>Input HTML:</label>
-        <textarea id="html-input"><html>
-<head>
-    <script>alert("malicious")</script>
-    <style>body{color:red}</style>
-</head>
-<body>
-    <h1>Article Title</h1>
-    <p>By John Doe | Published: 2024-01-15</p>
-    <div class="content">
-        <p>This is the main article content with <b>bold text</b> and <a href="#">links</a>.</p>
-        <script>console.log("tracking")</script>
-    </div>
-</body>
-</html></textarea>
-        <button onclick="cleanHTML()">Clean HTML</button>
+        <h2>Step 2: Paste Your HTML</h2>
+        <label>Input HTML to clean/extract:</label>
+        <textarea id="html-input" placeholder="Paste HTML content here..."></textarea>
+        <button onclick="cleanHTML()">1. Clean HTML</button>
         <div id="clean-status"></div>
         <pre id="clean-output">Cleaned HTML will appear here...</pre>
     </div>
     
     <div class="section">
-        <h2>Step 3: Extraction Schema</h2>
-        <label>JSON Schema (defines what to extract):</label>
-        <textarea id="schema-input">{
+        <h2>Step 3: Define Extraction Schema</h2>
+        <label>JSON Schema (what fields to extract from HTML):</label>
+        <textarea id="schema-input" placeholder='{
   "type": "object",
   "properties": {
     "title": {"type": "string"},
     "author": {"type": "string"},
-    "date": {"type": "string"},
-    "content": {"type": "string"}
+    "date": {"type": "string"}
   }
-}</textarea>
+}'></textarea>
     </div>
     
     <div class="section">
@@ -546,9 +532,14 @@ async def html_extractor_demo():
         }
         
         async function cleanHTML() {
-            const html = document.getElementById("html-input").value;
+            const html = document.getElementById("html-input").value.trim();
             const status = document.getElementById("clean-status");
             const output = document.getElementById("clean-output");
+            
+            if (!html) {
+                status.innerHTML = `<div class="status error">✗ Error: Please paste HTML content first</div>`;
+                return;
+            }
             
             status.innerHTML = "<div class=\'status\'>Processing...</div>";
             
@@ -556,7 +547,7 @@ async def html_extractor_demo():
                 const response = await fetch("/api/extract/html", {
                     method: "POST",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({html: html, clean: true, schema: "{}"})
+                    body: JSON.stringify({html: html, clean: true, schema: "{}", mode: "clean"})
                 });
                 const data = await response.json();
                 
@@ -572,10 +563,19 @@ async def html_extractor_demo():
         }
         
         async function extractData() {
-            const html = document.getElementById("html-input").value;
-            const schema = document.getElementById("schema-input").value;
+            const html = document.getElementById("html-input").value.trim();
+            const schema = document.getElementById("schema-input").value.trim();
             const status = document.getElementById("extract-status");
             const output = document.getElementById("extract-output");
+            
+            if (!html) {
+                status.innerHTML = `<div class="status error">✗ Error: Please paste HTML content first</div>`;
+                return;
+            }
+            if (!schema) {
+                status.innerHTML = `<div class="status error">✗ Error: Please define a JSON schema first</div>`;
+                return;
+            }
             
             status.innerHTML = "<div class=\'status\'>Connecting to Ollama LLM... This may take 10-30 seconds...</div>";
             output.textContent = "Waiting for LLM response...";

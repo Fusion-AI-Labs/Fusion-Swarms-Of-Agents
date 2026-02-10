@@ -95,7 +95,7 @@
                 this._lastBackendOk = true;
                 const d = await r.json();
                 this.settings = d.settings || d || {};
-                console.log('[Sidebar] Settings loaded:', this.settings.chat_model_name, '/', this.settings.chat_model_provider);
+                // Settings loaded silently (reduced console spam)
               } else {
                 console.warn('[Sidebar] Settings fetch failed:', r.status);
               }
