@@ -40,6 +40,9 @@ regex = "1"
 # Utilities
 lazy_static = "1"
 
+# HTTP client for Ollama API
+reqwest = { version = "0.12", features = ["json"], default-features = false }
+
 # === Unlimited Memory (claude-mem Rust port) ===
 # SQLite with bundled library + FTS5 full-text search
 rusqlite = { version = "0.31", features = ["bundled", "vtab", "series"] }

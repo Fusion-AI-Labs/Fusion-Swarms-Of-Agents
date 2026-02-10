@@ -12,6 +12,7 @@ pub mod process;
 pub mod memory;
 pub mod genui;
 pub mod personaplex;
+// pub mod extraction;  // Temporarily disabled - has syntax errors
 
 #[cfg(feature = "python")]
 pub mod python_bindings;

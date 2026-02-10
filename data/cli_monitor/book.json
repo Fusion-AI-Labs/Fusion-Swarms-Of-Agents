@@ -8084,6 +8084,30 @@
           "raw_text": "traffic_anomaly",
           "fix_applied": "",
           "agent_used": ""
+        },
+        {
+          "id": "prob_631d9a0a",
+          "type": "problem",
+          "content": "Agent idle for 1325s",
+          "timestamp": 1770750747.375999,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_78abecea",
+          "type": "problem",
+          "content": "Agent idle for 1626s",
+          "timestamp": 1770751048.686784,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
         }
       ]
     },
@@ -13767,7 +13791,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770750446.2215035,
+    "last_updated": 1770751048.6867864,
     "version": 3
   }
 }

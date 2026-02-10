@@ -233,6 +233,16 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
     
     async def _wait_for_ready(self, timeout: float = 30.0) -> bool:
         """Wait for the service to become ready."""
+        # If we have a Rust service instance, check its health directly
+        if self._rust_service:
+            try:
+                result = await self._rust_service.health_check()
+                if result.get("ok", False):
+                    return True
+            except Exception as e:
+                logger.warning(f"Health check failed: {e}")
+        
+        # Otherwise, poll health_check
         start = time.time()
         while time.time() - start < timeout:
             health = await self.health_check()
