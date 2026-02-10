@@ -161,7 +161,7 @@ impl HtmlCleaner {
 
     /// Remove inline style attributes
     fn remove_inline_styles(&self, html: &str) -> String {
-        let re = Regex::new(r"\s*style=\"[^\"]*\"")
+        let re = Regex::new(r#"\s*style="[^"]*""#)
             .unwrap_or_else(|_| Regex::new(r"style=").unwrap());
         re.replace_all(html, "").to_string()
     }
@@ -175,21 +175,21 @@ impl HtmlCleaner {
 
     /// Remove data-* attributes
     fn remove_data_attributes(&self, html: &str) -> String {
-        let re = Regex::new(r"\s+data-[a-zA-Z0-9-]+=\"[^\"]*\"")
+        let re = Regex::new(r#"\s+data-[a-zA-Z0-9-]+="[^"]*""#)
             .unwrap_or_else(|_| Regex::new(r"data-").unwrap());
         re.replace_all(html, "").to_string()
     }
 
     /// Remove event handler attributes (onclick, onload, etc.)
     fn remove_event_handlers(&self, html: &str) -> String {
-        let re = Regex::new(r"\s+on\w+=\"[^\"]*\"")
+        let re = Regex::new(r#"\s+on\w+="[^"]*""#)
             .unwrap_or_else(|_| Regex::new(r"on\w+=").unwrap());
         re.replace_all(html, "").to_string()
     }
 
     /// Remove javascript: URLs
     fn remove_javascript_urls(&self, html: &str) -> String {
-        let re = Regex::new(r"href=\"javascript:[^\"]*\"")
+        let re = Regex::new(r#"href="javascript:[^"]*""#)
             .unwrap_or_else(|_| Regex::new(r"javascript:").unwrap());
         re.replace_all(html, r#"href="#"#).to_string()
     }
@@ -262,7 +262,7 @@ mod tests {
         let (cleaned, stats) = cleaner.clean(html).unwrap();
         
         assert!(!cleaned.contains("<style"));
-        assert!(!cleaned.contains("style=\""));
+        assert!(!cleaned.contains(r#"style=""#));
         assert!(cleaned.contains("<h1>"));
         assert_eq!(stats.styles_removed, 1);
     }

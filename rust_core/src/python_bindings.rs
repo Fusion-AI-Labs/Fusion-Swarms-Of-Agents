@@ -6,7 +6,7 @@
 
 use pyo3::prelude::*;
 use pyo3::exceptions::PyRuntimeError;
-use pyo3::types::PyDict;
+use pyo3::types::{PyBytes, PyDict};
 use pyo3_asyncio::tokio::future_into_py;
 
 use crate::personaplex::{PersonaConfig, VoiceEmbedding};

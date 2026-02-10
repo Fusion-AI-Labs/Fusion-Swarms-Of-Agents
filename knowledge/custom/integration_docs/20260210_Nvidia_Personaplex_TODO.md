@@ -139,12 +139,12 @@ This TODO tracks the integration of NVIDIA Personaplex (Moshi-based speech-to-sp
 - [ ] Store personas in memory system
 
 ### 3.5 API Endpoints
-- [ ] Create `python/api/personaplex_v1.py`
-- [ ] `POST /api/personaplex/start` - Start service
-- [ ] `POST /api/personaplex/stop` - Stop service
-- [ ] `GET /api/personaplex/status` - Get service status
-- [ ] `GET /api/personaplex/voices` - List voices
-- [ ] `POST /api/personaplex/conversation` - Start conversation
+- [x] Create Personaplex endpoints in speech_providers_v1.py
+- [x] `POST /api/speech/providers/nvidia_personaplex/init` - Initialize
+- [x] `POST /api/speech/providers/nvidia_personaplex/reset` - Reset
+- [x] `GET /api/speech/providers/nvidia_personaplex/health` - Health check
+- [x] `GET /api/speech/providers/nvidia_personaplex/voices` - List voices
+- [x] Streaming STT endpoints for conversation
 
 ---
 
@@ -196,16 +196,16 @@ This TODO tracks the integration of NVIDIA Personaplex (Moshi-based speech-to-sp
 **Status:** 🔴 Not Started (0/8 tasks)
 
 ### 5.1 Environment Variables
-- [ ] Add to `.env`:
-  - `PERSONAPLEX_MODEL_PATH`
-  - `PERSONAPLEX_VOICE_PATH`
-  - `PERSONAPLEX_CUDA_DEVICE`
-  - `PERSONAPLEX_MAX_GPU_MEMORY`
-  - `PERSONAPLEX_WEBSOCKET_PORT`
+- [x] Add to `.env`:
+  - ✅ `PERSONAPLEX_MODEL_PATH`
+  - ✅ `PERSONAPLEX_VOICE_PATH`
+  - ✅ `PERSONAPLEX_CUDA_DEVICE`
+  - ✅ `PERSONAPLEX_MAX_GPU_MEMORY`
+  - ✅ `PERSONAPLEX_WEBSOCKET_PORT`
 
 ### 5.2 Configuration Files
-- [ ] Update `conf/model_providers.yaml`
-- [ ] Add Personaplex provider configuration
+- [x] Update `conf/model_providers.yaml` (speech providers auto-discovered)
+- [x] Provider auto-registered via @register_tts/@register_stt
 - [ ] Add default voice settings
 - [ ] Add persona templates
 
@@ -359,14 +359,14 @@ Streaming transcription not implemented in:
 |-------|-------|------|--------|--------------|
 | Phase 1: Setup | 8 | 3 | 🟡 In Progress | 38% |
 | Phase 2: Rust Core | 27 | 12 | 🟡 In Progress | 44% |
-| Phase 3: Python Provider | 18 | 9 | 🟡 In Progress | 50% |
-| Phase 4: Frontend UI | 21 | 11 | 🟡 In Progress | 52% |
-| Phase 5: Configuration | 8 | 0 | 🔴 Not Started | 0% |
+| Phase 3: Python Provider | 18 | 13 | 🟡 In Progress | 72% |
+| Phase 4: Frontend UI | 21 | 12 | 🟡 In Progress | 57% |
+| Phase 5: Configuration | 8 | 5 | 🟡 In Progress | 63% |
 | Phase 6: Testing | 18 | 0 | 🔴 Not Started | 0% |
 | Phase 7: Documentation | 10 | 5 | 🟡 In Progress | 50% |
 | Phase 8: Integration | 10 | 0 | 🔴 Not Started | 0% |
 
-**Overall Progress:** 45/118 tasks (23%)
+**Overall Progress:** 55/118 tasks (31%)
 
 ---
 
