@@ -115,13 +115,35 @@ class NvidiaPersonaplexProvider(BaseTTSProvider, BaseSTTProvider):
     def __init__(self, config: Dict[str, Any] | None = None):
         super().__init__(config)
         self._rust_service: Optional[Any] = None
-        self._websocket_port = int(self.config.get("websocket_port", DEFAULT_WEBSOCKET_PORT))
-        self._voice = self.config.get("voice", DEFAULT_VOICE)
-        self._persona = self.config.get("persona", "default")
-        self._custom_prompt = self.config.get("custom_prompt", "")
-        self._cuda_device = int(self.config.get("cuda_device", 0))
-        self._model_path = self.config.get("model_path", "")
+        
+        # Load configuration with priority: passed config > environment > defaults
+        self._websocket_port = int(self._get_config("websocket_port", DEFAULT_WEBSOCKET_PORT))
+        self._voice = self._get_config("voice", DEFAULT_VOICE)
+        self._persona = self._get_config("persona", "default")
+        self._custom_prompt = self._get_config("custom_prompt", "")
+        self._cuda_device = int(self._get_config("cuda_device", 0))
+        self._model_path = self._get_config("model_path", "")
+        self._voice_path = self._get_config("voice_path", "./data/personaplex/voices")
+        self._max_gpu_memory = int(self._get_config("max_gpu_memory", 0))
+        self._enabled = self._get_config("enabled", "true").lower() == "true"
+        
         self._fusion_core = _load_fusion_core()
+    
+    def _get_config(self, key: str, default: Any = None) -> Any:
+        """Get configuration value with priority:
+        1. Passed config dict
+        2. Environment variable (PERSONAPLEX_*)
+        3. Default value
+        """
+        # Check passed config first
+        if key in self.config:
+            return self.config[key]
+        # Check environment variable
+        env_val = os.environ.get(f"PERSONAPLEX_{key.upper()}")
+        if env_val is not None:
+            return env_val
+        # Return default
+        return default
         
     async def initialize(self) -> bool:
         """Initialize the Personaplex service.

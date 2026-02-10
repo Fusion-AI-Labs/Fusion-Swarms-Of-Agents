@@ -334,6 +334,110 @@ def register_speech_provider_routes(app):
                     results[pid]["stt"] = {"ok": False, "message": str(e)}
         return results
 
+    # ── Personaplex-specific: List personas ────────────────────
+    @app.route("/api/speech/providers/nvidia_personaplex/personas", methods=["GET"])
+    async def personaplex_personas():
+        """List available personas for NVIDIA Personaplex."""
+        ensure_discovered()
+        try:
+            from python.voice.providers.nvidia_personaplex_provider import DEFAULT_PERSONAS
+            return {
+                "personas": DEFAULT_PERSONAS,
+                "provider": "nvidia_personaplex"
+            }
+        except Exception as e:
+            logger.error(f"Personaplex personas error: {e}")
+            return {"error": str(e)}, 500
+
+    # ── Personaplex-specific: Get config schema ─────────────────
+    @app.route("/api/speech/providers/nvidia_personaplex/config", methods=["GET"])
+    async def personaplex_config():
+        """Get configuration schema for NVIDIA Personaplex."""
+        ensure_discovered()
+        try:
+            provider = get_tts_provider("nvidia_personaplex")
+            schema = provider.get_config_schema()
+            return {
+                "schema": schema,
+                "provider": "nvidia_personaplex"
+            }
+        except Exception as e:
+            logger.error(f"Personaplex config error: {e}")
+            return {"error": str(e)}, 500
+
+    # ── Personaplex-specific: Streaming STT start ───────────────
+    @app.route("/api/speech/providers/nvidia_personaplex/transcribe/stream/start", methods=["POST"])
+    async def personaplex_stream_start():
+        """Start a streaming STT session for Personaplex."""
+        ensure_discovered()
+        from flask import request
+        data = request.get_json(silent=True) or {}
+        
+        language = data.get("language", "en")
+        config = data.get("config", {})
+        
+        try:
+            provider = get_stt_provider("nvidia_personaplex", config)
+            if not provider.is_ready:
+                await provider.initialize()
+            
+            # Generate session ID
+            import uuid
+            session_id = str(uuid.uuid4())
+            
+            return {
+                "success": True,
+                "session_id": session_id,
+                "provider": "nvidia_personaplex",
+                "language": language,
+                "message": "Streaming session started"
+            }
+        except Exception as e:
+            logger.error(f"Personaplex stream start error: {e}")
+            return {"success": False, "error": str(e)}, 500
+
+    # ── Personaplex-specific: Streaming STT chunk ───────────────
+    @app.route("/api/speech/providers/nvidia_personaplex/transcribe/stream/chunk", methods=["POST"])
+    async def personaplex_stream_chunk():
+        """Process a streaming audio chunk for Personaplex."""
+        ensure_discovered()
+        from flask import request
+        data = request.get_json(silent=True) or {}
+        
+        audio_b64 = data.get("audio", "")
+        is_final = data.get("is_final", False)
+        
+        if not audio_b64:
+            return {"error": "audio (base64) required"}, 400
+        
+        try:
+            audio_bytes = base64.b64decode(audio_b64)
+            provider = get_stt_provider("nvidia_personaplex")
+            
+            result = await provider.transcribe_stream(audio_chunk=audio_bytes)
+            result["is_final"] = is_final
+            return result
+        except Exception as e:
+            logger.error(f"Personaplex stream chunk error: {e}")
+            return {"error": str(e)}, 500
+
+    # ── Personaplex-specific: Streaming STT stop ────────────────
+    @app.route("/api/speech/providers/nvidia_personaplex/transcribe/stream/stop", methods=["POST"])
+    async def personaplex_stream_stop():
+        """Stop a streaming STT session for Personaplex."""
+        ensure_discovered()
+        try:
+            provider = get_stt_provider("nvidia_personaplex")
+            # Provider handles cleanup in shutdown
+            return {
+                "success": True,
+                "provider": "nvidia_personaplex",
+                "message": "Streaming session stopped"
+            }
+        except Exception as e:
+            logger.error(f"Personaplex stream stop error: {e}")
+            return {"error": str(e)}, 500
+
     logger.info("Speech provider routes registered")
 
 

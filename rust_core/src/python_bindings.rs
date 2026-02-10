@@ -5,13 +5,12 @@
 //! - HTML extraction with Ollama integration
 
 use pyo3::prelude::*;
-use pyo3::exceptions::{PyRuntimeError, PyValueError};
-use pyo3::types::{PyBytes, PyDict};
+use pyo3::exceptions::PyRuntimeError;
+use pyo3::types::PyDict;
 use pyo3_asyncio::tokio::future_into_py;
 
 use crate::personaplex::{PersonaConfig, VoiceEmbedding};
 use crate::extraction::{HtmlExtractor, clean_html, get_provider_config};
-use serde_json::Value;
 
 /// Python-exposed wrapper for the Personaplex service
 #[pyclass(name = "PersonaplexService")]
@@ -273,10 +272,12 @@ impl PyHtmlExtractor {
         pyo3_asyncio::tokio::future_into_py(py, async move {
             match extractor.available_models().await {
                 Ok(models) => Python::with_gil(|py| {
-                    let list = pyo3::types::PyList::new(py, &models)?;
-                    Ok(list.unbind())
+                    let list = pyo3::types::PyList::new(py, models).map_err(|e| {
+                        pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
+                    })?;
+                    Ok::<_, PyErr>(list.unbind())
                 }),
-                Err(e) => Err(PyRuntimeError::new_err(e.to_string())),
+                Err(e) => Err(PyRuntimeError::new_err(format!("Extraction error: {:?}", e))),
             }
         })
     }

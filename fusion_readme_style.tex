@@ -1,14 +1,18 @@
-% Fusion Swarms — Premium Document Template
+% Fusion Swarms — Premium Document Template (pdflatex)
 \documentclass[11pt,a4paper]{article}
 
 % ─── Geometry ───
 \usepackage[margin=1in, top=1.2in, bottom=1.2in]{geometry}
 
-% ─── Typography ───
-\usepackage{fontspec}
-\setmainfont{Latin Modern Roman}
-\setsansfont{Latin Modern Sans}
-\setmonofont{Latin Modern Mono}
+% ─── Encoding ───
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+
+% ─── Typography (TeX Gyre — built-in elegant fonts) ───
+\usepackage{tgtermes}        % Serif (Times-like, elegant)
+\usepackage{tgheros}         % Sans-serif (Helvetica-like)
+\usepackage{tgcursor}        % Monospace (Courier-like)
 \usepackage{microtype}
 
 % ─── Colors ───
@@ -30,7 +34,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{fusionBlue}\textsc{Fusion Swarms Of Agents}}
-\fancyhead[R]{\small\color{fusionBlue}\textsc{v3.2 — Technical Overview}}
+\fancyhead[R]{\small\color{fusionBlue}\textsc{v3.2 --- Technical Overview}}
 \fancyfoot[C]{\small\color{fusionBlue}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{fusionGold}\leaders\hrule height \headrulewidth\hfill}}
@@ -82,8 +86,7 @@
   linkcolor=linkColor,
   urlcolor=linkColor,
   citecolor=linkColor,
-  pdfborderstyle={/S/U/W 1},
-  pdftitle={Fusion Swarms Of Agents — Technical Overview},
+  pdftitle={Fusion Swarms Of Agents --- Technical Overview},
   pdfauthor={SquareandCompass},
   pdfsubject={Multi-Agent AI Orchestration Platform},
 }
@@ -110,37 +113,41 @@
 \renewcommand{\maketitle}{%
   \thispagestyle{empty}
   \begin{center}
-    \vspace*{2.5cm}
-    {\color{fusionGold}\rule{\textwidth}{2pt}}
-    \vspace{1.2cm}
+    \vspace*{2cm}
+    {\color{fusionGold}\rule{\textwidth}{2.5pt}}
+    \vspace{1.5cm}
 
-    {\fontsize{36}{40}\selectfont\bfseries\sffamily\color{fusionDark}FUSION SWARMS}\\[0.3cm]
-    {\fontsize{20}{24}\selectfont\sffamily\color{sectionColor}OF AGENTS}\\[1cm]
+    {\fontsize{38}{42}\selectfont\bfseries\sffamily\color{fusionDark}FUSION SWARMS}\\[0.4cm]
+    {\fontsize{22}{26}\selectfont\sffamily\color{sectionColor}OF AGENTS}\\[1.2cm]
 
     {\Large\color{fusionAccent}\textsc{Multi-Agent AI Orchestration Platform}}\\[0.6cm]
-    {\large\color{gray}Version 3.2 — Technical Overview}\\[1.5cm]
+    {\large\color{gray}Version 3.2 --- Technical Overview}\\[2cm]
 
-    {\color{fusionGold}\rule{0.6\textwidth}{1pt}}\\[1cm]
+    {\color{fusionGold}\rule{0.5\textwidth}{0.8pt}}\\[1.2cm]
 
     {\normalsize\color{fusionDark}
-    \begin{tabular}{rl}
-    \textbf{25} & Agent Tools \\
-    \textbf{35+} & LLM Providers \\
-    \textbf{30} & Voice/Speech Providers \\
-    \textbf{121+} & API Endpoints \\
-    \textbf{57} & Extension Modules \\
-    \textbf{38} & WebUI Components \\
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{r@{\hskip 12pt}l}
+    \textbf{\color{fusionAccent}25} & Agent Tools \\
+    \textbf{\color{fusionAccent}35+} & LLM Provider Integrations \\
+    \textbf{\color{fusionAccent}30} & Voice \& Speech Providers \\
+    \textbf{\color{fusionAccent}121+} & REST API Endpoints \\
+    \textbf{\color{fusionAccent}57} & Extension Pipeline Modules \\
+    \textbf{\color{fusionAccent}38} & WebUI Component Directories \\
+    \textbf{\color{fusionAccent}5} & Swarm Worker Types \\
     \end{tabular}
-    }\\[1.5cm]
+    }\\[2cm]
 
-    {\color{fusionGold}\rule{0.6\textwidth}{1pt}}\\[1cm]
+    {\color{fusionGold}\rule{0.5\textwidth}{0.8pt}}\\[1.2cm]
 
     {\large\sffamily\color{sectionColor}SquareandCompass}\\[0.3cm]
     {\small\color{gray}\today}
 
     \vfill
-    {\color{fusionGold}\rule{\textwidth}{2pt}}
+    {\color{fusionGold}\rule{\textwidth}{2.5pt}}
   \end{center}
+  \newpage
+  \tableofcontents
   \newpage
 }
 
