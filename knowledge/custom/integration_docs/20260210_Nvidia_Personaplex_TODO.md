@@ -153,20 +153,20 @@ This TODO tracks the integration of NVIDIA Personaplex (Moshi-based speech-to-sp
 **Status:** 🔴 Not Started (0/21 tasks)
 
 ### 4.1 TTS Provider Card
-- [ ] Create `webui/components/settings/speech/providers/nvidia-personaplex-tts.html`
-- [ ] Add voice selection grid (NATF*, NATM*, VARF*, VARM*)
-- [ ] Add persona/system prompt textarea
-- [ ] Add persona template buttons
-- [ ] Add test voice button
-- [ ] Add health check indicator
+- [x] Create `webui/components/settings/speech/providers/nvidia-personaplex-tts.html`
+- [x] Add voice selection grid (NATF*, NATM*, VARF*, VARM*)
+- [x] Add persona/system prompt textarea
+- [x] Add persona template buttons
+- [x] Add test voice button
+- [x] Add health check indicator
 - [ ] Style with dp-* CSS classes
 
 ### 4.2 STT Provider Card
-- [ ] Create `webui/components/settings/speech/providers/nvidia-personaplex-stt.html`
-- [ ] Add microphone test button
-- [ ] Add real-time transcription display
-- [ ] Add language selection
-- [ ] Add audio visualization (waveform)
+- [x] Create `webui/components/settings/speech/providers/nvidia-personaplex-stt.html`
+- [x] Add microphone test button
+- [x] Add real-time transcription display
+- [x] Add language selection
+- [x] Add audio visualization (waveform)
 
 ### 4.3 Conversation UI
 - [ ] Create real-time conversation component
@@ -177,7 +177,7 @@ This TODO tracks the integration of NVIDIA Personaplex (Moshi-based speech-to-sp
 - [ ] Add save conversation button
 
 ### 4.4 Store Integration
-- [ ] Update `custom-speech-store.js`
+- [x] Update `provider-store.js` with streaming STT methods
 - [ ] Add `personaplex_voice` setting
 - [ ] Add `personaplex_persona` setting
 - [ ] Add `personaplex_model_path` setting
@@ -360,13 +360,13 @@ Streaming transcription not implemented in:
 | Phase 1: Setup | 8 | 3 | 🟡 In Progress | 38% |
 | Phase 2: Rust Core | 27 | 12 | 🟡 In Progress | 44% |
 | Phase 3: Python Provider | 18 | 9 | 🟡 In Progress | 50% |
-| Phase 4: Frontend UI | 21 | 0 | 🔴 Not Started | 0% |
+| Phase 4: Frontend UI | 21 | 11 | 🟡 In Progress | 52% |
 | Phase 5: Configuration | 8 | 0 | 🔴 Not Started | 0% |
 | Phase 6: Testing | 18 | 0 | 🔴 Not Started | 0% |
 | Phase 7: Documentation | 10 | 5 | 🟡 In Progress | 50% |
 | Phase 8: Integration | 10 | 0 | 🔴 Not Started | 0% |
 
-**Overall Progress:** 34/118 tasks (19%)
+**Overall Progress:** 45/118 tasks (23%)
 
 ---
 
