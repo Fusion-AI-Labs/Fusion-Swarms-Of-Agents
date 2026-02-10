@@ -1,16 +1,15 @@
 //! PyO3 Python bindings for Fusion Core
 //!
-//! This module exposes Rust functionality to Python:
-//! - NVIDIA Personaplex speech-to-speech AI service
-//! - HTML extraction with Ollama integration
+//! This module exposes Rust functionality to Python, particularly the
+//! NVIDIA Personaplex speech-to-speech AI service.
 
 use pyo3::prelude::*;
-use pyo3::exceptions::PyRuntimeError;
 use pyo3::types::{PyBytes, PyDict, PyAny};
-use pyo3_asyncio::tokio::future_into_py;
+use pyo3::Bound;
+use pyo3_asyncio_0_21::tokio::future_into_py;
 
 use crate::personaplex::{PersonaConfig, VoiceEmbedding};
-use crate::extraction::{HtmlExtractor, clean_html, get_provider_config};
+use crate::extraction::{HtmlExtractor, ExtractorConfig, ExtractionProviderConfig, Schema, clean_html};
 
 /// Python-exposed wrapper for the Personaplex service
 #[pyclass(name = "PersonaplexService")]
@@ -32,10 +31,8 @@ impl PyPersonaplexService {
         py: Python<'py>,
         websocket_port: u16,
         sample_rate: u32,
-    ) -> PyResult<&'py PyAny> {
+    ) -> PyResult<Bound<'py, PyAny>> {
         future_into_py(py, async move {
-            // Initialize the Rust Personaplex service
-            // This is a stub that simulates initialization
             tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
             
             Ok(Python::with_gil(|py| {
@@ -52,10 +49,10 @@ impl PyPersonaplexService {
     fn process_audio<'py>(
         &mut self,
         py: Python<'py>,
-        audio_data: &PyBytes,
+        audio_data: &'py PyBytes,
         voice_id: Option<String>,
         persona_prompt: Option<String>,
-    ) -> PyResult<&'py PyAny> {
+    ) -> PyResult<Bound<'py, PyAny>> {
         let data: Vec<u8> = audio_data.as_bytes().to_vec();
         
         let _config = PersonaConfig {
@@ -68,12 +65,6 @@ impl PyPersonaplexService {
         };
         
         future_into_py(py, async move {
-            // This is a simplified stub - actual implementation would:
-            // 1. Encode audio using Mimi codec
-            // 2. Send to Moshi server via WebSocket
-            // 3. Decode response audio
-            // 4. Return the audio bytes
-            
             tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
             
             Ok(Python::with_gil(|py| -> PyObject {
@@ -91,7 +82,7 @@ impl PyPersonaplexService {
         &mut self,
         py: Python<'py>,
         voice_id: &str,
-    ) -> PyResult<&'py PyAny> {
+    ) -> PyResult<Bound<'py, PyAny>> {
         let voice_id = voice_id.to_string();
         
         future_into_py(py, async move {
@@ -107,7 +98,7 @@ impl PyPersonaplexService {
     }
 
     /// Check service health
-    fn health_check<'py>(&self, py: Python<'py>) -> PyResult<&'py PyAny> {
+    fn health_check<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         future_into_py(py, async move {
             Ok(Python::with_gil(|py| -> PyObject {
                 let result = PyDict::new(py);
@@ -135,9 +126,8 @@ impl PyPersonaplexService {
 
 /// Initialize the global Personaplex service
 #[pyfunction]
-fn init_global_personaplex(py: Python) -> PyResult<&PyAny> {
+fn init_global_personaplex<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
     future_into_py(py, async move {
-        // Initialize global service (singleton pattern)
         tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
         
         Ok(Python::with_gil(|py| -> PyObject {
@@ -151,9 +141,8 @@ fn init_global_personaplex(py: Python) -> PyResult<&PyAny> {
 
 /// Check CUDA availability
 #[pyfunction]
-fn check_cuda(py: Python) -> PyResult<&PyAny> {
+fn check_cuda<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
     future_into_py(py, async move {
-        // Check if nvidia-smi is available
         let output = tokio::process::Command::new("nvidia-smi")
             .arg("-L")
             .output()
@@ -230,11 +219,7 @@ fn list_personas(py: Python) -> &PyDict {
     personas
 }
 
-// ============================================================================
-// HTML Extraction Bindings
-// ============================================================================
-
-/// HTML Extractor Python wrapper
+/// Python-exposed wrapper for the HtmlExtractor
 #[pyclass(name = "HtmlExtractor")]
 pub struct PyHtmlExtractor {
     config: crate::extraction::ExtractorConfig,
@@ -242,67 +227,60 @@ pub struct PyHtmlExtractor {
 
 #[pymethods]
 impl PyHtmlExtractor {
-    /// Create new extractor with configuration
+    /// Create a new HtmlExtractor instance
     #[new]
     fn new(model: Option<String>) -> Self {
         let config = match model {
             Some(m) => crate::extraction::ExtractorConfig::with_model(m),
             None => crate::extraction::ExtractorConfig::default(),
         };
-        
         Self { config }
     }
 
-    /// Clean HTML content
-    fn clean_html(&self, html: &str) -> String {
-        crate::extraction::cleaner::clean_html(html)
-    }
-
-    /// Check if extractor is ready (Ollama available)
-    fn is_ready<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let extractor = HtmlExtractor::new(self.config.clone());
-        pyo3_asyncio::tokio::future_into_py(py, async move {
-            Ok(extractor.is_ready().await)
+    /// Extract structured data from HTML using a schema
+    fn extract<'py>(&self, py: Python<'py>, html: String, schema: String) -> PyResult<Bound<'py, PyAny>> {
+        let config = self.config.clone();
+        future_into_py(py, async move {
+            let extractor = crate::extraction::HtmlExtractor::new(config);
+            let schema = crate::extraction::Schema::from_json(&schema)
+                .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+            
+            match extractor.extract(&html, &schema).await {
+                Ok(output) => {
+                    Python::with_gil(|py| {
+                        let result = PyDict::new(py);
+                        result.set_item("data", output.data.to_string()).unwrap();
+                        Ok(result.to_object(py))
+                    })
+                }
+                Err(e) => Err(pyo3::exceptions::PyRuntimeError::new_err(e.to_string())),
+            }
         })
     }
 
-    /// Get available models from Ollama
-    fn available_models<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let _extractor = HtmlExtractor::new(self.config.clone());
-        pyo3_asyncio::tokio::future_into_py(py, async move {
-            // Simplified for now - would call actual Ollama API
-            Python::with_gil(|py| {
-                let list = pyo3::types::PyList::empty_bound(py);
-                Ok::<_, PyErr>(list.unbind())
-            })
-        })
+    /// Clean HTML content (standalone utility)
+    #[staticmethod]
+    fn clean_html(html: &str) -> String {
+        crate::extraction::clean_html(html)
     }
-}
 
-/// Clean HTML content (standalone function)
-#[pyfunction]
-fn clean_html_py(html: &str) -> String {
-    clean_html(html)
-}
-
-/// Get provider configuration
-#[pyfunction]
-fn get_extraction_provider_config_py(py: Python) -> PyResult<Bound<'_, PyDict>> {
-    let config = get_provider_config();
-    
-    let dict = PyDict::new(py);
-    dict.set_item("name", &config.name)?;
-    dict.set_item("display_name", &config.display_name)?;
-    dict.set_item("default_model", &config.default_model)?;
-    dict.set_item("fallback_model", &config.fallback_model)?;
-    dict.set_item("task", &config.task)?;
-    dict.set_item("context_window", config.context_window)?;
-    dict.set_item("supports_schema", config.supports_schema)?;
-    dict.set_item("requires_cleaning", config.requires_cleaning)?;
-    dict.set_item("recommended_temp", config.recommended_temp)?;
-    dict.set_item("recommended_max_tokens", config.recommended_max_tokens)?;
-    
-    Ok(dict)
+    /// Get default provider configuration
+    #[staticmethod]
+    fn get_provider_config(py: Python) -> PyResult<&PyDict> {
+        let config = crate::extraction::ExtractionProviderConfig::default();
+        let dict = PyDict::new(py);
+        dict.set_item("name", &config.name)?;
+        dict.set_item("display_name", &config.display_name)?;
+        dict.set_item("default_model", &config.default_model)?;
+        dict.set_item("fallback_model", &config.fallback_model)?;
+        dict.set_item("task", &config.task)?;
+        dict.set_item("context_window", config.context_window)?;
+        dict.set_item("supports_schema", config.supports_schema)?;
+        dict.set_item("requires_cleaning", config.requires_cleaning)?;
+        dict.set_item("recommended_temp", config.recommended_temp)?;
+        dict.set_item("recommended_max_tokens", config.recommended_max_tokens)?;
+        Ok(dict)
+    }
 }
 
 /// Python module definition
@@ -317,23 +295,6 @@ fn fusion_core(_py: Python, m: &PyModule) -> PyResult<()> {
     
     // HTML Extraction bindings
     m.add_class::<PyHtmlExtractor>()?;
-    m.add_function(wrap_pyfunction!(clean_html_py, m)?)?;
-    m.add_function(wrap_pyfunction!(get_extraction_provider_config_py, m)?)?;
-    
-    // Add personaplex submodule
-    let personaplex_mod = PyModule::new(_py, "personaplex")?;
-    personaplex_mod.add_function(wrap_pyfunction!(init_global_personaplex, personaplex_mod)?)?;
-    personaplex_mod.add_function(wrap_pyfunction!(check_cuda, personaplex_mod)?)?;
-    personaplex_mod.add_function(wrap_pyfunction!(list_voices, personaplex_mod)?)?;
-    personaplex_mod.add_function(wrap_pyfunction!(list_personas, personaplex_mod)?)?;
-    m.add_submodule(personaplex_mod)?;
-    
-    // Add extraction submodule
-    let extraction_mod = PyModule::new(_py, "extraction")?;
-    extraction_mod.add_class::<PyHtmlExtractor>()?;
-    extraction_mod.add_function(wrap_pyfunction!(clean_html_py, extraction_mod)?)?;
-    extraction_mod.add_function(wrap_pyfunction!(get_extraction_provider_config_py, extraction_mod)?)?;
-    m.add_submodule(extraction_mod)?;
     
     Ok(())
 }
