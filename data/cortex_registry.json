@@ -293,5 +293,48 @@
       "success",
       "success"
     ]
+  },
+  "openai/gpt-4.1": {
+    "model": "openai/gpt-4.1",
+    "pyramid_id": null,
+    "total_attempts": 0,
+    "successes": 0,
+    "translated": 0,
+    "failures": 0,
+    "average_cost": 0.0,
+    "format_compliance": 0.95,
+    "tier": "native",
+    "fewshot_style": "none",
+    "recent_outcomes": []
+  },
+  "kimi-k2-thinking:cloud": {
+    "model": "kimi-k2-thinking:cloud",
+    "pyramid_id": null,
+    "total_attempts": 16,
+    "successes": 16,
+    "translated": 0,
+    "failures": 0,
+    "average_cost": 0.0,
+    "format_compliance": 1.0,
+    "tier": "native",
+    "fewshot_style": "none",
+    "recent_outcomes": [
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success",
+      "success"
+    ]
   }
 }

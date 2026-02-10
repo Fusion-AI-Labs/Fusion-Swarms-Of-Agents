@@ -8024,6 +8024,30 @@
           "raw_text": "traffic_anomaly",
           "fix_applied": "Auto-resolved on daemon startup",
           "agent_used": "cli_monitor_cleanup"
+        },
+        {
+          "id": "prob_456e5628",
+          "type": "problem",
+          "content": "break_loop=True",
+          "timestamp": 1770748940.0974333,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "agent_behavior:break_loop.*True:",
+          "raw_text": "Response(message='## \ud83d\udd0d Fusion God Particle Model \u2014 Not Found in Memory\\n\\nI searched my memory system for **\"Fusion God Particle Model\"** (correcting the typo from \"Partical\") and found **no existing records**.\\n\\n### What I Know That Might Be Related:\\n\\n**GOD Agents Network** \u2014 A competitive pyramid where agents rank from R0 (Worker) to R5 (GOD_Agent) by completing 10 consecutive error-free tasks. This is a \"god particle\" system in the sense of fundamental agent building blocks.\\n\\n**Fusion Sw",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_67ec4995",
+          "type": "problem",
+          "content": "Agent idle for 120s",
+          "timestamp": 1770749542.6861722,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
         }
       ]
     },
@@ -8137,6 +8161,18 @@
           "raw_text": "Response(message='/mnt/My_System_Backup/0_Fusion_Swarms_Of_Agents/python/cli_monitor/llm_dispatch.py:136:         result = await _call_llm(provider, model_name, system, prompt, timeout)\\n/mnt/My_System_Backup/0_Fusion_Swarms_Of_Agents/python/providers/__pycache__/base.cpython-312.pyc:83: z!Check if the provider is healthy.\ufffd\\x04user\ufffd\\x02Hi\ufffd\\x02rF\\x00\\x00\\x00rG\\x00\\x00\\x00\ufffd\\x05\\x00\\x00\\x00r\\x02\\x00\\x00\\x00)\\x02rX\\x00\\x00\\x00rW\\x00\\x00\\x00Ni\ufffd\\x03\\x00\\x00\ufffd\\x14\\x00\\x00\\x00i\ufffd\ufffd\ufffd\ufffdz\\x18Health check faile",
           "fix_applied": "Auto-resolved on daemon startup",
           "agent_used": "cli_monitor_cleanup"
+        },
+        {
+          "id": "prob_e534c2bd",
+          "type": "problem",
+          "content": "timed out",
+          "timestamp": 1770749331.73063,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "api_network:(?:timeout|timed? ?out|ReadTimeout):",
+          "raw_text": "Response(message='Error: Command timed out after 30000ms', break_loop=False, additional=None)",
+          "fix_applied": "",
+          "agent_used": ""
         }
       ]
     },
@@ -13695,7 +13731,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770748749.3007212,
+    "last_updated": 1770749542.6861753,
     "version": 3
   }
 }
