@@ -8180,6 +8180,102 @@
           "raw_text": "traffic_anomaly",
           "fix_applied": "Auto-resolved on daemon startup",
           "agent_used": "cli_monitor_cleanup"
+        },
+        {
+          "id": "prob_75edf22d",
+          "type": "problem",
+          "content": "Agent idle for 120s",
+          "timestamp": 1770756574.1773367,
+          "status": "fixed",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
+        },
+        {
+          "id": "prob_4e9e154b",
+          "type": "problem",
+          "content": "Agent idle for 120s",
+          "timestamp": 1770757600.850633,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_c9eaf2bf",
+          "type": "problem",
+          "content": "Agent idle for 120s",
+          "timestamp": 1770757912.058248,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_a158a5bb",
+          "type": "problem",
+          "content": "Agent idle for 421s",
+          "timestamp": 1770758213.2886226,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_7aa4a370",
+          "type": "problem",
+          "content": "Agent idle for 722s",
+          "timestamp": 1770758514.449478,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_cb650fd5",
+          "type": "problem",
+          "content": "Agent idle for 1024s",
+          "timestamp": 1770758815.752881,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_2a5f616d",
+          "type": "problem",
+          "content": "Agent idle for 1325s",
+          "timestamp": 1770759117.2706635,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
+        },
+        {
+          "id": "prob_c18787e8",
+          "type": "problem",
+          "content": "Agent idle for 1627s",
+          "timestamp": 1770759418.7410562,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
         }
       ]
     },
@@ -13863,7 +13959,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770752998.16753,
+    "last_updated": 1770759418.7410598,
     "version": 3
   }
 }

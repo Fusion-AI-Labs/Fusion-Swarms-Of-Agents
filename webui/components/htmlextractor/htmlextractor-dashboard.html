@@ -353,14 +353,41 @@
         <div class="dp-card-body">
           <div class="dp-form-group">
             <label class="dp-form-label">HTML Content</label>
-            <textarea class="dp-textarea" x-model="htmlInput"
-              placeholder="Paste HTML content here..."></textarea>
+            <textarea class="dp-textarea" x-model="htmlInput" placeholder="Paste HTML content here..."><!DOCTYPE html>
+<html>
+<head>
+    <title>Breaking News: Mars Colony Established</title>
+</head>
+<body>
+    <article>
+        <h1>Breaking News: Mars Colony Established</h1>
+        <p class="byline">By Space Reporter Jane Smith | Published: March 15, 2025</p>
+        <div class="content">
+            <p>Scientists have successfully established the first permanent human settlement on Mars today. The mission, funded by international space agencies, marks a historic milestone in human space exploration.</p>
+            <p>The colony, named "New Horizons," currently houses 50 astronauts and researchers who will study the Martian environment and test sustainable living technologies.</p>
+            <p>"This is the beginning of a new chapter for humanity," said Dr. Elena Rodriguez, mission commander.</p>
+        </div>
+        <div class="metadata">
+            <span>Category: Space</span>
+            <span>Read time: 5 minutes</span>
+        </div>
+    </article>
+</body>
+</html></textarea>
           </div>
 
           <div class="dp-form-group">
             <label class="dp-form-label">Extraction Schema (JSON)</label>
-            <textarea class="dp-textarea" x-model="schemaInput" style="min-height: 120px;"
-              placeholder='{"type": "object", "properties": {"title": {"type": "string"}, "author": {"type": "string"}}}'></textarea>
+            <textarea class="dp-textarea" x-model="schemaInput" style="min-height: 120px;" placeholder='{"type": "object", "properties": {"title": {"type": "string"}, "author": {"type": "string"}}}'>{"type": "object",
+  "properties": {
+    "headline": {"type": "string"},
+    "author": {"type": "string"},
+    "publish_date": {"type": "string"},
+    "summary": {"type": "string"},
+    "category": {"type": "string"},
+    "read_time": {"type": "string"}
+  }
+}</textarea>
           </div>
 
           <div class="dp-actions">

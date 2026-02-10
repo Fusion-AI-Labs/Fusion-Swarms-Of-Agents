@@ -1,0 +1,185 @@
+<html>
+  <head>
+    <title>Voice Chat Model</title>
+  </head>
+
+  <body>
+    <div x-data>
+      <template x-if="$store.settingsStore.settings">
+        <div>
+          <div class="section-title">Voice Chat Model</div>
+          <div class="section-description">
+            Selection and settings for real-time voice conversation model (Moshi/Personaplex).
+            This is separate from the text chat model and provides instant full-duplex voice conversation.
+          </div>
+
+          <!-- Enable Voice Chat -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">Enable Voice Chat Mode</div>
+              <div class="field-description">
+                Enable real-time voice conversation using local AI. When enabled, voice interactions use this model instead of the text chat model for instant responses.
+              </div>
+            </div>
+            <div class="field-control">
+              <label class="toggle">
+                <input type="checkbox" x-model="$store.settingsStore.settings.voice_chat_enabled" />
+                <span class="toggler"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Voice Model Provider -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">Voice model provider</div>
+              <div class="field-description">Select provider for voice conversation model</div>
+            </div>
+            <div class="field-control">
+              <select x-model="$store.settingsStore.settings.voice_chat_model_provider">
+                <option value="moshi">Moshi (Kyutai)</option>
+                <option value="personaplex">NVIDIA Personaplex</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Voice Model Name -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">Voice model name</div>
+              <div class="field-description">Select the voice model variant</div>
+            </div>
+            <div class="field-control">
+              <select x-model="$store.settingsStore.settings.voice_chat_model_name">
+                <option value="moshika">Moshika (Female)</option>
+                <option value="moshiko">Moshiko (Male)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Voice Model Path -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">Voice model path</div>
+              <div class="field-description">
+                Path to model files on local filesystem. Download from HuggingFace (kyutai/moshika-pytorch-q8).
+              </div>
+            </div>
+            <div class="field-control">
+              <input type="text" x-model="$store.settingsStore.settings.voice_chat_model_path" />
+            </div>
+          </div>
+
+          <!-- Voice ID -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">Voice ID</div>
+              <div class="field-description">Select voice characteristics for the AI</div>
+            </div>
+            <div class="field-control">
+              <select x-model="$store.settingsStore.settings.voice_chat_voice_id">
+                <optgroup label="Natural Female">
+                  <option value="NATF0">NATF0 - Soft, gentle</option>
+                  <option value="NATF1">NATF1 - Clear, professional</option>
+                  <option value="NATF2">NATF2 - Warm, conversational</option>
+                  <option value="NATF3">NATF3 - Energetic, bright</option>
+                </optgroup>
+                <optgroup label="Natural Male">
+                  <option value="NATM0">NATM0 - Deep, calm</option>
+                  <option value="NATM1">NATM1 - Friendly, approachable</option>
+                  <option value="NATM2">NATM2 - Professional, authoritative</option>
+                  <option value="NATM3">NATM3 - Youthful, casual</option>
+                </optgroup>
+                <optgroup label="Variety Female">
+                  <option value="VARF0">VARF0 - Animated, expressive</option>
+                  <option value="VARF1">VARF1 - Smooth, sophisticated</option>
+                  <option value="VARF2">VARF2 - Playful, energetic</option>
+                  <option value="VARF3">VARF3 - Serious, focused</option>
+                  <option value="VARF4">VARF4 - Melodic, soothing</option>
+                </optgroup>
+                <optgroup label="Variety Male">
+                  <option value="VARM0">VARM0 - Robust, confident</option>
+                  <option value="VARM1">VARM1 - Soft-spoken, thoughtful</option>
+                  <option value="VARM2">VARM2 - Dynamic, engaging</option>
+                  <option value="VARM3">VARM3 - Measured, precise</option>
+                  <option value="VARM4">VARM4 - Cheerful, upbeat</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <!-- Persona -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">AI Persona</div>
+              <div class="field-description">Select personality for the voice AI</div>
+            </div>
+            <div class="field-control">
+              <select x-model="$store.settingsStore.settings.voice_chat_persona">
+                <option value="default">Default - Helpful AI assistant</option>
+                <option value="professional">Professional - Clear and concise</option>
+                <option value="friendly">Friendly - Casual and approachable</option>
+                <option value="teacher">Teacher - Patient and explanatory</option>
+                <option value="creative">Creative - Imaginative storyteller</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- WebSocket Port -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">WebSocket Port</div>
+              <div class="field-description">
+                Port for the Moshi/Personaplex WebSocket server. Default is 8998.
+              </div>
+            </div>
+            <div class="field-control">
+              <input type="number" x-model.number="$store.settingsStore.settings.voice_chat_websocket_port" />
+            </div>
+          </div>
+
+          <!-- Connection Status -->
+          <div class="field">
+            <div class="field-label">
+              <div class="field-title">Connection Status</div>
+              <div class="field-description">
+                Shows current connection status to voice model server
+              </div>
+            </div>
+            <div class="field-control">
+              <span x-text="$store.voiceChatModel?.connected ? 'Connected' : 'Disconnected'"
+                    :class="$store.voiceChatModel?.connected ? 'status-ok' : 'status-error'">
+                Disconnected
+              </span>
+              <button class="btn btn-small" @click="$store.voiceChatModel?.testConnection()">
+                Test Connection
+              </button>
+            </div>
+          </div>
+
+          <!-- Info Box -->
+          <div class="info-box">
+            <strong>About Voice Chat Model:</strong>
+            <p>
+              The Voice Chat Model provides <strong>real-time full-duplex voice conversation</strong> 
+              with ~200ms latency. Unlike the text chat model, it processes voice directly without 
+              converting to text first, enabling natural interruptions and instant responses.
+            </p>
+            <p>
+              <strong>Requirements:</strong>
+            </p>
+            <ul>
+              <li>Download Moshi model (~7GB for int8 quantization)</li>
+              <li>GPU with at least 8GB VRAM (RTX 4090 16GB recommended)</li>
+              <li>WebSocket port 8998 available</li>
+            </ul>
+            <p>
+              <strong>Current Status:</strong> 
+              <span x-text="$store.settingsStore.settings.voice_chat_enabled ? 'Enabled' : 'Disabled'"></span>
+            </p>
+          </div>
+        </div>
+      </template>
+    </div>
+  </body>
+</html>

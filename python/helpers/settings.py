@@ -71,6 +71,15 @@ class Settings(TypedDict):
     chat_model_rl_input: int
     chat_model_rl_output: int
 
+    # Voice Chat Model (Personaplex/Moshi) - separate from text chat
+    voice_chat_model_provider: str
+    voice_chat_model_name: str
+    voice_chat_model_path: str
+    voice_chat_voice_id: str
+    voice_chat_persona: str
+    voice_chat_websocket_port: int
+    voice_chat_enabled: bool
+
     util_model_provider: str
     util_model_name: str
     util_model_api_base: str
@@ -521,6 +530,14 @@ def get_default_settings() -> Settings:
         chat_model_rl_requests=get_default_value("chat_model_rl_requests", 0),
         chat_model_rl_input=get_default_value("chat_model_rl_input", 0),
         chat_model_rl_output=get_default_value("chat_model_rl_output", 0),
+        # Voice Chat Model defaults (Moshi/Personaplex)
+        voice_chat_model_provider=get_default_value("voice_chat_model_provider", "moshi"),
+        voice_chat_model_name=get_default_value("voice_chat_model_name", "moshika"),
+        voice_chat_model_path=get_default_value("voice_chat_model_path", "/mnt/extradrive1_2/0_1_LLM_Models_Database/moshi"),
+        voice_chat_voice_id=get_default_value("voice_chat_voice_id", "NATF2"),
+        voice_chat_persona=get_default_value("voice_chat_persona", "default"),
+        voice_chat_websocket_port=get_default_value("voice_chat_websocket_port", 8998),
+        voice_chat_enabled=get_default_value("voice_chat_enabled", False),
         util_model_provider=get_default_value("util_model_provider", "openrouter"),
         util_model_name=get_default_value("util_model_name", "openai/gpt-4.1-mini"),
         util_model_api_base=get_default_value("util_model_api_base", ""),
@@ -633,6 +650,7 @@ def _apply_settings(previous: Settings | None):
         # Emit model_change event if any model/provider settings changed
         model_keys = [
             "chat_model_provider", "chat_model_name",
+            "voice_chat_model_provider", "voice_chat_model_name",
             "util_model_provider", "util_model_name",
             "browser_model_provider", "browser_model_name",
             "embed_model_provider", "embed_model_name",

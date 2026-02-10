@@ -38,6 +38,7 @@
           // Explicitly reactive active states - updated by loadAgents()
           activeModels: {
             chat: false,
+            voice: false,
             util: false,
             browser: false,
             embed: false
@@ -204,6 +205,7 @@
 
                 this.activeModels = {
                   chat: busy.length > 0,
+                  voice: $store.voiceChatModel?.connected || false,
                   util: (t.tools_per_min || 0) > 0 || busy.some(a => a.log_length > 0),
                   browser: (t.tools_per_min || 0) > 2,
                   embed: (t.messages_per_min || 0) > 0 || busy.some(a => a.log_length > 5)
@@ -309,17 +311,17 @@
                 <span class="material-symbols-outlined edit-icon">edit</span>
               </div>
 
-              <!-- Speech Model (NEW) -->
+              <!-- Voice Chat Model -->
               <div class="model-row clickable"
-                :class="{ 'flash-active': changedModels.includes('speech'), 'row-active': $store.speechModel?.mic_was_used }"
-                @click="openModal('settings/speech/speech-settings.html')">
-                <span class="usage-dot" :class="$store.speechModel?.mic_was_used ? 'dot-live' : ($store.speechModel?.tts_enabled ? 'dot-idle' : 'dot-off')"></span>
+                :class="{ 'flash-active': changedModels.includes('voice'), 'row-active': $store.voiceChatModel?.connected }"
+                @click="openModal('settings/agent/agent-settings.html#section-voice-chat-model')">
+                <span class="usage-dot" :class="$store.voiceChatModel?.connected ? 'dot-live' : ($store.voiceChatModel?.enabled ? 'dot-idle' : 'dot-off')"></span>
                 <div class="model-text">
-                  <div class="model-name" :class="$store.speechModel?.mic_was_used ? 'name-live' : ($store.speechModel?.tts_enabled ? 'name-idle' : '')" x-text="$store.speechModel?.speech_model_name || 'Not set'"></div>
+                  <div class="model-name" :class="$store.voiceChatModel?.connected ? 'name-live' : ($store.voiceChatModel?.enabled ? 'name-idle' : '')" x-text="$store.voiceChatModel?.displayName || 'Not set'"></div>
                   <div class="model-meta">
-                    <span class="role-tag">SPEECH</span>
-                    <span class="prov-tag" x-text="$store.speechModel?.speech_model_provider" x-show="$store.speechModel?.speech_model_provider"></span>
-                    <span class="auto-tag" x-show="$store.speechModel?.tts_auto_play">AUTO</span>
+                    <span class="role-tag">VOICE</span>
+                    <span class="prov-tag" x-text="$store.voiceChatModel?.displayVoice" x-show="$store.voiceChatModel?.voiceId"></span>
+                    <span class="auto-tag" x-show="$store.voiceChatModel?.connected">LIVE</span>
                   </div>
                 </div>
                 <span class="material-symbols-outlined edit-icon">edit</span>

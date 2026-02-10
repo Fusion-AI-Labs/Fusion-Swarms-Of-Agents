@@ -144,6 +144,11 @@
             <span class="material-symbols-outlined">build</span>
             <span>Tools & Browser</span>
           </div>
+          <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('htmlextractor') }"
+            @click="$store.dashboardNav.navigate('htmlextractor'); $store.sidebar.close()">
+            <span class="material-symbols-outlined">code</span>
+            <span>HTML Extractor</span>
+          </div>
           <div class="dnav-item" :class="{ 'active': $store.dashboardNav.isActive('stitch') }"
             @click="$store.dashboardNav.navigate('stitch'); $store.sidebar.close()">
             <span class="material-symbols-outlined">design_services</span>
