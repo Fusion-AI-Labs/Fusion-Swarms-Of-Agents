@@ -1,13 +1,17 @@
 //! PyO3 Python bindings for Fusion Core
 //!
-//! This module exposes Rust functionality to Python, particularly the
-//! NVIDIA Personaplex speech-to-speech AI service.
+//! This module exposes Rust functionality to Python:
+//! - NVIDIA Personaplex speech-to-speech AI service
+//! - HTML extraction with Ollama integration
 
 use pyo3::prelude::*;
+use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::types::{PyBytes, PyDict};
 use pyo3_asyncio::tokio::future_into_py;
 
 use crate::personaplex::{PersonaConfig, VoiceEmbedding};
+use crate::extraction::{HtmlExtractor, clean_html, get_provider_config};
+use serde_json::Value;
 
 /// Python-exposed wrapper for the Personaplex service
 #[pyclass(name = "PersonaplexService")]
@@ -227,14 +231,97 @@ fn list_personas(py: Python) -> &PyDict {
     personas
 }
 
+// ============================================================================
+// HTML Extraction Bindings
+// ============================================================================
+
+/// HTML Extractor Python wrapper
+#[pyclass(name = "HtmlExtractor")]
+pub struct PyHtmlExtractor {
+    config: crate::extraction::ExtractorConfig,
+}
+
+#[pymethods]
+impl PyHtmlExtractor {
+    /// Create new extractor with configuration
+    #[new]
+    fn new(model: Option<String>) -> Self {
+        let config = match model {
+            Some(m) => crate::extraction::ExtractorConfig::with_model(m),
+            None => crate::extraction::ExtractorConfig::default(),
+        };
+        
+        Self { config }
+    }
+
+    /// Clean HTML content
+    fn clean_html(&self, html: &str) -> String {
+        crate::extraction::cleaner::clean_html(html)
+    }
+
+    /// Check if extractor is ready (Ollama available)
+    fn is_ready<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let extractor = HtmlExtractor::new(self.config.clone());
+        pyo3_asyncio::tokio::future_into_py(py, async move {
+            Ok(extractor.is_ready().await)
+        })
+    }
+
+    /// Get available models from Ollama
+    fn available_models<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let extractor = HtmlExtractor::new(self.config.clone());
+        pyo3_asyncio::tokio::future_into_py(py, async move {
+            match extractor.available_models().await {
+                Ok(models) => Python::with_gil(|py| {
+                    let list = pyo3::types::PyList::new(py, &models)?;
+                    Ok(list.unbind())
+                }),
+                Err(e) => Err(PyRuntimeError::new_err(e.to_string())),
+            }
+        })
+    }
+}
+
+/// Clean HTML content (standalone function)
+#[pyfunction]
+fn clean_html_py(html: &str) -> String {
+    clean_html(html)
+}
+
+/// Get provider configuration
+#[pyfunction]
+fn get_extraction_provider_config_py(py: Python) -> PyResult<Bound<'_, PyDict>> {
+    let config = get_provider_config();
+    
+    let dict = PyDict::new(py);
+    dict.set_item("name", &config.name)?;
+    dict.set_item("display_name", &config.display_name)?;
+    dict.set_item("default_model", &config.default_model)?;
+    dict.set_item("fallback_model", &config.fallback_model)?;
+    dict.set_item("task", &config.task)?;
+    dict.set_item("context_window", config.context_window)?;
+    dict.set_item("supports_schema", config.supports_schema)?;
+    dict.set_item("requires_cleaning", config.requires_cleaning)?;
+    dict.set_item("recommended_temp", config.recommended_temp)?;
+    dict.set_item("recommended_max_tokens", config.recommended_max_tokens)?;
+    
+    Ok(dict)
+}
+
 /// Python module definition
 #[pymodule]
 fn fusion_core(_py: Python, m: &PyModule) -> PyResult<()> {
+    // Personaplex bindings
     m.add_class::<PyPersonaplexService>()?;
     m.add_function(wrap_pyfunction!(init_global_personaplex, m)?)?;
     m.add_function(wrap_pyfunction!(check_cuda, m)?)?;
     m.add_function(wrap_pyfunction!(list_voices, m)?)?;
     m.add_function(wrap_pyfunction!(list_personas, m)?)?;
+    
+    // HTML Extraction bindings
+    m.add_class::<PyHtmlExtractor>()?;
+    m.add_function(wrap_pyfunction!(clean_html_py, m)?)?;
+    m.add_function(wrap_pyfunction!(get_extraction_provider_config_py, m)?)?;
     
     // Add personaplex submodule
     let personaplex_mod = PyModule::new(_py, "personaplex")?;
@@ -243,6 +330,13 @@ fn fusion_core(_py: Python, m: &PyModule) -> PyResult<()> {
     personaplex_mod.add_function(wrap_pyfunction!(list_voices, personaplex_mod)?)?;
     personaplex_mod.add_function(wrap_pyfunction!(list_personas, personaplex_mod)?)?;
     m.add_submodule(personaplex_mod)?;
+    
+    // Add extraction submodule
+    let extraction_mod = PyModule::new(_py, "extraction")?;
+    extraction_mod.add_class::<PyHtmlExtractor>()?;
+    extraction_mod.add_function(wrap_pyfunction!(clean_html_py, extraction_mod)?)?;
+    extraction_mod.add_function(wrap_pyfunction!(get_extraction_provider_config_py, extraction_mod)?)?;
+    m.add_submodule(extraction_mod)?;
     
     Ok(())
 }

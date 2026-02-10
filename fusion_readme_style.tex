@@ -1,0 +1,152 @@
+% Fusion Swarms — Premium Document Template
+\documentclass[11pt,a4paper]{article}
+
+% ─── Geometry ───
+\usepackage[margin=1in, top=1.2in, bottom=1.2in]{geometry}
+
+% ─── Typography ───
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage{microtype}
+
+% ─── Colors ───
+\usepackage[dvipsnames,svgnames,x11names]{xcolor}
+\definecolor{fusionBlue}{HTML}{1E3A5F}
+\definecolor{fusionGold}{HTML}{C9A227}
+\definecolor{fusionDark}{HTML}{1A1A2E}
+\definecolor{fusionAccent}{HTML}{4A90D9}
+\definecolor{sectionColor}{HTML}{16213E}
+\definecolor{subsectionColor}{HTML}{0F3460}
+\definecolor{codeBackground}{HTML}{F5F5F5}
+\definecolor{codeBorder}{HTML}{DDDDE4}
+\definecolor{tableHeader}{HTML}{1E3A5F}
+\definecolor{tableStripe}{HTML}{F0F4F8}
+\definecolor{linkColor}{HTML}{2563EB}
+
+% ─── Headers & Footers ───
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{fusionBlue}\textsc{Fusion Swarms Of Agents}}
+\fancyhead[R]{\small\color{fusionBlue}\textsc{v3.2 — Technical Overview}}
+\fancyfoot[C]{\small\color{fusionBlue}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{fusionGold}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.2pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{fusionGold}\leaders\hrule height \footrulewidth\hfill}}
+
+% ─── Section Styling ───
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\sffamily\color{sectionColor}}
+  {\thesection}{0.8em}{}[\vspace{2pt}{\color{fusionGold}\titlerule[1pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\sffamily\color{subsectionColor}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\sffamily\color{fusionAccent}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{20pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% ─── Tables ───
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{colortbl}
+\arrayrulecolor{codeBorder}
+
+% ─── Code Listings ───
+\usepackage{listings}
+\lstset{
+  backgroundcolor=\color{codeBackground},
+  basicstyle=\small\ttfamily,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{codeBorder},
+  framesep=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  tabsize=2,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+% ─── Links ───
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkColor,
+  urlcolor=linkColor,
+  citecolor=linkColor,
+  pdfborderstyle={/S/U/W 1},
+  pdftitle={Fusion Swarms Of Agents — Technical Overview},
+  pdfauthor={SquareandCompass},
+  pdfsubject={Multi-Agent AI Orchestration Platform},
+}
+
+% ─── Lists ───
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2pt, parsep=0pt}
+
+% ─── Graphics ───
+\usepackage{graphicx}
+\usepackage{float}
+
+% ─── Misc ───
+\usepackage{parskip}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+% ─── Pandoc Tightlist ───
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+
+% ─── Custom Title Page ───
+\renewcommand{\maketitle}{%
+  \thispagestyle{empty}
+  \begin{center}
+    \vspace*{2.5cm}
+    {\color{fusionGold}\rule{\textwidth}{2pt}}
+    \vspace{1.2cm}
+
+    {\fontsize{36}{40}\selectfont\bfseries\sffamily\color{fusionDark}FUSION SWARMS}\\[0.3cm]
+    {\fontsize{20}{24}\selectfont\sffamily\color{sectionColor}OF AGENTS}\\[1cm]
+
+    {\Large\color{fusionAccent}\textsc{Multi-Agent AI Orchestration Platform}}\\[0.6cm]
+    {\large\color{gray}Version 3.2 — Technical Overview}\\[1.5cm]
+
+    {\color{fusionGold}\rule{0.6\textwidth}{1pt}}\\[1cm]
+
+    {\normalsize\color{fusionDark}
+    \begin{tabular}{rl}
+    \textbf{25} & Agent Tools \\
+    \textbf{35+} & LLM Providers \\
+    \textbf{30} & Voice/Speech Providers \\
+    \textbf{121+} & API Endpoints \\
+    \textbf{57} & Extension Modules \\
+    \textbf{38} & WebUI Components \\
+    \end{tabular}
+    }\\[1.5cm]
+
+    {\color{fusionGold}\rule{0.6\textwidth}{1pt}}\\[1cm]
+
+    {\large\sffamily\color{sectionColor}SquareandCompass}\\[0.3cm]
+    {\small\color{gray}\today}
+
+    \vfill
+    {\color{fusionGold}\rule{\textwidth}{2pt}}
+  \end{center}
+  \newpage
+}
+
+\begin{document}
+\maketitle
+
+$body$
+
+\end{document}

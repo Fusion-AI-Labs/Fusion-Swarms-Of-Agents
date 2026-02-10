@@ -1,0 +1,248 @@
+<!-- NVIDIA Personaplex STT Provider Card (Local GPU) -->
+<div x-data="{
+  providerId: 'nvidia_personaplex',
+  name: 'NVIDIA Personaplex',
+  language: 'en',
+  languages: [
+    { id: 'en', label: 'English', flag: '🇺🇸' },
+    { id: 'es', label: 'Spanish', flag: '🇪🇸' },
+    { id: 'fr', label: 'French', flag: '🇫🇷' },
+    { id: 'de', label: 'German', flag: '🇩🇪' },
+    { id: 'it', label: 'Italian', flag: '🇮🇹' },
+    { id: 'pt', label: 'Portuguese', flag: '🇧🇷' },
+    { id: 'zh', label: 'Chinese', flag: '🇨🇳' },
+    { id: 'ja', label: 'Japanese', flag: '🇯🇵' }
+  ],
+  sampleRate: 24000,
+  websocketPort: 8998,
+  cudaDevice: 0,
+  gpuStatus: 'unknown',
+  status: '',
+  isRecording: false,
+  transcript: '',
+  fullDuplex: true,
+  autoPunctuation: true,
+  
+  init() {
+    this.checkGPU();
+  },
+
+  checkGPU() {
+    console.log('%c[Personaplex STT] Checking GPU...', 'color:#76b900');
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => {
+        this.gpuStatus = r.ok && r.cuda_available ? 'ready' : (r.ok ? 'no-cuda' : 'error');
+      })
+      .catch(() => { this.gpuStatus = 'error'; });
+  },
+
+  async toggleRecording() {
+    if (this.isRecording) {
+      this.stopRecording();
+    } else {
+      await this.startRecording();
+    }
+  },
+
+  async startRecording() {
+    console.log('%c[Personaplex STT] Starting recording...', 'color:#76b900;font-weight:bold');
+    this.status = 'Initializing microphone...';
+    
+    try {
+      // Request microphone access
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.isRecording = true;
+      this.status = 'Recording... (speak now)';
+      this.transcript = '';
+      
+      // Start streaming to provider
+      $store.speechProviders.startStreamingSTT(this.providerId, this.language, {
+        sampleRate: this.sampleRate,
+        fullDuplex: this.fullDuplex,
+        stream: stream
+      }).then(result => {
+        this.transcript = result.text || '';
+        this.status = 'Transcription complete';
+      }).catch(e => {
+        this.status = 'Error: ' + e.message;
+        console.error('[Personaplex STT] Streaming error:', e);
+      });
+      
+      console.log('%c[Personaplex STT] Recording started', 'color:#0f0');
+    } catch (e) {
+      this.status = 'Microphone error: ' + e.message;
+      console.error('[Personaplex STT] Mic access denied:', e);
+    }
+  },
+
+  stopRecording() {
+    console.log('%c[Personaplex STT] Stopping recording...', 'color:#ff0');
+    this.isRecording = false;
+    $store.speechProviders.stopStreamingSTT(this.providerId);
+    this.status = 'Processing...';
+  },
+
+  doTest() {
+    console.log('%c[Personaplex STT] Testing with sample audio...', 'color:#76b900;font-weight:bold');
+    this.status = 'Testing...';
+    $store.speechProviders.testSTT(this.providerId, this.language)
+      .then(r => {
+        this.transcript = r.text || 'Test completed';
+        this.status = 'Test complete (' + (r.duration || 'N/A') + 's)';
+      })
+      .catch(e => { 
+        this.status = 'Error: ' + e.message; 
+        console.error('[Personaplex STT] Test failed:', e);
+      });
+  },
+
+  doHealth() {
+    console.log('%c[Personaplex STT] Health check', 'color:#ff0;font-weight:bold');
+    this.status = 'Checking...';
+    $store.speechProviders.checkHealth(this.providerId)
+      .then(r => {
+        this.status = r.ok ? 'Healthy (' + r.latency_ms + 'ms)' : 'Unhealthy: ' + r.message;
+        this.gpuStatus = r.ok && r.cuda_available ? 'ready' : (r.ok ? 'no-cuda' : 'error');
+      });
+  },
+
+  clearTranscript() {
+    this.transcript = '';
+    this.status = '';
+  }
+}" class="dp-card">
+
+  <div class="dp-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#76b900;">mic</span>
+      <strong x-text="name"></strong>
+      <span class="dp-badge dp-badge-success">local</span>
+      <span class="dp-badge dp-badge-info">GPU</span>
+      <span class="dp-badge" :class="$store.speechProviders.isHealthy(providerId) ? 'dp-badge-success' : 'dp-badge-warning'"
+        x-text="$store.speechProviders.isHealthy(providerId) ? 'OK' : 'N/A'"></span>
+    </div>
+    <span style="font-size:11px;color:var(--dp-text-muted);">Full-Duplex</span>
+  </div>
+
+  <div class="dp-card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+    <!-- GPU Status Banner -->
+    <div :class="gpuStatus === 'ready' ? 'dp-alert-success' : (gpuStatus === 'no-cuda' ? 'dp-alert-warning' : 'dp-alert-error')" 
+         style="padding:8px 12px;border-radius:6px;font-size:12px;display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="font-size:16px;"
+        x-text="gpuStatus === 'ready' ? 'check_circle' : (gpuStatus === 'no-cuda' ? 'warning' : 'error')">
+      </span>
+      <span x-text="gpuStatus === 'ready' ? 'GPU Ready (CUDA detected)' : (gpuStatus === 'no-cuda' ? 'GPU without CUDA' : 'GPU Error - Check nvidia-smi')">
+      </span>
+      <button class="dp-btn dp-btn-ghost" style="margin-left:auto;padding:2px 8px;font-size:11px;" @click="checkGPU()">
+        Refresh
+      </button>
+    </div>
+
+    <!-- Language Selection -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Language</label>
+      <select class="dp-input" x-model="language" style="width:100%;"
+        @change="console.log('%c[Personaplex STT] Language: '+language,'color:#76b900')">
+        <template x-for="lang in languages" :key="lang.id">
+          <option :value="lang.id" x-text="lang.flag + ' ' + lang.label + ' (' + lang.id + ')'"></option>
+        </template>
+      </select>
+    </div>
+
+    <!-- Sample Rate & Settings -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:120px;">
+        <label style="font-size:11px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">Sample Rate</label>
+        <select class="dp-input" x-model.number="sampleRate" style="width:100%;font-size:12px;">
+          <option value="16000">16 kHz</option>
+          <option value="24000">24 kHz (Moshi)</option>
+          <option value="44100">44.1 kHz</option>
+          <option value="48000">48 kHz</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:120px;">
+        <label style="font-size:11px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">CUDA Device</label>
+        <input type="number" class="dp-input" x-model.number="cudaDevice" min="0" max="7" style="width:100%;font-size:12px;">
+      </div>
+    </div>
+
+    <!-- Toggles -->
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
+        <input type="checkbox" x-model="fullDuplex" style="cursor:pointer;">
+        <span>Full-Duplex Mode</span>
+        <span class="material-symbols-outlined" style="font-size:14px;color:var(--dp-text-muted);" title="Allows interruptions during conversation">info</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
+        <input type="checkbox" x-model="autoPunctuation" style="cursor:pointer;">
+        <span>Auto Punctuation</span>
+      </label>
+    </div>
+
+    <!-- Recording Controls -->
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="dp-btn" @click="toggleRecording()"
+        :class="isRecording ? 'dp-btn-error' : 'dp-btn-primary'"
+        :disabled="gpuStatus !== 'ready'"
+        style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span class="material-symbols-outlined" style="font-size:18px;" 
+          x-text="isRecording ? 'stop' : 'mic'">mic</span>
+        <span x-text="isRecording ? 'Stop Recording' : 'Start Recording'"></span>
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="clearTranscript()" title="Clear transcript">
+        <span class="material-symbols-outlined" style="font-size:18px;">clear</span>
+      </button>
+    </div>
+
+    <!-- Recording Indicator -->
+    <div x-show="isRecording" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(239,68,68,0.1);border-radius:6px;">
+      <span style="width:10px;height:10px;background:#ef4444;border-radius:50%;animation:pulse 1s infinite;"></span>
+      <span style="font-size:12px;color:#ef4444;font-weight:500;">Recording...</span>
+      <span style="font-size:11px;color:var(--dp-text-muted);margin-left:auto;">Speak now</span>
+    </div>
+
+    <!-- Transcript Display -->
+    <div>
+      <label style="font-size:12px;color:var(--dp-text-muted);display:block;margin-bottom:4px;">
+        Transcription
+        <span x-show="transcript" style="font-size:10px;color:var(--dp-text-muted);margin-left:8px;"
+          x-text="'(' + transcript.length + ' chars)'"></span>
+      </label>
+      <div class="dp-input" style="min-height:80px;padding:10px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-y:auto;max-height:200px;background:var(--dp-bg-secondary);"
+        x-text="transcript || '(Transcription will appear here...)'"
+        :style="transcript ? '' : 'color:var(--dp-text-muted);font-style:italic;'"></div>
+    </div>
+
+    <!-- Audio Visualization Placeholder -->
+    <div x-show="isRecording" style="height:40px;background:var(--dp-bg-secondary);border-radius:6px;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 10px;">
+      <template x-for="i in 20">
+        <div style="width:3px;background:#76b900;border-radius:1px;transition:height 0.1s;"
+          :style="'height:' + (Math.random() * 30 + 5) + 'px'"></div>
+      </template>
+    </div>
+
+    <!-- Test & Health Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="dp-btn dp-btn-ghost" @click="doTest()"
+        :disabled="$store.speechProviders.loading[providerId] || gpuStatus !== 'ready'">
+        <span class="material-symbols-outlined" style="font-size:16px;">audio_file</span> Test with Sample
+      </button>
+      <button class="dp-btn dp-btn-ghost" @click="doHealth()"
+        :disabled="$store.speechProviders.loading[providerId]">
+        <span class="material-symbols-outlined" style="font-size:16px;">monitor_heart</span> Health Check
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:8px 14px;border-top:1px solid var(--dp-border);font-size:11px;color:var(--dp-text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+    <span x-text="status || 'Ready'"></span>
+    <span x-text="'Lang: ' + language.toUpperCase() + ' | ' + sampleRate/1000 + 'kHz | ' + (fullDuplex ? 'Full-Duplex' : 'Half-Duplex')"></span>
+  </div>
+
+  <style>
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</div>

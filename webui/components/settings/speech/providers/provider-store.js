@@ -113,6 +113,66 @@ const model = {
     }
   },
 
+  // Streaming STT support for Personaplex and other real-time providers
+  streamingControllers: {}, // provider_id -> AbortController
+
+  async startStreamingSTT(providerId, language = "en", options = {}) {
+    console.log(`%c[ProviderStore] Starting streaming STT: ${providerId}`, "color: #f0f; font-weight: bold");
+    
+    // Stop any existing stream
+    this.stopStreamingSTT(providerId);
+    
+    const controller = new AbortController();
+    this.streamingControllers[providerId] = controller;
+    
+    try {
+      // Send stream initiation request
+      const resp = await safeFetch(`${API_BASE}/${providerId}/transcribe/stream/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language, ...options }),
+        signal: controller.signal,
+      });
+      
+      const data = await resp.json();
+      console.log(`[ProviderStore] Streaming STT ${providerId} started:`, data);
+      return data;
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        console.error(`[ProviderStore] Streaming STT ${providerId} start FAILED:`, e);
+      }
+      throw e;
+    }
+  },
+
+  async sendStreamingAudio(providerId, audioChunk, isFinal = false) {
+    try {
+      const resp = await safeFetch(`${API_BASE}/${providerId}/transcribe/stream/chunk`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ audio: audioChunk, is_final: isFinal }),
+      });
+      return await resp.json();
+    } catch (e) {
+      console.error(`[ProviderStore] Streaming audio ${providerId} FAILED:`, e);
+      throw e;
+    }
+  },
+
+  stopStreamingSTT(providerId) {
+    console.log(`[ProviderStore] Stopping streaming STT: ${providerId}`);
+    
+    if (this.streamingControllers[providerId]) {
+      this.streamingControllers[providerId].abort();
+      delete this.streamingControllers[providerId];
+    }
+    
+    // Notify backend to stop
+    safeFetch(`${API_BASE}/${providerId}/transcribe/stream/stop`, {
+      method: "POST",
+    }).catch(() => {}); // Ignore errors
+  },
+
   playTestAudio(base64Audio) {
     return new Promise((resolve, reject) => {
       if (this.testAudio) {
