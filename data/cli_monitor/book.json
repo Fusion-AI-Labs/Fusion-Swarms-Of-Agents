@@ -7982,48 +7982,48 @@
           "type": "problem",
           "content": "break_loop=True",
           "timestamp": 1770532030.307429,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "agent_behavior:break_loop.*True:",
           "raw_text": "Response(message='## \ud83c\udfd7\ufe0f Tower Construction Swarm Status\\n\\n### \u2705 Agents Dispatched\\n**50 agents** \u2014 ranked R0-R4 in the GOD pyramid\\n\\n### \ud83d\udccb Tasks to Be Performed\\n- **Foundation Design** \u2014 structural analysis, material selection\\n- **Layer Construction** \u2014 10+ vertical layers with alignment checks\\n- **Top Cap Installation** \u2014 final structural seal\\n- **Stability Verification** \u2014 weight load testing, oscillation analysis\\n- **Documentation** \u2014 architectural plans, build logs, stability report\\n",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_fa2e9698",
           "type": "problem",
           "content": "Agent idle for 121s",
           "timestamp": 1770532151.5118625,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_e2637d7c",
           "type": "problem",
           "content": "break_loop=True",
           "timestamp": 1770532520.3110309,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "agent_behavior:break_loop.*True:",
           "raw_text": "Response(message=\"{'text': '**\ud83d\udea8 CRITICAL SYSTEM BLOCKER**\\\\n\\\\nThe Fusion Swarms system has a persistent `module models has no attribute get_model` error.\\\\n\\\\n## \ud83d\udd27 Fixes Applied\\\\n- \u2705 Created `python/models.py` shim\\\\n- \u2705 Fixed `claude_worker.py` import to use root models\\\\n- \u2705 Forced module reload with `importlib.reload`\\\\n- \u2705 Verified `python/swarms/models.py` has `get_model()`\\\\n\\\\n## \u26d4 Current Status\\\\n- \u274c Flask server still running with cached code\\\\n- \u274c 3 server shutdown permits exhausted",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         },
         {
           "id": "prob_d818bf60",
           "type": "problem",
           "content": "Agent idle for 121s",
           "timestamp": 1770532641.4109685,
-          "status": "open",
+          "status": "fixed",
           "severity": "medium",
           "related_error": "",
           "raw_text": "traffic_anomaly",
-          "fix_applied": "",
-          "agent_used": ""
+          "fix_applied": "Auto-resolved on daemon startup",
+          "agent_used": "cli_monitor_cleanup"
         }
       ]
     },
@@ -13695,7 +13695,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770532641.410971,
+    "last_updated": 1770748749.3007212,
     "version": 3
   }
 }

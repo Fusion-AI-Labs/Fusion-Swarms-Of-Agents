@@ -1,6 +1,6 @@
 # Fusion Swarms CLI Monitor — Operations Book
 
-*Auto-generated at 2026-02-08 06:37:21 UTC*
+*Auto-generated at 2026-02-10 18:39:39 UTC*
 
 ## Table of Contents
 
@@ -3321,17 +3321,25 @@
 - **Fix**: Auto-resolved on daemon startup
 - **Agent**: cli_monitor_cleanup
 
-### [!] break_loop=True
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-08 06:27
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-08 06:27
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 121s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-08 06:29
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-08 06:29
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] break_loop=True
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-08 06:35
+### [X] break_loop=True
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-08 06:35
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
-### [!] Agent idle for 121s
-- **Status**: open | **Severity**: medium | **Time**: 2026-02-08 06:37
+### [X] Agent idle for 121s
+- **Status**: fixed | **Severity**: medium | **Time**: 2026-02-08 06:37
+- **Fix**: Auto-resolved on daemon startup
+- **Agent**: cli_monitor_cleanup
 
 ## API & Network Issues {#ch4}
 
@@ -5637,4 +5645,4 @@
 - [x] Add model performance benchmarking — track response times and success rates per model per provider — Auto-acknowledged by CLI Monitor daemon
 
 ---
-*Book stats: 1134 entries, 1117 problems, 17 solutions, 4 open, 0 TODOs pending.*
+*Book stats: 1134 entries, 1117 problems, 17 solutions, 0 open, 0 TODOs pending.*

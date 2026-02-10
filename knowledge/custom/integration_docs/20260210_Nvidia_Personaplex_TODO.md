@@ -1,0 +1,308 @@
+# NVIDIA Personaplex Integration - Master TODO
+
+**Created:** 2026-02-10  
+**Status:** In Progress  
+**Priority:** CRITICAL  
+**Agent:** Agent 0 (Fusion Swarms Supervisor)  
+
+---
+
+## PHASE 1: Setup & Foundation (Day 1)
+
+### 1.1 Clone and Setup Personaplex
+- [x] Clone https://github.com/SquareandCompass/Nvidia_Personaplex
+- [x] Analyze repository structure
+- [x] Identify key components (Moshi, Mimi, server, client)
+- [ ] Install dependencies (Python + Node)
+- [ ] Test original server startup
+- [ ] Verify GPU detection works
+
+### 1.2 Create Integration Branch
+- [ ] Create git branch: `feature/nvidia-personaplex-integration`
+- [ ] Set up pre-commit hooks
+- [ ] Verify tests pass on clean branch
+
+---
+
+## PHASE 2: Rust Core Implementation (Days 2-5)
+
+### 2.1 Rust Module Structure
+- [ ] Create `rust_core/src/personaplex/mod.rs`
+- [ ] Add module exports
+- [ ] Update `rust_core/Cargo.toml` with dependencies:
+  - tokio-tungstenite
+  - opus
+  - rubato
+  - hound
+  - serde
+  - anyhow
+
+### 2.2 Audio Codec (Mimi) - PRIORITY P0
+- [ ] Create `rust_core/src/personaplex/mimi.rs`
+- [ ] Implement audio encoder (PCM → Mimi tokens)
+- [ ] Implement audio decoder (Mimi tokens → PCM)
+- [ ] Add unit tests for encode/decode roundtrip
+- [ ] Benchmark latency (< 50ms target)
+
+### 2.3 WebSocket Client - PRIORITY P0
+- [ ] Create `rust_core/src/personaplex/client.rs`
+- [ ] Implement WebSocket connection to Moshi server
+- [ ] Handle connection lifecycle (connect, reconnect, disconnect)
+- [ ] Implement message protocol (Opus audio frames)
+- [ ] Add heartbeat/ping-pong handling
+- [ ] Add unit tests
+
+### 2.4 Streaming State Management - PRIORITY P0
+- [ ] Create `rust_core/src/personaplex/stream.rs`
+- [ ] Implement StreamingState struct
+- [ ] Handle audio buffer management
+- [ ] Implement interruption logic (clear buffer on new input)
+- [ ] Add thread-safe state sharing
+
+### 2.5 Audio I/O Pipeline - PRIORITY P1
+- [ ] Create `rust_core/src/personaplex/audio.rs`
+- [ ] Implement audio capture (microphone input)
+- [ ] Implement audio playback (speaker output)
+- [ ] Add sample rate conversion (48kHz ↔ 24kHz)
+- [ ] Implement Opus encoding/decoding
+- [ ] Add volume normalization
+
+### 2.6 Python Bridge - PRIORITY P1
+- [ ] Create `rust_core/src/personaplex/bridge.rs`
+- [ ] Implement PyO3 bindings
+- [ ] Expose: `start_service()`, `stop_service()`, `send_audio()`, `receive_audio()`
+- [ ] Add async runtime integration
+- [ ] Write integration tests
+
+---
+
+## PHASE 3: Python Provider Implementation (Days 6-8)
+
+### 3.1 Provider Base Class
+- [ ] Create `python/voice/providers/nvidia_personaplex_provider.py`
+- [ ] Implement `BaseTTSProvider` interface
+- [ ] Implement `BaseSTTProvider` interface
+- [ ] Add `@register_tts` and `@register_stt` decorators
+- [ ] Define VOICE_EMBEDDINGS dictionary
+
+### 3.2 Provider Methods
+- [ ] `initialize()` - Start Rust service, load voice embeddings
+- [ ] `synthesize()` - Convert text to audio (batch)
+- [ ] `synthesize_stream()` - Stream audio chunks (real-time)
+- [ ] `transcribe()` - Convert audio to text (batch)
+- [ ] `transcribe_stream()` - Stream transcription (real-time)
+- [ ] `list_voices()` - Return available voice options
+- [ ] `health_check()` - Verify service is running
+
+### 3.3 Voice Embeddings
+- [ ] Download pre-trained voice embeddings (.pt files)
+- [ ] Store in `data/personaplex/voices/`
+- [ ] Create voice manifest file
+- [ ] Implement voice loading from disk
+
+### 3.4 Persona/Prompt Management
+- [ ] Implement system prompt injection
+- [ ] Create persona templates (default, professional, friendly, custom)
+- [ ] Add persona switching during conversation
+- [ ] Store personas in memory system
+
+### 3.5 API Endpoints
+- [ ] Create `python/api/personaplex_v1.py`
+- [ ] `POST /api/personaplex/start` - Start service
+- [ ] `POST /api/personaplex/stop` - Stop service
+- [ ] `GET /api/personaplex/status` - Get service status
+- [ ] `GET /api/personaplex/voices` - List voices
+- [ ] `POST /api/personaplex/conversation` - Start conversation
+
+---
+
+## PHASE 4: Frontend UI (Days 9-11)
+
+### 4.1 TTS Provider Card
+- [ ] Create `webui/components/settings/speech/providers/nvidia-personaplex-tts.html`
+- [ ] Add voice selection grid (NATF*, NATM*, VARF*, VARM*)
+- [ ] Add persona/system prompt textarea
+- [ ] Add persona template buttons
+- [ ] Add test voice button
+- [ ] Add health check indicator
+- [ ] Style with dp-* CSS classes
+
+### 4.2 STT Provider Card
+- [ ] Create `webui/components/settings/speech/providers/nvidia-personaplex-stt.html`
+- [ ] Add microphone test button
+- [ ] Add real-time transcription display
+- [ ] Add language selection
+- [ ] Add audio visualization (waveform)
+
+### 4.3 Conversation UI
+- [ ] Create real-time conversation component
+- [ ] Add push-to-talk button
+- [ ] Add continuous listening toggle
+- [ ] Add interruption indicator
+- [ ] Display conversation transcript
+- [ ] Add save conversation button
+
+### 4.4 Store Integration
+- [ ] Update `custom-speech-store.js`
+- [ ] Add `personaplex_voice` setting
+- [ ] Add `personaplex_persona` setting
+- [ ] Add `personaplex_model_path` setting
+- [ ] Add `personaplex_use_gpu` setting
+
+### 4.5 Settings Panel
+- [ ] Add to speech settings dashboard
+- [ ] Add GPU memory usage display
+- [ ] Add model loading progress
+- [ ] Add error message display
+
+---
+
+## PHASE 5: Configuration (Day 12)
+
+### 5.1 Environment Variables
+- [ ] Add to `.env`:
+  - `PERSONAPLEX_MODEL_PATH`
+  - `PERSONAPLEX_VOICE_PATH`
+  - `PERSONAPLEX_CUDA_DEVICE`
+  - `PERSONAPLEX_MAX_GPU_MEMORY`
+  - `PERSONAPLEX_WEBSOCKET_PORT`
+
+### 5.2 Configuration Files
+- [ ] Update `conf/model_providers.yaml`
+- [ ] Add Personaplex provider configuration
+- [ ] Add default voice settings
+- [ ] Add persona templates
+
+### 5.3 Docker Integration
+- [ ] Update `docker-compose.yaml`
+- [ ] Add Personaplex service
+- [ ] Configure GPU access
+- [ ] Add volume mounts for models
+
+---
+
+## PHASE 6: Testing (Days 13-16)
+
+### 6.1 Unit Tests - Rust
+- [ ] `test_mimi_encode_decode()` - Audio codec
+- [ ] `test_websocket_connect()` - Connection
+- [ ] `test_streaming_state()` - State management
+- [ ] `test_audio_pipeline()` - Audio I/O
+- [ ] `test_voice_loading()` - Voice embeddings
+
+### 6.2 Unit Tests - Python
+- [ ] `test_provider_initialization()` - Provider init
+- [ ] `test_synthesize()` - TTS
+- [ ] `test_transcribe()` - STT
+- [ ] `test_voice_list()` - Voice listing
+- [ ] `test_health_check()` - Health
+
+### 6.3 Integration Tests
+- [ ] `test_full_conversation()` - End-to-end
+- [ ] `test_interruption()` - Full-duplex
+- [ ] `test_persona_switch()` - Persona change
+- [ ] `test_long_conversation()` - Stability (10+ min)
+- [ ] `test_gpu_memory()` - Memory management
+
+### 6.4 UI Tests
+- [ ] Voice selection works
+- [ ] Persona template applies
+- [ ] Test voice plays
+- [ ] Health check shows status
+- [ ] Real-time conversation works
+
+### 6.5 Performance Tests
+- [ ] Latency < 500ms (p95)
+- [ ] GPU memory < 16GB
+- [ ] CPU usage < 50%
+- [ ] Concurrent users: 1 (local)
+- [ ] Audio quality: MOS > 4.0
+
+---
+
+## PHASE 7: Documentation (Days 17-18)
+
+### 7.1 Technical Documentation
+- [ ] API reference for Personaplex endpoints
+- [ ] Rust module documentation
+- [ ] Python provider documentation
+- [ ] Configuration options guide
+- [ ] Troubleshooting guide
+
+### 7.2 User Documentation
+- [ ] Voice selection guide
+- [ ] Persona customization guide
+- [ ] GPU requirements
+- [ ] Performance tuning tips
+
+### 7.3 Handoff Documentation
+- [ ] Architecture overview
+- [ ] Known issues and workarounds
+- [ ] Future enhancement ideas
+- [ ] Contact/support info
+
+---
+
+## PHASE 8: Final Integration (Days 19-21)
+
+### 8.1 Code Review
+- [ ] Review all Rust code
+- [ ] Review all Python code
+- [ ] Review all UI code
+- [ ] Check for memory leaks
+- [ ] Verify error handling
+
+### 8.2 Integration Checks
+- [ ] Verify speech providers list includes Personaplex
+- [ ] Verify settings UI loads correctly
+- [ ] Verify API endpoints respond
+- [ ] Verify Rust service starts
+- [ ] Verify GPU detection works
+
+### 8.3 Final Testing
+- [ ] Run full test suite
+- [ ] Test on clean environment
+- [ ] Test with different GPUs
+- [ ] Test with different voices
+- [ ] Test with different personas
+
+### 8.4 Merge Preparation
+- [ ] Squash commits if needed
+- [ ] Write detailed commit message
+- [ ] Update CHANGELOG
+- [ ] Create merge request
+
+---
+
+## COMPLETION CRITERIA
+
+- [ ] All TODO items checked
+- [ ] All tests passing (>90% coverage)
+- [ ] Documentation complete
+- [ ] UI functional and responsive
+- [ ] Latency < 500ms
+- [ ] Handoff document created
+- [ ] Next agent briefed
+
+---
+
+## PROGRESS TRACKING
+
+| Phase | Status | Completion % |
+|-------|--------|--------------|
+| Phase 1: Setup | 🟡 In Progress | 40% |
+| Phase 2: Rust Core | 🔴 Not Started | 0% |
+| Phase 3: Python Provider | 🔴 Not Started | 0% |
+| Phase 4: Frontend | 🔴 Not Started | 0% |
+| Phase 5: Configuration | 🔴 Not Started | 0% |
+| Phase 6: Testing | 🔴 Not Started | 0% |
+| Phase 7: Documentation | 🔴 Not Started | 0% |
+| Phase 8: Integration | 🔴 Not Started | 0% |
+
+**Overall Progress:** ~5%
+
+---
+
+*Last Updated: 2026-02-10*  
+*Next Review: Daily*  
+*Owner: Agent 0 (Fusion Swarms Supervisor)*

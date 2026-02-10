@@ -11,6 +11,7 @@ pub mod file_ops;
 pub mod process;
 pub mod memory;
 pub mod genui;
+pub mod personaplex;
 
 // Domain modules
 pub mod creative;
