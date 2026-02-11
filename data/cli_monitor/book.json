@@ -8888,6 +8888,18 @@
           "raw_text": "traffic_anomaly",
           "fix_applied": "",
           "agent_used": ""
+        },
+        {
+          "id": "prob_33cd88cf",
+          "type": "problem",
+          "content": "Agent idle for 4719s",
+          "timestamp": 1770780622.551871,
+          "status": "open",
+          "severity": "medium",
+          "related_error": "",
+          "raw_text": "traffic_anomaly",
+          "fix_applied": "",
+          "agent_used": ""
         }
       ]
     },
@@ -14583,7 +14595,7 @@
   ],
   "metadata": {
     "created": 1738713600,
-    "last_updated": 1770780321.2970061,
+    "last_updated": 1770780622.551873,
     "version": 3
   }
 }
