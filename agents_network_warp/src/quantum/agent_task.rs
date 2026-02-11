@@ -1,12 +1,15 @@
-//! Agent-Task Assignment Optimizer
-//! 
-//! Uses quantum-inspired annealing to find optimal agent-task assignments.
-//! Considers: capability match, workload balance, historical performance.
+//! Agent-Task Assignment Optimizer with Hard Constraints
+//!
+//! Constraints enforced:
+//! 1. One agent → One task maximum (hard constraint)
+//! 2. One task → One agent maximum (hard constraint)
+//! 3. Agent capabilities must match task requirements
 
 use super::annealing::QuantumOptimizer;
 use crate::db::models::{Agent, Task};
 use ndarray::Array2;
 use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
 
 /// Assignment result
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -16,18 +19,21 @@ pub struct Assignment {
     pub compatibility_score: f64,
 }
 
-/// Optimization result
+/// Optimization result with constraint validation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AssignmentOptimization {
     pub assignments: Vec<Assignment>,
     pub assignments_made: usize,
+    pub unique_agents: usize,
+    pub unique_tasks: usize,
+    pub constraint_violations: usize,
     pub energy_before: f64,
     pub energy_after: f64,
     pub improvement: f64,
     pub optimization_time_ms: u64,
 }
 
-/// Agent-Task assignment optimizer
+/// Agent-Task assignment optimizer with constraints
 pub struct AgentTaskOptimizer {
     quantum: QuantumOptimizer,
 }
@@ -43,9 +49,7 @@ impl AgentTaskOptimizer {
         Self { quantum }
     }
 
-    /// Build compatibility weight matrix between agents and tasks
-    /// 
-    /// Returns (weights, agent_index_map, task_index_map)
+    /// Build compatibility weight matrix with constraint penalties
     fn build_weight_matrix(
         &self,
         agents: &[Agent],
@@ -57,38 +61,44 @@ impl AgentTaskOptimizer {
         
         let mut weights = Array2::zeros((n_nodes, n_nodes));
         
-        // Extract IDs for mapping
         let agent_ids: Vec<String> = agents.iter().map(|a| a.agent_id.clone()).collect();
         let task_ids: Vec<String> = tasks.iter().map(|t| t.task_id.clone()).collect();
         
-        // Build node index: node_id = agent_idx * n_tasks + task_idx
+        // Build agent and task indices for quick lookup
+        let agent_idx_map: HashMap<String, usize> = agent_ids
+            .iter()
+            .enumerate()
+            .map(|(i, id)| (id.clone(), i))
+            .collect();
+        
+        // Fill weight matrix
         for (i, agent) in agents.iter().enumerate() {
             for (j, task) in tasks.iter().enumerate() {
                 let node_idx = i * n_tasks + j;
                 
-                // Calculate compatibility score (0-100)
+                // Base compatibility score
                 let compatibility = self.calculate_compatibility(agent, task);
-                
-                // Self-interaction: how good is this assignment?
                 weights[[node_idx, node_idx]] = compatibility as f64;
                 
-                // Cross-interactions: penalize conflicts
-                for (i2, agent2) in agents.iter().enumerate() {
-                    for (j2, task2) in tasks.iter().enumerate() {
+                // Add cross-interactions (constraint penalties)
+                for i2 in 0..n_agents {
+                    for j2 in 0..n_tasks {
                         if i == i2 && j == j2 {
-                            continue; // Skip self
+                            continue;
                         }
+                        
                         let node_idx2 = i2 * n_tasks + j2;
                         
-                        // Penalty for:
-                        // 1. Same agent assigned to multiple tasks (workload)
+                        // HARD CONSTRAINT 1: One agent → One task
+                        // Strong penalty if same agent assigned to multiple tasks
                         if i == i2 {
-                            weights[[node_idx, node_idx2]] -= 5.0;
+                            weights[[node_idx, node_idx2]] -= 1000.0;
                         }
                         
-                        // 2. Same task assigned to multiple agents (conflict)
+                        // HARD CONSTRAINT 2: One task → One agent
+                        // Strong penalty if same task assigned to multiple agents
                         if j == j2 {
-                            weights[[node_idx, node_idx2]] -= 50.0; // Strong penalty
+                            weights[[node_idx, node_idx2]] -= 1000.0;
                         }
                     }
                 }
@@ -103,9 +113,9 @@ impl AgentTaskOptimizer {
         let mut score = 0.0;
         
         // 1. Capabilities match (40 points max)
-        let agent_caps: std::collections::HashSet<String> = 
+        let agent_caps: HashSet<String> = 
             agent.capabilities_tags.iter().cloned().collect();
-        let task_tags: std::collections::HashSet<String> = 
+        let task_tags: HashSet<String> = 
             task.tags.iter().cloned().collect();
         let matching = agent_caps.intersection(&task_tags).count();
         let total_tags = task_tags.len().max(1);
@@ -118,7 +128,7 @@ impl AgentTaskOptimizer {
             "R3" => 20.0,
             "R2" => 15.0,
             "R1" => 10.0,
-            _ => 5.0, // R0
+            _ => 5.0,
         };
         score += rank_bonus;
         
@@ -137,7 +147,53 @@ impl AgentTaskOptimizer {
         score.min(100.0).max(0.0)
     }
 
-    /// Optimize agent-task assignments
+    /// Post-process assignments to enforce hard constraints
+    fn enforce_constraints(
+        &self,
+        mut spins: ndarray::Array1<i8>,
+        agents: &[Agent],
+        tasks: &[Task],
+        weights: &Array2<f64>,
+    ) -> ndarray::Array1<i8> {
+        let n_agents = agents.len();
+        let n_tasks = tasks.len();
+        
+        // Track assigned agents and tasks
+        let mut assigned_agents: HashSet<usize> = HashSet::new();
+        let mut assigned_tasks: HashSet<usize> = HashSet::new();
+        
+        // Get all active assignments sorted by score (highest first)
+        let mut assignments: Vec<(usize, usize, f64)> = Vec::new();
+        
+        for (node_idx, &spin) in spins.iter().enumerate() {
+            if spin == 1 {
+                let agent_idx = node_idx / n_tasks;
+                let task_idx = node_idx % n_tasks;
+                let score = weights[[node_idx, node_idx]];
+                assignments.push((agent_idx, task_idx, score));
+            }
+        }
+        
+        // Sort by score (descending)
+        assignments.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap());
+        
+        // Clear all spins
+        spins.fill(-1);
+        
+        // Greedily assign best matches while respecting constraints
+        for (agent_idx, task_idx, _) in assignments {
+            if !assigned_agents.contains(&agent_idx) && !assigned_tasks.contains(&task_idx) {
+                let node_idx = agent_idx * n_tasks + task_idx;
+                spins[node_idx] = 1;
+                assigned_agents.insert(agent_idx);
+                assigned_tasks.insert(task_idx);
+            }
+        }
+        
+        spins
+    }
+
+    /// Optimize agent-task assignments with constraint enforcement
     pub fn optimize(
         &self,
         agents: &[Agent],
@@ -150,6 +206,9 @@ impl AgentTaskOptimizer {
             return AssignmentOptimization {
                 assignments: vec![],
                 assignments_made: 0,
+                unique_agents: 0,
+                unique_tasks: 0,
+                constraint_violations: 0,
                 energy_before: 0.0,
                 energy_after: 0.0,
                 improvement: 0.0,
@@ -158,7 +217,7 @@ impl AgentTaskOptimizer {
         }
         
         tracing::info!(
-            "Optimizing assignments for {} agents × {} tasks",
+            "Optimizing {} agents × {} tasks with constraints",
             agents.len(), tasks.len()
         );
         
@@ -166,14 +225,22 @@ impl AgentTaskOptimizer {
         let (weights, agent_ids, task_ids) = self.build_weight_matrix(agents, tasks);
         let n_tasks = task_ids.len();
         
-        let energy_before = 0.0; // Initial random state
+        let energy_before = 0.0;
         
         // Run quantum optimization
-        let optimal_spins = self.quantum.optimize_parallel(&weights);
+        let mut optimal_spins = self.quantum.optimize_parallel(&weights);
+        
+        // Enforce hard constraints post-optimization
+        optimal_spins = self.enforce_constraints(optimal_spins, agents, tasks, &weights);
+        
         let energy_after = self.quantum.calculate_energy(&optimal_spins, &weights);
         
         // Decode spins to assignments
         let mut assignments = Vec::new();
+        let mut assigned_agent_ids: HashSet<String> = HashSet::new();
+        let mut assigned_task_ids: HashSet<String> = HashSet::new();
+        let mut violations = 0;
+        
         for (node_idx, &spin) in optimal_spins.iter().enumerate() {
             if spin == 1 {
                 let agent_idx = node_idx / n_tasks;
@@ -183,7 +250,19 @@ impl AgentTaskOptimizer {
                     let agent_id = agent_ids[agent_idx].clone();
                     let task_id = task_ids[task_idx].clone();
                     
-                    // Find actual agent/task to get compatibility
+                    // Check for constraint violations
+                    if assigned_agent_ids.contains(&agent_id) {
+                        violations += 1;
+                        tracing::warn!("Constraint violation: Agent {} already assigned", agent_id);
+                    }
+                    if assigned_task_ids.contains(&task_id) {
+                        violations += 1;
+                        tracing::warn!("Constraint violation: Task {} already assigned", task_id);
+                    }
+                    
+                    assigned_agent_ids.insert(agent_id.clone());
+                    assigned_task_ids.insert(task_id.clone());
+                    
                     let agent = agents.iter().find(|a| a.agent_id == agent_id);
                     let task = tasks.iter().find(|t| t.task_id == task_id);
                     
@@ -206,12 +285,19 @@ impl AgentTaskOptimizer {
         let improvement = energy_before - energy_after;
         
         tracing::info!(
-            "Optimization complete: {} assignments in {}ms",
-            assignments.len(), optimization_time_ms
+            "Optimization complete: {} assignments ({} unique agents, {} unique tasks) in {}ms, violations: {}",
+            assignments.len(),
+            assigned_agent_ids.len(),
+            assigned_task_ids.len(),
+            optimization_time_ms,
+            violations
         );
         
         AssignmentOptimization {
             assignments_made: assignments.len(),
+            unique_agents: assigned_agent_ids.len(),
+            unique_tasks: assigned_task_ids.len(),
+            constraint_violations: violations,
             assignments,
             energy_before,
             energy_after,
@@ -220,13 +306,13 @@ impl AgentTaskOptimizer {
         }
     }
 
-    /// Get top-K assignments (highest compatibility)
+    /// Get top-K assignments (cloned, not referenced)
     pub fn get_top_assignments(
         &self,
         result: &AssignmentOptimization,
         k: usize,
-    ) -> Vec<&Assignment> {
-        let mut sorted: Vec<&Assignment> = result.assignments.iter().collect();
+    ) -> Vec<Assignment> {
+        let mut sorted = result.assignments.clone();
         sorted.sort_by(|a, b| {
             b.compatibility_score
                 .partial_cmp(&a.compatibility_score)
@@ -234,10 +320,44 @@ impl AgentTaskOptimizer {
         });
         sorted.into_iter().take(k).collect()
     }
+
+    /// Validate that constraints are satisfied
+    pub fn validate_constraints(&self, result: &AssignmentOptimization) -> bool {
+        result.constraint_violations == 0 && 
+        result.assignments_made == result.unique_agents &&
+        result.assignments_made == result.unique_tasks
+    }
 }
 
 impl Default for AgentTaskOptimizer {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Simplified optimization result for caching
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SimpleOptimizationResult {
+    pub assignments: Vec<Assignment>,
+    pub energy: f64,
+    pub iterations: usize,
+}
+
+impl AgentTaskOptimizer {
+    /// Optimize with agents and tasks directly, return simplified result for caching
+    pub fn optimize_assignments_with_agents_tasks(
+        &self,
+        agents: &[Agent],
+        tasks: &[Task],
+        max_assignments: usize,
+    ) -> SimpleOptimizationResult {
+        let result = self.optimize(agents, tasks);
+        let top_assignments = self.get_top_assignments(&result, max_assignments);
+        
+        SimpleOptimizationResult {
+            assignments: top_assignments,
+            energy: result.energy_after,
+            iterations: 1000, // Default iteration count
+        }
     }
 }

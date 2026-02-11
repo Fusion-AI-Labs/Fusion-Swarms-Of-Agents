@@ -15,6 +15,19 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   app:
     build:
       context: .
@@ -51,6 +64,25 @@ services:
               capabilities: [gpu]
     restart: unless-stopped
 
+  app-warp:
+    build:
+      context: ../agents_network_warp
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      BIND_ADDR: "0.0.0.0:8081"
+      PARTITION_ID: "1"
+      DATABASE_URL: "postgres://postgres:postgres@db:5432/fusion_agents"
+      REDIS_URL: "redis://redis:6379"
+      RUST_LOG: "info"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
   migrate:
     image: postgres:15
     depends_on:
@@ -65,22 +97,6 @@ services:
         echo 'Migrations complete'
       "
 
-
-  app-warp:
-    build:
-      context: ../agents_network_warp
-      dockerfile: Dockerfile
-    ports:
-      - "8081:8081"
-    environment:
-      BIND_ADDR: "0.0.0.0:8081"
-      PARTITION_ID: "1"
-      DATABASE_URL: "postgres://postgres:postgres@db:5432/fusion_agents"
-      RUST_LOG: "info"
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: unless-stopped
-
 volumes:
   fusion_agents_pg:
+  redis_data:

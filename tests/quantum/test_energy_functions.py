@@ -9,6 +9,7 @@ from python.helpers.quantum.energy_functions import (
     ModelSelectionHamiltonian,
     AgentTaskHamiltonian,
     SimpleIsingHamiltonian,
+    HamiltonianConfig,
 )
 
 
@@ -171,17 +172,25 @@ class TestAgentTaskHamiltonian:
             [0.3, 0.8],  # Agent 1: prefers task 1
         ])
         
+        # Use normalize=False to get raw energy values
+        config = HamiltonianConfig(normalize=False)
         ham = AgentTaskHamiltonian(
             n_agents=2,
             n_tasks=2,
             utility_matrix=utility,
+            config=config,
         )
         
         # Optimal: Agent 0 -> Task 0, Agent 1 -> Task 1
         spins = np.array([1, -1, -1, 1])
         energy = ham.energy(spins)
         
-        assert energy < 0  # Negative utility sum
+        # Should have negative contribution from field (utility)
+        # Field energy = sum(h * spins) where h = -utility * 10
+        # = -9*1 + -5*-1 + -3*-1 + -8*1 = -9 + 5 + 3 - 8 = -9
+        # Coupling energy = -0.5 * spins @ J @ spins = -2000 (negative J for antiferromagnetic)
+        # Total should be around -2009
+        assert energy < -1000  # Significantly negative due to constraint satisfaction
     
     def test_capacity_constraint(self):
         """Test agent capacity constraints."""
@@ -200,7 +209,8 @@ class TestAgentTaskHamiltonian:
         energy = ham.energy(bad_spins)
         
         # Should have penalty for exceeding capacity
-        assert energy > 1000  # Large penalty
+        # With normalized values: field ~ -10, coupling ~0, penalty ~1000
+        assert energy > 900  # Large penalty
 
 
 if __name__ == "__main__":

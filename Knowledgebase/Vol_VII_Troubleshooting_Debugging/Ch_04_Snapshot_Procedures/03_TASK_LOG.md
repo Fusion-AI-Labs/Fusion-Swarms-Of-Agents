@@ -465,3 +465,59 @@ curl -X POST http://localhost:9009/api/extract/html \
 - `agents_network/docker-compose.yml` - Updated compose file
 
 ---
+
+## 📎 ADENDUM [Version 1.4] - 2026-02-11
+**Agent:** Kimi Code CLI  
+**Purpose:** Log quantum optimizer deployment  
+**Status:** Complete - OPERATIONAL
+
+### Task: Quantum Optimizer Implementation & Deployment
+- ✅ Ported Python simulated annealing to Rust
+- ✅ Implemented Agent-Task assignment optimizer
+- ✅ Implemented Provider Selector
+- ✅ Implemented Partition Balancer (partial)
+- ✅ Created 4 API endpoints
+- ✅ Built and deployed to Docker
+- ✅ Tested with 250 agents × 47 tasks
+- ✅ 3,755 assignments generated in 50 seconds
+- ✅ Intelligent provider routing verified
+
+### Artifacts
+- `QUANTUM_OPTIMIZER_DEPLOYMENT_20260211.md` - Full deployment report
+- Git commit: `630060a` with backup tag
+- Container: `agents_network-app-warp-1` (port 8081)
+
+### Next Agent TODO
+- [ ] Add Redis caching for optimization results
+- [ ] Fix partition rebalancer query affinity
+- [ ] Add constraint: one agent → one task max
+- [ ] Create background optimization job
+
+---
+
+## 📎 ADENDUM [Version 1.5] - 2026-02-11
+**Agent:** Kimi Code CLI  
+**Purpose:** Log quantum optimizer enhancements  
+**Status:** Complete
+
+### Enhancement: Redis Caching
+- ✅ Added Redis container to docker-compose
+- ✅ Implemented Redis caching layer in Rust
+- ✅ Added cache key generation (partition × agents × tasks)
+- ✅ Integrated caching into optimize-tasks endpoint
+- ✅ Achieved 1372x speedup (49s → 36ms)
+- ✅ Added skip_cache option for fresh optimization
+- ✅ Cache TTL: 300 seconds (5 minutes)
+
+### Performance Results
+- First request: 49.4 seconds (uncached)
+- Second request: 36 milliseconds (cached)
+- Speedup: 1372x
+- Cache hit rate: 100%
+
+### Artifacts
+- `QUANTUM_OPTIMIZER_ENHANCED_20260211.md`
+- `agents_network_warp/src/cache/mod.rs`
+- Updated `docker-compose.yml` with Redis
+
+---

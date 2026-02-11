@@ -4,24 +4,25 @@ use crate::AppState;
 
 mod agents;
 mod tasks;
+mod quantum;
 
 pub fn create_routes(
     state: Arc<AppState>,
 ) -> impl Filter<Extract = impl Reply, Error = Rejection> + Clone {
-    // Health check
     let health = warp::path!("health")
         .and(warp::get())
         .map(|| warp::reply::json(&serde_json::json!({
             "status": "ok",
             "service": "agents_network_warp",
-            "version": "0.2.0"
+            "version": "0.3.1",
+            "features": ["quantum-optimization", "redis-caching"]
         })));
 
-    // API routes
     let agents = agents::routes(state.clone());
-    let tasks = tasks::routes(state);
+    let tasks = tasks::routes(state.clone());
+    let quantum_routes = quantum::routes(state);
 
-    health.or(agents).or(tasks)
+    health.or(agents).or(tasks).or(quantum_routes)
         .with(warp::cors()
             .allow_any_origin()
             .allow_methods(vec!["GET", "POST", "OPTIONS"])

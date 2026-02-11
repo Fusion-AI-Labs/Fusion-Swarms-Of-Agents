@@ -412,8 +412,12 @@ class AgentTaskHamiltonian(IsingHamiltonian):
                     idx_a = agent_a * self.n_tasks + task_j
                     idx_b = agent_b * self.n_tasks + task_j
                     
-                    # Positive coupling = repulsive (can't both take task)
-                    J[idx_a, idx_b] = self.config.constraint_penalty
+                    # Negative coupling = antiferromagnetic (can't both take task)
+                    # When both spins are +1 (both take task): -J*s_i*s_j = -(-1000)*1*1 = +1000 (high energy, bad)
+                    # When one is +1, one is -1: -J*s_i*s_j = -(-1000)*1*-1 = -1000 (low energy, good)
+                    # Make symmetric for proper quadratic form
+                    J[idx_a, idx_b] = -self.config.constraint_penalty
+                    J[idx_b, idx_a] = -self.config.constraint_penalty
         
         return J
     

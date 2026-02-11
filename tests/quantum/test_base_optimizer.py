@@ -134,11 +134,11 @@ class TestQuantumOptimizer:
     
     def test_with_initial_config(self):
         """Test optimization with initial configuration."""
-        opt = SimpleTestOptimizer()
+        opt = SimpleTestOptimizer(max_iterations=50)
         
         # Start with all +1 (energy = 5)
         initial = np.ones(5)
-        result = opt.optimize(initial_config=initial, max_iterations=50)
+        result = opt.optimize(initial_config=initial)
         
         assert result.energy <= 5.0
 
@@ -160,11 +160,11 @@ class TestSimulatedAnnealingOptimizer:
             neighbor[idx] *= -1
             return neighbor
         
+        opt = SimulatedAnnealingOptimizer(max_iterations=100)
         result = opt.optimize_with_functions(
             energy_fn=energy_fn,
             neighbor_fn=neighbor_fn,
             n_spins=4,
-            max_iterations=100,
         )
         
         assert result.energy <= 4.0  # All spins contribute 1
@@ -213,11 +213,16 @@ class TestBruteForceVerification:
         # Run multiple times to account for randomness
         best_energy = float('inf')
         for _ in range(10):
-            result = opt.optimize_with_functions(
+            # Create new optimizer each time to reset state
+            test_opt = SimulatedAnnealingOptimizer(
+                initial_temperature=2.0,
+                cooling_rate=0.99,
+                max_iterations=200,
+            )
+            result = test_opt.optimize_with_functions(
                 energy_fn=energy,
                 neighbor_fn=neighbor,
                 n_spins=3,
-                max_iterations=200,
             )
             best_energy = min(best_energy, result.energy)
         

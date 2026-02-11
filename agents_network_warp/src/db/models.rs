@@ -11,6 +11,28 @@ pub struct Agent {
     pub parent_agent_id: Option<String>,
     pub capabilities_tags: Vec<String>,
     pub created_at: chrono::DateTime<chrono::Utc>,
+    pub partition_id: i32,
+}
+
+#[derive(sqlx::FromRow, Debug, Clone)]
+pub struct QueryLogEntry {
+    pub query_id: i64,
+    pub query_type: String,
+    pub agent_filter: Option<Vec<String>>,
+    pub result_agent_ids: Option<Vec<String>>,
+    pub result_count: i32,
+    pub partition_id: i32,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+}
+
+#[derive(sqlx::FromRow, Debug, Clone)]
+pub struct AgentLoadMetric {
+    pub agent_id: String,
+    pub tasks_completed_1h: i32,
+    pub tasks_completed_24h: i32,
+    pub active_tasks: i32,
+    pub load_score: f64,
+    pub measured_at: chrono::DateTime<chrono::Utc>,
 }
 
 #[derive(sqlx::FromRow, Serialize, Deserialize, Debug, Clone)]

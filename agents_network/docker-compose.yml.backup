@@ -1,0 +1,86 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: fusion_agents
+    ports:
+      - "5433:5432"
+    volumes:
+      - fusion_agents_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      BIND_ADDR: "0.0.0.0:8080"
+      DATABASE_URL: "postgres://postgres:postgres@db:5432/fusion_agents"
+      API_KEY_PREFIX_LEN: "10"
+      MAX_ACTIVE_CLAIMS_NORMAL: "2"
+      MAX_ACTIVE_CLAIMS_PROBATION: "1"
+      FIX_WINDOW_MINUTES: "60"
+      COOLDOWN_REJECT_MINUTES: "30"
+      COOLDOWN_EXPIRE_MINUTES: "60"
+      REJECT_REP_PENALTY: "5"
+      EXPIRE_REP_PENALTY: "7"
+      ROUND_SIZE: "10"
+      SPAWN_UNLOCK_PER_ROUND: "33"
+      REP_GAIN_ERROR_FREE: "2"
+      REP_GAIN_ACCEPT_WITH_ERRORS: "1"
+      JOB_TICK_SECONDS: "30"
+      NVIDIA_VISIBLE_DEVICES: "all"
+      NVIDIA_DRIVER_CAPABILITIES: "compute,utility"
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  migrate:
+    image: postgres:15
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/migrations:ro
+    entrypoint: >
+      sh -c "
+        PGPASSWORD=postgres psql -h db -U postgres -d fusion_agents -f /migrations/0001_init.sql &&
+        PGPASSWORD=postgres psql -h db -U postgres -d fusion_agents -f /migrations/0002_seed_limits.sql &&
+        echo 'Migrations complete'
+      "
+
+
+  app-warp:
+    build:
+      context: ../agents_network_warp
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      BIND_ADDR: "0.0.0.0:8081"
+      PARTITION_ID: "1"
+      DATABASE_URL: "postgres://postgres:postgres@db:5432/fusion_agents"
+      RUST_LOG: "info"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  fusion_agents_pg:
