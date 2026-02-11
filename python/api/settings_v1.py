@@ -888,3 +888,85 @@ def register_settings_routes(app):
             return jsonify({"ok": False, "error": "Command timed out (10s)"})
         except Exception as e:
             return jsonify({"ok": False, "error": str(e)}), 500
+
+    # ============================================================================
+    # MAIN SETTINGS GET/SET (for Settings Dashboard)
+    # ============================================================================
+    
+    @app.route("/settings_get", methods=["GET", "POST"])
+    async def settings_get():
+        """Get all settings for the settings dashboard."""
+        try:
+            from python.helpers.settings import get_settings
+            
+            settings = get_settings()
+            
+            # Build response with voice chat settings
+            response = {
+                "settings": {
+                    # Voice Chat Model Settings
+                    "voice_chat_enabled": getattr(settings, 'voice_chat_enabled', False),
+                    "voice_chat_model_provider": getattr(settings, 'voice_chat_model_provider', 'moshi'),
+                    "voice_chat_model_name": getattr(settings, 'voice_chat_model_name', 'moshika'),
+                    "voice_chat_model_path": getattr(settings, 'voice_chat_model_path', '/mnt/extradrive1_2/0_1_LLM_Models_Database/moshi/moshika-pytorch-q8'),
+                    "voice_chat_voice_id": getattr(settings, 'voice_chat_voice_id', 'NATF2'),
+                    "voice_chat_persona": getattr(settings, 'voice_chat_persona', 'default'),
+                    "voice_chat_websocket_port": getattr(settings, 'voice_chat_websocket_port', 8998),
+                    "voice_chat_cuda_device": getattr(settings, 'voice_chat_cuda_device', 0),
+                    
+                    # Existing settings
+                    "chat_model_provider": getattr(settings, 'chat_model_provider', 'ollama'),
+                    "chat_model": getattr(settings, 'chat_model', 'llama3.2:latest'),
+                    "utility_model_provider": getattr(settings, 'utility_model_provider', 'ollama'),
+                    "utility_model": getattr(settings, 'utility_model', 'phi3:latest'),
+                    "embedding_model_provider": getattr(settings, 'embedding_model_provider', 'ollama'),
+                    "embedding_model": getattr(settings, 'embedding_model', 'nomic-embed-text:latest'),
+                    "browser_model_provider": getattr(settings, 'browser_model_provider', 'ollama'),
+                    "browser_model": getattr(settings, 'browser_model', 'llama3.2:latest'),
+                    
+                    # Other common settings
+                    "vision_model": getattr(settings, 'vision_model', 'qwen2.5vl:latest'),
+                    "vision_model_provider": getattr(settings, 'vision_model_provider', 'ollama'),
+                },
+                "additional": {
+                    "chat_providers": [{"value": "ollama", "label": "Ollama"}, {"value": "openai", "label": "OpenAI"}],
+                    "embedding_providers": [{"value": "ollama", "label": "Ollama"}, {"value": "openai", "label": "OpenAI"}],
+                }
+            }
+            
+            return jsonify(response)
+        except Exception as e:
+            logger.error(f"settings_get error: {e}")
+            return jsonify({"ok": False, "error": str(e)}), 500
+    
+    @app.route("/settings_set", methods=["POST"])
+    async def settings_set():
+        """Save settings from the settings dashboard."""
+        try:
+            from flask import request
+            from python.helpers.settings import get_settings, set_settings
+            
+            data = request.get_json() or {}
+            new_settings = data.get("settings", {})
+            
+            settings = get_settings()
+            
+            # Update settings with new values
+            for key, value in new_settings.items():
+                settings[key] = value
+            
+            # Save settings
+            set_settings(settings)
+            
+            return jsonify({
+                "ok": True,
+                "settings": {
+                    "voice_chat_enabled": settings.get("voice_chat_enabled", False),
+                    "voice_chat_model_provider": settings.get("voice_chat_model_provider", 'moshi'),
+                    "voice_chat_model_name": settings.get("voice_chat_model_name", 'moshika'),
+                    "voice_chat_voice_id": settings.get("voice_chat_voice_id", 'NATF2'),
+                }
+            })
+        except Exception as e:
+            logger.error(f"settings_set error: {e}")
+            return jsonify({"ok": False, "error": str(e)}), 500

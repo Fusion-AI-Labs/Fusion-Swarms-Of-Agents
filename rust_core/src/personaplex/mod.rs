@@ -117,6 +117,7 @@ impl PersonaplexService {
             frame_rate: self.config.frame_rate,
             num_codebooks: 8,
             samples_per_frame: (self.config.sample_rate as f32 / self.config.frame_rate) as usize,
+            use_candle: false, // CPU mode for now
         };
         self.mimi = Some(MimiCodec::new(mimi_config)?);
         info!("Mimi codec initialized");

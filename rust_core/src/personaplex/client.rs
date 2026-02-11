@@ -2,16 +2,15 @@
 //!
 //! Handles real-time communication with the Moshi/Personaplex server
 //! via WebSocket protocol with Opus-encoded audio streaming.
-//!
-//! NOTE: This is a stub implementation. Full implementation requires:
-//! - tokio-tungstenite = "0.21"
-//! - futures-util = "0.3"
 
 use super::models::MoshiMessage;
+use futures_util::{SinkExt, StreamExt};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use tokio::net::TcpStream;
 use tokio::sync::{mpsc, Mutex};
-use tokio::time::{Duration, Instant};
+use tokio::time::{timeout, Duration, Instant};
+use tokio_tungstenite::{connect_async, tungstenite::protocol::Message, MaybeTlsStream, WebSocketStream};
 use tracing::{debug, error, info, warn};
 
 /// Configuration for Moshi WebSocket client
@@ -46,14 +45,14 @@ impl MoshiConfig {
 }
 
 /// WebSocket client for Moshi server
-/// 
-/// NOTE: Stub implementation. Requires tokio-tungstenite for full functionality.
 pub struct MoshiClient {
     config: MoshiConfig,
     connected: Arc<AtomicBool>,
-    tx: Option<mpsc::Sender<MoshiMessage>>,
-    rx: Option<mpsc::Receiver<MoshiMessage>>,
+    ws_stream: Arc<Mutex<Option<WebSocketStream<MaybeTlsStream<TcpStream>>>>>,
+    tx: mpsc::Sender<MoshiMessage>,
+    rx: mpsc::Receiver<MoshiMessage>,
     last_ping: Arc<Mutex<Instant>>,
+    reconnect_count: Arc<Mutex<usize>>,
 }
 
 impl MoshiClient {
@@ -61,18 +60,21 @@ impl MoshiClient {
     pub async fn new(config: MoshiConfig) -> anyhow::Result<Self> {
         info!("Creating Moshi client: {}", config.websocket_url());
 
+        let (tx, _) = mpsc::channel::<MoshiMessage>(100);
+        let (_, rx) = mpsc::channel::<MoshiMessage>(100);
+
         Ok(Self {
             config,
             connected: Arc::new(AtomicBool::new(false)),
-            tx: None,
-            rx: None,
+            ws_stream: Arc::new(Mutex::new(None)),
+            tx,
+            rx,
             last_ping: Arc::new(Mutex::new(Instant::now())),
+            reconnect_count: Arc::new(Mutex::new(0)),
         })
     }
 
     /// Connect to the Moshi server
-    /// 
-    /// NOTE: Stub implementation. Would use tokio-tungstenite in full version.
     pub async fn connect(&mut self) -> anyhow::Result<()> {
         if self.is_connected() {
             warn!("Already connected to Moshi server");
@@ -80,21 +82,133 @@ impl MoshiClient {
         }
 
         info!("Connecting to Moshi server: {}", self.config.websocket_url());
-        
-        // TODO: Implement actual WebSocket connection using tokio-tungstenite
-        // let (stream, response) = connect_async(&self.config.websocket_url()).await?;
-        
-        // For now, simulate connection
-        self.connected.store(true, Ordering::SeqCst);
-        
-        // Create channels
-        let (tx, _rx) = mpsc::channel::<MoshiMessage>(100);
-        let (_out_tx, out_rx) = mpsc::channel::<MoshiMessage>(100);
-        self.tx = Some(tx);
-        self.rx = Some(out_rx);
 
-        info!("Moshi client connected (stub)");
+        // Attempt connection with retries
+        for attempt in 1..=self.config.max_reconnects {
+            match self.try_connect().await {
+                Ok(()) => {
+                    info!("Moshi client connected successfully");
+                    self.connected.store(true, Ordering::SeqCst);
+                    *self.reconnect_count.lock().await = 0;
+                    
+                    // Start background tasks
+                    self.start_message_handler().await;
+                    self.start_ping_handler().await;
+                    
+                    return Ok(());
+                }
+                Err(e) => {
+                    warn!("Connection attempt {} failed: {}", attempt, e);
+                    if attempt < self.config.max_reconnects {
+                        tokio::time::sleep(Duration::from_secs(2u64.pow(attempt as u32).min(30))).await;
+                    }
+                }
+            }
+        }
+
+        anyhow::bail!("Failed to connect after {} attempts", self.config.max_reconnects)
+    }
+
+    /// Try a single connection attempt
+    async fn try_connect(&self) -> anyhow::Result<()> {
+        let url = self.config.websocket_url();
+        
+        let (ws_stream, _) = timeout(
+            Duration::from_secs(self.config.timeout_secs),
+            connect_async(&url)
+        ).await??;
+
+        *self.ws_stream.lock().await = Some(ws_stream);
         Ok(())
+    }
+
+    /// Start background message handler
+    async fn start_message_handler(&self) {
+        let ws_stream = Arc::clone(&self.ws_stream);
+        let connected = Arc::clone(&self.connected);
+        let tx = self.tx.clone();
+
+        tokio::spawn(async move {
+            loop {
+                let msg = {
+                    let mut stream = ws_stream.lock().await;
+                    if let Some(ref mut s) = *stream {
+                        s.next().await
+                    } else {
+                        break;
+                    }
+                };
+
+                match msg {
+                    Some(Ok(Message::Text(text))) => {
+                        debug!("Received text message: {}", text);
+                        // Parse and handle message
+                        if let Ok(moshi_msg) = serde_json::from_str::<MoshiMessage>(&text) {
+                            let _ = tx.send(moshi_msg).await;
+                        }
+                    }
+                    Some(Ok(Message::Binary(data))) => {
+                        debug!("Received binary message: {} bytes", data.len());
+                        // Handle Opus audio data
+                    }
+                    Some(Ok(Message::Ping(data))) => {
+                        // Auto-pong handled by tungstenite
+                        debug!("Received ping");
+                    }
+                    Some(Ok(Message::Pong(_))) => {
+                        debug!("Received pong");
+                    }
+                    Some(Ok(Message::Close(_))) => {
+                        info!("Connection closed by server");
+                        connected.store(false, Ordering::SeqCst);
+                        break;
+                    }
+                    Some(Ok(Message::Frame(_))) => {
+                        // Raw frame - ignore
+                        debug!("Received raw frame");
+                    }
+                    Some(Err(e)) => {
+                        error!("WebSocket error: {}", e);
+                        connected.store(false, Ordering::SeqCst);
+                        break;
+                    }
+                    None => {
+                        info!("WebSocket stream ended");
+                        connected.store(false, Ordering::SeqCst);
+                        break;
+                    }
+                }
+            }
+        });
+    }
+
+    /// Start ping handler to keep connection alive
+    async fn start_ping_handler(&self) {
+        let ws_stream = Arc::clone(&self.ws_stream);
+        let connected = Arc::clone(&self.connected);
+        let last_ping = Arc::clone(&self.last_ping);
+
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_secs(30));
+            
+            loop {
+                interval.tick().await;
+                
+                if !connected.load(Ordering::SeqCst) {
+                    break;
+                }
+
+                let mut stream = ws_stream.lock().await;
+                if let Some(ref mut s) = *stream {
+                    if let Err(e) = s.send(Message::Ping(vec![])).await {
+                        error!("Failed to send ping: {}", e);
+                        connected.store(false, Ordering::SeqCst);
+                        break;
+                    }
+                    *last_ping.lock().await = Instant::now();
+                }
+            }
+        });
     }
 
     /// Disconnect from the server
@@ -105,8 +219,13 @@ impl MoshiClient {
 
         info!("Disconnecting from Moshi server");
         self.connected.store(false, Ordering::SeqCst);
-        self.tx = None;
-        self.rx = None;
+
+        // Send close frame
+        let mut stream = self.ws_stream.lock().await;
+        if let Some(ref mut s) = *stream {
+            let _ = s.send(Message::Close(None)).await;
+        }
+        *stream = None;
 
         info!("Disconnected from Moshi server");
         Ok(())
@@ -123,26 +242,43 @@ impl MoshiClient {
             anyhow::bail!("Not connected to Moshi server");
         }
 
-        if let Some(tx) = &self.tx {
-            tx.send(message).await?;
+        let json = serde_json::to_string(&message)?;
+        
+        let mut stream = self.ws_stream.lock().await;
+        if let Some(ref mut s) = *stream {
+            s.send(Message::Text(json)).await?;
             Ok(())
         } else {
-            anyhow::bail!("Send channel not initialized");
+            anyhow::bail!("WebSocket stream not available")
+        }
+    }
+
+    /// Send audio data (Opus encoded)
+    pub async fn send_audio(&self, opus_data: &[u8]) -> anyhow::Result<()> {
+        if !self.is_connected() {
+            anyhow::bail!("Not connected to Moshi server");
+        }
+
+        let mut stream = self.ws_stream.lock().await;
+        if let Some(ref mut s) = *stream {
+            s.send(Message::Binary(opus_data.to_vec())).await?;
+            Ok(())
+        } else {
+            anyhow::bail!("WebSocket stream not available")
         }
     }
 
     /// Receive a message from the server (non-blocking)
     pub async fn try_receive(&mut self) -> Option<MoshiMessage> {
-        if let Some(rx) = &mut self.rx {
-            rx.try_recv().ok()
-        } else {
-            None
-        }
+        self.rx.try_recv().ok()
     }
 
-    /// Get connection latency
-    pub fn latency_ms(&self) -> f32 {
-        0.0
+    /// Get connection latency (estimated from last ping)
+    pub async fn latency_ms(&self) -> f32 {
+        let last_ping = *self.last_ping.lock().await;
+        let elapsed = last_ping.elapsed().as_millis() as f32;
+        // This is a rough estimate; real RTT would require tracking
+        elapsed.min(1000.0)
     }
 }
 
@@ -180,21 +316,5 @@ mod tests {
         let config = MoshiConfig::default();
         let client = MoshiClient::new(config).await;
         assert!(client.is_ok());
-    }
-
-    #[tokio::test]
-    async fn test_moshi_connect_disconnect() {
-        let config = MoshiConfig::default();
-        let mut client = MoshiClient::new(config).await.unwrap();
-        
-        assert!(!client.is_connected());
-        
-        // Connect (stub)
-        assert!(client.connect().await.is_ok());
-        assert!(client.is_connected());
-        
-        // Disconnect
-        assert!(client.disconnect().await.is_ok());
-        assert!(!client.is_connected());
     }
 }

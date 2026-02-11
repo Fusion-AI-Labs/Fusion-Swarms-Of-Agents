@@ -2,14 +2,87 @@
 Voice API - REST endpoints for the Voice & Companion subsystem.
 
 Provides HTTP endpoints for wake word, STT, TTS, camera,
-screen capture, location, and notifications.
+screen capture, location, notifications, and Moshi realtime voice.
 """
 
+import asyncio
 import json
 import logging
-from typing import Any, Dict
+import os
+import signal
+import subprocess
+import sys
+import time
+from typing import Any, Dict, Optional
 
 logger = logging.getLogger("FusionVoiceAPI")
+
+# ─── Moshi Server Process Management ─────────────────────────────────────────
+# Paths to the existing Moshi installation and Q8 model files
+
+MOSHI_VENV_PYTHON = "/mnt/extradrive1_2/0_1_LLM_Models_Database/moshi/venv/bin/python"
+MOSHI_MODEL_DIR = "/mnt/extradrive1_2/0_1_LLM_Models_Database/moshi/moshika-pytorch-q8"
+MOSHI_WEIGHT = os.path.join(MOSHI_MODEL_DIR, "model.q8.safetensors")
+MOSHI_MIMI_WEIGHT = os.path.join(MOSHI_MODEL_DIR, "tokenizer-e351c8d8-checkpoint125.safetensors")
+MOSHI_TOKENIZER = os.path.join(MOSHI_MODEL_DIR, "tokenizer_spm_32k_3.model")
+MOSHI_CONFIG = os.path.join(MOSHI_MODEL_DIR, "config.json")
+MOSHI_DEFAULT_PORT = 8998
+MOSHI_STARTUP_TIMEOUT_SECS = 120  # Model loading can take 30-90s
+
+_moshi_process: Optional[subprocess.Popen] = None
+_moshi_port: int = MOSHI_DEFAULT_PORT
+_moshi_start_time: float = 0.0
+
+
+def _is_moshi_alive() -> bool:
+    """Check if the Moshi server process is still running."""
+    global _moshi_process
+    if _moshi_process is None:
+        return False
+    poll = _moshi_process.poll()
+    if poll is not None:
+        # Process has exited
+        _moshi_process = None
+        return False
+    return True
+
+
+async def _check_moshi_ws_ready(port: int, timeout: float = 3.0) -> bool:
+    """Check if the Moshi WebSocket endpoint is accepting connections."""
+    import aiohttp
+    try:
+        async with aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=timeout)
+        ) as session:
+            ws_url = f"ws://localhost:{port}/api/chat"
+            async with session.ws_connect(ws_url) as ws:
+                # Moshi sends a handshake byte (0x00) on connect
+                msg = await asyncio.wait_for(ws.receive(), timeout=2.0)
+                if msg.type == aiohttp.WSMsgType.BINARY and msg.data == b"\x00":
+                    await ws.close()
+                    return True
+                await ws.close()
+                return True  # Connected even if handshake differs
+    except Exception:
+        return False
+
+
+def _kill_moshi():
+    """Kill the Moshi server process if running."""
+    global _moshi_process
+    if _moshi_process is not None:
+        try:
+            _moshi_process.terminate()
+            try:
+                _moshi_process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                _moshi_process.kill()
+                _moshi_process.wait(timeout=3)
+            logger.info("Moshi server process terminated")
+        except Exception as e:
+            logger.warning(f"Error killing Moshi process: {e}")
+        finally:
+            _moshi_process = None
 
 
 def register_voice_routes(app):
@@ -192,6 +265,180 @@ def register_voice_routes(app):
             {"id": "espeak", "name": "eSpeak", "provider": "espeak"},
             {"id": "piper", "name": "Piper", "provider": "piper"},
         ]}
+
+    @app.route("/api/voice/realtime/start", methods=["POST"])
+    async def realtime_start():
+        """Start the Moshi realtime voice server.
+        
+        Actually launches the Moshi Python server as a subprocess using the
+        locally installed Q8 model. Waits for the server to be fully loaded
+        and accepting WebSocket connections before returning success.
+        """
+        global _moshi_process, _moshi_port, _moshi_start_time
+        from flask import request
+
+        try:
+            data = request.get_json(silent=True) or {}
+            port = int(data.get("port", MOSHI_DEFAULT_PORT))
+            device = data.get("device", "cuda")
+            _moshi_port = port
+
+            # Check if already running
+            if _is_moshi_alive():
+                ws_ready = await _check_moshi_ws_ready(port)
+                return {
+                    "success": True,
+                    "message": "Moshi server is already running",
+                    "port": port,
+                    "ws_ready": ws_ready,
+                    "pid": _moshi_process.pid if _moshi_process else None,
+                    "uptime_secs": round(time.time() - _moshi_start_time, 1) if _moshi_start_time else 0
+                }
+
+            # Validate model files exist
+            for path, name in [
+                (MOSHI_VENV_PYTHON, "Moshi venv Python"),
+                (MOSHI_WEIGHT, "Moshi Q8 model weights"),
+                (MOSHI_MIMI_WEIGHT, "Mimi codec weights"),
+                (MOSHI_TOKENIZER, "Text tokenizer"),
+                (MOSHI_CONFIG, "Model config"),
+            ]:
+                if not os.path.exists(path):
+                    return {
+                        "success": False,
+                        "error": f"{name} not found at: {path}"
+                    }, 500
+
+            # Build the launch command
+            cmd = [
+                MOSHI_VENV_PYTHON, "-m", "moshi.server",
+                "--host", "0.0.0.0",
+                "--port", str(port),
+                "--moshi-weight", MOSHI_WEIGHT,
+                "--mimi-weight", MOSHI_MIMI_WEIGHT,
+                "--tokenizer", MOSHI_TOKENIZER,
+                "--config-path", MOSHI_CONFIG,
+                "--static", "none",
+                "--device", device,
+            ]
+
+            logger.info(f"Launching Moshi server: {' '.join(cmd)}")
+
+            # Kill any existing process first
+            _kill_moshi()
+
+            # Launch the Moshi server as a background subprocess
+            _moshi_process = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                cwd=MOSHI_MODEL_DIR,
+                preexec_fn=os.setsid,  # New process group for clean kill
+            )
+            _moshi_start_time = time.time()
+
+            logger.info(f"Moshi server launched with PID {_moshi_process.pid}")
+
+            # Poll for readiness (model loading takes 30-90s)
+            ws_ready = False
+            start_wait = time.time()
+            while (time.time() - start_wait) < MOSHI_STARTUP_TIMEOUT_SECS:
+                if not _is_moshi_alive():
+                    # Process died — read output for error info
+                    stdout_data = ""
+                    if _moshi_process and _moshi_process.stdout:
+                        try:
+                            stdout_data = _moshi_process.stdout.read().decode("utf-8", errors="replace")[-2000:]
+                        except Exception:
+                            pass
+                    return {
+                        "success": False,
+                        "error": "Moshi server process exited during startup",
+                        "output": stdout_data
+                    }, 500
+
+                ws_ready = await _check_moshi_ws_ready(port, timeout=2.0)
+                if ws_ready:
+                    break
+
+                await asyncio.sleep(2.0)
+
+            if not ws_ready:
+                return {
+                    "success": False,
+                    "error": f"Moshi server did not become ready within {MOSHI_STARTUP_TIMEOUT_SECS}s",
+                    "pid": _moshi_process.pid if _moshi_process else None,
+                    "hint": "Model may still be loading — check /api/voice/realtime/status"
+                }, 504
+
+            elapsed = round(time.time() - _moshi_start_time, 1)
+            logger.info(f"Moshi server ready after {elapsed}s on port {port}")
+
+            return {
+                "success": True,
+                "message": f"Moshi server started and ready (took {elapsed}s)",
+                "port": port,
+                "ws_url": f"ws://localhost:{port}/api/chat",
+                "pid": _moshi_process.pid,
+                "model": "moshika-pytorch-q8",
+                "device": device
+            }
+
+        except Exception as e:
+            logger.error(f"Failed to start Moshi server: {e}")
+            return {"success": False, "error": str(e)}, 500
+
+    @app.route("/api/voice/realtime/status", methods=["GET"])
+    async def realtime_status():
+        """Check the status of the Moshi realtime voice server."""
+        try:
+            alive = _is_moshi_alive()
+            ws_ready = False
+            pid = None
+            uptime = 0
+
+            if alive and _moshi_process:
+                pid = _moshi_process.pid
+                uptime = round(time.time() - _moshi_start_time, 1) if _moshi_start_time else 0
+                ws_ready = await _check_moshi_ws_ready(_moshi_port, timeout=2.0)
+
+            return {
+                "success": True,
+                "running": alive,
+                "ws_ready": ws_ready,
+                "port": _moshi_port,
+                "ws_url": f"ws://localhost:{_moshi_port}/api/chat" if alive else None,
+                "pid": pid,
+                "uptime_secs": uptime,
+                "model": "moshika-pytorch-q8" if alive else None
+            }
+        except Exception as e:
+            logger.error(f"Failed to check Moshi status: {e}")
+            return {"success": False, "error": str(e)}, 500
+
+    @app.route("/api/voice/realtime/stop", methods=["POST"])
+    async def realtime_stop():
+        """Stop the Moshi realtime voice server."""
+        try:
+            was_running = _is_moshi_alive()
+            pid = _moshi_process.pid if _moshi_process else None
+
+            _kill_moshi()
+
+            if was_running:
+                logger.info(f"Moshi server stopped (was PID {pid})")
+                return {
+                    "success": True,
+                    "message": f"Moshi server stopped (was PID {pid})"
+                }
+            else:
+                return {
+                    "success": True,
+                    "message": "Moshi server was not running"
+                }
+        except Exception as e:
+            logger.error(f"Failed to stop Moshi server: {e}")
+            return {"success": False, "error": str(e)}, 500
 
     # --- Voice Profile Switching (accents from different countries) ---
 

@@ -56,14 +56,17 @@ dirs = "5"
 once_cell = "1"
 
 # === NVIDIA Personaplex (Moshi Speech-to-Speech) ===
-# NOTE: Dependencies below need to be added to vendor directory:
-# tokio-tungstenite = "0.21"
-# tungstenite = "0.21"
-# opus = "0.3"
-# rubato = "0.14"
-# hound = "3.5"
-# reqwest = { version = "0.11", features = ["json", "stream"] }
-# ndarray = "0.15"
+tokio-tungstenite = "0.21"
+tungstenite = "0.21"
+opus = "0.3"
+rubato = "0.14"
+hound = "3.5"
+ndarray = "0.15"
+
+# === Moshi/Candle Dependencies ===
+candle-core = { version = "0.8" }
+candle-nn = { version = "0.8" }
+candle-transformers = { version = "0.8" }
 
 # === Python Bindings (PyO3) ===
 pyo3 = { version = "0.21", features = ["extension-module", "abi3-py312"], optional = true }

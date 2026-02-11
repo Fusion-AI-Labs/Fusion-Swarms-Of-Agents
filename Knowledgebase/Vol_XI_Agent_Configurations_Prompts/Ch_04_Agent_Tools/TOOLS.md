@@ -191,6 +191,7 @@ BlackArch Linux is the default OS. All tools installable via `pacman -S <tool>` 
 | Meta | Llama 3, Code Llama direct |
 | Venice.ai | Privacy-first, uncensored |
 | Qwen/Alibaba | Chinese/English, coding |
+| **Qwen3-VL** | **Vision-language model for UI/code generation** |
 | Tencent Hunyuan | Multimodal Chinese |
 | Yi/01.AI | Bilingual Chinese-English |
 | + 15 more | Upstage, Sambanova, Databricks, GitHub Copilot, Voyage, Z.AI, etc. |
@@ -223,6 +224,15 @@ BlackArch Linux is the default OS. All tools installable via `pacman -S <tool>` 
 | `explorer` | Codebase mapping, dependency analysis, architecture review |
 | `code_reviewer` | Diff review, security audit, code quality assessment |
 | `browser` | Web navigation, scraping, form filling, screenshot capture |
+| `visual_ui_designer` | Screenshot → HTML/CSS/JS using Qwen3-VL vision model |
+
+## Vision Capabilities (Qwen3-VL)
+| Feature | Description |
+|---------|-------------|
+| `vision_load` | Load images for analysis with Qwen3-VL |
+| Screenshot→Code | Convert UI designs to production-ready code |
+| Visual Analysis | OCR, diagram understanding, element detection |
+| Model Options | `qwen3-vl:4b` (3GB), `qwen3-vl:8b` (6GB), `qwen3-vl:235b` (cloud) |
 
 ## OS-Level Capabilities (Root Access on BlackArch/Arch Linux)
 | Capability | Description |

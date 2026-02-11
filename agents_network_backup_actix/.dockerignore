@@ -1,0 +1,7 @@
+target/
+!target/release/agents_network
+.env
+*.log
+src/
+Cargo.toml
+Cargo.lock

@@ -1048,6 +1048,80 @@ MOONSHOT = ProviderSpec(
 )
 
 # =====================================================================
+# 19.4 Qwen3-VL Vision-Language (#19.4)
+# =====================================================================
+QWEN3VL = ProviderSpec(
+    key="qwen3vl", name="Qwen3-VL (Alibaba)", tier=ProviderTier.FRONTIER_LAB, rank=19,
+    region="China", api_base_url="http://localhost:11434",
+    api_key_env="DASHSCOPE_API_KEY", api_format="openai",
+    website="https://github.com/QwenLM/Qwen3-VL",
+    description="Qwen3-VL - State-of-the-art vision-language model. 77.6% OpenCompass (beats GPT-4o). Native high-res, UI code generation.",
+    supports_streaming=True, supports_tool_use=True,
+    models=[
+        ModelSpec(
+            id="qwen3-vl:8b", name="Qwen3-VL 8B (Ollama)", provider="qwen3vl", family="qwen3-vl",
+            context_window=256000, max_output=8192,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            release_date="2025-10",
+            notes="Best local vision model. 6GB VRAM. Screenshot→HTML/CSS, UI replication.",
+            aliases=["qwen3-vl-8b", "qwen3-vl"],
+        ),
+        ModelSpec(
+            id="qwen3-vl:4b", name="Qwen3-VL 4B (Ollama)", provider="qwen3vl", family="qwen3-vl",
+            context_window=128000, max_output=8192,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON),
+            release_date="2025-10",
+            notes="Edge deployment. 3GB VRAM. Fast inference.",
+            aliases=["qwen3-vl-4b"],
+        ),
+        ModelSpec(
+            id="qwen3-vl-32b-instruct", name="Qwen3-VL 32B", provider="qwen3vl", family="qwen3-vl",
+            context_window=256000, max_output=8192,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            release_date="2025-10",
+            notes="Balanced performance. ~70GB VRAM. Cloud or high-end local.",
+        ),
+        ModelSpec(
+            id="qwen3-vl-235b-a22b-instruct", name="Qwen3-VL 235B MoE", provider="qwen3vl", family="qwen3-vl",
+            context_window=1000000, max_output=32768,
+            capabilities=_cap(_TEXT, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            release_date="2025-10",
+            notes="Best quality. 48B active params. ~100GB VRAM. Beats GPT-4o on vision.",
+        ),
+    ],
+)
+
+# =====================================================================
+# 19.5 MiniMax AI (#19.5) - INSERTED AFTER MOONSHOT
+# =====================================================================
+MINIMAX = ProviderSpec(
+    key="minimax", name="MiniMax AI", tier=ProviderTier.FRONTIER_LAB, rank=19,
+    region="China", api_base_url="https://api.minimax.chat/v1",
+    api_key_env="MINIMAX_API_KEY", api_format="openai",
+    website="https://platform.minimax.io",
+    description="MiniMax-M2.1 - Agentic coding specialist. 74% SWE-bench, 88.6% VIBE. Superior multilingual + full-stack dev.",
+    supports_streaming=True, supports_tool_use=True,
+    models=[
+        ModelSpec(
+            id="MiniMax-M2.1", name="MiniMax-M2.1", provider="minimax", family="minimax-m2",
+            context_window=1000000, max_output=32768,
+            capabilities=_cap(_TEXT, _REASON, _CODE, _VISION, _TOOL, _STREAM, _JSON, _LONG_CTX, _MULTI_LANG),
+            input_cost_per_1m=2.0, output_cost_per_1m=8.0,  # Estimated, verify with MiniMax
+            release_date="2025-02", 
+            notes="74% SWE-bench (near-Claude). 88.6% VIBE (full-stack leader). 72.5% multilingual coding. Best for agentic coding.",
+            aliases=["minimax-m2.1", "minimax-latest"],
+        ),
+        ModelSpec(
+            id="MiniMax-Text-01", name="MiniMax-Text-01", provider="minimax", family="minimax-text",
+            context_window=1000000, max_output=32768,
+            capabilities=_cap(_TEXT, _CODE, _TOOL, _STREAM, _JSON, _LONG_CTX),
+            release_date="2025-02",
+            notes="Text-only variant for simpler coding tasks.",
+        ),
+    ],
+)
+
+# =====================================================================
 # 20. Zhipu AI / GLM (#20)
 # =====================================================================
 ZHIPU = ProviderSpec(

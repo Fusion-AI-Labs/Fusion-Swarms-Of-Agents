@@ -14,6 +14,7 @@ Create independent subagents with specialized roles for parallel or focused work
 | `explorer` | Explore codebases, research topics, gather information |
 | `code_reviewer` | Review code for bugs, style, security, performance |
 | `browser` | Web browsing, form filling, scraping, automation |
+| `visual_ui_designer` | Convert screenshots/designs to HTML/CSS/JS using Qwen3-VL vision model |
 
 ### Usage
 
@@ -60,6 +61,33 @@ Create independent subagents with specialized roles for parallel or focused work
   }
 }
 ```
+
+#### Spawn a visual UI designer (Qwen3-VL powered)
+```json
+{
+  "tool_name": "spawn_subagent",
+  "tool_args": {
+    "type": "visual_ui_designer",
+    "task": "Replicate this website design",
+    "image_path": "/path/to/screenshot.png",
+    "framework": "react"
+  }
+}
+```
+
+**Note:** `visual_ui_designer` accepts `image_path` (single) or `images` (array) as parameters.
+
+**Visual UI Designer Task Types:**
+- `ui_replication` - Convert screenshot to HTML/CSS/JS code
+- `design_comparison` - Compare reference vs implementation
+- `component_extraction` - Extract UI components from images
+- `design_system` - Create design tokens from screenshots
+- `responsive_analysis` - Analyze responsive breakpoints
+
+**Available Models:**
+- `qwen3-vl:4b` - Fast, 3GB VRAM (edge/prototyping)
+- `qwen3-vl:8b` - Best local quality, 6GB VRAM (recommended)
+- `qwen3-vl:235b-instruct-cloud` - Maximum quality via cloud API
 
 ### When to Use
 - Use `spawn_subagent` when you need **parallel** independent work on separate subtasks.

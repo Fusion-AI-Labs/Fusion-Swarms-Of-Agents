@@ -115,6 +115,7 @@ class CodeExecution(Tool):
 
     async def prepare_state(self, reset=False, session: int | None = None):
         self.state: State | None = self.agent.get_data("_cet_state")
+        force_local = bool(self.agent.data.get("_code_exec_force_local", False))
         # always reset state when ssh_enabled changes
         if not self.state or self.state.ssh_enabled != self.agent.config.code_exec_ssh_enabled:
             # initialize shells dictionary if not exists
@@ -151,7 +152,8 @@ class CodeExecution(Tool):
 
         # initialize local or remote interactive shell interface for session 0 if needed
         if session is not None and session not in shells:
-            if self.agent.config.code_exec_ssh_enabled:
+            shell: LocalInteractiveSession | SSHInteractiveSession
+            if self.agent.config.code_exec_ssh_enabled and not force_local:
                 pswd = (
                     self.agent.config.code_exec_ssh_pass
                     if self.agent.config.code_exec_ssh_pass
@@ -169,7 +171,25 @@ class CodeExecution(Tool):
                 shell = LocalInteractiveSession(cwd=self.get_cwd())
 
             shells[session] = ShellWrap(id=session, session=shell, running=False)
-            await shell.connect()
+            try:
+                await shell.connect()
+            except Exception as e:
+                # Common failure mode: RFC SSH not running (e.g. localhost:55022).
+                # Fall back to a local PTY shell so code execution keeps working.
+                if isinstance(shell, SSHInteractiveSession):
+                    PrintStyle.warning(
+                        f"SSH shell connect failed ({self.agent.config.code_exec_ssh_addr}:{self.agent.config.code_exec_ssh_port}): {e}. Falling back to local shell."
+                    )
+                    try:
+                        await shell.close()
+                    except Exception:
+                        pass
+                    self.agent.set_data("_code_exec_force_local", True)
+                    shell = LocalInteractiveSession(cwd=self.get_cwd())
+                    shells[session] = ShellWrap(id=session, session=shell, running=False)
+                    await shell.connect()
+                else:
+                    raise
 
         self.state = State(shells=shells, ssh_enabled=self.agent.config.code_exec_ssh_enabled)
         self.agent.set_data("_cet_state", self.state)
