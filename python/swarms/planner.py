@@ -1,9 +1,26 @@
 """
 Swarm Planner — Decomposes tasks into multi-step plans with worker assignments.
+
+Enhanced with quantum-inspired optimization for intelligent worker selection.
 """
 
 import logging
+import os
 from typing import Any, Dict, List, Optional
+
+# Quantum optimizer integration
+QUANTUM_SWARM_PLANNER = os.getenv('QUANTUM_SWARM_PLANNER', 'false').lower() == 'true'
+QUANTUM_SWARM_PLANNER_PROB = float(os.getenv('QUANTUM_SWARM_PLANNER_PROB', '0.1'))
+
+if QUANTUM_SWARM_PLANNER:
+    try:
+        from python.helpers.quantum.rust_client import QuantumRustClient
+        QUANTUM_AVAILABLE = True
+    except ImportError:
+        QUANTUM_AVAILABLE = False
+        logging.warning("Quantum optimizer import failed, using classical planner")
+else:
+    QUANTUM_AVAILABLE = False
 
 from python.swarms.config import (
     get_available_providers,
@@ -21,6 +38,14 @@ from python.swarms.models import (
 )
 
 logger = logging.getLogger("Swarm.Planner")
+
+# Quantum optimizer statistics
+_quantum_stats = {
+    'quantum_calls': 0,
+    'classical_calls': 0,
+    'cache_hits': 0,
+    'total_time_saved_ms': 0,
+}
 
 # Task type keywords for heuristic matching
 _CODE_KEYWORDS = ["implement", "code", "write", "create", "build", "function", "class", "refactor", "fix", "bug"]
@@ -143,8 +168,21 @@ class SwarmPlanner:
         Returns (worker_type, model, reason).
         Considers all available providers (OpenAI, Anthropic, Google, Groq, DeepSeek, etc.)
         in addition to Ollama, Gemini CLI, and OpenCode CLI.
+        
+        Enhanced with quantum-inspired optimization when enabled.
         """
+        global _quantum_stats
         providers = providers or {}
+
+        # Try quantum optimizer first (A/B testing)
+        quantum_result = self._select_main_worker_quantum(
+            task_type, priority, is_complex, availability,
+            ollama_models, opencode_models, providers
+        )
+        if quantum_result:
+            return quantum_result
+        
+        _quantum_stats['classical_calls'] += 1
 
         # Complex/critical tasks -> strongest available
         if is_complex or priority in ("high", "critical"):
@@ -200,6 +238,90 @@ class SwarmPlanner:
             return (WorkerType.PROVIDER, any_pick[0], f"Fallback — {any_pick[0]} via provider API")
 
         return (WorkerType.CLAUDE, "", "Fallback to Claude")
+
+    def _select_main_worker_quantum(
+        self,
+        task_type: str,
+        priority: str,
+        is_complex: bool,
+        availability: Dict[str, bool],
+        ollama_models: List[Dict],
+        opencode_models: List[str],
+        providers: Optional[Dict] = None,
+    ) -> Optional[tuple]:
+        """
+        Use quantum optimizer for worker selection (A/B testing).
+        
+        Returns worker selection or None if quantum unavailable/fails.
+        """
+        global _quantum_stats
+        
+        if not QUANTUM_AVAILABLE or not QUANTUM_SWARM_PLANNER:
+            return None
+        
+        # A/B test: only use quantum for configured percentage
+        import random
+        if random.random() > QUANTUM_SWARM_PLANNER_PROB:
+            return None
+        
+        try:
+            client = QuantumRustClient(timeout_ms=200)
+            if not client.is_healthy():
+                return None
+            
+            # Call quantum optimizer
+            import requests
+            response = requests.post(
+                f"{client.base_url}/api/quantum/optimize-tasks",
+                json={
+                    'max_assignments': 1,
+                    'task_type': task_type,
+                    'priority': priority,
+                    'is_complex': is_complex,
+                },
+                timeout=0.5,  # 500ms max for real-time
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                _quantum_stats['quantum_calls'] += 1
+                
+                if data.get('cached'):
+                    _quantum_stats['cache_hits'] += 1
+                
+                # Extract worker recommendation from assignments
+                assignments = data.get('top_assignments', [])
+                if assignments:
+                    # Map assignment to worker type
+                    worker_type = self._map_agent_to_worker(assignments[0])
+                    reason = f"Quantum optimized (E={data.get('energy_improvement', 0):.0f}"
+                    if data.get('cached'):
+                        reason += ", cached"
+                    reason += ")"
+                    return (worker_type, "", reason)
+                    
+        except Exception as e:
+            logger.debug(f"Quantum optimization failed: {e}")
+        
+        return None
+    
+    def _map_agent_to_worker(self, assignment: Dict) -> Any:
+        """Map quantum assignment to WorkerType."""
+        # Simple heuristic mapping
+        agent_name = assignment.get('agent_name', '').lower()
+        
+        if 'claude' in agent_name:
+            return WorkerType.CLAUDE
+        elif 'ollama' in agent_name or 'local' in agent_name:
+            return WorkerType.OLLAMA
+        elif 'gemini' in agent_name:
+            return WorkerType.GEMINI
+        elif 'opencode' in agent_name:
+            return WorkerType.OPENCODE
+        elif 'provider' in agent_name:
+            return WorkerType.PROVIDER
+        else:
+            return WorkerType.CLAUDE  # default
 
     def _pick_provider_model(
         self,
@@ -300,3 +422,19 @@ class SwarmPlanner:
             return result.get("models", [])
         except Exception:
             return []
+
+
+def get_planner_stats() -> Dict[str, Any]:
+    """Get quantum optimizer statistics for monitoring."""
+    return _quantum_stats.copy()
+
+
+def reset_planner_stats():
+    """Reset quantum optimizer statistics."""
+    global _quantum_stats
+    _quantum_stats = {
+        'quantum_calls': 0,
+        'classical_calls': 0,
+        'cache_hits': 0,
+        'total_time_saved_ms': 0,
+    }
