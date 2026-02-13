@@ -55,8 +55,8 @@ class MemoryUpdateOnPrompt(Extension):
             from python.helpers.memory import Memory
             from python.helpers.archivist import get_archivist, MemoryArchivist
 
-            # Only proceed if we have history
-            if not self.agent.history or len(self.agent.history) < 2:
+            # Only proceed if we have history (use .counter, History has no len())
+            if not self.agent.history or self.agent.history.counter < 2:
                 return
 
             # Extract memories using archivist

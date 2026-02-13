@@ -59,6 +59,24 @@ class PushNotificationService:
 
         return results
 
+    async def send_alert(self, user_id: str, payload: dict, priority: str = "critical"):
+        """
+        Send a high-priority security alert.
+        Matches user request signature: send_alert(user_id, payload, priority)
+        """
+        title = "SECURITY BREACH DETECTED"
+        message = payload.get("message", "Unauthorized access attempt detected and blocked.")
+        
+        # Log the specific target
+        logger.critical(f"ALERT TARGET: {user_id} | PRIORITY: {priority} | PAYLOAD: {json.dumps(payload)}")
+
+        # Send via standard channels
+        await self.notify(
+            title=title,
+            message=message,
+            urgency=priority
+        )
+
     async def _notify_desktop(self, title: str, message: str, urgency: str) -> bool:
         """Send desktop notification via notify-send or osascript."""
         import platform

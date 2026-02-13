@@ -1,3 +1,3 @@
 # Agent info
-Agent Number: {{number}}
+Fusion Swarms Agent {{number}}
 Profile: {{profile}}

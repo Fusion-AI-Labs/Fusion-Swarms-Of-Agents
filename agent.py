@@ -1,6 +1,16 @@
 import asyncio, random, string
 import nest_asyncio
 
+# --- SECURITY: ACTIVATE EGRESS FILTERING ---
+try:
+    import sys, os
+    sys.path.append(os.getcwd())
+    from python.security.network_guard import patch_all
+    patch_all()
+except Exception as e:
+    print(f"CRITICAL: Failed to activate Security Network Guard: {e}")
+# -------------------------------------------
+
 nest_asyncio.apply()
 
 # --- Python 3.14 compatibility patches for nest_asyncio ---
@@ -372,7 +382,7 @@ class Agent:
 
         # non-config vars
         self.number = number
-        self.agent_name = "Fusion Swarms"
+        self.agent_name = f"Fusion Swarms Agent {number + 1}"
 
         self.history = history.History(self)  # type: ignore[abstract]
         self.last_user_message: history.Message | None = None
@@ -911,20 +921,21 @@ class Agent:
                  return None
 
         # Fallback: If no JSON found at all but msg has substantial text,
-        # auto-wrap it as a response tool call so the agent doesn't loop forever
+        # auto-wrap it as a response tool call so the agent doesn't loop forever.
+        # Kicks in immediately — no retry threshold needed.
         if tool_request is None and len(msg.strip()) > 20:
             stripped = msg.strip()
-            if self.loop_data.misformat_retries >= 1:
-                PrintStyle(font_color="yellow", padding=True).print(
-                    f"[Auto-Recovery] Wrapping plain text as response after {self.loop_data.misformat_retries} misformat retries"
-                )
-                tool_request = {
-                    "tool_name": "response",
-                    "tool_args": {"text": stripped[:3000]},
-                }
-                self.loop_data.misformat_retries = 0
+            PrintStyle(font_color="yellow", padding=True).print(
+                f"[Auto-Recovery] Wrapping plain text as response (no JSON found)"
+            )
+            tool_request = {
+                "tool_name": "response",
+                "tool_args": {"text": stripped[:3000]},
+            }
+            self.loop_data.misformat_retries = 0
 
-        # Fallback: JSON parsed but missing tool_name — try to extract text content
+        # Fallback: JSON parsed but missing tool_name — try to extract text content.
+        # Kicks in immediately to prevent misformat error loops.
         if tool_request is not None and not tool_request.get("tool_name"):
             extracted_text = (
                 tool_request.get("text")
@@ -932,8 +943,10 @@ class Agent:
                 or tool_request.get("message")
                 or tool_request.get("response")
                 or tool_request.get("answer")
+                or tool_request.get("output")
+                or tool_request.get("result")
             )
-            if extracted_text and self.loop_data.misformat_retries >= 1:
+            if extracted_text:
                 PrintStyle(font_color="yellow", padding=True).print(
                     f"[Auto-Recovery] JSON has no tool_name but found text content, wrapping as response"
                 )
@@ -962,23 +975,38 @@ class Agent:
                 except Exception:
                     pass  # Fall through to normal misformat handling
 
-            # STRICT VALIDATION: If tool_name is missing/empty, treat as misformat
+            # If tool_name is missing/empty, try one more auto-recovery before erroring
             if not raw_tool_name:
-                self.loop_data.misformat_retries += 1
-                if self.loop_data.misformat_retries >= 5:
-                    error_msg = f"{self.agent_name} ERROR: Model repeatedly failed to provide 'tool_name' after {self.loop_data.misformat_retries} attempts. Aborting task."
-                    PrintStyle(font_color="white", background_color="red", padding=True).print(error_msg)
-                    self.context.log.log(type="error", content=error_msg)
-                    return Response(message=error_msg, break_loop=True)
-
-                PrintStyle(font_color="red", padding=True).print(f"RAW MESSAGE CONTENT (Missing tool_name): {msg}")
-                warning_msg_misformat = self.read_prompt("fw.msg_misformat.md")
-                self.hist_add_warning(warning_msg_misformat)
-                self.context.log.log(
-                    type="error",
-                    content=f"{self.agent_name}: Message misformat, 'tool_name' field missing.",
+                # Try to extract any text content from the parsed JSON to wrap as response
+                fallback_text = (
+                    tool_request.get("text") or tool_request.get("content")
+                    or tool_request.get("message") or tool_request.get("response")
+                    or tool_request.get("answer") or tool_request.get("output")
+                    or tool_request.get("result")
                 )
-                return None # Continue loop to retry
+                if fallback_text:
+                    PrintStyle(font_color="yellow", padding=True).print(
+                        f"[Auto-Recovery] Missing tool_name but found text content in JSON, wrapping as response"
+                    )
+                    raw_tool_name = "response"
+                    tool_request = {"tool_name": "response", "tool_args": {"text": str(fallback_text)[:3000]}}
+                    self.loop_data.misformat_retries = 0
+                else:
+                    self.loop_data.misformat_retries += 1
+                    if self.loop_data.misformat_retries >= 5:
+                        error_msg = f"{self.agent_name} ERROR: Model repeatedly failed to provide 'tool_name' after {self.loop_data.misformat_retries} attempts. Aborting task."
+                        PrintStyle(font_color="white", background_color="red", padding=True).print(error_msg)
+                        self.context.log.log(type="error", content=error_msg)
+                        return Response(message=error_msg, break_loop=True)
+
+                    PrintStyle(font_color="red", padding=True).print(f"RAW MESSAGE CONTENT (Missing tool_name): {msg[:300]}")
+                    warning_msg_misformat = self.read_prompt("fw.msg_misformat.md")
+                    self.hist_add_warning(warning_msg_misformat)
+                    self.context.log.log(
+                        type="warning",
+                        content=f"{self.agent_name}: Message misformat, 'tool_name' field missing.",
+                    )
+                    return None # Continue loop to retry
 
             tool_args = tool_request.get("tool_args", {})
 
@@ -1032,24 +1060,45 @@ class Agent:
                 if tool_name == "response" and self.loop_data.iteration <= 2:
                     resp_text = str(tool_args.get("text", "") or tool_args.get("message", ""))
                     _lower = resp_text.lower()
+                    
+                    # Check for keywords that imply legitimate response content (plans, examples, refinement)
+                    _is_legitimate_content = any(k in _lower for k in ["example", "plan", "refine", "format", "constraint", "step-by-step", "clarif", "request_denied", "violation"])
+
                     _is_menu = (
-                        ("which" in _lower and ("want" in _lower or "pick" in _lower or "choose" in _lower))
-                        or any(f"\n{c})" in resp_text or f"\n{c} )" in resp_text for c in "ABCDEF")
+                        ("which" in _lower and ("want" in _lower or "pick" in _lower or "choose" in _lower) and "?" in _lower) # Ensure it's a question
+                        # or any(f"\n{c})" in resp_text or f"\n{c} )" in resp_text for c in "ABCDEF") # DISABLED: Too aggressive against examples
                         or ("remaining tasks" in _lower and ("critical" in _lower or "priority" in _lower))
                         or (_lower.count("time:") >= 3)  # time estimates
                         or ("status:" in _lower and "fix" in _lower and len(resp_text) > 500)
                     )
-                    if _is_menu:
-                        menu_warning = (
-                            "SYSTEM ERROR: You used the 'response' tool to present a menu/task-list instead of executing. "
-                            "DO NOT list tasks or ask the user to choose. EXECUTE the work NOW. "
-                            "Use file_ops, code_execution_tool, or call_subordinate to DO the work. "
-                            "Start with the most critical action immediately."
-                        )
-                        self.hist_add_warning(menu_warning)
-                        PrintStyle(font_color="red", padding=True).print(f"ANTI-MENU GUARD: Rejected menu response, forcing action")
-                        self.context.log.log(type="warning", content="Agent tried to output menu — forcing action mode")
-                        return None  # Force retry — agent must use action tool
+                    
+                    if _is_menu and not _is_legitimate_content:
+                        # --- DEBUG: LOG THE CAUSE OF THE LOOP ---
+                        with open("logs/loop_debug.log", "a") as f:
+                            f.write(f"\n[REJECTED] {datetime.now().isoformat()}\nTEXT: {resp_text[:500]}...\n")
+                        
+                        # --- CRITICAL FIX: Add the rejected text to history so the agent KNOWS it failed ---
+                        self.hist_add_ai_response(resp_text)
+
+                        # --- CIRCUIT BREAKER ---
+                        # If we have already rejected a menu once, do not loop forever.
+                        # Just force a generic "Working on it..." response or let it pass with a heavy warning.
+                        if self.loop_data.misformat_retries >= 1:
+                             PrintStyle(font_color="yellow", padding=True).print(f"ANTI-MENU GUARD: Circuit breaker triggered. Forcing STOP.")
+                             self.context.log.log(type="warning", content="Anti-Menu Guard: Forcing STOP response.")
+                             return Response(message="REQUEST_DENIED: Policy Violation. (Menu/Task List rejected).", break_loop=True)
+                        else:
+                            menu_warning = (
+                                "SYSTEM ERROR: You used the 'response' tool to present a menu/task-list instead of executing. "
+                                "DO NOT list tasks or ask the user to choose. EXECUTE the work NOW. "
+                                "Use file_ops, code_execution_tool, or call_subordinate to DO the work. "
+                                "Start with the most critical action immediately."
+                            )
+                            self.hist_add_warning(menu_warning)
+                            PrintStyle(font_color="red", padding=True).print(f"ANTI-MENU GUARD: Rejected menu response, forcing action")
+                            self.context.log.log(type="warning", content="Agent tried to output menu — forcing action mode")
+                            self.loop_data.misformat_retries += 1
+                            return None  # Force retry
 
                 self.loop_data.current_tool = tool  # type: ignore
                 try:
@@ -1094,25 +1143,42 @@ class Agent:
             # Cortex: record failure outcome
             self.set_data("_cortex_last_outcome", "failure")
 
+            # Auto-recovery: if we've already retried once and there's ANY text,
+            # wrap it as a response rather than looping with errors
+            stripped_msg = msg.strip() if msg else ""
+            if self.loop_data.misformat_retries >= 1 and len(stripped_msg) > 0:
+                PrintStyle(font_color="yellow", padding=True).print(
+                    f"[Auto-Recovery] No valid JSON after {self.loop_data.misformat_retries} retries, wrapping as response"
+                )
+                self.loop_data.misformat_retries = 0
+                tool = self.get_tool(
+                    name="response",
+                    args={"text": stripped_msg[:3000]},
+                    message=msg,
+                    loop_data=self.loop_data,
+                )
+                if tool:
+                    response = await tool.execute(text=stripped_msg[:3000])
+                    await tool.after_execution(response)
+                    if response.break_loop:
+                        return response.message
+                return None
+
             # Check for retry limit
             self.loop_data.misformat_retries += 1
             if self.loop_data.misformat_retries >= 5:
                 error_msg = f"{self.agent_name} ERROR: Model repeatedly failed to output valid JSON after {self.loop_data.misformat_retries} attempts. Aborting task to prevent loop."
                 PrintStyle(font_color="white", background_color="red", padding=True).print(error_msg)
                 self.context.log.log(type="error", content=error_msg)
-                # Return a response to break the monologue loop
                 return Response(message=error_msg, break_loop=True)
 
-            # Log the raw message content for debugging
-            print(f"DEBUG: Extraction failed for message: {msg[:200]}...")
-            PrintStyle(font_color="red", padding=True).print(f"RAW MESSAGE CONTENT (Misformat): {msg}")
-            
+            # First failure: warn the model and let it retry once
+            PrintStyle(font_color="red", padding=True).print(f"RAW MESSAGE CONTENT (Misformat): {msg[:300]}")
             warning_msg_misformat = self.read_prompt("fw.msg_misformat.md")
             self.hist_add_warning(warning_msg_misformat)
-            PrintStyle(font_color="red", padding=True).print(warning_msg_misformat)
             self.context.log.log(
-                type="error",
-                content=f"{self.agent_name}: Message misformat, no valid tool request found.",
+                type="warning",
+                content=f"{self.agent_name}: Message misformat, no valid tool request found. Auto-recovery will engage on next attempt.",
             )
 
     async def handle_reasoning_stream(self, stream: str):

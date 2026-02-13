@@ -17,7 +17,6 @@ CORE_TOOLS = [
     "agent.system.tool.browser.md",
     "agent.system.tool.swarm_orchestrate.md",
     "agent.system.tool.swarm_status.md",
-    "agent.system.tool.agents_network.md",
 ]
 
 # Extended tools — loaded in addition to core when the model can handle them.

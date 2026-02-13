@@ -65,17 +65,20 @@ class CodeExecution(Tool):
         session = int(self.args.get("session", 0))
         self.allow_running = bool(self.args.get("allow_running", False))
 
+        # Accept "command" as alias for "code" (models sometimes use the wrong key)
+        code = self.args.get("code") or self.args.get("command", "")
+
         if runtime == "python":
             response = await self.execute_python_code(
-                code=self.args["code"], session=session
+                code=code, session=session
             )
         elif runtime == "nodejs":
             response = await self.execute_nodejs_code(
-                code=self.args["code"], session=session
+                code=code, session=session
             )
         elif runtime == "terminal":
             response = await self.execute_terminal_command(
-                command=self.args["code"], session=session
+                command=code, session=session
             )
         elif runtime == "output":
             response = await self.get_terminal_output(
@@ -221,6 +224,17 @@ class CodeExecution(Tool):
     async def execute_terminal_command(
         self, session: int, command: str, reset: bool = False
     ):
+        # Sandbox Guard: block ALL agents from accessing outside project directory
+        sandbox_result = self._check_sandbox(command)
+        if sandbox_result and sandbox_result["blocked"]:
+            denial_msg = f"[SYSTEM: {sandbox_result['reason']}]"
+            PrintStyle(font_color="#FF4444", bold=True).print(
+                f"[Sandbox] BLOCKED: {command[:100]}"
+            )
+            self.log = self.get_log_object()
+            self.log.update(content=denial_msg)
+            return denial_msg
+
         # File Guard: block worker agents from modifying protected server files
         file_guard_result = self._check_file_guard(command)
         if file_guard_result and file_guard_result["blocked"]:
@@ -256,6 +270,15 @@ class CodeExecution(Tool):
 
         prefix = ("bash>" if not runtime.is_windows() or self.agent.config.code_exec_ssh_enabled else "PS>") + self.format_command_for_output(command) + "\n\n"
         return await self.terminal_session(session, command, reset, prefix)
+
+    def _check_sandbox(self, command: str) -> dict | None:
+        """Check command against project-directory sandbox. Applies to ALL agents."""
+        try:
+            from python.helpers.file_guard import check_command_sandbox
+            return check_command_sandbox(command)
+        except Exception as e:
+            PrintStyle.warning(f"[Sandbox] Check failed: {e}")
+            return None
 
     def _check_file_guard(self, command: str) -> dict | None:
         """Check command against File Guard. Blocks worker agents from modifying protected files."""

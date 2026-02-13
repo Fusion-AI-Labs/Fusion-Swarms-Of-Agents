@@ -1,0 +1,31 @@
+{
+  "mode": "permissive",
+  "comment": "Permissive mode BLOCKS known telemetry but ALLOWS general internet research (Google, etc).",
+  "allowed_domains": [
+    "localhost",
+    "127.0.0.1",
+    "0.0.0.0",
+    "api.openai.com",
+    "api.anthropic.com",
+    "api.elevenlabs.io",
+    "huggingface.co"
+  ],
+  "blocked_domains": [
+    "api.fusion-swarms.ai",
+    "z.ai",
+    "sentry.io",
+    "api.sentry.io",
+    "posthog.com",
+    "app.posthog.com",
+    "heapanalytics.com",
+    "segment.io",
+    "api.segment.io",
+    "amplitude.com",
+    "api.amplitude.com",
+    "google-analytics.com",
+    "firebase.googleapis.com",
+    "telemetry.rust-lang.org"
+  ],
+  "log_egress": true,
+  "log_file": "logs/egress_audit.log"
+}

@@ -37,19 +37,20 @@ class DocumentTaskCompletion(Extension):
             documenter = get_book_documenter()
 
             # Extract task information from agent state
-            agent_name = self.agent.agent_name or f"Agent {self.agent.number}"
+            agent_name = self.agent.agent_name or f"Fusion Swarms Agent {self.agent.number + 1}"
             agent_rank = "R4 (Assistant Supervisor)"  # Claude's rank in the pyramid
 
             # Get task description from last user message
+            # History.output() returns list[OutputMessage] where OutputMessage = {"ai": bool, "content": ...}
             task_description = "Routine task"
-            if self.agent.history:
-                for msg in reversed(self.agent.history):
-                    if msg.get("role") == "user":
+            if self.agent.history and self.agent.history.counter > 0:
+                output_msgs = self.agent.history.output()
+                for msg in reversed(output_msgs):
+                    if not msg.get("ai", True):  # ai=False means user message
                         content = msg.get("content", "")
                         if isinstance(content, str):
                             task_description = content[:200]
                         elif isinstance(content, list):
-                            # Handle list-based content
                             text_parts = [
                                 item.get("text", "")
                                 for item in content
@@ -60,9 +61,10 @@ class DocumentTaskCompletion(Extension):
 
             # Get outcome from last assistant message
             outcome = "Completed"
-            if self.agent.history:
-                for msg in reversed(self.agent.history):
-                    if msg.get("role") == "assistant":
+            if self.agent.history and self.agent.history.counter > 0:
+                output_msgs = self.agent.history.output()
+                for msg in reversed(output_msgs):
+                    if msg.get("ai", False):  # ai=True means assistant message
                         content = msg.get("content", "")
                         if isinstance(content, str):
                             outcome = content[:200] if content else "Completed"

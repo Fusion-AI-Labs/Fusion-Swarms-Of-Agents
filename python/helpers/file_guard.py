@@ -1,11 +1,14 @@
 """
-File Guard — Prevents worker agents from modifying critical server files.
+File Guard — Prevents worker agents from modifying critical server files
+AND enforces project-directory sandbox for ALL agents.
 
-Only privileged callers (Agent 0, CLI Monitor, user/Claude Code) can
-modify protected paths. Worker/subordinate agents are blocked and
-informed why.
+SANDBOX RULE (enforced for ALL agents including Agent 0):
+  Agents may ONLY access files inside the project directory.
+  Any attempt to read, write, or execute outside the project root
+  is blocked unless the user has granted explicit permission via
+  the SANDBOX_ALLOW_PATHS environment variable.
 
-Protected zones:
+PROTECTED FILES (enforced for non-privileged agents only):
 - run_ui.py, server_failsafe.py (server entry points)
 - python/api/*.py (API routes — breaking these kills the server)
 - python/helpers/api.py (base handler — same risk)
@@ -21,6 +24,127 @@ import time
 from pathlib import Path
 
 logger = logging.getLogger("FileGuard")
+
+# ── Project Sandbox ──────────────────────────────────────────────
+# Resolve the project root (two levels up from this file: python/helpers/ -> project root)
+_PROJECT_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+# User can whitelist additional paths via env var (colon-separated)
+# e.g. SANDBOX_ALLOW_PATHS=/tmp:/var/log
+_EXTRA_ALLOWED = [
+    os.path.realpath(p.strip())
+    for p in os.environ.get("SANDBOX_ALLOW_PATHS", "").split(":")
+    if p.strip()
+]
+
+# Always allow /tmp and standard temp dirs for tool execution
+_ALWAYS_ALLOWED_PREFIXES = [
+    "/tmp",
+    "/dev/null",
+    os.path.realpath("/tmp"),
+]
+
+
+def is_inside_sandbox(filepath: str) -> bool:
+    """Check if a path is inside the project sandbox or an allowed prefix."""
+    try:
+        resolved = os.path.realpath(filepath)
+    except (OSError, ValueError):
+        resolved = os.path.abspath(filepath)
+
+    # Allow project root
+    if resolved.startswith(_PROJECT_ROOT + os.sep) or resolved == _PROJECT_ROOT:
+        return True
+
+    # Allow /tmp and temp dirs
+    for prefix in _ALWAYS_ALLOWED_PREFIXES:
+        if resolved.startswith(prefix):
+            return True
+
+    # Allow user-whitelisted paths
+    for allowed in _EXTRA_ALLOWED:
+        if resolved.startswith(allowed + os.sep) or resolved == allowed:
+            return True
+
+    return False
+
+
+def check_sandbox(filepath: str) -> dict:
+    """
+    Check if a file path is inside the project sandbox.
+    Returns {"blocked": True/False, "reason": str}
+    This applies to ALL agents — no exceptions unless user whitelists.
+    """
+    if is_inside_sandbox(filepath):
+        return {"blocked": False, "reason": "inside sandbox"}
+
+    return {
+        "blocked": True,
+        "reason": (
+            f"SANDBOX VIOLATION: Access to '{filepath}' is DENIED. "
+            f"Agents may ONLY access files inside the project directory "
+            f"({_PROJECT_ROOT}). If you need access to external paths, "
+            f"the user must grant permission via SANDBOX_ALLOW_PATHS."
+        ),
+    }
+
+
+def check_command_sandbox(command: str) -> dict:
+    """
+    Check if a shell command references paths outside the project sandbox.
+    Blocks commands that explicitly target external filesystem locations.
+    """
+    # Extract paths from the command (anything that looks like an absolute path)
+    abs_path_pattern = re.compile(r'(?:^|\s|[;|&])\s*(?:cd|cat|head|tail|less|more|vi|vim|nano|rm|mv|cp|chmod|chown|mkdir|touch|ln|readlink|realpath|stat|file|ls|find|grep|sed|awk|tee|dd|tar|zip|unzip|curl|wget|scp|rsync)\s+(?:[^\s;|&]*\s+)*(/[^\s;|&"\']+)')
+    redirect_pattern = re.compile(r'>{1,2}\s*(/[^\s;|&"\']+)')
+    cd_pattern = re.compile(r'\bcd\s+(/[^\s;|&"\']+)')
+
+    blocked_paths = []
+
+    for pattern in [abs_path_pattern, redirect_pattern, cd_pattern]:
+        for m in pattern.finditer(command):
+            path = m.group(1) if pattern != abs_path_pattern else m.group(1)
+            if not is_inside_sandbox(path):
+                blocked_paths.append(path)
+
+    # Also check for common escape attempts
+    escape_patterns = [
+        re.compile(r'\.\./\.\./'),           # ../../ traversal
+        re.compile(r'/etc/'),                  # system config
+        re.compile(r'/home/(?!.*' + re.escape(os.path.basename(_PROJECT_ROOT)) + r')'),  # other home dirs
+        re.compile(r'/root/'),                 # root home
+        re.compile(r'/var/(?!tmp)'),           # /var (except /var/tmp)
+        re.compile(r'/usr/'),                  # system binaries
+        re.compile(r'/opt/'),                  # optional packages
+        re.compile(r'/sys/'),                  # sysfs
+        re.compile(r'/proc/'),                 # procfs
+        re.compile(r'/boot/'),                 # boot partition
+        re.compile(r'/mnt/(?!.*' + re.escape(os.path.basename(_PROJECT_ROOT)) + r')'),   # other mounts
+    ]
+
+    for pat in escape_patterns:
+        if pat.search(command):
+            # But don't block if it's a read-only tool lookup (e.g. which, pacman -Q)
+            if re.search(r'\b(which|whereis|pacman\s+-Q|dpkg\s+-l|pip\s+show|pip\s+list)\b', command):
+                continue
+            # Don't block if target is inside project
+            match_str = pat.search(command).group(0)
+            if is_inside_sandbox(match_str.strip()):
+                continue
+            blocked_paths.append(f"(pattern: {pat.pattern})")
+
+    if blocked_paths:
+        return {
+            "blocked": True,
+            "reason": (
+                f"SANDBOX VIOLATION: Command attempts to access paths outside "
+                f"the project directory: {', '.join(blocked_paths[:5])}. "
+                f"Agents are confined to {_PROJECT_ROOT}. "
+                f"Access to external system paths requires explicit user permission."
+            ),
+        }
+
+    return {"blocked": False, "reason": "command within sandbox"}
 
 # ── Protected path patterns ───────────────────────────────────────
 # Relative to project root. Matched against the resolved absolute path.

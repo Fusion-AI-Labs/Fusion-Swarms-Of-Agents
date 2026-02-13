@@ -1,4 +1,6 @@
 import asyncio
+import python.security.network_guard  # ACTIVE DEFENSE
+python.security.network_guard.patch_all()     # ENGAGE FIREWALL
 from datetime import timedelta
 import datetime
 import json
@@ -234,6 +236,15 @@ socketio = socket_handler.init_socketio(
 
 # Import socket_io module to register event handlers
 import python.api.socket_io
+
+# --- ADVERSARIAL DASHBOARD REGISTRATION ---
+try:
+    from python.api.dashboard_v1 import dashboard_bp
+    webapp.register_blueprint(dashboard_bp)
+    print("✓ Adversarial Dashboard registered at /dashboard/adversarial")
+except Exception as e:
+    print(f"Failed to register Adversarial Dashboard: {e}")
+# ------------------------------------------
 
 lock = threading.Lock()
 

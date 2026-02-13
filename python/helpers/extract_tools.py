@@ -40,9 +40,12 @@ def json_parse_dirty(json_str:str) -> dict[str,Any] | None:
     #    check if any have keys that look like tool calls (common model variants)
     for obj in parsed_objects:
         # Many models use alternative key names
+        # NOTE: "type" was removed from this chain because it's too generic —
+        # it picks up data fields like create_post's "type": "task_opened"
+        # and misinterprets them as tool names.
         alt_name = (
             obj.get("tool") or obj.get("name") or obj.get("function")
-            or obj.get("action") or obj.get("command") or obj.get("type")
+            or obj.get("action") or obj.get("command")
         )
         if alt_name and isinstance(alt_name, str):
             alt_args = obj.get("tool_args") or obj.get("args") or obj.get("arguments") or obj.get("parameters") or obj.get("input") or {}
@@ -55,6 +58,17 @@ def json_parse_dirty(json_str:str) -> dict[str,Any] | None:
             text_val = obj.get("text") or obj.get("content") or obj.get("message") or obj.get("response") or obj.get("answer") or obj.get("output")
             if text_val:
                 return {"tool_name": "response", "tool_args": {"text": str(text_val)}}
+
+    # 2c. Last resort: any dict with a text-like field → wrap as response
+    #     Better than returning a dict with no tool_name that triggers misformat errors
+    for obj in parsed_objects:
+        text_val = (
+            obj.get("text") or obj.get("content") or obj.get("message")
+            or obj.get("response") or obj.get("answer") or obj.get("output")
+            or obj.get("result") or obj.get("reply")
+        )
+        if text_val and isinstance(text_val, str) and len(text_val) > 5:
+            return {"tool_name": "response", "tool_args": {"text": str(text_val)}}
 
     # 3. Return first parsed object as-is (original fallback)
     if parsed_objects:

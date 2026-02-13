@@ -7,7 +7,7 @@ class IncludeAgentInfo(Extension):
         # read prompt
         agent_info_prompt = self.agent.read_prompt(
             "agent.extras.agent_info.md",
-            number=self.agent.number,
+            number=self.agent.number + 1,
             profile=self.agent.config.profile or "Default",
         )
 

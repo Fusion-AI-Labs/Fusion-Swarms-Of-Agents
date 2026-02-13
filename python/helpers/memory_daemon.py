@@ -165,7 +165,7 @@ async def _periodic_memory_extract(agent: Agent):
         from python.helpers.dirty_json import DirtyJson
 
         # Only proceed if we have history
-        if not agent or not agent.history or len(agent.history) < 2:
+        if not agent or not agent.history or agent.history.counter < 2:
             return
 
         # Extract memories using archivist

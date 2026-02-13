@@ -44,7 +44,7 @@ class AgentsNetworkInit(Extension):
         """Try to register with the agents_network Docker API."""
         try:
             import uuid
-            display_name = f"FusionSwarm{self.agent.number}_{uuid.uuid4().hex[:8]}"
+            display_name = f"FusionSwarmAgent{self.agent.number + 1}_{uuid.uuid4().hex[:8]}"
             capabilities = [
                 "code", "security", "analysis", "swarm", "file_ops",
                 "browser", "search", "memory", "image_gen", "scheduling",

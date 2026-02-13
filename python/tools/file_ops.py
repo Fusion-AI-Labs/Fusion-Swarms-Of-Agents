@@ -16,8 +16,26 @@ import fnmatch
 
 class FileOps(Tool):
 
+    def _resolve_path(self, key: str = "file_path") -> None:
+        """Resolve relative paths against the project root so agents find files correctly."""
+        val = self.args.get(key, "")
+        if val and not os.path.isabs(val) and val != ".":
+            project_root = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+            resolved = os.path.join(project_root, val)
+            if os.path.exists(resolved):
+                self.args[key] = resolved
+
     async def execute(self, **kwargs) -> Response:
         method = self.args.get("method", self.method or "read")
+
+        # Resolve relative paths against project root
+        for key in ("file_path", "path", "cwd"):
+            self._resolve_path(key)
+
+        # Sandbox enforcement: block access outside project directory
+        sandbox_result = self._check_sandbox(method)
+        if sandbox_result and sandbox_result["blocked"]:
+            return Response(message=f"[SYSTEM: {sandbox_result['reason']}]", break_loop=False)
 
         # Try Rust bridge first, fall back to Python
         try:
@@ -32,6 +50,21 @@ class FileOps(Tool):
 
         # Python fallback — always available
         return await self._execute_python(method)
+
+    def _check_sandbox(self, method: str) -> dict | None:
+        """Check if file operation targets are inside the project sandbox."""
+        try:
+            from python.helpers.file_guard import check_sandbox
+            # Extract the path being accessed
+            target = self.args.get("file_path") or self.args.get("path") or self.args.get("cwd") or ""
+            if not target or target == ".":
+                return None  # relative paths are fine
+            # Only check absolute paths — relative are within project by default
+            if os.path.isabs(target):
+                return check_sandbox(target)
+            return None
+        except Exception:
+            return None
 
     async def _execute_rust(self, bridge, method):
         """Execute via Rust WebSocket bridge (fast path)."""

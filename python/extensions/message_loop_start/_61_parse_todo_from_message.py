@@ -40,12 +40,18 @@ class ParseTodoFromMessage(Extension):
         """Extract TODO items from last user message."""
         try:
             # Get last user message
-            if not self.agent.history:
+            if not self.agent.history or self.agent.history.counter < 1:
+                return
+
+            # Get messages via History.output() which returns list[OutputMessage]
+            # OutputMessage = {"ai": bool, "content": MessageContent}
+            output_msgs = self.agent.history.output()
+            if not output_msgs:
                 return
 
             last_message = None
-            for msg in reversed(self.agent.history):
-                if msg.get("role") == "user":
+            for msg in reversed(output_msgs):
+                if not msg.get("ai", True):  # ai=False means user message
                     last_message = msg
                     break
 

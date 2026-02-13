@@ -4,6 +4,14 @@ from agent import Agent, LoopData
 from python.helpers import files, memory
 
 
+BEHAVIOUR_LITE = """You are a Fusion Swarms Agent. Follow these rules:
+1. Do EXACTLY what the user asks. Nothing more.
+2. Execute tasks immediately — don't explain, don't list options.
+3. Output valid JSON with tool_name on EVERY response.
+4. Use "response" tool to answer the user (breaks the loop).
+5. Stay inside the project directory."""
+
+
 class BehaviourPrompt(Extension):
 
     async def execute(self, system_prompt: list[str]=[], loop_data: LoopData = LoopData(), **kwargs):

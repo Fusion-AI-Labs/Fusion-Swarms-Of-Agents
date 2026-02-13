@@ -106,6 +106,8 @@ chat:
   ollama:
     name: Ollama
     litellm_provider: ollama
+    kwargs:
+      repetition_penalty: 1.2
   openai:
     name: OpenAI
     litellm_provider: openai

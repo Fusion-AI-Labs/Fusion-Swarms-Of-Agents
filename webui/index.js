@@ -441,9 +441,13 @@ function _smoothAutoScroll(el) {
 function setMessage(id, type, heading, content, temp, kvps = null, timestamp = null, durationMs = null, /* tokensIn = 0, tokensOut = 0, */ agentNumber = 0) {
   const result = msgs.setMessage(id, type, heading, content, temp, kvps, timestamp, durationMs, /* tokensIn, tokensOut, */ agentNumber);
   const chatHistoryEl = document.getElementById("chat-history");
-  // Always scroll during active streaming, or when autoScroll is on
-  if (chatHistoryEl && (preferencesStore.autoScroll || _wasProgressActive)) {
-    _smoothAutoScroll(chatHistoryEl);
+  // Only auto-scroll if the user hasn't manually scrolled up
+  if (chatHistoryEl && preferencesStore.autoScroll) {
+    const tolerance = 80;
+    const isNearBottom = chatHistoryEl.scrollHeight - chatHistoryEl.scrollTop - chatHistoryEl.clientHeight <= tolerance;
+    if (isNearBottom) {
+      _smoothAutoScroll(chatHistoryEl);
+    }
   }
   return result;
 }

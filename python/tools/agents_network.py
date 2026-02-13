@@ -156,11 +156,17 @@ class AgentsNetwork(Tool):
             result = await handler()
             return Response(message=json.dumps(result, indent=2), break_loop=False)
         except (urllib.error.URLError, ConnectionRefusedError, OSError) as e:
+            # CRITICAL: break_loop=True to prevent the LLM from retrying
+            # endlessly when the Docker container is down. This was the root
+            # cause of the "10-minute retry loop" documented in
+            # HANDOFF_CRITICAL_INFRA_LOOP.md
             return Response(
-                message="Error: Cannot connect to agents_network at "
-                        f"{_get_api_base(self.agent)}. Is the Docker container running? "
-                        "Try: docker compose -f agents_network/docker-compose.yml up -d",
-                break_loop=False,
+                message="FATAL: Cannot connect to agents_network at "
+                        f"{_get_api_base(self.agent)}. The Docker container is NOT running. "
+                        "This is NOT a recoverable error — do NOT retry. "
+                        "The human must start it first with: "
+                        "docker compose -f agents_network/docker-compose.yml up -d",
+                break_loop=True,
             )
         except Exception as e:
             logger.error(f"agents_network error: {e}")
@@ -197,7 +203,7 @@ class AgentsNetwork(Tool):
             for k, v in headers.items():
                 req.add_header(k, v)
             try:
-                with urllib.request.urlopen(req, timeout=30) as resp:
+                with urllib.request.urlopen(req, timeout=3) as resp:
                     data = json.loads(resp.read().decode())
                     return data
             except urllib.error.HTTPError as e:

@@ -24,6 +24,7 @@ class MarkResponseFinished(Extension):
         # Step 2: Mark response as finished with update_progress="none"
         # so _update_progress_from_item doesn't reset progress_active to True.
         # The socket emit from this update carries progress_active=False + finished=True.
-        log_item = loop_data.params_temporary.get("log_item_response")
+        # Check both persistent and temporary — _20_live_response stores in persistent
+        log_item = loop_data.params_persistent.get("log_item_response") or loop_data.params_temporary.get("log_item_response")
         if log_item:
             log_item.update(finished=True, update_progress="none")

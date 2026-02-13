@@ -1,0 +1,106 @@
+
+[0;34m======================================================================[0m
+[0;34m  QUANTUM OPTIMIZER PERFORMANCE BENCHMARK[0m
+[0;34m======================================================================[0m
+
+Base URL: http://localhost:8081
+Results will be saved to: benchmark_python_20260211_004513.json
+
+
+[0;34m======================================================================[0m
+[0;34m  ENDPOINT LATENCY TESTS[0m
+[0;34m======================================================================[0m
+
+  Testing Health Check (10 iterations)...
+      Average                              [0;31m13957.38 ms[0m (OK)
+    Min: 1.31ms, Max: 30030.93ms
+    Success rate: 60.0%
+  Testing System Stats (10 iterations)...
+      Average                              [0;31m  665.35 ms[0m (OK)
+    Min: 1.96ms, Max: 6630.24ms
+    Success rate: 100.0%
+  Testing Cache Metrics (10 iterations)...
+      Average                              [0;32m    1.68 ms[0m (OK)
+    Min: 1.46ms, Max: 2.05ms
+    Success rate: 100.0%
+  Testing Real-time Metrics (10 iterations)...
+      Average                              [0;32m    2.36 ms[0m (OK)
+    Min: 1.99ms, Max: 3.23ms
+    Success rate: 100.0%
+  Testing Optimization History (10 iterations)...
+      Average                              [0;32m    2.35 ms[0m (OK)
+    Min: 1.82ms, Max: 2.85ms
+    Success rate: 100.0%
+  Testing Predict Workload (10 iterations)...
+      Average                              [0;32m    2.19 ms[0m (OK)
+    Min: 1.81ms, Max: 2.46ms
+    Success rate: 100.0%
+  Testing Forecast (10 iterations)...
+      Average                              [0;32m    6.62 ms[0m (OK)
+    Min: 3.71ms, Max: 11.90ms
+    Success rate: 100.0%
+  Testing Optimize Tasks (5 iterations)...
+      Average                              [0;31m30030.57 ms[0m (OK)
+    Min: 30028.85ms, Max: 30031.37ms
+    Success rate: 0.0%
+  Testing Select Provider (5 iterations)...
+      Average                              [0;32m    1.84 ms[0m (OK)
+    Min: 1.64ms, Max: 2.26ms
+    Success rate: 100.0%
+  Testing Pareto Optimize (5 iterations)...
+      Average                              [0;32m    1.78 ms[0m (OK)
+    Min: 1.46ms, Max: 2.39ms
+    Success rate: 100.0%
+
+[0;34m======================================================================[0m
+[0;34m  CACHE PERFORMANCE TEST[0m
+[0;34m======================================================================[0m
+
+  Testing cold cache (uncached)...
+      Cold cache (avg)                     [0;31m30030.80 ms[0m (OK)
+  Testing warm cache (cached)...
+      Warm cache (avg)                     [0;31m30028.77 ms[0m (OK)
+
+  [0;36mCache Speedup: 1.0x[0m
+  [0;36mTime saved per request: 2.03ms[0m
+
+[0;34m======================================================================[0m
+[0;34m  OPTIMIZATION SCALING TEST[0m
+[0;34m======================================================================[0m
+
+  Testing 5 assignments...
+      5 assignments                        [0;31m30030.90 ms[0m (OK)
+  Testing 10 assignments...
+      10 assignments                       [0;31m30027.61 ms[0m (OK)
+  Testing 20 assignments...
+      20 assignments                       [0;31m30032.14 ms[0m (OK)
+  Testing 50 assignments...
+      50 assignments                       [0;31m30032.42 ms[0m (OK)
+
+[0;34m======================================================================[0m
+[0;34m  THROUGHPUT TEST: /health[0m
+[0;34m======================================================================[0m
+
+  Duration: 10s
+  Requests: 1
+  Errors: 0
+  Duration: 17.9s
+  [0;32mThroughput: 0.1 req/s[0m
+
+[0;34m======================================================================[0m
+[0;34m  THROUGHPUT TEST: /api/quantum/stats[0m
+[0;34m======================================================================[0m
+
+  Duration: 10s
+  Requests: 4035
+  Errors: 0
+  Duration: 10.0s
+  [0;32mThroughput: 403.5 req/s[0m
+
+[0;34m======================================================================[0m
+[0;34m  PARALLEL REQUEST TEST: /health[0m
+[0;34m======================================================================[0m
+
+  Concurrent requests: 50
+
+[0;31mError: 'int' object has no attribute 'futures'[0m

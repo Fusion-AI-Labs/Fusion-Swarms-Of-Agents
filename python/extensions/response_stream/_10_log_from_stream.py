@@ -17,6 +17,11 @@ class LogFromStream(Extension):
         parsed: dict = {},
         **kwargs,
     ):
+        # Skip logging the raw stream when the tool is "response" —
+        # _20_live_response.py already creates a clean "response" type log item.
+        # Logging both causes duplicate output in the UI.
+        if parsed.get("tool_name") == "response":
+            return
 
         heading = build_default_heading(self.agent)
         if "headline" in parsed:
@@ -25,7 +30,7 @@ class LogFromStream(Extension):
             heading = build_heading(self.agent, f"Using {parsed['tool_name']}") # if the llm skipped headline
         elif "thoughts" in parsed:
             heading = build_default_heading(self.agent)
-        
+
         # create log message and store it in loop data temporary params
         if "log_item_generating" not in loop_data.params_temporary:
             loop_data.params_temporary["log_item_generating"] = (
@@ -42,7 +47,14 @@ class LogFromStream(Extension):
         kvps = {}
         if log_item.kvps is not None and "reasoning" in log_item.kvps:
             kvps["reasoning"] = log_item.kvps["reasoning"]
-        kvps.update(parsed)
+        # Only include thoughts and headline in the agent log — skip tool_args
+        # to avoid showing raw tool arguments that duplicate the final response content
+        if "thoughts" in parsed:
+            kvps["thoughts"] = parsed["thoughts"]
+        if "headline" in parsed:
+            kvps["headline"] = parsed["headline"]
+        if "tool_name" in parsed:
+            kvps["tool_name"] = parsed["tool_name"]
 
         # update the log item
-        log_item.update(heading=heading, content=text, kvps=kvps)
+        log_item.update(heading=heading, kvps=kvps)
